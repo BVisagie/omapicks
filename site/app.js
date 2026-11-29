@@ -369,6 +369,12 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
   let last = performance.now();
   let raf = 0;
   let running = false;
+  // The radar keeps its own query and learns of preference changes only from its change events.
+  // In Chromium, reading `matches` refreshes a query list's cached state, so a read between a
+  // preference change and its change event (each animation frame read the shared list, as pointer
+  // effects still do) swallows that event, and the sweep kept running under reduced motion.
+  const stillQuery = matchMedia("(prefers-reduced-motion: reduce)");
+  let still = stillQuery.matches;
   let colors = {};
   const css = () => getComputedStyle(root);
   const readColors = () => {
@@ -412,7 +418,7 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
     ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(c + Math.cos(sweep) * R, c + Math.sin(sweep) * R); ctx.stroke();
     for (const node of nodes) {
       const ring = rings[node.ring];
-      const angle = node.base + (reduceMotionQuery.matches ? 0 : time * ring.w);
+      const angle = node.base + (still ? 0 : time * ring.w);
       node.x = c + Math.cos(angle) * R * ring.r;
       node.y = c + Math.sin(angle) * R * ring.r;
       const behind = (((sweep - angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -454,7 +460,7 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
   // The loop only runs while the canvas has a size (it is display:none on phones), is on screen
   // and the document is visible.
   let onScreen = true;
-  const shouldRun = () => size > 0 && onScreen && !document.hidden && !reduceMotionQuery.matches;
+  const shouldRun = () => size > 0 && onScreen && !document.hidden && !still;
   const stop = () => { running = false; cancelAnimationFrame(raf); };
   const start = () => {
     if (!shouldRun()) { stop(); return; }
@@ -477,11 +483,11 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
   radarCanvas.addEventListener("pointermove", (event) => {
     const rect = radarCanvas.getBoundingClientRect();
     pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-    if (reduceMotionQuery.matches) draw(0);
+    if (still) draw(0);
   });
-  radarCanvas.addEventListener("pointerleave", () => { pointer = null; if (reduceMotionQuery.matches) draw(0); });
+  radarCanvas.addEventListener("pointerleave", () => { pointer = null; if (still) draw(0); });
   // A preference change after load stops the sweep on one static frame, or restarts it.
-  reduceMotionQuery.addEventListener("change", () => { if (reduceMotionQuery.matches) { stop(); draw(0); } else start(); });
+  stillQuery.addEventListener("change", (event) => { still = event.matches; if (still) { stop(); draw(0); } else start(); });
   radarCanvas.addEventListener("click", (event) => {
     const rect = radarCanvas.getBoundingClientRect();
     const target = nodeAt(event.clientX - rect.left, event.clientY - rect.top) ?? hovered;
@@ -491,7 +497,7 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; start(); }).observe(radarPanel);
   }
-  themeButton?.addEventListener("click", () => { readColors(); if (reduceMotionQuery.matches) draw(0); });
+  themeButton?.addEventListener("click", () => { readColors(); if (still) draw(0); });
   radarPanel.hidden = false;
   readColors();
   new ResizeObserver(resize).observe(radarCanvas);

@@ -349,8 +349,15 @@ test("the radar and headline decode are enhancements that leave the content inta
   const changesFrom = (frame) => expect.poll(async () => (await capture()) !== frame, { timeout: 5000 }).toBe(true);
   await page.mouse.move(5, 5);
   await changesFrom(await capture());
+  // Wait for the page to receive the preference change rather than for a fixed delay: on a loaded
+  // runner the change event can arrive after the next capture. Change events reach media query
+  // lists in creation order, so when this listener runs the radar has already drawn its still frame.
+  await page.evaluate(() => {
+    matchMedia("(prefers-reduced-motion: reduce)")
+      .addEventListener("change", () => { window.reducedMotionSeen = true; }, { once: true });
+  });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => window.reducedMotionSeen === true);
   const frozen = [await capture(), await page.waitForTimeout(400).then(capture)];
   expect(frozen[0]).toBe(frozen[1]);
   await page.emulateMedia({ reducedMotion: "no-preference" });
