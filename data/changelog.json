@@ -1,116 +1,22 @@
 {
   "schemaVersion": 1,
-  "week": "2026-W48",
-  "generatedAt": "2026-11-23T18:21:42.842Z",
+  "week": "2026-W49",
+  "generatedAt": "2026-11-30T19:25:44.451Z",
   "changes": [
     {
-      "typeId": "music",
-      "typeName": "Media Controls",
+      "typeId": "mail",
+      "typeName": "Inbox & Mail Status",
       "kind": "displaced",
       "previous": {
-        "id": "crmne.mpris",
-        "name": "Media Controls + Album Art"
+        "id": "omamail",
+        "name": "Omamail"
       },
       "current": {
-        "id": "io.github.qempexe.omaudix",
-        "name": "Omaudix"
+        "id": "jankeesvw.gmail-inbox",
+        "name": "Gmail Inbox"
       },
       "reason": "recheck-after-update"
     },
-    {
-      "typeId": "keep-awake",
-      "typeName": "Keep Awake",
-      "kind": "displaced",
-      "previous": {
-        "id": "halmylyseas.ristretto",
-        "name": "Ristretto"
-      },
-      "current": {
-        "id": "io.github.krongggggg.caffeine",
-        "name": "Caffeine"
-      }
-    },
-    {
-      "typeId": "window-management",
-      "typeName": "Window Switching",
-      "kind": "displaced",
-      "previous": {
-        "id": "expose.window-overview",
-        "name": "Exposé"
-      },
-      "current": {
-        "id": "io.github.mtolhuys.fathom",
-        "name": "Fathom"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "screenshots",
-      "typeName": "Screen Capture",
-      "kind": "displaced",
-      "previous": {
-        "id": "chyld.easy-capture",
-        "name": "Easy Capture"
-      },
-      "current": {
-        "id": "glasschan.oma-swiss",
-        "name": "OmaSwiss"
-      }
-    },
-    {
-      "typeId": "screen-recording",
-      "typeName": "Screen Recording",
-      "kind": "displaced",
-      "previous": {
-        "id": "chyld.easy-capture",
-        "name": "Easy Capture"
-      },
-      "current": {
-        "id": "glasschan.oma-swiss",
-        "name": "OmaSwiss"
-      }
-    },
-    {
-      "typeId": "ai-api-usage",
-      "typeName": "AI & API Usage",
-      "kind": "displaced",
-      "previous": {
-        "id": "akitaonrails.ai-usagebar",
-        "name": "AI Usage"
-      },
-      "current": {
-        "id": "io.github.viganogabriele.agent-usage-plus",
-        "name": "Agent Usage Plus"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "smart-home",
-      "typeName": "Smart Home Controls",
-      "kind": "vacated",
-      "previous": {
-        "id": "hass",
-        "name": "Home Assistant"
-      },
-      "current": null,
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "power-menu",
-      "typeName": "Power & Session",
-      "kind": "displaced",
-      "previous": {
-        "id": "blackcode.power-menu",
-        "name": "Power Menu"
-      },
-      "current": {
-        "id": "io.github.edgarsilva.power-button",
-        "name": "Power Button"
-      },
-      "reason": "repository-unreachable"
-    }
-  ],
-  "runnerUpChanges": [
     {
       "typeId": "music",
       "typeName": "Media Controls",
@@ -125,58 +31,74 @@
       }
     },
     {
-      "typeId": "music-players",
-      "typeName": "Music Players",
+      "typeId": "clipboard",
+      "typeName": "Clipboard",
       "kind": "displaced",
       "previous": {
-        "id": "vornashev.yandex-music",
-        "name": "Yandex Music"
+        "id": "io.github.maajix.spotlight",
+        "name": "Spotlight"
       },
       "current": {
-        "id": "andreasbylund.jellyfin",
-        "name": "Jellyfin Music"
+        "id": "io.github.vuhuy.clipboard-manager",
+        "name": "Clipboard Manager"
       },
       "reason": "recheck-after-update"
     },
     {
-      "typeId": "keep-awake",
-      "typeName": "Keep Awake",
+      "typeId": "audio",
+      "typeName": "System Audio",
       "kind": "displaced",
       "previous": {
-        "id": "io.github.krongggggg.caffeine",
-        "name": "Caffeine"
+        "id": "ssupt.audio-control",
+        "name": "Advanced Audio Control"
       },
       "current": {
-        "id": "halmylyseas.ristretto",
-        "name": "Ristretto"
-      }
-    },
-    {
-      "typeId": "tasks",
-      "typeName": "Task Lists",
-      "kind": "displaced",
-      "previous": {
-        "id": "crmne.todoist",
-        "name": "OmaTasks for Todoist"
-      },
-      "current": {
-        "id": "luca.obsidian-daily",
-        "name": "Obsidian Daily"
+        "id": "videinfra.omaudiopanel",
+        "name": "omaudiopanel"
       },
       "reason": "recheck-after-update"
     },
     {
-      "typeId": "window-management",
-      "typeName": "Window Switching",
+      "typeId": "notifications",
+      "typeName": "Notification History & Centers",
       "kind": "displaced",
       "previous": {
-        "id": "io.github.mtolhuys.fathom",
-        "name": "Fathom"
+        "id": "jankeesvw.notification-center",
+        "name": "Notification Center"
       },
       "current": {
-        "id": "io.github.pablo-merino.altswitch",
-        "name": "Alt-tab switcher"
-      }
+        "id": "abran-labs.notification-center",
+        "name": "Notification Center"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "password-manager",
+      "typeName": "Password Manager",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.elevate08.qs-bitwarden-cli",
+        "name": "Bitwarden"
+      },
+      "current": {
+        "id": "io.github.salemsayed.omawarden",
+        "name": "OmaWarden"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "calendar",
+      "typeName": "Calendar",
+      "kind": "displaced",
+      "previous": {
+        "id": "tmn73.calendar",
+        "name": "Calendar"
+      },
+      "current": {
+        "id": "promaa.clock",
+        "name": "Chronica"
+      },
+      "reason": "recheck-after-update"
     },
     {
       "typeId": "screenshots",
@@ -212,34 +134,170 @@
         "id": "io.github.viganogabriele.agent-usage-plus",
         "name": "Agent Usage Plus"
       },
+      "current": null,
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "plugin-manager",
+      "typeName": "Plugin Manager",
+      "kind": "displaced",
+      "previous": {
+        "id": "omaplug",
+        "name": "Plugin Manager"
+      },
+      "current": {
+        "id": "b.okomart",
+        "name": "Okomart"
+      },
+      "reason": "repository-unreachable"
+    }
+  ],
+  "runnerUpChanges": [
+    {
+      "typeId": "mail",
+      "typeName": "Inbox & Mail Status",
+      "kind": "displaced",
+      "previous": {
+        "id": "jankeesvw.gmail-inbox",
+        "name": "Gmail Inbox"
+      },
+      "current": {
+        "id": "37signals.hey",
+        "name": "HEY"
+      }
+    },
+    {
+      "typeId": "music",
+      "typeName": "Media Controls",
+      "kind": "displaced",
+      "previous": {
+        "id": "custom.media",
+        "name": "Music Flow"
+      },
+      "current": {
+        "id": "io.github.qempexe.omaudix",
+        "name": "Omaudix"
+      }
+    },
+    {
+      "typeId": "clipboard",
+      "typeName": "Clipboard",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.vuhuy.clipboard-manager",
+        "name": "Clipboard Manager"
+      },
       "current": null
     },
     {
-      "typeId": "keyboard-layouts",
-      "typeName": "Keyboard Layout Switching",
+      "typeId": "audio",
+      "typeName": "System Audio",
       "kind": "vacated",
       "previous": {
-        "id": "io.github.ilyazar.keyboard-layout",
-        "name": "Keyboard Layout Pulse"
+        "id": "videinfra.omaudiopanel",
+        "name": "omaudiopanel"
+      },
+      "current": null
+    },
+    {
+      "typeId": "notifications",
+      "typeName": "Notification History & Centers",
+      "kind": "displaced",
+      "previous": {
+        "id": "abran-labs.notification-center",
+        "name": "Notification Center"
+      },
+      "current": {
+        "id": "apurva.notifications",
+        "name": "My Notifications"
+      }
+    },
+    {
+      "typeId": "password-manager",
+      "typeName": "Password Manager",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.salemsayed.omawarden",
+        "name": "OmaWarden"
+      },
+      "current": null
+    },
+    {
+      "typeId": "calendar",
+      "typeName": "Calendar",
+      "kind": "vacated",
+      "previous": {
+        "id": "promaa.clock",
+        "name": "Chronica"
+      },
+      "current": null
+    },
+    {
+      "typeId": "screenshots",
+      "typeName": "Screen Capture",
+      "kind": "displaced",
+      "previous": {
+        "id": "chyld.easy-capture",
+        "name": "Easy Capture"
+      },
+      "current": {
+        "id": "glasschan.oma-swiss",
+        "name": "OmaSwiss"
+      }
+    },
+    {
+      "typeId": "screen-recording",
+      "typeName": "Screen Recording",
+      "kind": "displaced",
+      "previous": {
+        "id": "chyld.easy-capture",
+        "name": "Easy Capture"
+      },
+      "current": {
+        "id": "glasschan.oma-swiss",
+        "name": "OmaSwiss"
+      }
+    },
+    {
+      "typeId": "ai-chat",
+      "typeName": "AI Chat",
+      "kind": "vacated",
+      "previous": {
+        "id": "atzingen.jarvis",
+        "name": "Jarvis"
       },
       "current": null,
       "reason": "recheck-after-update"
     },
     {
-      "typeId": "power-menu",
-      "typeName": "Power & Session",
+      "typeId": "file-search",
+      "typeName": "File Search",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.maajix.spotlight",
+        "name": "Spotlight"
+      },
+      "current": {
+        "id": "arh.file-picker",
+        "name": "File Picker"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "plugin-manager",
+      "typeName": "Plugin Manager",
       "kind": "vacated",
       "previous": {
-        "id": "io.github.edgarsilva.power-button",
-        "name": "Power Button"
+        "id": "b.okomart",
+        "name": "Okomart"
       },
       "current": null
     }
   ],
   "categoryChanges": [],
   "publicationBaseline": {
-    "week": "2026-W47",
-    "generatedAt": "2026-11-16T09:30:50.504Z",
+    "week": "2026-W48",
+    "generatedAt": "2026-11-23T18:21:42.842Z",
     "methodologyVersion": "1.5.0"
   }
 }
