@@ -1,236 +1,130 @@
 {
   "schemaVersion": 1,
-  "week": "2026-W49",
-  "generatedAt": "2026-11-30T19:25:44.451Z",
+  "week": "2026-W50",
+  "generatedAt": "2026-12-07T19:50:11.074Z",
   "changes": [
     {
-      "typeId": "mail",
-      "typeName": "Inbox & Mail Status",
+      "typeId": "battery",
+      "typeName": "Battery",
       "kind": "displaced",
       "previous": {
-        "id": "omamail",
-        "name": "Omamail"
+        "id": "crmne.omastats",
+        "name": "OmaStats"
       },
       "current": {
-        "id": "jankeesvw.gmail-inbox",
-        "name": "Gmail Inbox"
+        "id": "io.github.diegopluna.argus",
+        "name": "Argus"
       },
       "reason": "recheck-after-update"
     },
     {
-      "typeId": "music",
-      "typeName": "Media Controls",
+      "typeId": "docks",
+      "typeName": "Application Docks",
       "kind": "displaced",
       "previous": {
-        "id": "io.github.qempexe.omaudix",
-        "name": "Omaudix"
+        "id": "rosakodu.dock",
+        "name": "Dock"
       },
       "current": {
-        "id": "custom.media",
-        "name": "Music Flow"
-      }
-    },
-    {
-      "typeId": "clipboard",
-      "typeName": "Clipboard",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.maajix.spotlight",
-        "name": "Spotlight"
-      },
-      "current": {
-        "id": "io.github.vuhuy.clipboard-manager",
-        "name": "Clipboard Manager"
+        "id": "io.github.claudsondouglas.arcdock",
+        "name": "Arc Dock"
       },
       "reason": "recheck-after-update"
     },
     {
-      "typeId": "audio",
-      "typeName": "System Audio",
+      "typeId": "network",
+      "typeName": "Network Connections",
       "kind": "displaced",
       "previous": {
-        "id": "ssupt.audio-control",
-        "name": "Advanced Audio Control"
+        "id": "community.network",
+        "name": "Network Manager (with Repeater & Hotspot)"
       },
       "current": {
-        "id": "videinfra.omaudiopanel",
-        "name": "omaudiopanel"
+        "id": "angeeeld.omaltbar",
+        "name": "Omaltbar"
       },
       "reason": "recheck-after-update"
     },
     {
-      "typeId": "notifications",
-      "typeName": "Notification History & Centers",
+      "typeId": "hotspots",
+      "typeName": "Hotspots & Internet Sharing",
       "kind": "displaced",
       "previous": {
-        "id": "jankeesvw.notification-center",
-        "name": "Notification Center"
+        "id": "community.network",
+        "name": "Network Manager (with Repeater & Hotspot)"
       },
       "current": {
-        "id": "abran-labs.notification-center",
-        "name": "Notification Center"
+        "id": "io.github.shivamnarkar47.omarchy-hotspot",
+        "name": "Mobile Hotspot"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "network-diagnostics",
+      "typeName": "Network Traffic",
+      "kind": "displaced",
+      "previous": {
+        "id": "crmne.omastats",
+        "name": "OmaStats"
+      },
+      "current": {
+        "id": "davedes.omcontrol",
+        "name": "OmaControl"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "brightness",
+      "typeName": "Screen Brightness",
+      "kind": "displaced",
+      "previous": {
+        "id": "crmne.hyprmoncfg",
+        "name": "hyprmoncfg: Multi-Monitor Manager for Omarchy"
+      },
+      "current": {
+        "id": "omarchy-display",
+        "name": "Display Settings"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "display-monitors",
+      "typeName": "Display & Monitors",
+      "kind": "displaced",
+      "previous": {
+        "id": "crmne.hyprmoncfg",
+        "name": "hyprmoncfg: Multi-Monitor Manager for Omarchy"
+      },
+      "current": {
+        "id": "im0001gt.screens",
+        "name": "Screens"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "lock-screen",
+      "typeName": "Lock Screen Appearance",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.sirjul1337.lock-explorer",
+        "name": "Lock Screen Explorer"
+      },
+      "current": {
+        "id": "io.github.smoothpixels.lock-designs",
+        "name": "Lock Designs"
       },
       "reason": "recheck-after-update"
     },
     {
       "typeId": "password-manager",
       "typeName": "Password Manager",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.elevate08.qs-bitwarden-cli",
-        "name": "Bitwarden"
-      },
-      "current": {
-        "id": "io.github.salemsayed.omawarden",
-        "name": "OmaWarden"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "calendar",
-      "typeName": "Calendar",
-      "kind": "displaced",
-      "previous": {
-        "id": "tmn73.calendar",
-        "name": "Calendar"
-      },
-      "current": {
-        "id": "promaa.clock",
-        "name": "Chronica"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "screenshots",
-      "typeName": "Screen Capture",
-      "kind": "displaced",
-      "previous": {
-        "id": "glasschan.oma-swiss",
-        "name": "OmaSwiss"
-      },
-      "current": {
-        "id": "chyld.easy-capture",
-        "name": "Easy Capture"
-      }
-    },
-    {
-      "typeId": "screen-recording",
-      "typeName": "Screen Recording",
-      "kind": "displaced",
-      "previous": {
-        "id": "glasschan.oma-swiss",
-        "name": "OmaSwiss"
-      },
-      "current": {
-        "id": "chyld.easy-capture",
-        "name": "Easy Capture"
-      }
-    },
-    {
-      "typeId": "ai-api-usage",
-      "typeName": "AI & API Usage",
       "kind": "vacated",
       "previous": {
-        "id": "io.github.viganogabriele.agent-usage-plus",
-        "name": "Agent Usage Plus"
+        "id": "io.github.salemsayed.omawarden",
+        "name": "OmaWarden"
       },
       "current": null,
       "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "plugin-manager",
-      "typeName": "Plugin Manager",
-      "kind": "displaced",
-      "previous": {
-        "id": "omaplug",
-        "name": "Plugin Manager"
-      },
-      "current": {
-        "id": "b.okomart",
-        "name": "Okomart"
-      },
-      "reason": "repository-unreachable"
-    }
-  ],
-  "runnerUpChanges": [
-    {
-      "typeId": "mail",
-      "typeName": "Inbox & Mail Status",
-      "kind": "displaced",
-      "previous": {
-        "id": "jankeesvw.gmail-inbox",
-        "name": "Gmail Inbox"
-      },
-      "current": {
-        "id": "37signals.hey",
-        "name": "HEY"
-      }
-    },
-    {
-      "typeId": "music",
-      "typeName": "Media Controls",
-      "kind": "displaced",
-      "previous": {
-        "id": "custom.media",
-        "name": "Music Flow"
-      },
-      "current": {
-        "id": "io.github.qempexe.omaudix",
-        "name": "Omaudix"
-      }
-    },
-    {
-      "typeId": "clipboard",
-      "typeName": "Clipboard",
-      "kind": "vacated",
-      "previous": {
-        "id": "io.github.vuhuy.clipboard-manager",
-        "name": "Clipboard Manager"
-      },
-      "current": null
-    },
-    {
-      "typeId": "audio",
-      "typeName": "System Audio",
-      "kind": "vacated",
-      "previous": {
-        "id": "videinfra.omaudiopanel",
-        "name": "omaudiopanel"
-      },
-      "current": null
-    },
-    {
-      "typeId": "notifications",
-      "typeName": "Notification History & Centers",
-      "kind": "displaced",
-      "previous": {
-        "id": "abran-labs.notification-center",
-        "name": "Notification Center"
-      },
-      "current": {
-        "id": "apurva.notifications",
-        "name": "My Notifications"
-      }
-    },
-    {
-      "typeId": "password-manager",
-      "typeName": "Password Manager",
-      "kind": "vacated",
-      "previous": {
-        "id": "io.github.salemsayed.omawarden",
-        "name": "OmaWarden"
-      },
-      "current": null
-    },
-    {
-      "typeId": "calendar",
-      "typeName": "Calendar",
-      "kind": "vacated",
-      "previous": {
-        "id": "promaa.clock",
-        "name": "Chronica"
-      },
-      "current": null
     },
     {
       "typeId": "screenshots",
@@ -259,14 +153,31 @@
       }
     },
     {
-      "typeId": "ai-chat",
-      "typeName": "AI Chat",
-      "kind": "vacated",
+      "typeId": "agent-monitoring",
+      "typeName": "Agent Monitoring",
+      "kind": "displaced",
       "previous": {
-        "id": "atzingen.jarvis",
-        "name": "Jarvis"
+        "id": "meviusisback.agent-orchestr",
+        "name": "Agent Orchestrator"
       },
-      "current": null,
+      "current": {
+        "id": "io.github.fabean.herdr",
+        "name": "Herdr"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "keybinding-managers",
+      "typeName": "Keybinding Managers",
+      "kind": "displaced",
+      "previous": {
+        "id": "meviusisback.keybinds",
+        "name": "Keybindings"
+      },
+      "current": {
+        "id": "davedes.mouse-keybind-settings",
+        "name": "Mouse & Keybind Settings"
+      },
       "reason": "recheck-after-update"
     },
     {
@@ -274,8 +185,8 @@
       "typeName": "File Search",
       "kind": "displaced",
       "previous": {
-        "id": "io.github.maajix.spotlight",
-        "name": "Spotlight"
+        "id": "jesseburlamaque.omarchy-find",
+        "name": "Omarchy Find"
       },
       "current": {
         "id": "arh.file-picker",
@@ -284,20 +195,269 @@
       "reason": "recheck-after-update"
     },
     {
-      "typeId": "plugin-manager",
-      "typeName": "Plugin Manager",
+      "typeId": "file-sync",
+      "typeName": "File Synchronization",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.ilyazar.syncthing",
+        "name": "Syncthing"
+      },
+      "current": {
+        "id": "io.github.vitorpacheco.mega",
+        "name": "MEGA Sync"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "screensavers",
+      "typeName": "Screensavers",
+      "kind": "displaced",
+      "previous": {
+        "id": "omarchy-undercover",
+        "name": "Omarchy Undercover"
+      },
+      "current": {
+        "id": "brianirish.screensaver",
+        "name": "Screensaver"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "peripheral-battery",
+      "typeName": "Peripheral Batteries",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.r-witz.nothing-ear",
+        "name": "Nothing Audio"
+      },
+      "current": {
+        "id": "io.github.69harold69.gadget-batteries",
+        "name": "Gadget Batteries"
+      },
+      "reason": "recheck-after-update"
+    }
+  ],
+  "runnerUpChanges": [
+    {
+      "typeId": "system-monitor",
+      "typeName": "System Monitor",
       "kind": "vacated",
       "previous": {
-        "id": "b.okomart",
-        "name": "Okomart"
+        "id": "stappmus.activity-monitor",
+        "name": "Activity Monitor"
+      },
+      "current": null,
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "battery",
+      "typeName": "Battery",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.diegopluna.argus",
+        "name": "Argus"
+      },
+      "current": {
+        "id": "patcastle.power",
+        "name": "Power + Battery Health"
+      }
+    },
+    {
+      "typeId": "docks",
+      "typeName": "Application Docks",
+      "kind": "vacated",
+      "previous": {
+        "id": "omadock",
+        "name": "Dock (OmaDock)"
+      },
+      "current": null,
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "network",
+      "typeName": "Network Connections",
+      "kind": "vacated",
+      "previous": {
+        "id": "angeeeld.omaltbar",
+        "name": "Omaltbar"
+      },
+      "current": null
+    },
+    {
+      "typeId": "hotspots",
+      "typeName": "Hotspots & Internet Sharing",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.shivamnarkar47.omarchy-hotspot",
+        "name": "Mobile Hotspot"
+      },
+      "current": null
+    },
+    {
+      "typeId": "network-diagnostics",
+      "typeName": "Network Traffic",
+      "kind": "vacated",
+      "previous": {
+        "id": "davedes.omcontrol",
+        "name": "OmaControl"
+      },
+      "current": null
+    },
+    {
+      "typeId": "brightness",
+      "typeName": "Screen Brightness",
+      "kind": "displaced",
+      "previous": {
+        "id": "omarchy-display",
+        "name": "Display Settings"
+      },
+      "current": {
+        "id": "angeeeld.omaltbar",
+        "name": "Omaltbar"
+      }
+    },
+    {
+      "typeId": "display-monitors",
+      "typeName": "Display & Monitors",
+      "kind": "displaced",
+      "previous": {
+        "id": "im0001gt.screens",
+        "name": "Screens"
+      },
+      "current": {
+        "id": "io.github.bmontythe3rd.display-manager",
+        "name": "Omarchy Display Manager"
+      }
+    },
+    {
+      "typeId": "lock-screen",
+      "typeName": "Lock Screen Appearance",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.smoothpixels.lock-designs",
+        "name": "Lock Designs"
+      },
+      "current": {
+        "id": "bibek.lock",
+        "name": "Better Lock"
+      }
+    },
+    {
+      "typeId": "workspaces",
+      "typeName": "Workspaces",
+      "kind": "vacated",
+      "previous": {
+        "id": "mirador",
+        "name": "Mirador"
+      },
+      "current": null,
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "screenshots",
+      "typeName": "Screen Capture",
+      "kind": "displaced",
+      "previous": {
+        "id": "glasschan.oma-swiss",
+        "name": "OmaSwiss"
+      },
+      "current": {
+        "id": "chyld.easy-capture",
+        "name": "Easy Capture"
+      }
+    },
+    {
+      "typeId": "screen-recording",
+      "typeName": "Screen Recording",
+      "kind": "displaced",
+      "previous": {
+        "id": "glasschan.oma-swiss",
+        "name": "OmaSwiss"
+      },
+      "current": {
+        "id": "chyld.easy-capture",
+        "name": "Easy Capture"
+      }
+    },
+    {
+      "typeId": "agent-monitoring",
+      "typeName": "Agent Monitoring",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.fabean.herdr",
+        "name": "Herdr"
+      },
+      "current": {
+        "id": "njpatel.omaherdr",
+        "name": "Omaherdr"
+      }
+    },
+    {
+      "typeId": "keybinding-managers",
+      "typeName": "Keybinding Managers",
+      "kind": "vacated",
+      "previous": {
+        "id": "davedes.mouse-keybind-settings",
+        "name": "Mouse & Keybind Settings"
+      },
+      "current": null
+    },
+    {
+      "typeId": "file-search",
+      "typeName": "File Search",
+      "kind": "vacated",
+      "previous": {
+        "id": "arh.file-picker",
+        "name": "File Picker"
+      },
+      "current": null
+    },
+    {
+      "typeId": "file-sync",
+      "typeName": "File Synchronization",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.vitorpacheco.mega",
+        "name": "MEGA Sync"
+      },
+      "current": null
+    },
+    {
+      "typeId": "radio",
+      "typeName": "Radio",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.kaibur02.omarchy-world-radio",
+        "name": "World Radio"
+      },
+      "current": null,
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "screensavers",
+      "typeName": "Screensavers",
+      "kind": "vacated",
+      "previous": {
+        "id": "brianirish.screensaver",
+        "name": "Screensaver"
+      },
+      "current": null
+    },
+    {
+      "typeId": "peripheral-battery",
+      "typeName": "Peripheral Batteries",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.69harold69.gadget-batteries",
+        "name": "Gadget Batteries"
       },
       "current": null
     }
   ],
   "categoryChanges": [],
   "publicationBaseline": {
-    "week": "2026-W48",
-    "generatedAt": "2026-11-23T18:21:42.842Z",
+    "week": "2026-W49",
+    "generatedAt": "2026-11-30T19:25:44.451Z",
     "methodologyVersion": "1.5.0"
   }
 }

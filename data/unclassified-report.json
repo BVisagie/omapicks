@@ -1,28 +1,19 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-30T19:25:44.451Z",
-  "catalogCount": 7195,
-  "eligibleClassifiedCount": 2681,
-  "classificationAssignments": 3401,
-  "qualifiedAssignments": 165,
-  "pendingAssignments": 3225,
-  "uniqueUnclassifiedCount": 2797,
+  "generatedAt": "2026-12-07T19:50:11.074Z",
+  "catalogCount": 7510,
+  "eligibleClassifiedCount": 2787,
+  "classificationAssignments": 3554,
+  "qualifiedAssignments": 143,
+  "pendingAssignments": 3394,
+  "uniqueUnclassifiedCount": 2896,
   "excluded": {
-    "not-installable": 1545,
-    "compatibility-failed": 28,
-    "repository-unreachable": 101,
-    "built-in": 43
+    "not-installable": 1670,
+    "compatibility-failed": 26,
+    "repository-unreachable": 87,
+    "built-in": 44
   },
-  "excludedIncumbents": [
-    {
-      "typeId": "plugin-manager",
-      "typeName": "Plugin Manager",
-      "place": "champion",
-      "id": "omaplug",
-      "name": "Plugin Manager",
-      "reason": "repository-unreachable"
-    }
-  ],
+  "excludedIncumbents": [],
   "builtInWarnings": [],
   "sharedRepositories": [],
   "unclassified": [
@@ -1435,11 +1426,6 @@
       "id": "io.github.kristoferlund.webcam",
       "name": "Webcam Controls",
       "category": "Hardware"
-    },
-    {
-      "id": "tsouth89.signal",
-      "name": "Signal",
-      "category": "Developer Tools"
     },
     {
       "id": "io.github.waynekruger.fretwise",
@@ -2997,11 +2983,6 @@
       "category": "Widgets"
     },
     {
-      "id": "io.github.debpalash.bootable",
-      "name": "Bootable",
-      "category": "Developer Tools"
-    },
-    {
       "id": "io.github.shllg.walkingpad",
       "name": "WalkingPad Control",
       "category": "Hardware"
@@ -4057,11 +4038,6 @@
       "category": "Productivity"
     },
     {
-      "id": "kiryuuki.oma-kasm",
-      "name": "OmaKasm",
-      "category": "Productivity"
-    },
-    {
       "id": "xela.x3d-mode",
       "name": "X3D Mode",
       "category": "Hardware"
@@ -4075,11 +4051,6 @@
       "id": "io.github.weedwhitesandwine.ripcord",
       "name": "Ripcord",
       "category": "System"
-    },
-    {
-      "id": "kiryuuki.oma-taskvomi",
-      "name": "OmaTaskvomi",
-      "category": "Productivity"
     },
     {
       "id": "org.librewebui.companion",
@@ -4927,11 +4898,6 @@
       "category": "Productivity"
     },
     {
-      "id": "kiryuuki.oma-pad",
-      "name": "OmaPad",
-      "category": "Desktop"
-    },
-    {
       "id": "text-transform",
       "name": "Text Transform",
       "category": "Productivity"
@@ -5577,11 +5543,6 @@
       "category": "Hardware"
     },
     {
-      "id": "kiryuuki.oma-immich",
-      "name": "OmaImmich",
-      "category": "Widgets"
-    },
-    {
       "id": "bhanu.omavideos",
       "name": "OmaVideos",
       "category": "Widgets"
@@ -5972,11 +5933,6 @@
       "category": "Productivity"
     },
     {
-      "id": "firstpick.skill-manager",
-      "name": "Skill Manager",
-      "category": "Developer Tools"
-    },
-    {
       "id": "io.github.dennistdk.screen-sharing-indicator",
       "name": "Screen Sharing Indicator",
       "category": "System"
@@ -6020,11 +5976,6 @@
       "id": "costafot.android-dev",
       "name": "Android Dev",
       "category": "Developer Tools"
-    },
-    {
-      "id": "clartek.omamesh",
-      "name": "Omamesh",
-      "category": "Hardware"
     },
     {
       "id": "io.github.l1qu1d.themertoggle",
@@ -7077,6 +7028,11 @@
       "category": "Productivity"
     },
     {
+      "id": "omarctalia.launcher",
+      "name": "Omarctalia Launcher",
+      "category": "Desktop"
+    },
+    {
       "id": "wakanda4ever",
       "name": "Wakanda4Ever",
       "category": "Developer Tools"
@@ -7384,11 +7340,6 @@
     {
       "id": "ghrepo.tracker",
       "name": "GitHub Repo Tracker",
-      "category": "Developer Tools"
-    },
-    {
-      "id": "shienze.muster",
-      "name": "Muster",
       "category": "Developer Tools"
     },
     {
@@ -7760,11 +7711,6 @@
       "id": "widget.torrents",
       "name": "Torrents",
       "category": "Widgets"
-    },
-    {
-      "id": "reidenxerx.omagram",
-      "name": "Omagram",
-      "category": "Productivity"
     },
     {
       "id": "community.octopus-energy",
@@ -8250,11 +8196,6 @@
       "id": "omarchy-spacexai-usage",
       "name": "omarchy-spacexai-usage",
       "category": "Developer Tools"
-    },
-    {
-      "id": "meviusisback.botty",
-      "name": "Botty",
-      "category": "Widgets"
     },
     {
       "id": "io.github.dandiccf.key-inspector",
@@ -10020,11 +9961,6 @@
       "id": "io.github.nixfred.plonk",
       "name": "Plonk",
       "category": "Productivity"
-    },
-    {
-      "id": "shuuul.token-monitor",
-      "name": "Token Monitor",
-      "category": "Developer Tools"
     },
     {
       "id": "io.github.deandesign.launch-schedule",
@@ -12347,11 +12283,6 @@
       "category": "Appearance"
     },
     {
-      "id": "io.github.verified-human-42.rclone-cache-monitor",
-      "name": "rclone Cache Monitor",
-      "category": "System"
-    },
-    {
       "id": "wesleygrimes.omafire",
       "name": "OmaFire",
       "category": "Widgets"
@@ -12982,11 +12913,6 @@
       "category": "Productivity"
     },
     {
-      "id": "io.github.ex8-ca.stock-ticker",
-      "name": "Stock Ticker",
-      "category": "Widgets"
-    },
-    {
       "id": "tomas.valkiria",
       "name": "Valkiria",
       "category": "Appearance"
@@ -13478,7 +13404,7 @@
     },
     {
       "id": "thepixelgardener.barcraft",
-      "name": "Barcraft",
+      "name": "Barcraft Bar",
       "category": "Appearance"
     },
     {
@@ -14010,6 +13936,566 @@
       "id": "ricardofelixb.game-pip",
       "name": "Game PiP",
       "category": "Desktop"
+    },
+    {
+      "id": "io.noeis",
+      "name": "Noeis",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.luizeof.logicenter",
+      "name": "LogiCenter",
+      "category": "Hardware"
+    },
+    {
+      "id": "io.github.nathankramm.vitruvian",
+      "name": "Vitruvian",
+      "category": "Productivity"
+    },
+    {
+      "id": "leonavas.omawhats",
+      "name": "Omawhats",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.raiden-meixelysia.omarchy-pets",
+      "name": "Omarchy Pets",
+      "category": "Widgets"
+    },
+    {
+      "id": "mc.sunlighten",
+      "name": "Sunlighten",
+      "category": "Widgets"
+    },
+    {
+      "id": "omarchy-google-hub",
+      "name": "Google Hub",
+      "category": "Productivity"
+    },
+    {
+      "id": "shahin.game-ready",
+      "name": "Game Ready",
+      "category": "System"
+    },
+    {
+      "id": "io.github.acr-sed.tidal-glass",
+      "name": "Tidal Glass",
+      "category": "Appearance"
+    },
+    {
+      "id": "in.sanfire.shield",
+      "name": "Omarchy Shield",
+      "category": "System"
+    },
+    {
+      "id": "io.github.csnasci.media-note",
+      "name": "Media Note",
+      "category": "Widgets"
+    },
+    {
+      "id": "wwang.library-shelf",
+      "name": "Library Shelf",
+      "category": "Widgets"
+    },
+    {
+      "id": "local.habit-tracker",
+      "name": "Habit Tracker",
+      "category": "Productivity"
+    },
+    {
+      "id": "phil.hackernews",
+      "name": "Hacker News",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.mivor7.keybindings",
+      "name": "Keybindings",
+      "category": "Desktop"
+    },
+    {
+      "id": "herremig.install-doctor",
+      "name": "Install Doctor",
+      "category": "System"
+    },
+    {
+      "id": "io.github.cwilliams5.kumiko",
+      "name": "Kumiko",
+      "category": "Desktop"
+    },
+    {
+      "id": "herremig.webapp-switchboard",
+      "name": "Webapp Switchboard",
+      "category": "Desktop"
+    },
+    {
+      "id": "io.github.fdsa15963.ten-game",
+      "name": "Ten Game",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.advocu.quattrocell",
+      "name": "QuattroCell",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.linar46.mathua-toolkit",
+      "name": "Mathua.com Automated Solver + Learn Button",
+      "category": "Other"
+    },
+    {
+      "id": "rasp.menu",
+      "name": "Omarchy Launcher Web",
+      "category": "Productivity"
+    },
+    {
+      "id": "amedela.alcove",
+      "name": "Alcove",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.aadityapageni.control-center",
+      "name": "Control Center",
+      "category": "System"
+    },
+    {
+      "id": "io.github.shaneanders.fronius",
+      "name": "Fronius",
+      "category": "Widgets"
+    },
+    {
+      "id": "corner.bar",
+      "name": "Corner",
+      "category": "Desktop"
+    },
+    {
+      "id": "nazk.calculator-in-menu",
+      "name": "Calculator in Menu",
+      "category": "Desktop"
+    },
+    {
+      "id": "aashutosh31.guard",
+      "name": "Omarchy Guard",
+      "category": "System"
+    },
+    {
+      "id": "levan.lviv-power",
+      "name": "Lviv Power",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.buddymoots.usb-mp3-player",
+      "name": "USB MP3 Player",
+      "category": "Widgets"
+    },
+    {
+      "id": "praxis-dev.language-switcher",
+      "name": "Language switcher",
+      "category": "Desktop"
+    },
+    {
+      "id": "io.github.spacefoon.copy-indicator",
+      "name": "Copy Indicator",
+      "category": "Widgets"
+    },
+    {
+      "id": "linuxfruitsaladai.omx-base-bg",
+      "name": "OMX-Base PixelField Background",
+      "category": "Appearance"
+    },
+    {
+      "id": "ja818.stayin-alive",
+      "name": "Stayin' Alive",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.rsd.usb-health",
+      "name": "USB Health",
+      "category": "System"
+    },
+    {
+      "id": "lonefox.omaearth",
+      "name": "OmaEarth",
+      "category": "Widgets"
+    },
+    {
+      "id": "fedoraman.browser-sessions",
+      "name": "Browser Sessions",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.itscallssh.knot",
+      "name": "Knot",
+      "category": "Other"
+    },
+    {
+      "id": "io.github.jamers99.omarchy-giphy",
+      "name": "Simple GIFs",
+      "category": "Productivity"
+    },
+    {
+      "id": "jvdp.snag",
+      "name": "Snag",
+      "category": "Productivity"
+    },
+    {
+      "id": "matias.agents-cloud",
+      "name": "Agents Cloud",
+      "category": "Developer Tools"
+    },
+    {
+      "id": "io.github.naman1402.todo",
+      "name": "Todos",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.cl-ali.quibbit",
+      "name": "Quibbit",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.19naveen.meowarchy",
+      "name": "Meowarchy",
+      "category": "Widgets"
+    },
+    {
+      "id": "nica.character-picker",
+      "name": "Character Picker",
+      "category": "Productivity"
+    },
+    {
+      "id": "com.omarchytv.link",
+      "name": "OmarchyTV",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.filipechagas.obsbot-tiny2",
+      "name": "OBSBOT Tiny 2",
+      "category": "Hardware"
+    },
+    {
+      "id": "ofrancisco.omaspell",
+      "name": "Omaspell",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.xymbol.dolar",
+      "name": "Dólar",
+      "category": "Widgets"
+    },
+    {
+      "id": "kudos.notifications",
+      "name": "WatchOut",
+      "category": "Productivity"
+    },
+    {
+      "id": "osean.audio-visualizer",
+      "name": "Audio Visualizer",
+      "category": "Appearance"
+    },
+    {
+      "id": "kewk.omaaudiodoc",
+      "name": "OmaAudioDoc",
+      "category": "System"
+    },
+    {
+      "id": "io.github.iampoul.omarcade",
+      "name": "Omarcade",
+      "category": "Other"
+    },
+    {
+      "id": "3dk.windowrail",
+      "name": "Window Rail",
+      "category": "Productivity"
+    },
+    {
+      "id": "grainfire.privacy-spotlight",
+      "name": "Privacy Spotlight",
+      "category": "Desktop"
+    },
+    {
+      "id": "io.github.mkry93.task-reminders",
+      "name": "Recurring Tasks",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.anotherkevin.qldtides",
+      "name": "QLD Tides",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.bekkenes.kodansu",
+      "name": "KoDansu",
+      "category": "Desktop"
+    },
+    {
+      "id": "nsoler.disk-led",
+      "name": "Disk LED",
+      "category": "System"
+    },
+    {
+      "id": "dielerorn.oura",
+      "name": "Oura Ring",
+      "category": "Hardware"
+    },
+    {
+      "id": "jinzoro.plugin-sync",
+      "name": "Plugin Sync",
+      "category": "System"
+    },
+    {
+      "id": "topgoy333.omarchyplus",
+      "name": "OmarchyPlus",
+      "category": "System"
+    },
+    {
+      "id": "ggraves.usccb-daily-readings",
+      "name": "Daily Readings",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.k1bit.virtual-keyboard",
+      "name": "Virtual Keyboard",
+      "category": "Widgets"
+    },
+    {
+      "id": "hosi.jalali-gregorian-converter",
+      "name": "Jalali ↔ Gregorian Converter",
+      "category": "Widgets"
+    },
+    {
+      "id": "x99.pantoufles",
+      "name": "Pantoufles",
+      "category": "System"
+    },
+    {
+      "id": "io.github.jeffsauer.omapong-3d",
+      "name": "Omapong 3D",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.marselnenaj.console-capture",
+      "name": "Console",
+      "category": "Hardware"
+    },
+    {
+      "id": "s.omaslots",
+      "name": "Omaslots",
+      "category": "Productivity"
+    },
+    {
+      "id": "gruut.zenflow",
+      "name": "ZenFlow",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.mebaww.teleprompter",
+      "name": "Teleprompter",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.lewapf.omasshd",
+      "name": "Omasshd",
+      "category": "System"
+    },
+    {
+      "id": "vishnupiriyanv.clean-paste",
+      "name": "Clean Paste",
+      "category": "Widgets"
+    },
+    {
+      "id": "jvdp.privacy",
+      "name": "Privacy Dots",
+      "category": "System"
+    },
+    {
+      "id": "io.github.devmarkpro.hindsight",
+      "name": "OmaHindsight",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.neshath.edgefx",
+      "name": "EdgeFx",
+      "category": "Appearance"
+    },
+    {
+      "id": "dielerorn.orthodox-study-bible",
+      "name": "Orthodox Study Bible",
+      "category": "Productivity"
+    },
+    {
+      "id": "klausleopold.omstrip",
+      "name": "omStrip",
+      "category": "Desktop"
+    },
+    {
+      "id": "lalitmee.browse",
+      "name": "browse.omarchy",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.labrat-0.omafade",
+      "name": "OmaFade",
+      "category": "Appearance"
+    },
+    {
+      "id": "jvdp.launcher",
+      "name": "Launcher",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.labrat-0.dot-matrice",
+      "name": "OmaDots",
+      "category": "Appearance"
+    },
+    {
+      "id": "io.github.makso-tm.stationeye",
+      "name": "Stationeye",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.niklas-heer.keywink",
+      "name": "Keywink",
+      "category": "Productivity"
+    },
+    {
+      "id": "tiedeyez.omabench",
+      "name": "Omabench",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.douglas.agents-plus",
+      "name": "Agents+",
+      "category": "Developer Tools"
+    },
+    {
+      "id": "addaui.overview",
+      "name": "Hot Corner Overview",
+      "category": "Desktop"
+    },
+    {
+      "id": "io.github.mollymillions2035.secure-boot-monitor",
+      "name": "Secure Boot Monitor",
+      "category": "System"
+    },
+    {
+      "id": "elpablazo.monban",
+      "name": "Monban",
+      "category": "Productivity"
+    },
+    {
+      "id": "yamz8.newmarchy",
+      "name": "newmarchy",
+      "category": "System"
+    },
+    {
+      "id": "io.github.lrm7.cubby",
+      "name": "Cubby",
+      "category": "Widgets"
+    },
+    {
+      "id": "com.paymepos.revenue",
+      "name": "PayMe",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.vann06-2005.settings",
+      "name": "Settings",
+      "category": "System"
+    },
+    {
+      "id": "sametcn99.bar-scroll",
+      "name": "Bar Scroll",
+      "category": "Desktop"
+    },
+    {
+      "id": "copy0401.window-close-button",
+      "name": "Window Close",
+      "category": "Widgets"
+    },
+    {
+      "id": "debuggingmadejoyful.daily-background",
+      "name": "Daily Background",
+      "category": "Appearance"
+    },
+    {
+      "id": "shwetankg07.caelestia-osd",
+      "name": "Caelestia OSD",
+      "category": "Appearance"
+    },
+    {
+      "id": "mrbass.bassnap",
+      "name": "BassSnap",
+      "category": "Desktop"
+    },
+    {
+      "id": "io.github.ktcrisis.radar",
+      "name": "Radar",
+      "category": "System"
+    },
+    {
+      "id": "easternvikings.fogg",
+      "name": "Fogg",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.youssofashraf.omanews",
+      "name": "omaNews",
+      "category": "System"
+    },
+    {
+      "id": "io.github.duymaibui.genie-stage",
+      "name": "Genie Stage",
+      "category": "Desktop"
+    },
+    {
+      "id": "dungeonkim.date",
+      "name": "Date",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.theju-bot.startup-apps",
+      "name": "Startup Apps",
+      "category": "System"
+    },
+    {
+      "id": "aashutosh31.reviewcleaner",
+      "name": "Review Cleaner",
+      "category": "System"
+    },
+    {
+      "id": "lukascaha.planetscale",
+      "name": "PlanetScale",
+      "category": "Developer Tools"
+    },
+    {
+      "id": "io.github.fbnmtz.omareach",
+      "name": "OmaReach (Remote Access Manager)",
+      "category": "System"
+    },
+    {
+      "id": "thebenwalther.force-quit",
+      "name": "Force Quit",
+      "category": "System"
+    },
+    {
+      "id": "io.github.douglas.shelf",
+      "name": "Shelf",
+      "category": "Desktop"
+    },
+    {
+      "id": "lacuna.spacer",
+      "name": "Spacer",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.07dcolem.omaputt",
+      "name": "OmaPutt",
+      "category": "Other"
+    },
+    {
+      "id": "archguima.omacleaner",
+      "name": "OmaCleaner",
+      "category": "System"
     }
   ]
 }
