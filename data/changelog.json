@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "week": "2026-W50",
-  "generatedAt": "2026-12-07T19:50:11.074Z",
+  "generatedAt": "2026-12-08T15:03:12.693Z",
   "changes": [
     {
       "typeId": "battery",
@@ -235,6 +235,46 @@
         "name": "Gadget Batteries"
       },
       "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "battery",
+      "typeName": "Battery",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.diegopluna.argus",
+        "name": "Argus"
+      },
+      "current": {
+        "id": "crmne.omastats",
+        "name": "OmaStats"
+      }
+    },
+    {
+      "typeId": "network-diagnostics",
+      "typeName": "Network Traffic",
+      "kind": "displaced",
+      "previous": {
+        "id": "davedes.omcontrol",
+        "name": "OmaControl"
+      },
+      "current": {
+        "id": "crmne.omastats",
+        "name": "OmaStats"
+      }
+    },
+    {
+      "typeId": "bluetooth",
+      "typeName": "Bluetooth",
+      "kind": "displaced",
+      "previous": {
+        "id": "ssupt.bluetooth-audio",
+        "name": "Advanced Bluetooth Audio"
+      },
+      "current": {
+        "id": "angeeeld.omaltbar",
+        "name": "Omaltbar"
+      },
+      "reason": "awaiting-task-qualification"
     }
   ],
   "runnerUpChanges": [
@@ -452,6 +492,39 @@
         "name": "Gadget Batteries"
       },
       "current": null
+    },
+    {
+      "typeId": "system-monitor",
+      "typeName": "System Monitor",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "stappmus.activity-monitor",
+        "name": "Activity Monitor"
+      }
+    },
+    {
+      "typeId": "battery",
+      "typeName": "Battery",
+      "kind": "displaced",
+      "previous": {
+        "id": "patcastle.power",
+        "name": "Power + Battery Health"
+      },
+      "current": {
+        "id": "io.github.diegopluna.argus",
+        "name": "Argus"
+      }
+    },
+    {
+      "typeId": "network-diagnostics",
+      "typeName": "Network Traffic",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "davedes.omcontrol",
+        "name": "OmaControl"
+      }
     }
   ],
   "categoryChanges": [],
