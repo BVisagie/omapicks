@@ -709,14 +709,14 @@
       "requirements": [
         "Battery readings require a computer battery. CPU power readings depend on readable energy counters; a Python 3 fallback covers unsupported bundled-binary architectures."
       ],
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-08",
       "sources": [
         {
-          "url": "https://github.com/crmne/omastats/blob/6be06cd9c2b29a1841f4377fb636ce8b244fd153/README.md",
-          "revision": "6be06cd9c2b29a1841f4377fb636ce8b244fd153",
+          "url": "https://github.com/crmne/omastats/blob/dbbb24a1fc587acfef626267e6b85ac4d2792e75/README.md",
+          "revision": "dbbb24a1fc587acfef626267e6b85ac4d2792e75",
           "path": "README.md",
-          "sha256": "d19acafd621aa19ba41b365ef88f4321c31260c9d7cd35d7c5a0127eb7a6b193",
-          "evidence": "README.md lines 20-27:\n| CPU     | glyph · user/system history · %     | User/system history, package power, per-core rings, load, uptime, top processes |\n| GPU     | one readout per GPU · history · %   | Its own tab, with aligned load and VRAM histories when reported, and the processes using each card |\n| Memory  | glyph · used history · %            | Swap, memory and memory pressure rings, breakdown, processes          |\n| Disks   | per disk: read/write history and rates, space used | Internal, external and network volumes; click one for its drive's activity, latency, queue and processes; I/O pressure; problems that slow a drive down, each with a Fix button |\n| Network | glyph · up/down history · rates     | Upload/download, interfaces, public and local IPs, traffic per process |\n| Sensors | any temperatures and fans you pick  | CPU, GPU and fan rings, every temperature and fan, GPUs included      |\n| Battery | glyph by level · %                  | Opens the Power tab                                                   |\n| Power   | *(tab only)*                        | Total draw and its history, CPU package and RAPL zones, each GPU, the power supply; charge and health rings, charge history, cycles and peripherals when there is a battery |\n\nREADME.md lines 29-29:\nBattery and GPU only appear when the hardware exists. A machine with more than\n\nREADME.md lines 60-67:\nThe CPU header shows package power when the machine reports it. Intel and AMD\npackage energy counters (RAPL, under `/sys/class/powercap`) are root-only by\ndefault, so OmaStats reads them only if a udev rule makes `energy_uj` readable.\nAn AMD processor with integrated graphics needs none: its graphics driver\nreports the package power (PPT), so that reading moves from the Radeon card to\nthe CPU, where it belongs. Some Ryzen 7000 and 9000 drivers report it in\nmilliwatts instead of microwatts (`sensors` shows \"157 mW\"); OmaStats corrects\nfor that.\n\nREADME.md lines 69-78:\nThe Power tab, which took the Battery tab's place in 1.8 (saved tab lists that\nname `battery` show it), gathers every power reading the machine offers: CPU\npackage power, the RAPL zones beside it (cores, integrated graphics, memory,\nand Intel's platform zone) when they are readable, each discrete GPU, and the\npower supply's output when it reports one over USB (Corsair's `corsairpsu`\ndriver). Its headline total is measured when something measures the whole\nmachine: the power supply, the battery a laptop runs on, or the platform zone,\nin that order. Otherwise it is the CPU package plus the discrete GPUs, and is\nlabelled as such, since fans, drives and the rest of the board are not\ncounted. A laptop's battery cards follow below.\n\nREADME.md lines 80-80:\nMemory pressure is the share of the last ten seconds in which some task was\n\nREADME.md lines 138-139:\nThe plugin runs one small sampler process that reads procfs and sysfs. Two\nimplementations ship with the same JSON protocol:\n\nREADME.md lines 141-148:\n- `bin/omastats-sampler` — the Rust binary for x86-64, about 3 MB resident and 0.3% CPU.\n- `bin/omastats-sampler-aarch64` — the Rust binary for ARM64 Linux, statically\n  linked with musl so it does not need a particular glibc version.\n  Both are built from `sampler/`. Their checksums, byte-for-byte reproducible\n  builds, and signed GitHub attestations are documented in\n  [BINARY_PROVENANCE.md](BINARY_PROVENANCE.md).\n- `sampler.py` — a Python 3 fallback used whenever that binary is missing or\n  cannot run here (another architecture, for instance). No third-party modules.\n\nREADME.md lines 150-152:\nThe service starts `/usr/bin/python3` in isolated mode with a cleared\nenvironment. That entry point selects the Rust binary for the machine's\narchitecture and replaces itself with it, retaining the same process ID;"
+          "sha256": "db648c15975397e69cd84b0089ea1fc1d5e4378db169fbb606c5f6c31f986df6",
+          "evidence": "README.md lines 22-29:\n| CPU     | glyph · user/system history · %     | User/system history, package power, per-core rings, load, uptime, top processes |\n| GPU     | one readout per GPU · history · %   | Its own tab, with aligned load and VRAM histories when reported, and the processes using each card |\n| Memory  | glyph · used history · %            | Swap, memory and memory pressure rings, breakdown, processes          |\n| Disks   | per disk: read/write history and rates, space used | Internal, external and network volumes; click one for its drive's activity, latency, queue and processes; I/O pressure; problems that slow a drive down, each with a Fix button |\n| Network | glyph · up/down history · rates     | Upload/download, interfaces, public and local IPs, traffic per process |\n| Sensors | any temperatures and fans you pick  | CPU, GPU and fan rings, every temperature and fan, GPUs included      |\n| Battery | glyph by level · %                  | Opens the Power tab                                                   |\n| Power   | *(tab only)*                        | Total draw and its history, CPU package and RAPL zones, each GPU, the power supply; charge and health rings, charge history, cycles and peripherals when there is a battery |\n\nREADME.md lines 31-31:\nBattery and GPU only appear when the hardware exists. A machine with more than\n\nREADME.md lines 69-76:\nThe CPU header shows package power when the machine reports it. Intel and AMD\npackage energy counters (RAPL, under `/sys/class/powercap`) are root-only by\ndefault, so OmaStats reads them only if a udev rule makes `energy_uj` readable.\nAn AMD processor with integrated graphics needs none: its graphics driver\nreports the package power (PPT), so that reading moves from the Radeon card to\nthe CPU, where it belongs. Some Ryzen 7000 and 9000 drivers report it in\nmilliwatts instead of microwatts (`sensors` shows \"157 mW\"); OmaStats corrects\nfor that.\n\nREADME.md lines 78-87:\nThe Power tab, which took the Battery tab's place in 1.8 (saved tab lists that\nname `battery` show it), gathers every power reading the machine offers: CPU\npackage power, the RAPL zones beside it (cores, integrated graphics, memory,\nand Intel's platform zone) when they are readable, each discrete GPU, and the\npower supply's output when it reports one over USB (Corsair's `corsairpsu`\ndriver). Its headline total is measured when something measures the whole\nmachine: the power supply, the battery a laptop runs on, or the platform zone,\nin that order. Otherwise it is the CPU package plus the discrete GPUs, and is\nlabelled as such, since fans, drives and the rest of the board are not\ncounted. A laptop's battery cards follow below.\n\nREADME.md lines 95-95:\nMemory pressure is the share of the last ten seconds in which some task was\n\nREADME.md lines 153-154:\nThe plugin runs one small sampler process that reads procfs and sysfs. Two\nimplementations ship with the same JSON protocol:\n\nREADME.md lines 156-163:\n- `bin/omastats-sampler` — the Rust binary for x86-64, about 3 MB resident and 0.3% CPU.\n- `bin/omastats-sampler-aarch64` — the Rust binary for ARM64 Linux, statically\n  linked with musl so it does not need a particular glibc version.\n  Both are built from `sampler/`. Their checksums, byte-for-byte reproducible\n  builds, and signed GitHub attestations are documented in\n  [BINARY_PROVENANCE.md](BINARY_PROVENANCE.md).\n- `sampler.py` — a Python 3 fallback used whenever that binary is missing or\n  cannot run here (another architecture, for instance). No third-party modules.\n\nREADME.md lines 165-167:\nThe service starts `/usr/bin/python3` in isolated mode with a cleared\nenvironment. That entry point selects the Rust binary for the machine's\narchitecture and replaces itself with it, retaining the same process ID;"
         }
       ]
     },
@@ -2585,14 +2585,14 @@
       "requirements": [
         "Optional CPU power estimates need readable RAPL counters or the separately installed privileged helper."
       ],
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-08",
       "sources": [
         {
-          "url": "https://github.com/stappmus/omarchy-activity-monitor/blob/b25a98c7ff2a688ab74d86d2be42249e2db2f9cf/README.md",
-          "revision": "b25a98c7ff2a688ab74d86d2be42249e2db2f9cf",
+          "url": "https://github.com/stappmus/omarchy-activity-monitor/blob/c9e3f775f756fcb38ed97bbf8a8a068d56b9f142/README.md",
+          "revision": "c9e3f775f756fcb38ed97bbf8a8a068d56b9f142",
           "path": "README.md",
-          "sha256": "12bbc411a6e21bb646a0d98019fdc301a02aed5c21a6d4c7b39294dd5b20b0ee",
-          "evidence": "README.md lines 43-43:\nUsed memory follows Linux available-memory accounting, with cache shown separately because the kernel can reclaim it. GPU memory is what the driver actually reports — shared for integrated, VRAM for discrete. A power-gated GPU clock shows as `IDLE`.\n\nREADME.md lines 45-45:\nEstimated watts (`~W`) are a share of measured CPU-package energy, not wall power. They only run in the expanded view, and you can turn them off.\n\nREADME.md lines 47-47:\nIf your kernel hides RAPL energy from users, an optional helper package can read it without a password prompt. The plugin never asks for sudo while you are watching the panel.\n\nREADME.md lines 50-51:\nmakepkg --cleanbuild --install\nsudo pacman -Rns omarchy-activity-monitor-power-helper   # to remove it later"
+          "sha256": "f3bcbf2f88afeb933c535d3cddc3f6b6431ddfe3ed080239d36375c4833d135c",
+          "evidence": "README.md lines 61-61:\nUsed memory follows Linux available-memory accounting, with cache shown separately because the kernel can reclaim it. GPU memory is what the driver actually reports — shared for integrated, VRAM for discrete. A power-gated GPU clock shows as `IDLE`.\n\nREADME.md lines 63-63:\nEstimated watts (`~W`) are a share of measured CPU-package energy, not wall power. They only run in the expanded view, and you can turn them off.\n\nREADME.md lines 65-65:\nIf your kernel hides RAPL energy from users, an optional helper package can read it without a password prompt. The plugin never asks for sudo while you are watching the panel.\n\nREADME.md lines 68-69:\nmakepkg --cleanbuild --install\nsudo pacman -Rns omarchy-activity-monitor-power-helper   # to remove it later"
         }
       ]
     },
@@ -3055,14 +3055,14 @@
       "requirements": [
         "No configuration; place it in the bar after installing. Naming the GPU needs pciutils, NVIDIA metrics need nvidia-smi, and the top-processes section needs Python 3."
       ],
-      "reviewedAt": "2026-11-09",
+      "reviewedAt": "2026-12-08",
       "sources": [
         {
-          "url": "https://github.com/meviusisback/omarchy-hw-monitor/blob/2ca32ed7ad64e0305f229598209163bcd7872d60/README.md",
-          "revision": "2ca32ed7ad64e0305f229598209163bcd7872d60",
+          "url": "https://github.com/meviusisback/omarchy-hw-monitor/blob/dc74e9be9bb7f9794d8d325751e826955414260b/README.md",
+          "revision": "dc74e9be9bb7f9794d8d325751e826955414260b",
           "path": "README.md",
-          "sha256": "b95dc9cb7ee7a3abfb3d9be5c63fd9f8d7ac5d4338a7961af262ef910ba2396f",
-          "evidence": "README.md lines 62-75:\n## Install\n\n```sh\nomarchy plugin add https://github.com/meviusisback/omarchy-hw-monitor.git --enable\n```\n\nThen place it where you want it and restart the shell:\n\n```sh\nomarchy bar move meviusisback.hw-monitor --section right --after omarchy.tray\nomarchy restart shell\n```\n\nNothing to configure — it finds this machine's sensors on its own.\n\nREADME.md lines 153-161:\n## Requirements\n\n- A Nerd Font for the glyphs, which Omarchy already ships\n- `pciutils` (`lspci`) — optional, only to name the GPU card in the panel\n- `nvidia-smi` — only for NVIDIA cards, installed with the driver\n- `python3` (`/usr/bin/python3`) — only for the top-processes panel section;\n  the section shows a fallback message when absent\n- a writable runtime directory (`/run/user/<uid>`) — only for the\n  top-processes cache; without one the cache is skipped"
+          "sha256": "6bda30b2caf33c5f95fb15c44d9d8e21c5454a5a2eb26f53eae89663fed3b1e1",
+          "evidence": "README.md lines 62-75:\n## Install\n\n```sh\nomarchy plugin add https://github.com/meviusisback/omarchy-hw-monitor.git --enable\n```\n\nThen place it where you want it and restart the shell:\n\n```sh\nomarchy bar move meviusisback.hw-monitor --section right --after omarchy.tray\nomarchy restart shell\n```\n\nNothing to configure — it finds this machine's sensors on its own.\n\nREADME.md lines 153-163:\n## Requirements\n\n- A Nerd Font for the glyphs, which Omarchy already ships\n- `pciutils` (`lspci`) — optional, only to name the GPU card in the panel\n- `nvidia-smi` — only for NVIDIA cards, installed with the driver\n- `python3` (`/usr/bin/python3`) — only for the top-processes panel section;\n  the section shows a fallback message when absent\n- a writable runtime directory (`/run/user/<uid>`) — only for the\n  top-processes cache; without one the cache is skipped\n- a kernel that lets the shell attach to the browser's renderer — only for the\n  `[domain]` hints; otherwise rows read `[tab]` instead"
         }
       ]
     },
@@ -3072,14 +3072,14 @@
       "requirements": [
         "Requires sqlite3 and Python 3; GPU metrics need nvidia-smi. Add the widget to the bar, and enable its optional user service to record history while the shell is closed."
       ],
-      "reviewedAt": "2026-11-09",
+      "reviewedAt": "2026-12-08",
       "sources": [
         {
-          "url": "https://github.com/Davedes83/OmaControl/blob/dad2835a28c29d1a6657000b63e258c152274ca8/README.md",
-          "revision": "dad2835a28c29d1a6657000b63e258c152274ca8",
+          "url": "https://github.com/Davedes83/OmaControl/blob/373d682adc07d46390c664784db6d2b6760af2ce/README.md",
+          "revision": "373d682adc07d46390c664784db6d2b6760af2ce",
           "path": "README.md",
-          "sha256": "4ba1fa65221903e1e0e186de975f744a1c918d6b2bcc910c58c29c94a68c8771",
-          "evidence": "README.md lines 28-31:\n## Installation\n\n```bash\nomarchy plugin add https://github.com/Davedes83/OmaControl.git --enable\n\nREADME.md lines 50-57:\n### Optional: background history sampler\n\nThe bar widget and CLI record while the shell is running. To also fill history\nwhen the shell is closed, enable the hardened user service (fixed `PATH`,\n`LC_ALL=C`, strict umask, process-group timeouts on every helper):\n\n```bash\nsystemctl --user enable --now ~/.config/omarchy/plugins/davedes.omcontrol/systemd/omcontrol-collect.service\n\nREADME.md lines 77-80:\n## Requirements\n\n- [Omarchy](https://omarchy.org/) Linux, Hyprland, Quickshell\n- `sqlite3`, `python3`, `nvidia-smi` (optional, for GPU metrics)"
+          "sha256": "49a1c57b03a5d2da55493cd3bc6ddedab070785bbae03e51b81b067e192f11b6",
+          "evidence": "README.md lines 28-31:\n## Installation\n\n```bash\nomarchy plugin add https://github.com/Davedes83/OmaControl.git --enable\n\nREADME.md lines 50-57:\n### Optional: background history sampler\n\nThe bar widget and CLI record while the shell is running. To also fill history\nwhen the shell is closed, enable the hardened user service (fixed `PATH`,\n`LC_ALL=C`, strict umask, process-group timeouts on every helper):\n\n```bash\nsystemctl --user enable --now ~/.config/omarchy/plugins/davedes.omcontrol/systemd/omcontrol-collect.service\n\nREADME.md lines 85-88:\n## Requirements\n\n- [Omarchy](https://omarchy.org/) Linux, Hyprland, Quickshell\n- `sqlite3`, `python3`, `nvidia-smi` (optional, for GPU metrics)"
         }
       ]
     },
@@ -3394,6 +3394,30 @@
           "path": "README.md",
           "sha256": "e75dd04e2d149a4059014dad9374f98cda1038b3b7f067833176ad1c296094b6",
           "evidence": "README.md lines 16-18:\n- Omarchy Quattro with shell plugin support\n- An installed `omaspeak` executable on the shell plugin's `PATH`. The first match is used for every app action.\n- A systemd user session, because the daemon runs as the `omaspeak` user service\n\nREADME.md lines 23-24:\nsudo pacman -S omaspeak-bin   # the app the widget drives\nomaspeak setup                # choose a model and runtime, once"
+        }
+      ]
+    },
+    "im0001gt.hw-tooltip": {
+      "repository": "https://github.com/IM0001GT/omarchy-hw-tooltip",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Right-click opens btop. GPU load and temperatures use Python 3 when it is installed, and NVIDIA GPU load needs nvidia-smi; without it, GPU load reads n/a."
+      ],
+      "reviewedAt": "2026-12-08",
+      "sources": [
+        {
+          "url": "https://github.com/IM0001GT/omarchy-hw-tooltip/blob/c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f/README.md",
+          "revision": "c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f",
+          "path": "README.md",
+          "sha256": "e741dced11b23850027262ee908079569fc422e22678f3478cf611cb1d76aad8",
+          "evidence": "README.md lines 53-61:\nPlugins run as unsandboxed code inside `omarchy-shell`. Only add repos you trust. No sudo or pkexec is required.\n\n```bash\nomarchy plugin add https://github.com/IM0001GT/omarchy-hw-tooltip --enable\n```\n\nThat clones into `~/.config/omarchy/plugins/im0001gt.hw-tooltip/`, validates the manifest, and can drop the widget on the right side of the bar, next to Power.\n\nIntel and AMD need no extra packages. NVIDIA GPU load uses `nvidia-smi` from `nvidia-utils`, which Omarchy already ships with the NVIDIA driver stack. If that tool is missing on NVIDIA hardware, the widget shows it on the GPU line and sends one desktop notice. The widget still works without it; GPU load just reads `n/a`.\n\nREADME.md lines 174-178:\n## Requirements\n\n- [Omarchy](https://omarchy.org/) with the shell plugin CLI (`omarchy plugin add`)\n- `btop` and `jq` (already on Omarchy)\n- Optional `nvidia-utils`, only if `nvidia-smi` is missing (Omarchy usually already has it)"
+        },
+        {
+          "url": "https://github.com/IM0001GT/omarchy-hw-tooltip/blob/c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f/scripts/system-usage",
+          "revision": "c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f",
+          "path": "scripts/system-usage",
+          "sha256": "ba38d346e0ca683f87f04f270aa1b44c917f49655aa634fd20d5467fe9fcae09",
+          "evidence": "scripts/system-usage lines 145-149:\ngpu_report() {\n  if command -v python3 >/dev/null 2>&1; then\n    local out\n    out=$(bound python3 \"$HERE/hw_tooltip.py\" tick 2>/dev/null || true)\n    SIDECAR_TEMPS=1\n\nscripts/system-usage lines 209-211:\nif [[ $SIDECAR_TEMPS -eq 0 ]] && command -v python3 >/dev/null 2>&1; then\n  python3 \"$HERE/hw_tooltip.py\" temps 2>/dev/null || true\nfi"
         }
       ]
     }
