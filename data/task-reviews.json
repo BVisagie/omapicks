@@ -605,14 +605,14 @@
       ],
       "constraints": [],
       "reason": "Shows computer battery level, health and power draw when reported by the hardware.",
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-08",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/crmne/omastats/blob/6be06cd9c2b29a1841f4377fb636ce8b244fd153/README.md",
-        "revision": "6be06cd9c2b29a1841f4377fb636ce8b244fd153",
+        "url": "https://github.com/crmne/omastats/blob/dbbb24a1fc587acfef626267e6b85ac4d2792e75/README.md",
+        "revision": "dbbb24a1fc587acfef626267e6b85ac4d2792e75",
         "path": "README.md",
-        "sha256": "d19acafd621aa19ba41b365ef88f4321c31260c9d7cd35d7c5a0127eb7a6b193",
-        "evidence": "README.md lines 26-27:\n| Battery | glyph by level · %                  | Opens the Power tab                                                   |\n| Power   | *(tab only)*                        | Total draw and its history, CPU package and RAPL zones, each GPU, the power supply; charge and health rings, charge history, cycles and peripherals when there is a battery |\n\nREADME.md lines 29-30:\nBattery and GPU only appear when the hardware exists. A machine with more than\none GPU gets a readout per card, each tagged in the bar (`NVD`, `AMD`, `INT`);"
+        "sha256": "db648c15975397e69cd84b0089ea1fc1d5e4378db169fbb606c5f6c31f986df6",
+        "evidence": "README.md lines 28-29:\n| Battery | glyph by level · %                  | Opens the Power tab                                                   |\n| Power   | *(tab only)*                        | Total draw and its history, CPU package and RAPL zones, each GPU, the power supply; charge and health rings, charge history, cycles and peripherals when there is a battery |\n\nREADME.md lines 31-32:\nBattery and GPU only appear when the hardware exists. A machine with more than\none GPU gets a readout per card, each tagged in the bar (`NVD`, `AMD`, `INT`);"
       }
     },
     {
@@ -4245,14 +4245,14 @@
       ],
       "constraints": [],
       "reason": "Shows per-interface and per-process network throughput and connection activity.",
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-08",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/crmne/omastats/blob/6be06cd9c2b29a1841f4377fb636ce8b244fd153/README.md",
-        "revision": "6be06cd9c2b29a1841f4377fb636ce8b244fd153",
+        "url": "https://github.com/crmne/omastats/blob/dbbb24a1fc587acfef626267e6b85ac4d2792e75/README.md",
+        "revision": "dbbb24a1fc587acfef626267e6b85ac4d2792e75",
         "path": "README.md",
-        "sha256": "d19acafd621aa19ba41b365ef88f4321c31260c9d7cd35d7c5a0127eb7a6b193",
-        "evidence": "README.md lines 24-24:\n| Network | glyph · up/down history · rates     | Upload/download, interfaces, public and local IPs, traffic per process |"
+        "sha256": "db648c15975397e69cd84b0089ea1fc1d5e4378db169fbb606c5f6c31f986df6",
+        "evidence": "README.md lines 26-26:\n| Network | glyph · up/down history · rates     | Upload/download, interfaces, public and local IPs, traffic per process |"
       }
     },
     {
@@ -4267,13 +4267,13 @@
         "Per-process network attribution is an optional setting."
       ],
       "reason": "Shows network activity in its bar stats, with live socket counts and per-process network attribution in the task manager.",
-      "reviewedAt": "2026-11-09",
+      "reviewedAt": "2026-12-08",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/Davedes83/OmaControl/blob/dad2835a28c29d1a6657000b63e258c152274ca8/README.md",
-        "revision": "dad2835a28c29d1a6657000b63e258c152274ca8",
+        "url": "https://github.com/Davedes83/OmaControl/blob/373d682adc07d46390c664784db6d2b6760af2ce/README.md",
+        "revision": "373d682adc07d46390c664784db6d2b6760af2ce",
         "path": "README.md",
-        "sha256": "4ba1fa65221903e1e0e186de975f744a1c918d6b2bcc910c58c29c94a68c8771",
+        "sha256": "49a1c57b03a5d2da55493cd3bc6ddedab070785bbae03e51b81b067e192f11b6",
         "evidence": "README.md lines 15-17:\n- **Live bar stats** — CPU, temps, RAM, network, and more as a compact, customizable icon\n- **App Window** with tabs for Activity (live graphs, 1H/6H/1D), Apps (running processes + trust status), Alerts, Events, and Settings\n- **Per-app details** — CPU/mem/GPU/I/O history, provenance, and live socket counts (no root needed)\n\nREADME.md lines 23-23:\n- **Per-process network attribution** — optional toggle; turning it off hides the per-process net column entirely (instead of showing zeroes)"
       },
       "metadataHash": "253991db184b3a2bac40e216a72cf7669cbd1c767b6832f541825041c7f2fa9a",
@@ -6636,23 +6636,25 @@
     {
       "pluginId": "crmne.omastats",
       "typeId": "system-monitor",
-      "contractVersion": 1,
-      "metadataHash": "8db4ea9fe74122222bee0e9e4a53a75be484b7bec8083027625d3e56ef0e4aca",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
-        "inspect-resource-usage"
+        "inspect-host-cpu",
+        "inspect-host-memory"
       ],
       "constraints": [],
-      "reason": "Inspects live hardware resource usage and provides a system dashboard.",
-      "reviewedAt": "2026-10-12",
-      "provenance": "catalog-evidence",
+      "reason": "Shows CPU and memory usage with history in the bar and opens panels with per-core load, a memory breakdown and top processes.",
+      "reviewedAt": "2026-12-08",
+      "provenance": "repository-evidence",
       "source": {
-        "url": "https://plugins.omarchy.org/plugin.html?id=crmne.omastats",
-        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
-        "path": "catalog.json",
-        "evidence": "plugins[2488].description (crmne.omastats): System monitor for the Omarchy bar: CPU, GPU, memory, disk, network, temperature, fan and battery stats with live graphs and a detailed panel. An iStat Menus-style activity monitor showing the machine's vital signs, configurable from inside the panel."
-      }
+        "url": "https://github.com/crmne/omastats/blob/dbbb24a1fc587acfef626267e6b85ac4d2792e75/README.md",
+        "revision": "dbbb24a1fc587acfef626267e6b85ac4d2792e75",
+        "path": "README.md",
+        "sha256": "db648c15975397e69cd84b0089ea1fc1d5e4378db169fbb606c5f6c31f986df6",
+        "evidence": "README.md lines 3-8:\nA system monitor for the [Omarchy](https://omarchy.org) bar, in the spirit of\nBjango's [iStat Menus](https://bjango.com/mac/istatmenus/): CPU, GPU, memory,\ndisk, network, temperatures, fans, power and battery stats at a glance. Compact readouts with\nlive mini graphs sit in the bar; clicking one opens a panel with history graphs,\nring gauges, sensors and the top processes, one tab per module. Everything it\nshows, in the bar and in the panel, is configurable from inside the panel.\n\nREADME.md lines 20-24:\n| Module  | Bar readout                         | Panel                                                                 |\n|---------|-------------------------------------|-----------------------------------------------------------------------|\n| CPU     | glyph · user/system history · %     | User/system history, package power, per-core rings, load, uptime, top processes |\n| GPU     | one readout per GPU · history · %   | Its own tab, with aligned load and VRAM histories when reported, and the processes using each card |\n| Memory  | glyph · used history · %            | Swap, memory and memory pressure rings, breakdown, processes          |"
+      },
+      "metadataHash": "729078253d9f0b0ad6d1b0eb571a8fb0126e9437f8bd859e51f53f8d495a8532",
+      "contractVersion": 2
     },
     {
       "pluginId": "davedes.omcontrol",
@@ -6665,13 +6667,13 @@
       ],
       "constraints": [],
       "reason": "Shows live CPU and RAM in the bar and opens a task manager with live and historical per-app CPU and memory.",
-      "reviewedAt": "2026-11-09",
+      "reviewedAt": "2026-12-08",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/Davedes83/OmaControl/blob/dad2835a28c29d1a6657000b63e258c152274ca8/README.md",
-        "revision": "dad2835a28c29d1a6657000b63e258c152274ca8",
+        "url": "https://github.com/Davedes83/OmaControl/blob/373d682adc07d46390c664784db6d2b6760af2ce/README.md",
+        "revision": "373d682adc07d46390c664784db6d2b6760af2ce",
         "path": "README.md",
-        "sha256": "4ba1fa65221903e1e0e186de975f744a1c918d6b2bcc910c58c29c94a68c8771",
+        "sha256": "49a1c57b03a5d2da55493cd3bc6ddedab070785bbae03e51b81b067e192f11b6",
         "evidence": "README.md lines 11-11:\nAn Omarchy shell plugin (Quickshell, Hyprland) that turns your top-bar icon into an advanced task manager — live system monitoring, per-app history, process control, and privacy alerts.\n\nREADME.md lines 15-17:\n- **Live bar stats** — CPU, temps, RAM, network, and more as a compact, customizable icon\n- **App Window** with tabs for Activity (live graphs, 1H/6H/1D), Apps (running processes + trust status), Alerts, Events, and Settings\n- **Per-app details** — CPU/mem/GPU/I/O history, provenance, and live socket counts (no root needed)"
       },
       "metadataHash": "253991db184b3a2bac40e216a72cf7669cbd1c767b6832f541825041c7f2fa9a",
@@ -6703,44 +6705,71 @@
     {
       "pluginId": "im0001gt.hw-tooltip",
       "typeId": "system-monitor",
-      "contractVersion": 1,
-      "metadataHash": "c1e7ddd74fd0d6f73fb5338b93599401a9ff527a6ce8a843b6a5d07825078d61",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
-        "inspect-resource-usage"
+        "inspect-host-cpu",
+        "inspect-host-memory"
       ],
       "constraints": [],
-      "reason": "Inspects live hardware resource usage and provides a system dashboard.",
-      "reviewedAt": "2026-10-12",
-      "provenance": "catalog-evidence",
+      "reason": "Samples overall and per-core CPU usage and memory in use, and shows them in a click panel beside hardware names and temperatures.",
+      "reviewedAt": "2026-12-08",
+      "provenance": "repository-evidence",
       "source": {
-        "url": "https://plugins.omarchy.org/plugin.html?id=im0001gt.hw-tooltip",
-        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
-        "path": "catalog.json",
-        "evidence": "plugins[198].description (im0001gt.hw-tooltip): Omarchy-native click panel that names your CPU, RAM, GPU, and disks, then shows live load bars and headline temperatures that follow the theme"
-      }
+        "url": "https://github.com/IM0001GT/omarchy-hw-tooltip/blob/c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f/README.md",
+        "revision": "c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f",
+        "path": "README.md",
+        "sha256": "e741dced11b23850027262ee908079569fc422e22678f3478cf611cb1d76aad8",
+        "evidence": "README.md lines 5-5:\nClick the chip for a Power-style panel: CPU model, temperature, and per-core bars, a Fans block with each tachometer on its own row, RAM type/speed and temp, GPU name, temperature, and load, disk model, fill, and temp. It follows the active Omarchy theme. Right-click opens `btop` if you want the full TUI."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/IM0001GT/omarchy-hw-tooltip/blob/c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f/README.md",
+          "revision": "c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f",
+          "path": "README.md",
+          "sha256": "e741dced11b23850027262ee908079569fc422e22678f3478cf611cb1d76aad8",
+          "evidence": "README.md lines 5-5:\nClick the chip for a Power-style panel: CPU model, temperature, and per-core bars, a Fans block with each tachometer on its own row, RAM type/speed and temp, GPU name, temperature, and load, disk model, fill, and temp. It follows the active Omarchy theme. Right-click opens `btop` if you want the full TUI."
+        },
+        {
+          "url": "https://github.com/IM0001GT/omarchy-hw-tooltip/blob/c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f/scripts/system-usage",
+          "revision": "c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f",
+          "path": "scripts/system-usage",
+          "sha256": "ba38d346e0ca683f87f04f270aa1b44c917f49655aa634fd20d5467fe9fcae09",
+          "evidence": "scripts/system-usage lines 85-102:\n    if ((\"cpu\" in a_total) && (\"cpu\" in total)) {\n      dtotal = total[\"cpu\"] - a_total[\"cpu\"]\n      didle = idle[\"cpu\"] - a_idle[\"cpu\"]\n      pct = (dtotal > 0) ? (dtotal - didle) / dtotal * 100 : 0\n      if (pct < 0) pct = 0\n      if (pct > 100) pct = 100\n      printf \"cpu %.0f\\n\", pct\n    }\n\n    for (i = 0; i < total_cpu; i++) {\n      name = \"cpu\" i\n      if (!(name in a_total) || !(name in total)) continue\n      dtotal = total[name] - a_total[name]\n      didle = idle[name] - a_idle[name]\n      pct = (dtotal > 0) ? (dtotal - didle) / dtotal * 100 : 0\n      if (pct < 0) pct = 0\n      if (pct > 100) pct = 100\n      printf \"core %d %.0f\\n\", i, pct\n\nscripts/system-usage lines 107-117:\n# ---- RAM -------------------------------------------------------------\n\nawk '\n  /^MemTotal:/     { total = $2 }\n  /^MemAvailable:/ { avail = $2 }\n  END {\n    used = total - avail\n    pct = (total > 0) ? used / total * 100 : 0\n    printf \"ram %.1f %.1f %.0f\\n\", used / 1048576, total / 1048576, pct\n  }\n' /proc/meminfo"
+        },
+        {
+          "url": "https://github.com/IM0001GT/omarchy-hw-tooltip/blob/c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f/HardwareTooltip.qml",
+          "revision": "c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f",
+          "path": "HardwareTooltip.qml",
+          "sha256": "ef958c9868d8dc11bb67b6eb6f0086123e1cd027e2a1be1cec77addc991149a5",
+          "evidence": "HardwareTooltip.qml lines 426-429:\n  function ramStatus() {\n    var info = root.ramInfo !== \"\" ? root.ramInfo : \"\"\n    return root.joinBits([info, root.ramUsed + \" / \" + root.ramTotal + \" GiB\"])\n  }\n\nHardwareTooltip.qml lines 853-856:\n            Text {\n              id: heroPercent\n              textFormat: Text.PlainText\n              text: root.cpuText\n\nHardwareTooltip.qml lines 1092-1099:\n        SectionBlock {\n          icon: \"󰓅\"\n          title: \"Memory\"\n          value: root.ramPct + \"%\"\n          status: root.ramStatus()\n          readings: root.ramTempText\n          percent: root.ramPct\n        }"
+        }
+      ],
+      "metadataHash": "308c06ee545f2d4669c1ad574c08be4b834dcf36c9dc4e9f2e8b92a4eb4e2dfa",
+      "contractVersion": 2
     },
     {
       "pluginId": "io.github.diegopluna.argus",
       "typeId": "system-monitor",
-      "contractVersion": 1,
-      "metadataHash": "7dc01caf54235cadf21ba0c6f31a1ea9359e4658f1f6e7922f9bb8bb589fa4b0",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
-        "inspect-resource-usage"
+        "inspect-host-cpu",
+        "inspect-host-memory"
       ],
       "constraints": [],
-      "reason": "Inspects live hardware resource usage and provides a system dashboard.",
-      "reviewedAt": "2026-10-12",
-      "provenance": "catalog-evidence",
+      "reason": "Shows CPU and RAM usage in the bar and opens CPU and memory tabs with usage history and an in-use, cache and free breakdown.",
+      "reviewedAt": "2026-12-08",
+      "provenance": "repository-evidence",
       "source": {
-        "url": "https://plugins.omarchy.org/plugin.html?id=io.github.diegopluna.argus",
-        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
-        "path": "catalog.json",
-        "evidence": "plugins[504].description (io.github.diegopluna.argus): CPU, RAM, GPU, disk, network, battery, power, and temperature stats in the bar, with a full system panel: 2m/1h/24h history that survives restarts (the flight recorder), per-metric opt-in alerts with context snapshots, a filterable sortable process table, per-process GPU usage, drive SMART health, an alert hook for automation, and a GAME tab that configures your MangoHud in-game overlay live."
-      }
+        "url": "https://github.com/diegopluna/omarchy-argus/blob/381b8b3c2598dd26df1b10215f5d30eea95ede36/README.md",
+        "revision": "381b8b3c2598dd26df1b10215f5d30eea95ede36",
+        "path": "README.md",
+        "sha256": "0d9b8fe3c6e35438f70add3ce899fd1a43decefd60b48efec50d0c77c12b39de",
+        "evidence": "README.md lines 31-35:\nCPU usage, CPU temperature, RAM usage, GPU usage, GPU temperature, VRAM\nusage, disk usage, disk I/O, network throughput, load average, and battery\n(shown only on machines that have one). Pick any subset and arrange the\norder in the panel's **SETUP** tab; the choice persists to\n`~/.config/omarchy/shell.json`.\n\nREADME.md lines 40-41:\n- **CPU** — processor model, overall usage with sparkline history, a core grid laid out like the silicon (SMT siblings fused, cores grouped by CCD with live clocks, efficiency cores drawn shorter on hybrid chips), frequency, temperature with its own chart and session peak, load, uptime, stall pressure, kernel version\n- **MEM** — RAM usage with sparkline history, an in use / cache / free split bar (free(1)'s accounting), dirty pages, swap with its backing named (zram-aware), PSI memory pressure"
+      },
+      "metadataHash": "7dc01caf54235cadf21ba0c6f31a1ea9359e4658f1f6e7922f9bb8bb589fa4b0",
+      "contractVersion": 2
     },
     {
       "pluginId": "meviusisback.hw-monitor",
@@ -6753,14 +6782,14 @@
       ],
       "constraints": [],
       "reason": "Shows live CPU load and RAM use in the bar and opens a panel with CPU details, a memory breakdown and top processes.",
-      "reviewedAt": "2026-11-09",
+      "reviewedAt": "2026-12-08",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/meviusisback/omarchy-hw-monitor/blob/2ca32ed7ad64e0305f229598209163bcd7872d60/README.md",
-        "revision": "2ca32ed7ad64e0305f229598209163bcd7872d60",
+        "url": "https://github.com/meviusisback/omarchy-hw-monitor/blob/dc74e9be9bb7f9794d8d325751e826955414260b/README.md",
+        "revision": "dc74e9be9bb7f9794d8d325751e826955414260b",
         "path": "README.md",
-        "sha256": "b95dc9cb7ee7a3abfb3d9be5c63fd9f8d7ac5d4338a7961af262ef910ba2396f",
-        "evidence": "README.md lines 19-23:\nChecking thermals or \"what is eating my RAM\" should not mean opening a\nterminal. The bar keeps the four numbers that matter — GPU, CPU, temperature,\nmemory — readable at a glance, and one click opens a full visual breakdown\nwithout leaving the workspace. Everything stays in one screen: the glance in\nthe bar, the diagnosis in the panel.\n\nREADME.md lines 94-95:\n- **Telemetry dials** — 270° circular gauges with live figures for CPU load &\n  temp, RAM usage, and GPU load & temp with dynamic temperature coloring.\n\nREADME.md lines 98-101:\n- **Processor details** — full CPU model name (without cutoff), load, clock\n  frequency, dynamic temperature color, and 1m/5m/15m load average meters.\n- **Memory breakdown** — used/total GiB visual meter, available, cache, and\n  swap usage."
+        "sha256": "6bda30b2caf33c5f95fb15c44d9d8e21c5454a5a2eb26f53eae89663fed3b1e1",
+        "evidence": "README.md lines 19-23:\nChecking thermals or \"what is eating my RAM\" should not mean opening a\nterminal. The bar keeps the four numbers that matter — GPU, CPU, temperature,\nmemory — readable at a glance, and one click opens a full visual breakdown\nwithout leaving the workspace. Everything stays in one screen: the glance in\nthe bar, the diagnosis in the panel.\n\nREADME.md lines 94-101:\n- **Telemetry dials** — 270° circular gauges with live figures for CPU load &\n  temp, RAM usage, and GPU load & temp with dynamic temperature coloring.\n- **60s CPU load sparkline** — live history trend buffer sampled while open\n  (zero background cost when closed).\n- **Processor details** — full CPU model name (without cutoff), load, clock\n  frequency, dynamic temperature color, and 1m/5m/15m load average meters.\n- **Memory breakdown** — used/total visual meter, available, cache, and\n  swap usage."
       },
       "metadataHash": "600f34bbf66242c48e45440524a721739fb7e403e4d69631eb7d8536c8baf6c9",
       "contractVersion": 2
@@ -6778,13 +6807,13 @@
       ],
       "constraints": [],
       "reason": "Displays CPU, memory, network and storage activity with a process table.",
-      "reviewedAt": "2026-10-30",
+      "reviewedAt": "2026-12-08",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/stappmus/omarchy-activity-monitor/blob/b25a98c7ff2a688ab74d86d2be42249e2db2f9cf/README.md",
-        "revision": "b25a98c7ff2a688ab74d86d2be42249e2db2f9cf",
+        "url": "https://github.com/stappmus/omarchy-activity-monitor/blob/c9e3f775f756fcb38ed97bbf8a8a068d56b9f142/README.md",
+        "revision": "c9e3f775f756fcb38ed97bbf8a8a068d56b9f142",
         "path": "README.md",
-        "sha256": "12bbc411a6e21bb646a0d98019fdc301a02aed5c21a6d4c7b39294dd5b20b0ee",
+        "sha256": "f3bcbf2f88afeb933c535d3cddc3f6b6431ddfe3ed080239d36375c4833d135c",
         "evidence": "README.md lines 3-3:\nA calm glance at what your machine is doing.\n\nREADME.md lines 5-5:\nOpen it from the bar when you want the picture — CPU, memory, network, disk, and the processes that actually matter. Close it, and it goes quiet. Nothing sits in the background burning power or attention.\n\nREADME.md lines 7-7:\nIt is built to be easy on your eyes and easy on the computer. One small native reader runs only while the panel is open. No extra daemons. No blinking wall of numbers.\n\nREADME.md lines 11-11:\nNeed more? Expand for GPU and storage, a live process table, and a little die that matches *your* CPU — performance cores, efficient cores, and low-power islands drawn the way the silicon is laid out.\n\nREADME.md lines 15-15:\nHybrid Intel, AMD Zen 5c, and ARM big.LITTLE each get their own shape. Older, even chips stay on a simple grid."
       }
     },
