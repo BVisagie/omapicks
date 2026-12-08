@@ -1597,11 +1597,11 @@
       ],
       "constraints": [],
       "reason": "Lists local listening ports and their owning processes with confirmed termination controls.",
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-08",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/ZerubbabelT/portwatch/blob/69327f5e3bfab9f3b8367cc55a9914fb4301fe98/README.md",
-        "revision": "69327f5e3bfab9f3b8367cc55a9914fb4301fe98",
+        "url": "https://github.com/ZerubbabelT/portwatch/blob/79d9d3705e4712edd51d5cd97ac3212899adde5a/README.md",
+        "revision": "79d9d3705e4712edd51d5cd97ac3212899adde5a",
         "path": "README.md",
         "sha256": "3764f63f451f39f82f96c9180804b087908ef10c6190621c09e9ae7d9e6c505b",
         "evidence": "README.md lines 3-3:\nBar widget for [Omarchy](https://omarchy.org/) that shows the ports you're actually listening on, and lets you kill them.\n\nREADME.md lines 9-13:\n- Bar icon shows a live count of ports you started (dev servers, scripts, whatever).\n- Click it to see each port, protocol, process name, pid, and the real command + folder it was launched from (read straight from `/proc`, not guessed).\n- Kill button per row, needs a second click within 3s to confirm.\n- GUI apps (browsers etc., detected via an actual Hyprland window match) and ports owned by other users/root are hidden by default, behind collapsible \"Apps\" / \"System\" sections.\n- Widget hides itself entirely when you have nothing running."
@@ -1683,13 +1683,13 @@
       ],
       "constraints": [],
       "reason": "Looks up word definitions from a bundled English dictionary and online language editions.",
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-08",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/tristonarmstrong/omarchy-dictionary/blob/fb2d305ffabdd6a3849ea8077a2d7366199d4908/README.md",
-        "revision": "fb2d305ffabdd6a3849ea8077a2d7366199d4908",
+        "url": "https://github.com/tristonarmstrong/omarchy-dictionary/blob/55701784087e39fca87aa6ba1bc34c5e5065ed9e/README.md",
+        "revision": "55701784087e39fca87aa6ba1bc34c5e5065ed9e",
         "path": "README.md",
-        "sha256": "d081c2b104562f3af675fa875dc24cfa7d45a4b64afcb1c78ec8ec36472ecbee",
+        "sha256": "1b8238dc2d75e853006d24c18d1d9ad427e16f526ccd6c8a507cdd3ac30847eb",
         "evidence": "README.md lines 3-5:\nA Quickshell bar widget for Omarchy that looks up word definitions, with\nsupport for 23 language editions, fuzzy \"did you mean?\" suggestions, and a\nglobal hotkey for looking up highlighted text anywhere on your system.\n\nREADME.md lines 7-11:\nEnglish works fully offline via a bundled Webster's 1913 dictionary; other\neditions use Wiktionary over the network. Dictionary sources are pluggable\nadapters tried in order — English resolves to\n`[Webster's 1913 → Wiktionary]`, so a word missing from the 1913 text (or\nany local miss) falls back to the network when you're online.\n\nREADME.md lines 13-16:\nClick the bar icon to open a search field. Type a word and press Enter to\nlook it up. Use the language dropdown in the panel header to switch editions\nbetween [supported languages](#supported-languages). When no match exists,\nup to three similar words are suggested as clickable chips."
       }
     },
@@ -6513,13 +6513,13 @@
       ],
       "constraints": [],
       "reason": "Displays football scores, match events, fixtures and standings from ESPN.",
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-08",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/AlwaysRead/omarchy-futbar-plugin/blob/9ba6d8088183964c51e427be383159dc06ac9fc7/README.md",
-        "revision": "9ba6d8088183964c51e427be383159dc06ac9fc7",
+        "url": "https://github.com/AlwaysRead/omarchy-futbar-plugin/blob/4f057772fa5ece320ff2c09d26fe0ac4246c5766/README.md",
+        "revision": "4f057772fa5ece320ff2c09d26fe0ac4246c5766",
         "path": "README.md",
-        "sha256": "dcdd5f44dbeafce962d450f6c544141267bb4ad800025773cc0c00a44c08d085",
+        "sha256": "44b150919d1ce6167877b781043e5c3c9948039a4fe597518a351f3afd5b46a5",
         "evidence": "README.md lines 7-7:\n**FutBar** is a live football companion and match center engineered for Omarchy. Track live fixtures, tactical pitch formations with athlete kits, minute-by-minute match timelines, head-to-head records, league standings, player leaderboards, and real-time desktop event notifications seamlessly from your top bar. Powered directly by ESPN's public endpoints with zero API costs, no authentication keys, and no account setup required."
       }
     },
@@ -7136,11 +7136,11 @@
       ],
       "constraints": [],
       "reason": "Generates a desktop theme from an image and provides preview and apply controls.",
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-08",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/prettyletto/omagen/blob/15b0d248f6425d0ac4cbe7a2112abec28d5d4360/README.md",
-        "revision": "15b0d248f6425d0ac4cbe7a2112abec28d5d4360",
+        "url": "https://github.com/prettyletto/omagen/blob/1850265247a8b522332dbf907c09e983402cb0b0/README.md",
+        "revision": "1850265247a8b522332dbf907c09e983402cb0b0",
         "path": "README.md",
         "sha256": "23e59dfa4769d174e5a440d99a69bd426ebd5034ffe7fc527ca15750b0fd1e47",
         "evidence": "README.md lines 8-8:\n**Turn an image into an Omarchy desktop that feels like yours.**\n\nREADME.md lines 10-11:\nGenerate a complete theme, explore meaningful variations, preview the result\nwithout committing to it, and apply it safely when it feels right.\n\nREADME.md lines 25-27:\nOmagen is built for Omarchy Quattro with Hyprland and Quickshell on Linux\nx86_64. Install the stable repository through Omarchy's plugin manager, then\nrun the bundled package installer once so the same repository materializes both"
@@ -7358,14 +7358,14 @@
       ],
       "constraints": [],
       "reason": "Shows Proton VPN tunnel status and provides connection and server-selection controls.",
-      "reviewedAt": "2026-11-09",
+      "reviewedAt": "2026-12-08",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/grichard99/omaproton-vpn/blob/469dd8094036389d90e328efa79b96bc2c0b7a92/README.md",
-        "revision": "469dd8094036389d90e328efa79b96bc2c0b7a92",
+        "url": "https://github.com/grichard99/omaproton-vpn/blob/17b24a813d9a0eb48bb46b44444285fc29098358/README.md",
+        "revision": "17b24a813d9a0eb48bb46b44444285fc29098358",
         "path": "README.md",
-        "sha256": "33a65d5e62c7d6ed8b66f593fa7ab1c66b9b88ff414e7daa3c5940cbd3581272",
-        "evidence": "README.md lines 45-54:\n- **It stays out of the terminal.** Install, sign in, Kill Switch, connect,\n  pick a city on a map: every step is a click in the panel. The only terminals\n  you'll see are Omarchy's own floating ones, the package install's password\n  prompt, and Proton's sign-in prompt, and both close themselves.\n- **A map, without a map service.** Every Proton city on a world outline, the\n  connected one lit and pulsing, hover for load, click to go, all from files\n  already on disk. No tiles, no geocoding, no requests.\n- **Fast enough to live in a bar.** Tunnel state comes from NetworkManager in\n  about ten milliseconds, so the icon reacts in seconds; the Python CLI is only\n  asked for the detail rows.\n\nREADME.md lines 56-58:\nIt drives the official `protonvpn` CLI. No API keys, no tokens, and no\ncredentials are stored by this plugin, your password and 2FA code go straight\ninto the CLI's own prompt, and Proton's client owns the session from there."
+        "sha256": "da58da8b866ef28d1ce6605bc5137da2dbbfd0f6903927bb173873110a338f56",
+        "evidence": "README.md lines 46-55:\n- **It stays out of the terminal.** Install, sign in, Kill Switch, connect,\n  pick a city on a map: every step is a click in the panel. The only terminals\n  you'll see are Omarchy's own floating ones, the package install's password\n  prompt, and Proton's sign-in prompt, and both close themselves.\n- **A map, without a map service.** Every Proton city on a world outline, the\n  connected one lit and pulsing, hover for load, click to go, all from files\n  already on disk. No tiles, no geocoding, no requests.\n- **Fast enough to live in a bar.** Tunnel state comes from NetworkManager in\n  about ten milliseconds, so the icon reacts in seconds; the Python CLI is only\n  asked for the detail rows.\n\nREADME.md lines 57-59:\nIt drives the official `protonvpn` CLI. No API keys, no tokens, and no\ncredentials are stored by this plugin, your password and 2FA code go straight\ninto the CLI's own prompt, and Proton's client owns the session from there."
       }
     },
     {

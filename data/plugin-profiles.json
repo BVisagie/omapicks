@@ -777,13 +777,13 @@
       "requirements": [
         "Requires network access to ESPN’s public endpoints; competition coverage and available match details depend on ESPN."
       ],
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-08",
       "sources": [
         {
-          "url": "https://github.com/AlwaysRead/omarchy-futbar-plugin/blob/9ba6d8088183964c51e427be383159dc06ac9fc7/README.md",
-          "revision": "9ba6d8088183964c51e427be383159dc06ac9fc7",
+          "url": "https://github.com/AlwaysRead/omarchy-futbar-plugin/blob/4f057772fa5ece320ff2c09d26fe0ac4246c5766/README.md",
+          "revision": "4f057772fa5ece320ff2c09d26fe0ac4246c5766",
           "path": "README.md",
-          "sha256": "dcdd5f44dbeafce962d450f6c544141267bb4ad800025773cc0c00a44c08d085",
+          "sha256": "44b150919d1ce6167877b781043e5c3c9948039a4fe597518a351f3afd5b46a5",
           "evidence": "README.md lines 7-7:\n**FutBar** is a live football companion and match center engineered for Omarchy. Track live fixtures, tactical pitch formations with athlete kits, minute-by-minute match timelines, head-to-head records, league standings, player leaderboards, and real-time desktop event notifications seamlessly from your top bar. Powered directly by ESPN's public endpoints with zero API costs, no authentication keys, and no account setup required.\n\nREADME.md lines 31-38:\n- **Top Bar Integration**: Minimalist soccer icon with live match state indicators, pulse animations during updates, and rich tooltip summaries on hover.\n- **Comprehensive Match Center**: Live match scorecard, match status (pre-match, live, half-time, extra-time, penalties, full-time), goal scorers, and series notes.\n- **Tactical Pitch & Lineups**: Full tactical pitch view featuring starting XI formations, athlete jersey kit numbers/graphics, substitutes, and live player ratings.\n- **Match Timeline & Events**: Visual minute-by-minute timeline tracking goals, penalties, yellow/red cards, substitutions, and half-time/full-time milestones.\n- **Head-to-Head & Team Form**: Detailed past encounter history, win/draw/loss counts, and recent form guide.\n- **Match Commentary**: Reverse-chronological commentary during and after a match, where ESPN provides it.\n- **League News**: Thumbnail cards with followed-club filtering and an in-panel reader showing a larger photo, image credit, headline, and ESPN summary. Full articles open on ESPN.\n- **Rating Provenance**: An asterisk identifies ratings estimated by FutBar rather than supplied by ESPN."
         }
       ]
@@ -1421,16 +1421,16 @@
       "repository": "https://github.com/grichard99/omaproton-vpn",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires a Proton account and the Proton VPN CLI; the panel offers CLI installation. Free-plan server selection is limited."
+        "Requires a Proton account and the Proton VPN CLI; the panel offers CLI installation. Free-plan server selection is limited. While connected, opening the panel sends one request through the tunnel to Proton’s ip.me to show the exit IP."
       ],
-      "reviewedAt": "2026-11-09",
+      "reviewedAt": "2026-12-08",
       "sources": [
         {
-          "url": "https://github.com/grichard99/omaproton-vpn/blob/469dd8094036389d90e328efa79b96bc2c0b7a92/README.md",
-          "revision": "469dd8094036389d90e328efa79b96bc2c0b7a92",
+          "url": "https://github.com/grichard99/omaproton-vpn/blob/17b24a813d9a0eb48bb46b44444285fc29098358/README.md",
+          "revision": "17b24a813d9a0eb48bb46b44444285fc29098358",
           "path": "README.md",
-          "sha256": "33a65d5e62c7d6ed8b66f593fa7ab1c66b9b88ff414e7daa3c5940cbd3581272",
-          "evidence": "README.md lines 56-58:\nIt drives the official `protonvpn` CLI. No API keys, no tokens, and no\ncredentials are stored by this plugin, your password and 2FA code go straight\ninto the CLI's own prompt, and Proton's client owns the session from there.\n\nREADME.md lines 64-69:\nYou don't need to be a Proton customer to use this. Proton VPN has a **free\nplan**: no data cap, no logs, no ads, run by Proton in Switzerland under Swiss\nprivacy law. Proton picks a free server for you from a handful of countries,\nat standard speeds, which is plenty to be private on café Wi-Fi. Plus lets you\nchoose any country and city on the map, and adds faster servers, Random, and\nthe P2P, Secure Core and Tor rows.\n\nREADME.md lines 71-72:\nMake a free account at [proton.me/vpn](https://proton.me/vpn), then come back\nand click the Proton mark. Sign-in happens in the panel.\n\nREADME.md lines 76-77:\n- Omarchy Quattro\n- A Proton account, a free one works; sign up at [proton.me](https://proton.me)\n\nREADME.md lines 79-79:\nThat's it. The panel installs the Proton VPN CLI for you if it isn't there."
+          "sha256": "da58da8b866ef28d1ce6605bc5137da2dbbfd0f6903927bb173873110a338f56",
+          "evidence": "README.md lines 57-59:\nIt drives the official `protonvpn` CLI. No API keys, no tokens, and no\ncredentials are stored by this plugin, your password and 2FA code go straight\ninto the CLI's own prompt, and Proton's client owns the session from there.\n\nREADME.md lines 65-70:\nYou don't need to be a Proton customer to use this. Proton VPN has a **free\nplan**: no data cap, no logs, no ads, run by Proton in Switzerland under Swiss\nprivacy law. Proton picks a free server for you from a handful of countries,\nat standard speeds, which is plenty to be private on café Wi-Fi. Plus lets you\nchoose any country and city on the map, and adds faster servers, Random, and\nthe P2P, Secure Core and Tor rows.\n\nREADME.md lines 72-73:\nMake a free account at [proton.me/vpn](https://proton.me/vpn), then come back\nand click the Proton mark. Sign-in happens in the panel.\n\nREADME.md lines 77-78:\n- Omarchy Quattro\n- A Proton account, a free one works; sign up at [proton.me](https://proton.me)\n\nREADME.md lines 80-80:\nThat's it. The panel installs the Proton VPN CLI for you if it isn't there.\n\nREADME.md lines 707-713:\n  - for the Exit IP row, one `curl` request to `https://ip.me`, which Proton\n    runs. It is made when you open the panel while connected, once per\n    connection (up to three tries if the tunnel isn't carrying traffic yet),\n    never on a timer and never with the panel closed. It is bound to the\n    tunnel device, so if the VPN is down the request fails; it cannot go out\n    over your normal connection, and ip.me only ever sees the VPN's address.\n    The answer must be a plain IPv4 address or it is thrown away, and it is"
         }
       ]
     },
@@ -2334,11 +2334,11 @@
       "requirements": [
         "Requires Omarchy Quattro on Linux x86_64. Run the bundled bar-only setup after installing or updating the plugin."
       ],
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-08",
       "sources": [
         {
-          "url": "https://github.com/prettyletto/omagen/blob/15b0d248f6425d0ac4cbe7a2112abec28d5d4360/README.md",
-          "revision": "15b0d248f6425d0ac4cbe7a2112abec28d5d4360",
+          "url": "https://github.com/prettyletto/omagen/blob/1850265247a8b522332dbf907c09e983402cb0b0/README.md",
+          "revision": "1850265247a8b522332dbf907c09e983402cb0b0",
           "path": "README.md",
           "sha256": "23e59dfa4769d174e5a440d99a69bd426ebd5034ffe7fc527ca15750b0fd1e47",
           "evidence": "README.md lines 25-28:\nOmagen is built for Omarchy Quattro with Hyprland and Quickshell on Linux\nx86_64. Install the stable repository through Omarchy's plugin manager, then\nrun the bundled package installer once so the same repository materializes both\nOmagen plugin packages:\n\nREADME.md lines 31-32:\nomarchy plugin add https://github.com/prettyletto/omagen.git --enable --yes && \\\n  \"$HOME/.config/omarchy/plugins/pretty.omagen/install.sh\" --bar-only\n\nREADME.md lines 35-40:\nThe first command installs and enables the Studio overlay. Omarchy's plugin\nmanager validates only the repository's root manifest, so the second command\nalso installs the separate `pretty.omagen.bar` package from the same checkout.\nIt does not select that bar; the native Quattro bar remains active until you\nchoose a full-bar preset in Omagen. The checked-in backend is used, so Go is not\nrequired.\n\nREADME.md lines 42-43:\nAfter updating the plugin with `omarchy plugin update pretty.omagen --yes`,\nrun `\"$HOME/.config/omarchy/plugins/pretty.omagen/install.sh\" --bar-only`"
@@ -2653,13 +2653,13 @@
       "requirements": [
         "English definitions are bundled; other editions and missing-word fallback need Wiktionary access. The optional selection shortcut needs wl-clipboard and separate helper installation."
       ],
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-08",
       "sources": [
         {
-          "url": "https://github.com/tristonarmstrong/omarchy-dictionary/blob/fb2d305ffabdd6a3849ea8077a2d7366199d4908/README.md",
-          "revision": "fb2d305ffabdd6a3849ea8077a2d7366199d4908",
+          "url": "https://github.com/tristonarmstrong/omarchy-dictionary/blob/55701784087e39fca87aa6ba1bc34c5e5065ed9e/README.md",
+          "revision": "55701784087e39fca87aa6ba1bc34c5e5065ed9e",
           "path": "README.md",
-          "sha256": "d081c2b104562f3af675fa875dc24cfa7d45a4b64afcb1c78ec8ec36472ecbee",
+          "sha256": "1b8238dc2d75e853006d24c18d1d9ad427e16f526ccd6c8a507cdd3ac30847eb",
           "evidence": "README.md lines 22-26:\n- Omarchy (uses the Quickshell bar plugin system)\n- `wl-clipboard` for the global selection hotkey — preinstalled on Omarchy\n- Network access to `*.wiktionary.org` — only needed for non-English\n  editions and as a fallback when a word isn't in the offline dictionary;\n  English lookups work with no network at all\n\nREADME.md lines 30-34:\nEnglish definitions ship with the plugin: 108,181 headwords from\nWebster's New International Dictionary (1913), via the GCIDE XML dataset,\ncompressed into per-letter files under `data/webster/` (~6 MB total).\nLookups read the one relevant letter file with `gzip` — no new runtime\ndependencies.\n\nREADME.md lines 76-77:\nBind `SUPER + D` in `~/.config/hypr/bindings.lua` to look up the highlighted\nword in any application:\n\nREADME.md lines 80-80:\no.bind(\"SUPER + D\", \"Look up selection in dictionary\", \"omarchy-dictionary-lookup\")\n\nREADME.md lines 83-88:\nThe plugin bundles `scripts/omarchy-dictionary-lookup` but never installs\nit on its own. Open the dictionary panel and use the\n**Install hotkey script** section at the bottom (border-separated footer\nwith an Install button) to copy it to `~/.local/bin/` (idempotent —\nre-runs only when the bundled copy changes). Once installed, the footer\ndismisses itself — the plugin re-verifies the installed copy against the"
         }
       ]
@@ -2754,11 +2754,11 @@
       "requirements": [
         "Requires Omarchy on Hyprland and ss from iproute2. Process visibility and kill permissions follow the current user."
       ],
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-08",
       "sources": [
         {
-          "url": "https://github.com/ZerubbabelT/portwatch/blob/69327f5e3bfab9f3b8367cc55a9914fb4301fe98/README.md",
-          "revision": "69327f5e3bfab9f3b8367cc55a9914fb4301fe98",
+          "url": "https://github.com/ZerubbabelT/portwatch/blob/79d9d3705e4712edd51d5cd97ac3212899adde5a/README.md",
+          "revision": "79d9d3705e4712edd51d5cd97ac3212899adde5a",
           "path": "README.md",
           "sha256": "3764f63f451f39f82f96c9180804b087908ef10c6190621c09e9ae7d9e6c505b",
           "evidence": "README.md lines 9-13:\n- Bar icon shows a live count of ports you started (dev servers, scripts, whatever).\n- Click it to see each port, protocol, process name, pid, and the real command + folder it was launched from (read straight from `/proc`, not guessed).\n- Kill button per row, needs a second click within 3s to confirm.\n- GUI apps (browsers etc., detected via an actual Hyprland window match) and ports owned by other users/root are hidden by default, behind collapsible \"Apps\" / \"System\" sections.\n- Widget hides itself entirely when you have nothing running.\n\nREADME.md lines 45-46:\n- Omarchy on Hyprland\n- `ss` (part of `iproute2`, already installed on Omarchy)\n\nREADME.md lines 50-50:\nOne `ss -tulpn` scan for ports, `hyprctl clients -j` to tell real windowed apps apart from headless processes, and a `/proc/<pid>` read for the exact command and working directory. No polling beyond a 15s background refresh (3s while the popup is open), no sudo, no network calls."
