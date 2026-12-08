@@ -49,7 +49,59 @@ test("only manifest keys other than the version count as changes", () => {
   assert.deepEqual(manifestChanges(null, { version: "1.0" }), ["manifest.json added or removed"]);
 });
 
-test("selection keeps changed picks and podium entrants, capped by assignment", () => {
+test("picks on the site come first, and the limit never drops one", () => {
+  // Three changed plugins in queue order: a former pick, a current pick, and a pick in its last week of grace.
+  const variant = (id) => ({ plugin: { ...plugin, id }, review: { ...review, pluginId: id, metadataHash: taskMetadataHash({ ...plugin, id }) } });
+  const [former, current, lastWeek] = ["example.former", "example.current", "example.last"].map(variant);
+  const all = [former, current, lastWeek];
+  const recheck = { status: "checked", passagesPresent: true, manifestChanges: [] };
+  const inputs = (observations = {}, listings = {}) => ({
+    catalog: all.map((v) => ({ ...v.plugin, ...listings[v.plugin.id] })), taskReviews: { assignments: all.map((v) => v.review) },
+    pluginProfiles: { plugins: Object.fromEntries(all.map((v) => [v.plugin.id, profile])) },
+    evidenceObservations: { plugins: Object.fromEntries(all.map((v) => [v.plugin.id, { ...observation, recheck, ...observations[v.plugin.id] }])) },
+    queue: { assignments: all.map((v) => ({ pluginId: v.plugin.id, typeId: v.review.typeId, status: "stale-source", previousPick: true, wouldEnterPodium: true })) },
+  });
+  const pick = (id, taskFit) => ({ id, name: id, taskFit });
+  // Grace began in 2026-W48; the previous publication is 2026-W49, the second graced week.
+  const previous = { generatedAt: "2026-11-30T19:25:44.451Z", types: [
+    { id: "vpn", winner: pick(lastWeek.plugin.id, { evidenceStatus: "recheck-pending", recheckSince: "2026-11-23T18:21:42.842Z" }),
+      runnerUp: pick(current.plugin.id, { evidenceStatus: "current" }) },
+  ] };
+  const grace = { publications: 2, manifestKeys: ["entryPoints", "kinds"] };
+  const summary = (groups) => groups.map((g) => [g.plugin.id, g.queued[0].published, g.queued[0].leavesNext]);
+
+  assert.deepEqual(summary(selectRechecks({ ...inputs(), limit: 1, previous, grace })), [
+    [lastWeek.plugin.id, true, true], [current.plugin.id, true, false]]);
+  assert.deepEqual(summary(selectRechecks({ ...inputs(), limit: 3, previous, grace })).map(([id]) => id),
+    [lastWeek.plugin.id, current.plugin.id, former.plugin.id]);
+  // A current pick whose cited passages changed cannot get grace, so it also leaves at the next publication.
+  // Queue order breaks the tie between picks that leave.
+  assert.deepEqual(summary(selectRechecks({ ...inputs({ [current.plugin.id]: { recheck: { ...recheck, passagesPresent: false } } }), limit: 1, previous, grace })), [
+    [current.plugin.id, true, true], [lastWeek.plugin.id, true, true]]);
+  // One week earlier the same pick still has a graced publication left.
+  assert.deepEqual(summary(selectRechecks({ ...inputs(), limit: 1, previous: { ...previous, generatedAt: "2026-11-23T18:21:42.842Z" }, grace })), [
+    [current.plugin.id, true, false], [lastWeek.plugin.id, true, false]]);
+  // A changed listing also refuses grace, as build/task-fit.mjs does.
+  assert.deepEqual(summary(selectRechecks({ ...inputs({}, { [current.plugin.id]: { description: "A different description" } }), limit: 1, previous, grace }))
+    .find(([id]) => id === current.plugin.id), [current.plugin.id, true, true]);
+  // When the week after grace began was never published, the run's own date counts:
+  // a run in 2026-W49 after a 2026-W48 publication means the next one is W50 at the earliest.
+  const graceStart = { ...previous, generatedAt: "2026-11-23T18:21:42.842Z" };
+  assert.deepEqual(summary(selectRechecks({ ...inputs(), limit: 1, previous: graceStart, grace, now: "2026-11-24T06:43:00.000Z" }))
+    .find(([id]) => id === lastWeek.plugin.id), [lastWeek.plugin.id, true, false]);
+  assert.deepEqual(summary(selectRechecks({ ...inputs(), limit: 1, previous: graceStart, grace, now: "2026-12-02T06:43:00.000Z" }))
+    .find(([id]) => id === lastWeek.plugin.id), [lastWeek.plugin.id, true, true]);
+  // Without a previous snapshot, the queue order and the limit decide.
+  assert.deepEqual(summary(selectRechecks({ ...inputs(), limit: 1 })), [[former.plugin.id, false, false]]);
+
+  const proposal = { generatedAt: "2026-12-04T06:43:51.647Z", plugins: selectRechecks({ ...inputs(), limit: 1, previous, grace }).map((g) => ({
+    pluginId: g.plugin.id, name: g.plugin.name, queued: g.queued, mechanicalStatus: "unavailable", error: "not fetched" })) };
+  const markdown = renderMarkdown(proposal);
+  assert.match(markdown, /## Leaves the site at the next publication\n\n.*\n\n- VPN \(`example\.last`\): vpn\n\n/);
+  assert.doesNotMatch(markdown.split("## VPN")[0], /example\.current/);
+});
+
+test("selection keeps changed picks and podium entrants, capped by plugin", () => {
   const groups = selectRechecks({ catalog: [plugin], taskReviews: { assignments: [review] }, pluginProfiles: { plugins: { [plugin.id]: profile } },
     evidenceObservations: { plugins: { [plugin.id]: observation } }, queue, limit: 30 });
   assert.deepEqual(groups.map((g) => [g.plugin.id, g.queued.map((q) => q.typeId), g.reviews.length]), [[plugin.id, ["vpn"], 1]]);

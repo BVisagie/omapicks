@@ -8,7 +8,8 @@ import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { evidenceHash, reviewSources } from "../build/evidence.mjs";
-import { taskMetadataHash } from "../build/task-fit.mjs";
+import { methodologyFor } from "../build/methodology.mjs";
+import { publicationWeeksSince, taskMetadataHash } from "../build/task-fit.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SHA = /^[a-f0-9]{40}$/;
@@ -125,26 +126,52 @@ async function compareFiles(repository, base, head, token) {
   };
 }
 
-// Only previous picks and podium entrants, in queue order, capped by assignment.
-export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceObservations, queue, limit }) {
+// Methodology 1.5.0 keeps a changed pick on the site for a limited number of weekly
+// publications. A pick still on the site leaves at the next publication when that
+// grace is used up, or when it cannot get grace: its listing text, cited passages or
+// manifest entry points changed, or the re-check capture failed. `grace` is the
+// methodology's recheckGrace policy. The next publication is counted from the later of
+// the previous publication and this run, so a skipped week still flags the pick.
+export function recheckUrgency(entry, { previous, observation, grace, plugin = null, review = null, now = null }) {
+  const type = (previous?.types ?? []).find((t) => t.id === entry.typeId);
+  const pick = [type?.winner, type?.runnerUp].find((p) => p?.id === entry.pluginId);
+  if (!pick) return { published: false, leavesNext: false };
+  const listingChanged = Boolean(plugin && review?.metadataHash) && taskMetadataHash(plugin) !== review.metadataHash;
+  const graceable = Boolean(grace) && !listingChanged && observation?.recheck?.status === "checked" && observation.recheck.passagesPresent === true &&
+    Array.isArray(observation.recheck.manifestChanges) && observation.recheck.manifestChanges.length === 0;
+  const since = pick.taskFit?.evidenceStatus === "recheck-pending" ? pick.taskFit.recheckSince : null;
+  const latest = Math.max(...[previous.generatedAt, now].map((date) => Date.parse(date)).filter(Number.isFinite));
+  const lastWeek = graceable && since != null && Number.isFinite(latest) &&
+    publicationWeeksSince(since, new Date(latest)) + 1 >= grace.publications;
+  return { published: true, leavesNext: !graceable || lastWeek };
+}
+
+// Previous picks and podium entrants. Picks that leave at the next publication come
+// first, then other picks still on the site, then the rest in queue order. The limit
+// counts plugins, and never drops a pick that is still on the site.
+export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceObservations, queue, limit, previous = null, grace = null, now = null }) {
   const byId = new Map(catalog.map((plugin) => [plugin.id, plugin]));
-  const priority = (queue?.assignments ?? []).filter((entry) => entry.status === "stale-source" && (entry.previousPick || entry.wouldEnterPodium));
-  const chosen = []; const plugins = new Map();
-  for (const entry of priority) {
-    if (chosen.length >= limit) break;
+  const reviewFor = (entry) => taskReviews.assignments.find((review) => review.pluginId === entry.pluginId && review.typeId === entry.typeId) ?? null;
+  const priority = (queue?.assignments ?? []).filter((entry) => entry.status === "stale-source" && (entry.previousPick || entry.wouldEnterPodium))
+    .map((entry, index) => ({ entry, index, ...recheckUrgency(entry, { previous, observation: evidenceObservations.plugins?.[entry.pluginId], grace,
+      plugin: byId.get(entry.pluginId) ?? null, review: reviewFor(entry), now }) }))
+    .sort((a, b) => (b.leavesNext - a.leavesNext) || (b.published - a.published) || (a.index - b.index));
+  const plugins = new Map();
+  for (const { entry, published, leavesNext } of priority) {
     const plugin = byId.get(entry.pluginId);
     const observation = evidenceObservations.plugins?.[entry.pluginId];
     const profile = pluginProfiles.plugins?.[entry.pluginId];
     if (!plugin || observation?.status !== "changed" || !SHA.test(observation.currentRevision ?? "") || profile?.requirementsStatus !== "reviewed") continue;
-    chosen.push(entry);
     if (!plugins.has(entry.pluginId)) {
+      if (plugins.size >= limit && !published) continue;
       // Every qualified repository review of the plugin moves to the new
       // revision together, because a plugin's citations share one commit.
       const reviews = taskReviews.assignments.filter((review) => review.pluginId === entry.pluginId &&
         review.provenance === "repository-evidence" && reviewSources(review).every((s) => s.revision === observation.reviewRevision));
       plugins.set(entry.pluginId, { plugin, observation, profile, reviews, queued: [] });
     }
-    plugins.get(entry.pluginId).queued.push({ typeId: entry.typeId, previousPick: entry.previousPick, wouldEnterPodium: entry.wouldEnterPodium, prospectiveScore: entry.prospectiveScore });
+    plugins.get(entry.pluginId).queued.push({ typeId: entry.typeId, previousPick: entry.previousPick, wouldEnterPodium: entry.wouldEnterPodium,
+      prospectiveScore: entry.prospectiveScore, published, leavesNext });
   }
   return [...plugins.values()];
 }
@@ -186,6 +213,13 @@ export function renderMarkdown(proposal) {
     "Each plugin below was a recent pick or podium entrant, and its repository changed after its capability review. " +
     "\"Passages unchanged\" only means the cited text still appears at the new commit. It is not a review: read the changes, " +
     "confirm the task still completes, then accept the plugin with `--apply`.", ""];
+  const leaving = proposal.plugins.filter((item) => item.queued?.some((q) => q.leavesNext));
+  if (leaving.length) {
+    lines.push("## Leaves the site at the next publication", "",
+      "These picks are on the site now and lose their place at the next weekly publication unless they are re-checked first.", "",
+      ...leaving.map((item) => `- ${item.name} (\`${item.pluginId}\`): ${item.queued.filter((q) => q.leavesNext).map((q) => q.typeId).join(", ")}`), "");
+  }
+  const label = (q) => q.leavesNext ? " (on the site; leaves at the next publication)" : q.published ? " (on the site)" : q.previousPick ? " (previous pick)" : "";
   for (const item of proposal.plugins) {
     if (item.mechanicalStatus === "unavailable") {
       lines.push(`## ${item.name} (\`${item.pluginId}\`)`, "", `- Could not be prepared: ${item.error}. It stays queued; re-check it by hand.`, "");
@@ -193,7 +227,7 @@ export function renderMarkdown(proposal) {
     }
     const files = item.comparison.files ?? [];
     lines.push(`## ${item.name} (\`${item.pluginId}\`)`, "",
-      `- Categories: ${item.queued.map((q) => `${q.typeId}${q.previousPick ? " (previous pick)" : ""}`).join(", ")}`,
+      `- Categories: ${item.queued.map((q) => `${q.typeId}${label(q)}`).join(", ")}`,
       `- Repository: ${item.repository}/compare/${item.fromRevision.slice(0, 12)}...${item.toRevision.slice(0, 12)}`,
       `- Cited passages: ${item.mechanicalStatus === "passages-unchanged" ? "unchanged" : `changed (${[...new Set([...item.reviews.flatMap((r) => r.missing), ...item.profile.missing])].join("; ")})`}`,
       `- Manifest changes besides version: ${item.manifestChanges.length ? item.manifestChanges.join(", ") : "none"}`,
@@ -242,7 +276,9 @@ async function main() {
   const inputs = JSON.parse(await readFile(options.input, "utf8"));
   const queue = options.queue ? JSON.parse(await readFile(options.queue, "utf8")) : inputs.previousReviewQueue;
   const catalog = inputs.catalog?.body?.plugins ?? inputs.catalog?.body ?? [];
-  const groups = selectRechecks({ catalog, taskReviews: inputs.taskReviews, pluginProfiles: inputs.pluginProfiles, evidenceObservations: inputs.evidenceObservations, queue, limit: options.limit });
+  const grace = methodologyFor(inputs.methodologyVersion).eligibility?.recheckGrace ?? null;
+  const groups = selectRechecks({ catalog, taskReviews: inputs.taskReviews, pluginProfiles: inputs.pluginProfiles, evidenceObservations: inputs.evidenceObservations,
+    queue, limit: options.limit, previous: inputs.previous ?? null, grace, now: inputs.now ?? null });
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;
   const plugins = [];
   for (const group of groups) {
@@ -255,7 +291,8 @@ async function main() {
   await writeFile(path.join(options.output, "proposal.md"), renderMarkdown(proposal));
   const unchanged = plugins.filter((p) => p.mechanicalStatus === "passages-unchanged").length;
   // Counts only: upstream names stay in the artifact, never in Actions Markdown.
-  const line = `Review re-checks: ${plugins.length} plugins (${groups.reduce((n, g) => n + g.queued.length, 0)} queued assignments); ${unchanged} with unchanged cited passages; ${plugins.filter((p) => p.mechanicalStatus === "unavailable").length} could not be compared.`;
+  const leaving = groups.reduce((n, g) => n + g.queued.filter((q) => q.leavesNext).length, 0);
+  const line = `Review re-checks: ${plugins.length} plugins (${groups.reduce((n, g) => n + g.queued.length, 0)} queued assignments); ${unchanged} with unchanged cited passages; ${plugins.filter((p) => p.mechanicalStatus === "unavailable").length} could not be compared. ${leaving} ${leaving === 1 ? "pick leaves" : "picks leave"} the site at the next publication unless re-checked.`;
   console.log(`${line} ${path.relative(root, options.output)}/proposal.md`);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `\n### Review re-checks\n\n${line} Read \`recheck/proposal.md\` in the review-evidence artifact.\n`);
 }
