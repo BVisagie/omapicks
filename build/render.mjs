@@ -690,7 +690,7 @@ function listingAge(candidate, generatedAt) {
 }
 
 function copyControl(label) {
-  return `<button type="button" data-copy-command data-copy-label="${label}" aria-label="Copy ${label}" hidden>Copy</button>
+  return `<button type="button" data-copy-command aria-label="Copy ${escapeHtml(label)}" hidden>Copy</button>
     <span class="copy-status" role="status"></span>`;
 }
 
@@ -709,7 +709,7 @@ function builtInNote(type, method) {
         <ul>${builtIns.map((entry) => `<li>
           <strong>${entry.sourceUrl ? outboundLink(entry.sourceUrl, escapeHtml(entry.name)) : escapeHtml(entry.name)}</strong>
           ${entry.description ? `<p>${escapeHtml(entry.description)}</p>` : ""}
-          ${entry.officialCommand ? commandRow(entry.officialCommand, "Omarchy command") : ""}
+          ${entry.officialCommand ? commandRow(entry.officialCommand, `Omarchy command for ${entry.name}`) : ""}
         </li>`).join("")}</ul>
       </div>
     </aside>`;
@@ -781,7 +781,7 @@ function candidateCard(candidate, place, { runnerUp = null, topScorer = null, me
         ${outboundLink(candidate.repository, escapeHtml(safeUrl(candidate.repository, "").replace(/^https:\/\//, "") || "Repository"))}
       </div>
       <p class="install-disclaimer">A ranking is not an endorsement or a safety review. The command installs the repository's current code, not a verified snapshot. Inspect the plugin yourself and install it at your own risk. <a href="/methodology/#safety">Read the full note</a></p>
-      ${candidate.availability?.status === "unavailable" ? `<p class="install-unavailable">Installation is unavailable in the latest marketplace check. Recheck the original listing before choosing this option.</p>` : commandRow(candidate.installCommand, "install command")}
+      ${candidate.availability?.status === "unavailable" ? `<p class="install-unavailable">Installation is unavailable in the latest marketplace check. Recheck the original listing before choosing this option.</p>` : commandRow(candidate.installCommand, `install command for ${candidate.name}`)}
     </div>
   </article>`;
 }

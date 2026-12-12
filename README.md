@@ -75,7 +75,7 @@ Maintainers can open the private site report with `npm run report:open`. It need
 
 ### Interface
 
-The interface is one stylesheet (`site/styles.css`, with design tokens at the top) and one script (`site/app.js`). Pages render complete without JavaScript. The script only adds the command palette, the category radar, the headline decode, count-ups and scroll reveals, all of which respect `prefers-reduced-motion`. No web fonts or third-party code are loaded, and `test/assets.test.mjs` fails the build if the gzipped stylesheet or script outgrows its budget. The design record lives in [`docs/ui-proposals/`](docs/ui-proposals/).
+The interface is one stylesheet (`site/styles.css`, with design tokens at the top) and one script (`site/app.js`). Pages render complete without JavaScript. The script adds search and filtering, the theme switcher, copy and sharing controls, and the category radar. The radar, headline animation, count-ups and scroll reveals respect `prefers-reduced-motion`. No web fonts or third-party code are loaded, and `test/assets.test.mjs` fails the build if the gzipped stylesheet or script outgrows its budget. The design record lives in [`docs/ui-proposals/`](docs/ui-proposals/).
 
 Category social preview PNGs are rendered offline during `npm run build`, using `@resvg/resvg-js` and a bundled Liberation Mono font, so no browser or system fonts are needed. The home Open Graph image `site/og-home.jpg` is committed; regenerate it from `site/og-home.svg` when the hero copy changes.
 

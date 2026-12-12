@@ -326,7 +326,9 @@ if (palette && finder && filter) {
     trigger.hidden = false;
     trigger.addEventListener("click", openPalette);
   }
-  closeButton.addEventListener("click", closePalette);
+  for (const control of document.querySelectorAll("[data-palette-close]")) {
+    control.addEventListener("click", closePalette);
+  }
   window.addEventListener("pagehide", closePalette);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !palette.hidden) { event.preventDefault(); closePalette(); return; }

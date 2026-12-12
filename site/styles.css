@@ -627,7 +627,7 @@ kbd {
 }
 
 .palette-backdrop {
-  position: absolute;
+  position: fixed;
   inset: 0;
   border: 0;
   padding: 0;
@@ -940,7 +940,7 @@ kbd {
 }
 
 .hero-finder:has(input:focus) .finder-results li:nth-child(1 of :not([hidden])) a:first-child span::before {
-  content: "↵ ";
+  content: "↵ " / "";
   color: var(--accent-text);
 }
 

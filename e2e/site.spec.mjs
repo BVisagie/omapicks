@@ -228,6 +228,28 @@ test("the hero finder doubles as a command palette and returns to the hero on cl
   await expect(page.getByRole("searchbox")).toBeVisible();
 });
 
+test("clicking outside search restores focus even after scrolling a short dialog", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const trigger = page.locator(".site-header [data-open-palette]");
+  const palette = page.locator("[data-palette]");
+  for (const height of [900, 240]) {
+    await page.setViewportSize({ width: 1440, height });
+    await trigger.click();
+    await expect(palette).toBeVisible();
+    if (height === 240) {
+      expect(await palette.evaluate(el => {
+        el.scrollTop = el.scrollHeight;
+        return el.scrollTop;
+      })).toBeGreaterThan(0);
+    }
+    await palette.locator(".palette-backdrop").click({ position: { x: 20, y: height - 20 } });
+    await expect(palette).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page.locator("[inert]")).toHaveCount(0);
+  }
+});
+
 test("the palette makes the rest of the page inert and tall sections still reveal on phones", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
@@ -334,34 +356,51 @@ test("the radar and headline decode are enhancements that leave the content inta
   const html = await (await request.get("/")).text();
   const heading = html.match(/<h1>([^<]+)<\/h1>/)[1];
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Pause before loading the page so even a slow runner starts at the first sweep frame.
+  await page.clock.install({ time: new Date("2026-10-30T06:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-10-30T07:00:00Z"));
   await page.goto("/");
-  await expect(page.locator("[data-radar]")).toBeVisible();
-  expect(await page.locator("[data-radar] canvas").evaluate((canvas) => canvas.width > 0)).toBe(true);
-  await page.locator("[data-radar] canvas").hover({ position: { x: 145, y: 60 } });
+  const canvas = page.locator("[data-radar] canvas");
+  await expect(canvas).toBeVisible();
+  expect(await canvas.evaluate(el => el.width)).toBeGreaterThan(0);
+  const capture = () => canvas.evaluate(el => el.toDataURL());
+  const advanceSweep = async () => {
+    await page.clock.runFor(32);
+    const start = await capture();
+    await page.clock.runFor(160);
+    expect(await capture()).not.toBe(start);
+  };
+  const setMotion = async reducedMotion => {
+    // Listen after the radar so its own change handler has drawn before inspecting the canvas.
+    await page.evaluate(() => {
+      window.motionChanged = new Promise(resolve => {
+        matchMedia("(prefers-reduced-motion: reduce)")
+          .addEventListener("change", () => resolve(), { once: true });
+      });
+    });
+    await page.emulateMedia({ reducedMotion });
+    await page.evaluate(() => window.motionChanged);
+  };
+
+  await advanceSweep();
+  await canvas.hover({ position: { x: 145, y: 60 } });
+  await page.clock.runFor(32);
   await expect(page.locator("[data-radar-pick]")).not.toHaveText("—");
-  // The sweep runs while motion is allowed, freezes when the preference changes, and resumes.
-  const capture = () => page.locator("[data-radar] canvas").evaluate((canvas) => canvas.toDataURL());
-  // Polled rather than sampled at a fixed interval: a loaded CI runner can take longer than a
-  // frame or two to paint the next sweep position.
-  const changesFrom = (frame) => expect.poll(async () => (await capture()) !== frame, { timeout: 5000 }).toBe(true);
   await page.mouse.move(5, 5);
-  await changesFrom(await capture());
-  // Wait for the page to receive the preference change rather than for a fixed delay: on a loaded
-  // runner the change event can arrive after the next capture. Change events reach media query
-  // lists in creation order, so when this listener runs the radar has already drawn its still frame.
-  await page.evaluate(() => {
-    matchMedia("(prefers-reduced-motion: reduce)")
-      .addEventListener("change", () => { window.reducedMotionSeen = true; }, { once: true });
-  });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.waitForFunction(() => window.reducedMotionSeen === true);
+  await setMotion("reduce");
   const frozen = await capture();
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.clock.runFor(160);
   expect(await capture()).toBe(frozen);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await changesFrom(await capture());
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading, { timeout: 3000 });
-  expect(await page.locator(".hero h1 .decode").count()).toBe(0);
+  await setMotion("no-preference");
+  const restartedAt = await page.evaluate(() => performance.now());
+  await advanceSweep();
+  const elapsed = await page.evaluate(() => performance.now()) - restartedAt;
+  await page.clock.fastForward(5000 - elapsed);
+  const settled = await capture();
+  await page.clock.runFor(160);
+  expect(await capture()).toBe(settled);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+  await expect(page.locator(".hero h1 .decode")).toHaveCount(0);
   const context = await browser.newContext({ javaScriptEnabled: false });
   const plain = await context.newPage();
   await plain.goto("http://127.0.0.1:4173/");
@@ -488,7 +527,7 @@ test("reviewed evidence opens by keyboard and unavailable selections stay readab
     await expect(card).toContainText("01 Leading reviewed option");
     await expect(card).toContainText("Currently unavailable");
     await expect(card).toContainText("The marketplace could not reach the repository");
-    await expect(card.locator('[data-copy-label="install command"]')).toHaveCount(0);
+    await expect(card.locator("[data-copy-command]")).toHaveCount(0);
     await expect(page.locator(".availability-summary")).toContainText("2 days ago");
     await expect(page.locator(".availability-summary time")).toHaveText("October 28, 2026");
     await expect(page.locator(".availability-summary time")).toHaveAttribute("datetime", "2026-10-28T06:00:00.000Z");
@@ -678,6 +717,7 @@ test("Notes keeps both choices and vault setup in view before previews", async (
   await expect(page.getByText(description, { exact: false })).toHaveCount(1);
   for (const name of ["Omasticky", "Obsidian Notes"]) {
     await expect(page.locator(".option-summary").getByRole("heading", { name })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: `Copy install command for ${name}`, exact: true })).toBeVisible();
   }
   await expect(page.getByText(/Requires a configured Markdown vault/)).toBeInViewport({ ratio: 1 });
   await page.locator(".option-summary a").last().click();
