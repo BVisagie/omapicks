@@ -1,10 +1,10 @@
 # Automation and publication
 
-Five workflows cover validation, recommendation publication, current availability, editorial research and a private site report. All schedules use UTC. Actions are pinned to reviewed commit SHAs; the shared setup action installs the exact Node version in `.nvmrc`, dependencies from the lockfile, and Chromium when needed.
+Five workflows cover validation, recommendation publication, current availability, editorial research and a private site report. All schedules use UTC. Actions are pinned to reviewed commit SHAs; the shared setup action installs the exact Node version in `.nvmrc`, dependencies from the lockfile, and Playwright's headless Chromium shell when needed.
 
 | Workflow | Trigger | Result |
 | --- | --- | --- |
-| CI | Pull requests targeting `main`; pushes to `main` | Workflow lint, Node tests, production render and browser checks. Feature pushes do not duplicate PR checks. |
+| CI | Pull requests targeting `main`; pushes to `main` | Workflow lint, production render, Node tests and browser checks. Feature pushes do not duplicate PR checks. |
 | Publish recommendations | Monday 06:17; manual | Validates and publishes a weekly snapshot, review queue and current availability. Explicit manual `republish` permits a deliberate same-week refresh. |
 | Update availability | Daily 07:47; manual | Updates availability for displayed winners, runners-up and alternatives, independently of frozen scores and history. |
 | Review evidence | Tuesday 06:43; Thursday 06:17; manual | Captures feeds and source evidence, prioritizes unresolved reviews, prepares re-checks for changed picks, and validates proposed pages. Tuesday also runs category discovery; manual runs choose whether to include it. |
