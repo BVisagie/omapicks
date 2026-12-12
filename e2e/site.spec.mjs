@@ -419,16 +419,17 @@ test("recommendation cards expose their task evidence and related tools stay out
   for (const [slot, candidate] of [["champion", type.winner], ["runner-up", type.runnerUp]]) {
     if (!candidate) continue;
     const card = slot === "champion" ? page.locator(".pick-card.champion") : page.locator(".pick-card:not(.champion)");
-    await expect(card.locator(".task-fit-note")).toContainText(candidate.taskFit.reason);
+    const summary = page.locator(".option-summary").nth(slot === "champion" ? 0 : 1);
+    await expect(summary).toContainText(candidate.taskFit.reason);
     const details = card.locator(".capability-evidence");
     if (await details.count()) {
       await details.locator("summary").click();
       await expect(card.getByRole("link", { name: "Capability evidence" }).first()).toHaveAttribute("href", new RegExp(`/blob/${candidate.taskFit.source.revision}/`));
-      for (const requirement of candidate.taskFit.pluginRequirements ?? []) await expect(card.locator(".task-fit-note")).toContainText(requirement);
+      for (const requirement of candidate.taskFit.pluginRequirements ?? []) await expect(summary).toContainText(requirement);
     } else {
       await expect(card.getByRole("link", { name: "Capability evidence" })).toHaveAttribute("href", candidate.taskFit.source.url);
     }
-    for (const constraint of candidate.taskFit.constraints) await expect(card.locator(".task-fit-note")).toContainText(constraint);
+    for (const constraint of candidate.taskFit.constraints) await expect(summary).toContainText(constraint);
   }
   if (type.alternatives?.length || type.relatedTools?.length) {
     const heading = type.alternatives?.length ? "More choices for this task" : "Related tools";
@@ -511,6 +512,11 @@ for (const theme of ["dark", "light"]) {
       await page.setViewportSize({ width, height: 900 });
       for (const route of ["/", "/picks/clipboard/", "/picks/network/", "/picks/file-sync/", "/picks/notifications/", "/methodology/", "/changelog/", "/feed/"]) {
         await page.goto(route);
+        // Finish lazy previews before navigating away, so the next page cannot cancel them.
+        await page.evaluate(() => Promise.all(Array.from(document.images, image => {
+          image.loading = "eager";
+          return image.decode();
+        })));
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route} at ${width}px`).toBe(true);
       }
     }
@@ -575,6 +581,7 @@ test("denied clipboard selects the complete visible feed address and command", a
   await page.getByRole("button", { name: "Copy feed URL" }).click();
   expect(await page.evaluate(() => getSelection().toString())).toBe("https://omapicks.com/feed.xml");
   const { rankings, winner } = weatherFixture();
+  await page.clock.setFixedTime(new Date(rankings.generatedAt));
   winner.installCommand = "omarchy plugin add https://github.com/example/" + "long-name".repeat(12) + ".git --enable";
   await page.route("**/command-fixture/", route => route.fulfill({
     contentType: "text/html", body: renderFixtureType(rankings.types[0], rankings)
@@ -589,6 +596,7 @@ test("denied clipboard selects the complete visible feed address and command", a
 
 test("finder ranks task and option matches, links alternatives and clears a dismissed filter", async ({ page }) => {
   const { rankings, winner } = weatherFixture();
+  await page.clock.setFixedTime(new Date(rankings.generatedAt));
   const alt = { ...winner, id: "scratch", name: "Omascratch", author: "Another author", availability: { status: "unavailable" } };
   rankings.types = [
     { ...rankings.types[0], id: "blocking", name: "App Network Blocking", description: "Network access" },
@@ -637,4 +645,29 @@ test("the full finder opens above the fold and secondary pages link to it", asyn
   await page.goto("/methodology/");
   await page.getByRole("link", { name: "Search", exact: true }).click();
   await expect(page.getByRole("searchbox")).toBeFocused();
+});
+
+test("Notes keeps both choices and vault setup in view before previews", async ({ page }) => {
+  const { rankings, winner } = weatherFixture();
+  const description = "Create free-form notes and retrieve their text for reading";
+  const type = { id: "notes", name: "Notes", eligibleCount: 2, description, taskContract: { outcome: description },
+    winner: { ...winner, name: "Omasticky", taskFit: { ...winner.taskFit, pluginRequirements: [],
+      reason: "Creates editable sticky notes, saves them locally and reopens them for reading." } },
+    runnerUp: { ...winner, id: "obsidian", name: "Obsidian Notes", taskFit: { ...winner.taskFit,
+      reason: "Captures Markdown notes in a chosen vault and retrieves them through search, preview and Obsidian opening.",
+      pluginRequirements: ["Requires a configured Markdown vault; opening a full note requires Obsidian. Optional ripgrep improves full-text search."] } }
+  };
+  const fixture = { ...rankings, methodologyVersion: "1.5.0", types: [type], currentAvailability: { generatedAt: rankings.generatedAt } };
+  await page.route("**/notes-fixture/", route => route.fulfill({ contentType: "text/html", body: renderFixtureType(type, fixture) }));
+  await page.clock.setFixedTime(new Date(rankings.generatedAt));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/notes-fixture/");
+  await expect(page.getByText(description, { exact: false })).toHaveCount(1);
+  for (const name of ["Omasticky", "Obsidian Notes"]) {
+    await expect(page.locator(".option-summary").getByRole("heading", { name })).toBeInViewport({ ratio: 1 });
+  }
+  await expect(page.getByText(/Requires a configured Markdown vault/)).toBeInViewport({ ratio: 1 });
+  await page.locator(".option-summary a").last().click();
+  await expect(page.locator("#details-option-obsidian")).toBeInViewport();
 });

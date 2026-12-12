@@ -1696,7 +1696,7 @@ kbd {
 }
 
 .breadcrumbs {
-  margin-top: 1.8rem;
+  margin-top: 1rem;
   color: var(--muted);
   font-family: var(--mono);
   font-size: 0.84rem;
@@ -1705,9 +1705,9 @@ kbd {
 .type-intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.7fr);
-  gap: 2rem;
-  align-items: end;
-  padding: 2.8rem 0 2rem;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.2rem 0;
 }
 
 .type-intro h1 {
@@ -1719,10 +1719,11 @@ kbd {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.85rem;
+  gap: 0.4rem;
+  font-size: 0.88rem;
 }
 
-.type-intro-copy p,
+.type-intro p,
 .method-note p {
   margin: 0;
   color: var(--muted);
@@ -1730,6 +1731,39 @@ kbd {
 
 .type-intro h1 {
   text-shadow: 0 0 40px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.option-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.2rem;
+}
+
+.option-summary {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.option-summary :is(p, h2) {
+  margin: 0 0 0.45rem;
+}
+
+.option-summary h2 {
+  font: 700 1.3rem/1.2 var(--mono);
+}
+
+.option-summary a {
+  margin-top: auto;
+  font-size: 0.86rem;
+}
+
+.option-summary:first-child {
+  border-color: var(--accent);
 }
 
 /* Versus layout: the two cards either side of the scoreboard. */
@@ -2006,25 +2040,15 @@ kbd {
 }
 
 .card-body h3 {
-  display: -webkit-box;
   margin: 0;
-  overflow: hidden;
-  font-family: var(--mono);
-  font-size: 1.55rem;
-  line-height: 1.18;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  overflow-wrap: anywhere;
+  font: 700 1.55rem/1.18 var(--mono);
 }
 
 .pick-card .card-body > p:not(.byline):not(.why-won):not(.install-disclaimer):not(.listing-age) {
-  display: -webkit-box;
-  margin: 0 0 1.15rem;
-  overflow: hidden;
+  margin: 0 0 0.8rem;
   font-size: 0.94rem;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  overflow-wrap: anywhere;
 }
 
 .byline {
@@ -2148,10 +2172,12 @@ kbd {
   margin-top: 1.15rem;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
+  margin-bottom: 1.2rem;
 }
 
-.badge-embed .kicker {
-  margin-bottom: 0.35rem;
+summary {
+  cursor: pointer;
+  color: var(--accent-text);
 }
 
 .badge-embed > p:not(.kicker) {
@@ -2488,10 +2514,10 @@ kbd {
   grid-template-columns: 10rem minmax(0, 1fr);
   gap: 1.5rem;
   margin: 0 0 1.6rem;
-  padding: 1.2rem 1.4rem;
+  padding: 1rem;
+  font-size: 0.9rem;
 }
 
-/* Lets the nowrap command truncate instead of widening the tile at any breakpoint. */
 .builtin-note > div {
   min-width: 0;
 }
@@ -3061,7 +3087,6 @@ footer p a {
     gap: 0.4rem;
   }
 
-  /* minmax(0, …) lets the nowrap command shrink to an ellipsis instead of widening the page. */
   .builtin-note {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.4rem;
@@ -3072,8 +3097,9 @@ footer p a {
   }
 
 
-  .type-intro-copy .share-links {
-    gap: 0.5rem;
+  .type-intro {
+    gap: 0.45rem;
+    padding-block: 0.8rem;
   }
 
   footer {

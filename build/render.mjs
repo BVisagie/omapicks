@@ -704,7 +704,7 @@ function builtInNote(type, method) {
       <h2 id="builtin-heading">Included with Omarchy</h2>
       <div>
         <p>Built into Omarchy Quattro; not ranked. Try ${builtIns.length === 1 ? "it" : "them"} before installing a plugin.</p>
-        ${reviewedPresentation(method) ? "<p>Compare the documented built-in capabilities below with each option’s task scope and requirements. If the built-in covers your task, an extra plugin may be unnecessary.</p>" : ""}
+        ${reviewedPresentation(method) ? "<p>Compare the documented built-in capabilities with your needs.</p>" : ""}
         <ul>${builtIns.map((entry) => `<li>
           <strong>${entry.sourceUrl ? outboundLink(entry.sourceUrl, escapeHtml(entry.name)) : escapeHtml(entry.name)}</strong>
           ${entry.description ? `<p>${escapeHtml(entry.description)}</p>` : ""}
@@ -727,39 +727,60 @@ function scoreDial(candidate) {
   return `<span class="dial" style="--v: ${value}" role="img" aria-label="Combined popularity score ${value.toFixed(3)}"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="track" cx="50" cy="50" r="44"/><circle class="fill" cx="50" cy="50" r="44"/></svg><span class="val" aria-hidden="true">${value.toFixed(3)}</span></span>`;
 }
 
-function candidateCard(candidate, place, type, week, { runnerUp = null, topScorer = null, method = METHODOLOGY, generatedAt = null } = {}) {
-  if (!candidate) return `<article class="glass pick-card empty"><p>${method.eligibility.reviewedTaskEvidence ? "No reviewed recommendation for this place yet." : "No eligible plugin this week."}</p></article>`;
+function authorBadge(type, week, method) {
+  const candidate = type.winner;
+  if (!candidate) return "";
   const badgePath = `/badges/${encodeURIComponent(week)}/${encodeURIComponent(type.id)}/${encodeURIComponent(candidate.id)}.svg`;
+  const label = pickLabels(method).first.toLowerCase();
+  const badgeMarkdown = `[![OmaPicks ${type.name} ${label}](${ORIGIN}${badgePath})](${ORIGIN}/picks/${type.id}/)`;
+  return `<details class="badge-embed">
+    <summary>For plugin authors · README badge</summary>
+    <p>Copy this markdown into your README to ${reviewedPresentation(method) ? "identify this dated reviewed selection" : "show that you won this category this week"}.</p>
+    <div class="badge-preview">
+      <img src="${badgePath}" alt="OmaPicks ${escapeHtml(type.name)} ${label}: ${escapeHtml(candidate.name)}" loading="lazy">
+    </div>
+    ${commandRow(badgeMarkdown, "badge Markdown")}
+  </details>`;
+}
+
+function optionSummary(type, method) {
+  if (!reviewedPresentation(method) || !type.winner) return "";
+  const labels = pickLabels(method);
+  return `<section class="option-list" aria-label="Reviewed options">
+    ${[type.winner, type.runnerUp].filter(Boolean).map((candidate, index) => `<article class="glass option-summary" id="${optionId(candidate)}">
+      <p class="kicker">${index ? `02 ${labels.second}` : `01 ${labels.first}`}${candidate.availability?.status === "available" ? " · Available" : availabilitySuffix(candidate)}</p>
+      <h2>${escapeHtml(candidate.name)}</h2>
+      ${candidate.taskFit?.qualified ? taskSummary(candidate.taskFit, true) : ""}
+      <a href="#details-${encodeURIComponent(optionId(candidate))}" aria-label="Preview and evidence for ${escapeHtml(candidate.name)}">Preview and evidence ↓</a>
+    </article>`).join("")}
+  </section>
+  ${type.alternatives?.length ? `<p><a href="#task-alternatives-heading">See ${type.alternatives.length} more qualified ${type.alternatives.length === 1 ? "option" : "options"} ↓</a></p>` : ""}`;
+}
+
+function candidateCard(candidate, place, { runnerUp = null, topScorer = null, method = METHODOLOGY, generatedAt = null } = {}) {
+  if (!candidate) return `<article class="glass pick-card empty"><p>${method.eligibility.reviewedTaskEvidence ? "No reviewed recommendation for this place yet." : "No eligible plugin this week."}</p></article>`;
+  const modern = reviewedPresentation(method);
   const labels = pickLabels(method);
   const rank = place === "winner" ? `01 ${labels.first}` : `02 ${labels.second}`;
-  const extras = [statusPill(candidate), reviewedPresentation(method) ? "" : scoreDial(candidate)];
-  const badgeMarkdown = `[![OmaPicks ${type.name} ${labels.first.toLowerCase()}](${ORIGIN}${badgePath})](${ORIGIN}/picks/${type.id}/)`;
-  const reason = place === "winner" && !reviewedPresentation(method) ? winningReason(candidate, runnerUp, topScorer, method) : "";
-  return `<article class="glass tilt pick-card ${place === "winner" ? "champion" : ""}" id="${optionId(candidate)}">
+  const extras = [statusPill(candidate), modern ? "" : scoreDial(candidate)];
+  const reason = place === "winner" && !modern ? winningReason(candidate, runnerUp, topScorer, method) : "";
+  return `<article class="glass tilt pick-card ${place === "winner" ? "champion" : ""}" id="${modern ? "details-" : ""}${optionId(candidate)}">
     <div class="card-label"><span>${rank}</span><span class="card-flags">${extras.join("")}</span></div>
     ${previewFrame(candidate)}
     <div class="card-body">
       <h3>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</h3>
       <p class="byline">${byline(candidate)}</p>
       ${listingAge(candidate, generatedAt)}
-      ${taskFitNote(candidate, method)}
+      ${taskFitNote(candidate, method, { summarized: modern })}
       ${reason ? `<p class="why-won">${escapeHtml(reason)}</p>` : ""}
       <p>${escapeHtml(candidate.description)}</p>
       ${availabilityNote(candidate)}
       <div class="card-links">
         ${outboundLink(candidate.detailUrl, "Original listing")}
-        ${outboundLink(candidate.repository, escapeHtml(safeUrl(candidate.repository, "").slice(8) || "Repository"))}
+        ${outboundLink(candidate.repository, escapeHtml(safeUrl(candidate.repository, "").replace(/^https:\/\//, "") || "Repository"))}
       </div>
       <p class="install-disclaimer">A ranking is not an endorsement or a safety review. The command installs the repository's current code, not a verified snapshot. Inspect the plugin yourself and install it at your own risk. <a href="/methodology/#safety">Read the full note</a></p>
       ${candidate.availability?.status === "unavailable" ? `<p class="install-unavailable">Installation is unavailable in the latest marketplace check. Recheck the original listing before choosing this option.</p>` : commandRow(candidate.installCommand, "install command")}
-      ${place === "winner" ? `<div class="badge-embed">
-        <p class="kicker">For plugin authors</p>
-        <p>Copy this markdown into your README to ${reviewedPresentation(method) ? "identify this dated reviewed selection" : "show that you won this category this week"}.</p>
-        <div class="badge-preview">
-          <img src="${badgePath}" alt="OmaPicks ${escapeHtml(type.name)} ${escapeHtml(labels.first.toLowerCase())}: ${escapeHtml(candidate.name)}" loading="lazy">
-        </div>
-        ${commandRow(badgeMarkdown, "badge Markdown")}
-      </div>` : ""}
     </div>
   </article>`;
 }
@@ -803,19 +824,25 @@ function availabilityNote(candidate) {
     Weekly selection is unchanged.</p>`;
 }
 
-function taskFitNote(candidate, method) {
+function taskSummary(fit, modern) {
+  if (!fit) return "";
+  const constraints = [...new Set([...(modern ? fit.pluginRequirements ?? [] : []), ...(fit.constraints ?? [])])];
+  return `<p><strong>${fit.qualified ? "Why it fits:" : "Narrower scope:"}</strong> ${escapeHtml(fit.reason)}</p>
+    ${fit.role === "substantial-secondary" ? "<p>Native task controls within a wider plugin.</p>" : ""}
+    ${constraints.length ? `<p><strong>Before you choose:</strong> ${constraints.map(escapeHtml).join(" ")}</p>` : ""}
+    ${modern && fit.requirementsStatus !== "reviewed" ? "<p>Installation requirements have not been fully reviewed.</p>" : ""}
+    ${fit.evidenceStatus && fit.evidenceStatus !== "current" ? `<p class="evidence-status">${({ changed: "Source evidence changed; re-review is pending.", unavailable: "Current source evidence could not be checked.", "metadata-reconciliation": "Listing metadata changed; reconciliation is pending.", "recheck-pending": "Re-check pending: the repository changed after review. The reviewed passages still appear in the new version." })[fit.evidenceStatus] ?? "Evidence requires review."}</p>` : ""}`;
+}
+
+function taskFitNote(candidate, method, { summarized = false } = {}) {
   const fit = candidate.taskFit;
   const modern = reviewedPresentation(method);
   if (!fit?.qualified && !(modern && fit?.status === "related")) return "";
   const sources = fit.sources?.length ? fit.sources : fit.source ? [fit.source] : [];
-  const constraints = [...new Set([...(modern ? fit.pluginRequirements ?? [] : []), ...(fit.constraints ?? [])])];
   const tier = fit.provenance === "repository-evidence" ? "Repository evidence reviewed" : "Listing claim reviewed";
-  return `<div class="task-fit-note"><p><strong>${fit.qualified ? "Why it fits:" : "Narrower scope:"}</strong> ${escapeHtml(fit.reason)}</p>
-    ${fit.role === "substantial-secondary" ? "<p>Native task controls within a wider plugin.</p>" : ""}
-    ${constraints.length ? `<p><strong>Before you choose:</strong> ${constraints.map(escapeHtml).join(" ")}</p>` : ""}
-    ${modern ? `<p class="requirements-status">${fit.requirementsStatus === "reviewed" ? "Known installation requirements reviewed." : "Installation requirements have not been fully reviewed."}</p>
+  return `<div class="task-fit-note">${summarized ? "" : taskSummary(fit, modern)}
+    ${modern ? `${fit.requirementsStatus === "reviewed" ? '<p class="requirements-status">Known installation requirements reviewed.</p>' : ""}
     <p class="task-fit-source">${tier} · Reviewed ${escapeHtml(fit.reviewedAt)}${fit.lastValidatedAt ? ` · Evidence checked ${escapeHtml(dateLabel(fit.lastValidatedAt) ?? fit.lastValidatedAt)}` : ""}. Installation and task completion have not been tested.</p>
-    ${fit.evidenceStatus && fit.evidenceStatus !== "current" ? `<p class="evidence-status">${({ changed: "Source evidence changed; re-review is pending.", unavailable: "Current source evidence could not be checked.", "metadata-reconciliation": "Listing metadata changed; reconciliation is pending.", "recheck-pending": "Re-check pending: the repository changed after review. The reviewed passages still appear in the new version." })[fit.evidenceStatus] ?? "Evidence requires review."}</p>` : ""}
     ${sources.length ? `<details class="capability-evidence"><summary>Read the supporting evidence</summary>${[
       ...sources.map(source => ({ source, label: "Capability evidence" })),
       ...(fit.profileSources ?? []).map(source => ({ source, label: "Requirements evidence" }))
@@ -1222,40 +1249,48 @@ function typePage(type, rankings) {
     name: candidate.name,
     url: candidate.detailUrl
   }));
-  const body = `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">All picks</a> / ${escapeHtml(type.name)}</nav>
+  const outcome = method.eligibility.taskCoherence && type.taskContract?.outcome;
+  const pending = Number(type.pendingCount ?? 0);
+  const body = `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/#catalog">All picks</a> / ${escapeHtml(type.name)}</nav>
     <section class="type-intro">
       <div>
-        <p class="eyebrow">${weekLabel(rankings.week, rankings.generatedAt)}</p>
+        ${modern ? "" : `<p class="eyebrow">${weekLabel(rankings.week, rankings.generatedAt)}</p>`}
         <h1>${escapeHtml(type.name)}</h1>
+        <p>${escapeHtml(type.description)}.${modern ? "" : ` ${competedLabel(type.eligibleCount)} this week${method.eligibility.reviewedTaskEvidence ? " after task capability review" : ""}. This page shows the champion and runner-up.`}</p>
+        ${outcome && outcome !== type.description ? `<p class="task-outcome"><strong>Shared task:</strong> ${escapeHtml(outcome)}.</p>` : ""}
       </div>
       <div class="type-intro-copy">
-        <p>${escapeHtml(type.description)}. ${modern ? "Check the reviewed capabilities and requirements for your setup." : `${competedLabel(type.eligibleCount)} this week${method.eligibility.reviewedTaskEvidence ? " after task capability review" : ""}. This page shows the champion and runner-up.`}</p>
-        ${method.eligibility.taskCoherence && type.taskContract?.outcome ? `<p class="task-outcome"><strong>Shared task:</strong> ${escapeHtml(type.taskContract.outcome)}. Every ranked option must complete this outcome; additional features are described separately.</p>` : ""}
-        ${modern ? `<p class="review-coverage"><strong>${type.eligibleCount} qualified ${type.eligibleCount === 1 ? "option" : "options"}</strong>; ${Number(type.pendingCount ?? 0)} pending research ${Number(type.pendingCount ?? 0) === 1 ? "lead" : "leads"}. Pending matches have not been established as suitable alternatives. This is a reviewed shortlist, not an assessment of every marketplace listing.</p>` : ""}
         ${snapshotNotice(rankings)}
         ${currentAvailabilityNotice(rankings)}
-        ${
-          type.winner
-            ? shareLinks(
-                modern ? type.runnerUp ? `Compare ${type.winner.name} and other reviewed ${type.name} options on OmaPicks.` : `Explore ${type.winner.name}, a reviewed ${type.name} option on OmaPicks.` : `${type.winner.name} is this week's ${type.name} champion on OmaPicks.`,
-                `${ORIGIN}/picks/${encodeURIComponent(type.id)}/`,
-                "Share this ranking on X",
-                "pill"
-              )
-            : ""
-        }
+        ${modern ? `<details class="review-coverage">
+          <summary>${type.eligibleCount} qualified ${type.eligibleCount === 1 ? "option" : "options"} · Review scope</summary>
+          <p>${pending} pending research ${pending === 1 ? "lead" : "leads"}. Pending matches have not been established as suitable alternatives. This is a reviewed shortlist, not an assessment of every marketplace listing.</p>
+        </details>
+        ${type.winner ? `<p>${type.runnerUp ? "Popularity orders the reviewed options. " : ""}Installation and task completion have not been tested.</p>` : ""}` : ""}
       </div>
     </section>
     ${builtInNote(type, method)}
-    ${modern && !type.winner ? `<section class="glass shortlist-empty" aria-labelledby="shortlist-empty-heading"><h2 id="shortlist-empty-heading">No reviewed option yet</h2><p>No candidate currently meets this task's review requirements. Research leads remain unranked until their capabilities and requirements are established.</p>${recheckNote(type)}</section>` : `<div class="podium${modern && !type.runnerUp ? " single-option" : ""}" data-animate>
-      ${candidateCard(type.winner, "winner", type, rankings.week, { runnerUp: type.runnerUp, topScorer: type.topScorer, method, generatedAt: rankings.generatedAt })}
-      ${modern ? "" : scoreboard(type, method)}
-      ${modern && !type.runnerUp ? "" : candidateCard(type.runnerUp, "runner-up", type, rankings.week, { method, generatedAt: rankings.generatedAt })}
-    </div>`}
     ${modern && type.winner && !type.runnerUp ? `<p class="shortlist-note">One option currently qualifies for this task. Additional options appear after they meet the same task requirements.${recheckNote(type, " ")}</p>` : ""}
+    ${optionSummary(type, method)}
+    ${modern && !type.winner ? `<section class="glass shortlist-empty" aria-labelledby="shortlist-empty-heading"><h2 id="shortlist-empty-heading">No reviewed option yet</h2><p>No candidate currently meets this task's review requirements. Research leads remain unranked until their capabilities and requirements are established.</p>${recheckNote(type)}<a href="/#catalog">Browse other tasks</a></section>` : `<div class="podium${modern && !type.runnerUp ? " single-option" : ""}" data-animate>
+      ${candidateCard(type.winner, "winner", { runnerUp: type.runnerUp, topScorer: type.topScorer, method, generatedAt: rankings.generatedAt })}
+      ${modern ? "" : scoreboard(type, method)}
+      ${modern && !type.runnerUp ? "" : candidateCard(type.runnerUp, "runner-up", { method, generatedAt: rankings.generatedAt })}
+    </div>`}
     ${modern ? moreTaskChoices(type, method, rankings) : ""}
     ${scoreComparison(type, method, rankings.week)}
     ${modern ? "" : moreTaskChoices(type, method, rankings)}
+    ${authorBadge(type, rankings.week, method)}
+    ${
+      type.winner
+        ? shareLinks(
+            modern ? type.runnerUp ? `Compare ${type.winner.name} and other reviewed ${type.name} options on OmaPicks.` : `Explore ${type.winner.name}, a reviewed ${type.name} option on OmaPicks.` : `${type.winner.name} is this week's ${type.name} champion on OmaPicks.`,
+            `${ORIGIN}/picks/${encodeURIComponent(type.id)}/`,
+            "Share this ranking on X",
+            "pill"
+          )
+        : ""
+    }
     <aside class="method-note reveal">
       <h2>How we pick</h2>
       <p>${escapeHtml(methodologyCopy(method).note)} <a href="/methodology/">Full scoring notes</a></p>
