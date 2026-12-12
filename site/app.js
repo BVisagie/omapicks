@@ -73,7 +73,7 @@ function countUp(element) {
   element.replaceChildren(live, visible);
   const start = performance.now();
   const tick = (now) => {
-    const progress = Math.min(1, (now - start) / 1300);
+    const progress = reduceMotionQuery.matches ? 1 : Math.min(1, (now - start) / 1100);
     if (progress < 1) {
       visible.textContent = format(target * (1 - (1 - progress) ** 3));
       requestAnimationFrame(tick);
@@ -218,8 +218,10 @@ const visibleFinderLinks = () => [...finderResults.querySelectorAll("li:not([hid
 if (filter) {
   filter.parentElement.hidden = false;
   applyFilter();
-  window.addEventListener("pageshow", applyFilter);
-  if (location.hash === "#finder") filter.focus();
+  window.addEventListener("pageshow", () => {
+    applyFilter();
+    if (location.hash === "#finder") filter.focus();
+  });
   for (const button of document.querySelectorAll("[data-clear]")) {
     button.addEventListener("click", () => {
       filter.value = "";
@@ -348,7 +350,7 @@ if (heroHeading && !reduceMotion && heroHeading.children.length === 0) {
   const start = performance.now();
   let frame = 0;
   const tick = (now) => {
-    const progress = Math.min(1, (now - start) / 950);
+    const progress = reduceMotionQuery.matches ? 1 : Math.min(1, (now - start) / 520);
     let out = "";
     for (let i = 0; i < text.length; i += 1) {
       const threshold = (i / text.length) * 0.8 + 0.12;
@@ -363,8 +365,7 @@ if (heroHeading && !reduceMotion && heroHeading.children.length === 0) {
   requestAnimationFrame(tick);
 }
 
-// Radar: one node per category, read from the finder list already in the page. Four
-// counter-rotating rings and a sweep; hover reads the leading option, click opens the category.
+// Keep each category at a fixed point during and after a single radar sweep.
 const radarPanel = document.querySelector("[data-radar]");
 const radarCanvas = radarPanel?.querySelector("canvas");
 const radarContext = radarCanvas?.getContext?.("2d") ?? null;
@@ -372,16 +373,16 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
   const ctx = radarContext;
   const categoryOut = radarPanel.querySelector("[data-radar-category]");
   const pickOut = radarPanel.querySelector("[data-radar-pick]");
-  const entries = finderItems.map((item) => ({
-    name: item.querySelector("span")?.textContent.trim() ?? "",
-    pick: item.querySelector("strong")?.textContent.trim() ?? "",
-    href: item.querySelector("a")?.getAttribute("href") ?? ""
+  const entries = records.map(({ link }) => ({
+    name: link.querySelector("span")?.textContent.trim() ?? "",
+    pick: link.querySelector("strong")?.textContent.trim() ?? "",
+    href: link.getAttribute("href") ?? ""
   }));
-  const rings = [{ r: 0.34, n: 10, w: 0.06 }, { r: 0.54, n: 14, w: -0.04 }, { r: 0.74, n: 18, w: 0.03 }, { r: 0.94, n: 999, w: -0.02 }];
+  const rings = [{ r: 0.34, n: 10 }, { r: 0.54, n: 14 }, { r: 0.74, n: 18 }, { r: 0.94, n: Infinity }];
   const nodes = [];
   let k = 0;
   rings.forEach((ring, ringIndex) => {
-    const count = ring.n === 999 ? entries.length - k : Math.min(ring.n, entries.length - k);
+    const count = Math.min(ring.n, entries.length - k);
     for (let i = 0; i < count; i += 1, k += 1) {
       nodes.push({ ...entries[k], ring: ringIndex, base: (i / count) * Math.PI * 2 + ringIndex * 0.37, x: 0, y: 0 });
     }
@@ -390,7 +391,7 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
   let pointer = null;
   let hovered = null;
   let sweep = 0;
-  let last = performance.now();
+  let started;
   let raf = 0;
   let running = false;
   // The radar keeps its own query and learns of preference changes only from its change events.
@@ -420,7 +421,7 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
     }
     return best;
   }
-  function draw(time) {
+  function draw() {
     if (!size) return;
     const c = size / 2;
     const R = c - 12;
@@ -442,7 +443,7 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
     ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(c + Math.cos(sweep) * R, c + Math.sin(sweep) * R); ctx.stroke();
     for (const node of nodes) {
       const ring = rings[node.ring];
-      const angle = node.base + (still ? 0 : time * ring.w);
+      const angle = node.base;
       node.x = c + Math.cos(angle) * R * ring.r;
       node.y = c + Math.sin(angle) * R * ring.r;
       const behind = (((sweep - angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -476,21 +477,17 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
   }
   function frame(now) {
     if (!running) return;
-    sweep += Math.min(0.05, (now - last) / 1000) * 0.85;
-    last = now;
-    draw(now / 1000);
-    raf = requestAnimationFrame(frame);
+    started ??= now;
+    sweep = Math.min(1, (now - started) / 4400) * 2 * Math.PI;
+    draw();
+    if (sweep < 2 * Math.PI) raf = requestAnimationFrame(frame);
+    else stop();
   }
-  // The loop only runs while the canvas has a size (it is display:none on phones), is on screen
-  // and the document is visible.
-  let onScreen = true;
-  const shouldRun = () => size > 0 && onScreen && !document.hidden && !still;
   const stop = () => { running = false; cancelAnimationFrame(raf); };
   const start = () => {
-    if (!shouldRun()) { stop(); return; }
+    if (!size || still || sweep >= 2 * Math.PI) return stop();
     if (running) return;
     running = true;
-    last = performance.now();
     raf = requestAnimationFrame(frame);
   };
   function resize() {
@@ -501,28 +498,29 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
     radarCanvas.width = Math.round(size * dpr);
     radarCanvas.height = Math.round(size * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw(performance.now() / 1000);
+    draw();
     start();
   }
   radarCanvas.addEventListener("pointermove", (event) => {
     const rect = radarCanvas.getBoundingClientRect();
     pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-    if (still) draw(0);
+    if (!running) draw();
   });
-  radarCanvas.addEventListener("pointerleave", () => { pointer = null; if (still) draw(0); });
+  radarCanvas.addEventListener("pointerleave", () => { pointer = null; if (!running) draw(); });
   // A preference change after load stops the sweep on one static frame, or restarts it.
-  stillQuery.addEventListener("change", (event) => { still = event.matches; if (still) { stop(); draw(0); } else start(); });
+  stillQuery.addEventListener("change", (event) => {
+    still = event.matches;
+    started = undefined;
+    sweep = 0;
+    draw();
+    start();
+  });
   radarCanvas.addEventListener("click", (event) => {
     const rect = radarCanvas.getBoundingClientRect();
     const target = nodeAt(event.clientX - rect.left, event.clientY - rect.top) ?? hovered;
     if (target?.href) window.location.assign(target.href);
   });
-  document.addEventListener("visibilitychange", start);
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; start(); }).observe(radarPanel);
-  }
-  if (themeButton) themeButton.hidden = false;
-themeButton?.addEventListener("click", () => { readColors(); if (still) draw(0); });
+  themeButton?.addEventListener("click", () => { readColors(); draw(); });
   radarPanel.hidden = false;
   readColors();
   new ResizeObserver(resize).observe(radarCanvas);

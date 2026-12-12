@@ -123,7 +123,7 @@ function xShareLink(text, url, label, className = "text-link") {
   return outboundLink(`https://x.com/intent/post?${new URLSearchParams({ text: `${text} ${url}` })}`, label, className);
 }
 
-// Hero share links stay text links; the category page renders them as pills.
+// Weekly share links stay text links; the category page renders them as pills.
 function shareLinks(text, url, label, className = "text-link") {
   const email = `mailto:?${new URLSearchParams({ subject: "OmaPicks weekly picks", body: `${text}\n${url}` }).toString().replaceAll("+", "%20")}`;
   return `<span class="share-links">
@@ -1053,6 +1053,7 @@ function weeklySummary(rankings, { previous, current, baseline, changes }) {
     ${(rankings.categoryChanges ?? current?.categoryChanges ?? []).length ? '<p class="category-update-note">Category boundaries or descriptions were updated in this publication. <a href="/changelog/">Read the category corrections</a> before comparing selections across snapshots.</p>' : ""}
     ${count ? `<ol class="changes">${changes.slice(0, 3).map((change, index) => `<li><span class="n">${String(index + 1).padStart(2, "0")}</span><span><a href="/picks/${encodeURIComponent(change.typeId)}/">${escapeHtml(change.typeName)}</a>: ${change.current ? `<b>${escapeHtml(change.current.name)}</b> <em>${change.reason === "task-definition-changed" ? "is selected under the updated task definition" : change.previous ? `replaces ${escapeHtml(change.previous.name)}` : modern ? "takes the leading place" : "takes the champion spot"}.</em>` : `<em>${modern ? "has no leading reviewed option" : "the champion spot is vacant"}${change.reason === "task-definition-changed" ? " under the updated task definition" : ""}.</em>`}</span></li>`).join("")}</ol>` : ""}
     ${newListingsNote(rankings)}
+    ${shareLinks("This week's Omarchy plugin rankings, independently scored from Omarchy Plugins.", `${ORIGIN}/`, "Share this week on X")}
     <p class="tile-foot"><span>Snapshot ${escapeHtml(dateLabel(rankings.generatedAt) ?? rankings.week ?? "pending")}</span><span><a href="/changelog/">See all weekly changes</a> · <a href="/feed/">Subscribe with RSS</a></span></p>
   </section>`;
 }
@@ -1104,25 +1105,6 @@ function homePage(rankings, history = []) {
       <h1>${modern ? "Find an Omarchy plugin that fits your task." : "Find the best Omarchy plugin for the job."}</h1>
       <p class="hero-lede">${modern ? "Compare reviewed capabilities, requirements, and alternatives. Marketplace popularity orders the weekly shortlist." : `A champion and a runner-up in each category, ${method.eligibility.reviewedTaskEvidence ? "qualified by task evidence and " : ""}rescored every Monday from Omarchy Plugins.`}</p>
       ${snapshotNotice(rankings)}
-      ${currentAvailabilityNotice(rankings)}
-      <p class="hero-trust"># no votes. no sponsorships. just a reproducible weekly snapshot from omarchy plugins.</p>
-      <p class="hero-actions">
-        <a class="button" href="#catalog">${escapeHtml(browseLabel(categoryCount))}</a>
-        <button class="button ghost" type="button" aria-label="Find a category" data-open-palette hidden>find a category <kbd aria-hidden="true">Ctrl K</kbd></button>
-        <a class="text-link" href="/methodology/">How rankings work</a>
-        ${shareLinks(
-          "This week's Omarchy plugin rankings, independently scored from Omarchy Plugins.",
-          `${ORIGIN}/`,
-          "Share this week on X"
-        )}
-      </p>
-    </div>
-    <aside class="hero-aside">
-      <div class="glass radar-panel" data-radar hidden>
-        <p class="radar-head"><span class="live"><span class="live-dot" aria-hidden="true"></span>signal · ${categoryCount} ${categoryNoun(categoryCount)}</span><span>sweep ${escapeHtml(String(rankings.week ?? "pending").toLowerCase())}</span></p>
-        <canvas class="radar" role="img" aria-label="Radar of ${categoryCount} ${categoryNoun(categoryCount)}. Move the pointer over a node to read its ${escapeHtml(labels.first.toLowerCase())}; click to open the category."></canvas>
-        <p class="radar-readout" aria-live="polite"><span data-radar-category>hover a node</span><strong data-radar-pick>—</strong></p>
-      </div>
       <div class="hero-finder glass" role="search" id="finder">
         <button type="button" class="pill" data-palette-close hidden>Close</button>
         <label id="finder-label" for="pick-filter">Find a category or plugin</label>
@@ -1138,6 +1120,19 @@ function homePage(rankings, history = []) {
         <p class="filter-empty" data-finder-empty hidden>No categories match.</p>
         <p class="finder-hint" data-finder-hint hidden>↑↓ move · ↵ open · esc close</p>
       </div>
+      <p class="hero-actions">
+        <a class="button" href="#catalog">${escapeHtml(browseLabel(categoryCount))}</a>
+        <a class="text-link" href="/methodology/">How rankings work</a>
+      </p>
+    </div>
+    <aside class="hero-aside">
+      <div class="glass radar-panel" data-radar hidden>
+        <p class="radar-head"><span class="live"><span class="live-dot" aria-hidden="true"></span>signal · ${categoryCount} ${categoryNoun(categoryCount)}</span><span>sweep ${escapeHtml(String(rankings.week ?? "pending").toLowerCase())}</span></p>
+        <canvas class="radar" role="img" aria-label="Radar of ${categoryCount} ${categoryNoun(categoryCount)}. Move the pointer over a node to read its ${escapeHtml(labels.first.toLowerCase())}; click to open the category."></canvas>
+        <p class="radar-readout" aria-live="polite"><span data-radar-category>hover a node</span><strong data-radar-pick>—</strong></p>
+      </div>
+      <p class="hero-trust"># no votes. no sponsorships. just a reproducible weekly snapshot from omarchy plugins.</p>
+      ${currentAvailabilityNotice(rankings)}
     </aside>
   </section>
   ${bentoBand(rankings, history, { categoryCount, eligibleEntries, method })}
@@ -1670,7 +1665,7 @@ export function withAvailability(rankings, availability) {
 function currentAvailabilityNotice(rankings) {
   if (!reviewedPresentation(snapshotMethodology(rankings))) return "";
   const at = rankings.currentAvailability?.generatedAt;
-  return `<p class="availability-summary">${at ? `Current availability observed <time datetime="${escapeHtml(at)}">${escapeHtml(dateLabel(at) ?? at)}</time><span data-availability-at="${escapeHtml(at)}"></span>.` : "Current availability has not been observed for this snapshot."} Availability observations are separate from the dated weekly ranking.</p>`;
+  return `<p class="availability-summary">Ranked ${escapeHtml(dateLabel(rankings.generatedAt) ?? rankings.week)} · ${at ? `Current availability observed <time datetime="${escapeHtml(at)}">${escapeHtml(dateLabel(at) ?? at)}</time><span data-availability-at="${escapeHtml(at)}"></span>.` : "Current availability has not been observed for this snapshot."}</p>`;
 }
 
 export async function render({ root = ROOT } = {}) {

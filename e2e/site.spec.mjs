@@ -135,7 +135,7 @@ test("skip link reaches main content and theme persists", async ({ page }) => {
   })).toBe(true);
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: /^Browse \d+ categor(?:y|ies)$/ })).toBeFocused();
+  await expect(page.getByRole("searchbox")).toBeFocused();
   const before = await page.locator('html').getAttribute('data-theme');
   await page.locator('[data-theme-toggle]').click();
   await page.reload();
@@ -189,7 +189,7 @@ test("the hero finder doubles as a command palette and returns to the hero on cl
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const palette = page.locator("[data-palette]");
-  await expect(page.locator(".hero-aside .hero-finder")).toHaveCount(1);
+  await expect(page.locator(".hero-copy .hero-finder")).toHaveCount(1);
   await expect(palette).toBeHidden();
   await page.keyboard.press("Control+k");
   await expect(palette).toBeVisible();
@@ -209,7 +209,7 @@ test("the hero finder doubles as a command palette and returns to the hero on cl
   await expect(page.getByRole("searchbox")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(palette).toBeHidden();
-  await expect(page.locator(".hero-aside .hero-finder")).toHaveCount(1);
+  await expect(page.locator(".hero-copy .hero-finder")).toHaveCount(1);
   const trigger = page.locator(".site-header [data-open-palette]");
   await expect(trigger).toBeVisible();
   await trigger.click();
@@ -351,8 +351,9 @@ test("the radar and headline decode are enhancements that leave the content inta
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForFunction(() => window.reducedMotionSeen === true);
-  const frozen = [await capture(), await page.waitForTimeout(400).then(capture)];
-  expect(frozen[0]).toBe(frozen[1]);
+  const frozen = await capture();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await capture()).toBe(frozen);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await changesFrom(await capture());
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading, { timeout: 3000 });
@@ -362,7 +363,7 @@ test("the radar and headline decode are enhancements that leave the content inta
   await plain.goto("http://127.0.0.1:4173/");
   await expect(plain.locator("[data-radar]")).toBeHidden();
   await expect(plain.locator("[data-palette]")).toBeHidden();
-  await expect(plain.locator("[data-open-palette]")).toHaveCount(3);
+  await expect(plain.locator("[data-open-palette]")).toHaveCount(2);
   await expect(plain.locator("[data-open-palette]:visible")).toHaveCount(0);
   await expect(plain.getByRole("searchbox")).toHaveCount(0);
   await expect(plain.locator("[data-suggested] a").first()).toBeVisible();
@@ -620,4 +621,20 @@ test("finder ranks task and option matches, links alternatives and clears a dism
   await page.getByRole("button", { name: "Clear filter" }).click();
   await expect(page.locator("[data-catalog-row]:visible")).toHaveCount(3);
   await expect(input).toHaveValue("");
+});
+
+test("the full finder opens above the fold and secondary pages link to it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { rankings } = weatherFixture();
+  await page.clock.setFixedTime(new Date(rankings.generatedAt));
+  await page.route("**/home-fixture/", route => route.fulfill({ contentType: "text/html", body: renderFixtureHome(rankings) }));
+  for (const [width, height] of [[320, 640], [390, 844], [768, 1024]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/home-fixture/");
+    await expect(page.getByRole("searchbox")).toBeInViewport({ ratio: 1 });
+    if (width > 320) await expect(page.locator("[data-suggested] a").first()).toBeInViewport({ ratio: 1 });
+  }
+  await page.goto("/methodology/");
+  await page.getByRole("link", { name: "Search", exact: true }).click();
+  await expect(page.getByRole("searchbox")).toBeFocused();
 });
