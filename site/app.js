@@ -160,48 +160,73 @@ const filterEmpty = document.querySelector("[data-filter-empty]");
 const finderEmpty = document.querySelector("[data-finder-empty]");
 const catalogHead = document.querySelector("[data-catalog-head]");
 
-function matchesQuery(node, query) {
-  return !query || (node.dataset.search ?? "").includes(query);
-}
+const queryLabel = document.querySelector("[data-query]");
+const clearSearch = document.querySelector(".finder-command [data-clear]");
+const fold = value => (value ?? "").toLowerCase().replace(/[\s-]+/g, "");
+// Both lists start in category order. Keep the original pairs when sorting the finder.
+const records = finderItems.map((item, index) => {
+  const link = item.querySelector("a");
+  return { item, link, row: catalogRows[index], title: fold(link.querySelector("span").textContent), ...JSON.parse(item.dataset.search) };
+});
 
 function applyFilter() {
-  if (!filter) return;
-  const query = filter.value.trim().toLocaleLowerCase();
-  let visibleRows = 0;
-  let visibleFinder = 0;
-
-  for (const row of catalogRows) {
-    const match = matchesQuery(row, query);
-    row.hidden = !match;
-    if (match) visibleRows += 1;
+  const text = filter.value.trim();
+  const query = fold(text);
+  const hits = [];
+  for (const { item, link, row, title, aliases, choices, task } of records) {
+    const matches = query ? choices.filter(c => fold(c.name).includes(query) || fold(c.author).includes(query)) : [];
+    const exact = c => fold(c.name) === query;
+    const rank = title === query ? 0 : matches.some(exact) ? 1 : title.startsWith(query) ? 2
+      : aliases.some(alias => fold(alias).includes(query)) ? 3 : matches.length ? 4
+      : title.includes(query) || fold(task).includes(query) ? 5 : null;
+    row.hidden = rank === null;
+    item.hidden = query ? row.hidden : !item.hasAttribute("data-suggested");
+    item.replaceChildren(link);
+    if (item.hidden) continue;
+    // Keep an exact category first. Otherwise take people straight to the matching choice.
+    if (matches.length) {
+      matches.sort((a, b) => Number(exact(b)) - Number(exact(a)));
+      const links = matches.map(choice => {
+        const match = link.cloneNode(true);
+        match.setAttribute("href", link.pathname + "#" + encodeURIComponent(choice.target));
+        match.querySelector("strong").textContent = choice.name + choice.status;
+        return match;
+      });
+      const category = link.cloneNode(true);
+      category.querySelector("strong").textContent = "View category";
+      item.replaceChildren(...(rank === 0 ? [category, ...links] : [...links, category]));
+    }
+    hits.push({ item, rank });
   }
-
-  for (const item of finderItems) {
-    const match = query ? matchesQuery(item, query) : item.hasAttribute("data-suggested");
-    item.hidden = !match;
-    if (match) visibleFinder += 1;
-  }
-
-  if (filterStatus) {
-    const total = Number(filterStatus.dataset.total) || catalogRows.length;
-    const visible = query ? visibleRows : visibleFinder;
-    filterStatus.textContent = `${visible}/${total}`;
-    filterStatus.setAttribute("aria-label", query
-      ? `${visibleRows} of ${total} categories match`
-      : `${visibleFinder} of ${total} suggested categories shown`);
-  }
-  if (filterEmpty) filterEmpty.hidden = !query || visibleRows > 0;
-  if (finderEmpty) finderEmpty.hidden = !query || visibleFinder > 0;
-  if (catalogHead) catalogHead.hidden = Boolean(query) && visibleRows === 0;
-  if (finderResults) {
-    finderResults.setAttribute("aria-label", query ? "Matching categories" : "Suggested categories");
-  }
+  hits.sort((a, b) => a.rank - b.rank);
+  finderResults.prepend(...(query ? hits.map(hit => hit.item) : finderItems));
+  finderResults.scrollTop = 0;
+  const count = hits.length;
+  const total = records.length;
+  filterStatus.textContent = `${count}/${total}`;
+  filterStatus.setAttribute("aria-label", `${count} of ${total} ${query ? "matching" : "suggested"} categories`);
+  filterEmpty.hidden = finderEmpty.hidden = !query || count > 0;
+  catalogHead.hidden = !filterEmpty.hidden;
+  finderResults.setAttribute("aria-label", query ? "Matching categories" : "Suggested categories");
+  queryLabel.textContent = `${count} of ${total} categories match “${text}”`;
+  queryLabel.parentElement.hidden = !query;
+  clearSearch.hidden = !filter.value;
 }
 
-const visibleFinderLinks = () => finderItems.filter((item) => !item.hidden).map((item) => item.querySelector("a"));
+const visibleFinderLinks = () => [...finderResults.querySelectorAll("li:not([hidden]) a")];
 
 if (filter) {
+  filter.parentElement.hidden = false;
   applyFilter();
+  window.addEventListener("pageshow", applyFilter);
+  if (location.hash === "#finder") filter.focus();
+  for (const button of document.querySelectorAll("[data-clear]")) {
+    button.addEventListener("click", () => {
+      filter.value = "";
+      applyFilter();
+      (button === clearSearch ? filter : document.querySelector("#catalog button")).focus();
+    });
+  }
   filter.addEventListener("input", applyFilter);
   filter.addEventListener("search", applyFilter);
   filter.addEventListener("keydown", (event) => {
@@ -241,6 +266,7 @@ finderResults?.addEventListener("keydown", (event) => {
 // list whether it is used inline or as a command palette. Triggers are hidden without scripts.
 const finder = document.querySelector(".hero-finder");
 const palette = document.querySelector("[data-palette]");
+const closeButton = finder?.querySelector("[data-palette-close]");
 const paletteSlot = palette?.querySelector("[data-palette-slot]");
 const finderHint = finder?.querySelector("[data-finder-hint]");
 let finderPlaceholder = null;
@@ -264,7 +290,7 @@ function openPalette() {
   finder.replaceWith(finderPlaceholder);
   paletteSlot.append(finder);
   finder.classList.add("is-palette");
-  if (finderHint) finderHint.hidden = false;
+  closeButton.hidden = finderHint.hidden = false;
   inertWhilePaletteOpen = backgroundBranches();
   for (const node of inertWhilePaletteOpen) node.setAttribute("inert", "");
   palette.hidden = false;
@@ -280,7 +306,7 @@ function closePalette() {
   for (const node of inertWhilePaletteOpen) node.removeAttribute("inert");
   inertWhilePaletteOpen = [];
   finder.classList.remove("is-palette");
-  if (finderHint) finderHint.hidden = true;
+  closeButton.hidden = finderHint.hidden = true;
   finderPlaceholder?.replaceWith(finder);
   finderPlaceholder = null;
   paletteReturnFocus?.focus?.();
@@ -291,15 +317,12 @@ if (palette && finder && filter) {
     trigger.hidden = false;
     trigger.addEventListener("click", openPalette);
   }
-  palette.querySelector("[data-palette-close]")?.addEventListener("click", closePalette);
+  for (const button of document.querySelectorAll("[data-palette-close]")) button.addEventListener("click", closePalette);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !palette.hidden) { event.preventDefault(); closePalette(); return; }
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? "");
     if ((event.key === "k" || event.key === "K") && (event.ctrlKey || event.metaKey)) { event.preventDefault(); openPalette(); }
-    else if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); openPalette(); }
     else if (event.key === "Tab" && !palette.hidden) {
-      // Keep focus inside the dialog: cycle between the search box and the visible results.
-      const stops = [filter, ...visibleFinderLinks()];
+      const stops = [filter, clearSearch, ...visibleFinderLinks(), closeButton].filter(node => !node.hidden);
       const index = stops.indexOf(document.activeElement);
       const step = index + (event.shiftKey ? -1 : 1);
       const next = stops[((step % stops.length) + stops.length) % stops.length];

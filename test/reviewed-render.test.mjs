@@ -216,8 +216,8 @@ test("reviewed popularity is compact, ranked and secondary to capabilities", () 
   assert.match(html, /<code>0\.779123<\/code>/);
   assert.match(html, /Install-command copies<\/th>/);
   assert.doesNotMatch(html, /class="dial"|scoreboard|score-num|score-apart|class="meter"|<script>bad/);
-  const champion = html.indexOf('pick-card champion">');
-  const other = html.indexOf('pick-card ">');
+  const champion = html.indexOf('pick-card champion"');
+  const other = html.indexOf('pick-card "');
   const comparison = html.indexOf('class="glass popularity-comparison"');
   assert.ok(champion > -1 && champion < other && other < comparison);
   assert.ok(html.indexOf("More choices for this task") < comparison);

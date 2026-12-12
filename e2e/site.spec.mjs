@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { renderFixtureType, withAvailability } from "../build/render.mjs";
+import { renderFixtureHome, renderFixtureType, withAvailability } from "../build/render.mjs";
 import { availabilityFor } from "../build/availability.mjs";
 import { snapshotMethodology } from "../build/methodology.mjs";
 import { migrationsForSnapshot } from "../build/category-migrations.mjs";
@@ -8,13 +8,6 @@ import { migrationsForSnapshot } from "../build/category-migrations.mjs";
 // expectations come from the rendered page and its snapshot rather than hard-coded counts.
 async function rankedTypes(request) {
   return (await (await request.get("/rankings.json")).json()).types;
-}
-
-async function searchMatches(page, query) {
-  return page.locator("[data-catalog-row]").evaluateAll(
-    (rows, q) => rows.filter((row) => row.dataset.search.includes(q)).map((row) => row.getAttribute("href")),
-    query
-  );
 }
 
 test("weekly headlines agree with the leaders on their linked category pages", async ({ page }) => {
@@ -53,11 +46,11 @@ test("RSS navigation opens the HTML feed and keeps the XML subscription link", a
 test("advertised searches filter both lists and Enter opens the first match", async ({ page }) => {
   await page.goto("/");
   for (const [query, id] of [["spotify", "music-players"], ["weather", "weather"], ["clipboard", "clipboard"]]) {
-    const expected = await searchMatches(page, query);
-    expect(expected).toContain(`/picks/${id}/`);
     await page.getByRole("searchbox").fill(query);
-    await expect(page.locator("[data-catalog-row]:visible")).toHaveCount(expected.length);
-    await expect(page.locator("[data-finder-item]:visible")).toHaveCount(expected.length);
+    const paths = links => links.evaluateAll(nodes => nodes.map(n => n.pathname).sort());
+    expect(await paths(page.locator("[data-catalog-row]:visible"))).toEqual(
+      await paths(page.locator("[data-finder-item]:visible a:first-child"))
+    );
     await expect(page.locator(`[data-finder-item]:visible a[href="/picks/${id}/"]`)).toHaveCount(1);
   }
   await page.getByRole("searchbox").fill("spotify");
@@ -198,7 +191,7 @@ test("the hero finder doubles as a command palette and returns to the hero on cl
   const palette = page.locator("[data-palette]");
   await expect(page.locator(".hero-aside .hero-finder")).toHaveCount(1);
   await expect(palette).toBeHidden();
-  await page.keyboard.press("/");
+  await page.keyboard.press("Control+k");
   await expect(palette).toBeVisible();
   await expect(palette.locator(".hero-finder")).toHaveCount(1);
   await expect(page.getByRole("searchbox")).toBeFocused();
@@ -234,7 +227,7 @@ test("the hero finder doubles as a command palette and returns to the hero on cl
 test("the palette makes the rest of the page inert and tall sections still reveal on phones", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await page.keyboard.press("/");
+  await page.keyboard.press("Control+k");
   await expect(page.locator(".site-header[inert]")).toHaveCount(1);
   await expect(page.locator("footer[inert]")).toHaveCount(1);
   await expect(page.locator(".hero[inert]")).toHaveCount(1);
@@ -371,7 +364,8 @@ test("the radar and headline decode are enhancements that leave the content inta
   await expect(plain.locator("[data-palette]")).toBeHidden();
   await expect(plain.locator("[data-open-palette]")).toHaveCount(3);
   await expect(plain.locator("[data-open-palette]:visible")).toHaveCount(0);
-  await expect(plain.getByRole("searchbox")).toBeVisible();
+  await expect(plain.getByRole("searchbox")).toHaveCount(0);
+  await expect(plain.locator("[data-suggested] a").first()).toBeVisible();
   await context.close();
 });
 
@@ -590,4 +584,40 @@ test("denied clipboard selects the complete visible feed address and command", a
   await expect(row.getByRole("status")).toContainText("selected text");
   expect(await row.locator("code").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(await page.evaluate(() => getSelection().toString())).toBe(winner.installCommand);
+});
+
+test("finder ranks task and option matches, links alternatives and clears a dismissed filter", async ({ page }) => {
+  const { rankings, winner } = weatherFixture();
+  const alt = { ...winner, id: "scratch", name: "Omascratch", author: "Another author", availability: { status: "unavailable" } };
+  rankings.types = [
+    { ...rankings.types[0], id: "blocking", name: "App Network Blocking", description: "Network access" },
+    { ...rankings.types[0], id: "network", name: "Network Connections", alternatives: [alt], eligibleCount: 2 },
+    { ...rankings.types[0], id: "screenshots", name: "Screen Capture" }
+  ];
+  await page.route("**/finder-fixture/", route => route.fulfill({ contentType: "text/html", body: renderFixtureHome(rankings) }));
+  await page.goto("/finder-fixture/");
+  await page.keyboard.press("/");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const trigger = page.locator("#catalog [data-open-palette]");
+  await trigger.click();
+  const input = page.getByRole("searchbox");
+  const first = page.locator("[data-finder-item]:visible a").first();
+  for (const [q, path] of [["network", "network/"], ["wi fi", "network/"], ["screen shot", "screenshots/"],
+    ["omascratch", "network/#option-scratch"], ["another author", "network/#option-scratch"]]) {
+    await input.fill(q);
+    await expect(first).toHaveAttribute("href", "/picks/" + path);
+  }
+  await expect(first).toContainText("Omascratch · Currently unavailable");
+  await input.fill("<empty>");
+  await page.keyboard.press("Shift+Tab");
+  const close = page.getByRole("button", { name: "Close", exact: true });
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(input).toBeFocused();
+  await close.click();
+  await expect(trigger).toBeFocused();
+  await expect(page.locator("[data-query]")).toContainText("0 of 3 categories match “<empty>”");
+  await page.getByRole("button", { name: "Clear filter" }).click();
+  await expect(page.locator("[data-catalog-row]:visible")).toHaveCount(3);
+  await expect(input).toHaveValue("");
 });

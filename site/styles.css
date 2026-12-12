@@ -643,7 +643,8 @@ kbd {
   z-index: 50;
   display: grid;
   place-items: start center;
-  padding: 12vh 1rem 2rem;
+  padding: 8vh 1rem 2rem;
+  overflow-y: auto;
 }
 
 .palette-backdrop {
@@ -865,7 +866,7 @@ kbd {
 
 .finder-command {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   gap: 0.6rem;
   align-items: center;
   padding: 0 0.9rem;
@@ -940,12 +941,23 @@ kbd {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
-.finder-results span,
-.finder-results strong {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.finder-results a, .active-filter {
+  overflow-wrap: anywhere;
+}
+
+.finder-command [data-clear] {
+  font-size: 0.8rem;
+}
+
+.hero-finder [data-palette-close] {
+  z-index: 2;
+  float: right;
+  margin-top: -0.5rem;
+}
+
+.hero-finder:has(input:focus) .finder-results li:not([hidden]):nth-child(1 of :not([hidden])) a:first-child {
+  box-shadow: inset 3px 0 var(--accent);
+  background: var(--surface-2);
 }
 
 .finder-results span {
@@ -2945,7 +2957,7 @@ footer p a {
     padding: 0.3rem 0.55rem;
   }
 
-  .finder-trigger-label {
+  .finder-trigger kbd {
     display: none;
   }
 
@@ -3177,7 +3189,7 @@ footer p a {
   gap: 0.7rem 1rem;
 }
 
-.share-links button.text-link {
+button.text-link {
   border: 0;
   padding: 0;
   background: none;

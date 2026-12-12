@@ -242,7 +242,7 @@ test("homepage discovery chrome follows the ranking taxonomy", () => {
   assert.equal([...three.matchAll(/data-catalog-row/g)].length, 3);
   assert.equal([...three.matchAll(/data-finder-item/g)].length, 3);
   assert.equal([...three.matchAll(/data-suggested/g)].length, 2);
-  assert.match(three, /data-finder-item data-search="clipboard paste history[^"]*"[^>]* hidden>/);
+  assert.match(three, /data-finder-item data-search="[^"]*Paste history[^"]*"[^>]* hidden>/);
   assert.equal([...three.matchAll(/<article class="showdown" data-slot="/g)].length, 2);
   assert.deepEqual(catalogNames(three), ["Clipboard", "VPN", "Weather"]);
 });

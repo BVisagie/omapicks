@@ -337,16 +337,25 @@ function competedLabel(count) {
   return `${count} ${Number(count) === 1 ? "plugin" : "plugins"} competed`;
 }
 
-function searchBlob(type) {
-  return [
-    type.name,
-    type.description,
-    ...(DISCOVERY.aliases[type.id] ?? []),
-    type.winner?.name,
-    type.winner?.author,
-    type.runnerUp?.name,
-    type.runnerUp?.author
-  ].filter(Boolean).join(" ").toLowerCase();
+function optionId(candidate) {
+  return `option-${encodeURIComponent(candidate.id)}`;
+}
+
+function availabilitySuffix(candidate) {
+  const state = candidate?.availability?.status;
+  return state === "unavailable" ? " · Currently unavailable" : state === "unknown" ? " · Availability unknown" : "";
+}
+
+// Keep the index alongside the alphabetical finder items. No raw evidence or research leads.
+function searchIndex(type) {
+  const choices = [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean);
+  return escapeHtml(JSON.stringify({
+    aliases: DISCOVERY.aliases[type.id] ?? [],
+    task: type.taskContract?.outcome ?? type.description,
+    choices: choices.map(candidate => ({
+      name: candidate.name, author: candidate.author, status: availabilitySuffix(candidate), target: optionId(candidate)
+    }))
+  }));
 }
 
 function byCategoryName(a, b) {
@@ -455,7 +464,7 @@ function nav(pathname = "/") {
         ${navLink("/methodology/", "Method", pathname)}
         ${navLink("/changelog/", "Changes", pathname)}
         ${navLink("/feed/", "RSS", pathname)}
-        ${pathname === "/" ? `<button class="finder-trigger" type="button" aria-label="Find a category" data-open-palette hidden><span class="finder-trigger-label" aria-hidden="true">find a category</span><kbd aria-hidden="true">Ctrl K</kbd></button>` : ""}
+        ${pathname === "/" ? `<button class="finder-trigger" type="button" aria-label="Search categories and plugins" data-open-palette hidden>Search<kbd aria-hidden="true">Ctrl K</kbd></button>` : navLink("/#finder", "Search", pathname)}
         <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch to light theme" aria-pressed="true">
           <span class="theme-label-dark" aria-hidden="true">Dark</span>
           <span class="theme-label-light" aria-hidden="true">Light</span>
@@ -726,7 +735,7 @@ function candidateCard(candidate, place, type, week, { runnerUp = null, topScore
   const extras = [statusPill(candidate), reviewedPresentation(method) ? "" : scoreDial(candidate)];
   const badgeMarkdown = `[![OmaPicks ${type.name} ${labels.first.toLowerCase()}](${ORIGIN}${badgePath})](${ORIGIN}/picks/${type.id}/)`;
   const reason = place === "winner" && !reviewedPresentation(method) ? winningReason(candidate, runnerUp, topScorer, method) : "";
-  return `<article class="glass tilt pick-card ${place === "winner" ? "champion" : ""}">
+  return `<article class="glass tilt pick-card ${place === "winner" ? "champion" : ""}" id="${optionId(candidate)}">
     <div class="card-label"><span>${rank}</span><span class="card-flags">${extras.join("")}</span></div>
     ${previewFrame(candidate)}
     <div class="card-body">
@@ -826,7 +835,7 @@ function moreTaskChoices(type, method, rankings) {
   };
   return `<section class="task-alternatives" aria-labelledby="task-alternatives-heading">
     <h2 id="task-alternatives-heading">${alternatives.length ? "More choices for this task" : "Related tools"}</h2>
-    ${alternatives.length ? `<ul>${alternatives.map((candidate) => `<li><h3>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</h3>${taskFitNote(candidate, method)}${availabilityNote(candidate)}</li>`).join("")}</ul>` : ""}
+    ${alternatives.length ? `<ul>${alternatives.map((candidate) => `<li id="${optionId(candidate)}"><h3>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</h3>${taskFitNote(candidate, method)}${availabilityNote(candidate)}</li>`).join("")}</ul>` : ""}
     ${related.length ? `${alternatives.length ? "<h3>Related tools with a narrower scope</h3>" : ""}<ul>${related.map((candidate) => `<li><strong>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</strong>${reviewedPresentation(method) ? taskFitNote(candidate, method) : `<p>${escapeHtml(candidate.taskFit.reason)}</p>
       ${candidate.taskFit.constraints.length ? `<p>${candidate.taskFit.constraints.map(escapeHtml).join(" ")}</p>` : ""}
       <p class="task-fit-source">${outboundLink(candidate.taskFit.source.url, "Capability evidence")}</p>`}${siblingLinks(candidate)}</li>`).join("")}</ul>` : ""}
@@ -927,7 +936,7 @@ function catalogRow(type, method) {
     ? `${type.runnerUp.name} · ${type.runnerUp.author || "Unknown author"}${type.runnerUp.availability?.status === "unavailable" ? " · Currently unavailable" : ""}`
     : "—";
   const aria = `${type.name}: ${labels.first.toLowerCase()} ${winner}; ${labels.second.toLowerCase()} ${runnerUp}; ${reviewedPresentation(method) ? `${type.eligibleCount} qualified options` : competedLabel(type.eligibleCount)}`;
-  return `<a class="catalog-row" href="/picks/${encodeURIComponent(type.id)}/" aria-label="${escapeHtml(aria)}" data-catalog-row data-search="${escapeHtml(searchBlob(type))}">
+  return `<a class="catalog-row" href="/picks/${encodeURIComponent(type.id)}/" aria-label="${escapeHtml(aria)}" data-catalog-row>
     <span class="type">${escapeHtml(type.name)}</span>
     <span class="champ"><span class="field-label">${labels.first}</span> ${escapeHtml(winner)}</span>
     <span class="runner"><span class="field-label">${labels.second}</span> ${escapeHtml(runnerUp)}</span>
@@ -939,10 +948,10 @@ function finderItem(type, suggested) {
   const champion = type.winner?.name ?? "No pick yet";
   const suggestedAttr = suggested ? " data-suggested" : "";
   const hiddenAttr = suggested ? "" : " hidden";
-  return `<li data-finder-item data-search="${escapeHtml(searchBlob(type))}"${suggestedAttr}${hiddenAttr}>
+  return `<li data-finder-item data-search="${searchIndex(type)}"${suggestedAttr}${hiddenAttr}>
     <a href="/picks/${encodeURIComponent(type.id)}/">
       <span>${escapeHtml(type.name)}</span>
-      <strong>${escapeHtml(champion)}${type.winner?.availability?.status === "unavailable" ? " · Currently unavailable" : ""}</strong>
+      <strong>${escapeHtml(champion)}${availabilitySuffix(type.winner)}</strong>
     </a>
   </li>`;
 }
@@ -1114,11 +1123,13 @@ function homePage(rankings, history = []) {
         <canvas class="radar" role="img" aria-label="Radar of ${categoryCount} ${categoryNoun(categoryCount)}. Move the pointer over a node to read its ${escapeHtml(labels.first.toLowerCase())}; click to open the category."></canvas>
         <p class="radar-readout" aria-live="polite"><span data-radar-category>hover a node</span><strong data-radar-pick>—</strong></p>
       </div>
-      <div class="hero-finder glass" role="search">
-        <label id="finder-label" for="pick-filter">Find a category</label>
-        <div class="finder-command">
+      <div class="hero-finder glass" role="search" id="finder">
+        <button type="button" class="pill" data-palette-close hidden>Close</button>
+        <label id="finder-label" for="pick-filter">Find a category or plugin</label>
+        <div class="finder-command" hidden>
           <span class="finder-prompt" aria-hidden="true">&gt;</span>
-          <input id="pick-filter" type="search" placeholder="weather, clipboard, spotify…" autocomplete="off" spellcheck="false" aria-describedby="filter-status" aria-controls="finder-results" data-pick-filter>
+          <input id="pick-filter" type="search" placeholder="Weather, Spotify…" autocomplete="off" spellcheck="false" aria-describedby="filter-status" aria-controls="finder-results" data-pick-filter>
+          <button type="button" class="text-link" data-clear hidden>Clear</button>
           <span id="filter-status" data-filter-status data-total="${categoryCount}" aria-live="polite"></span>
         </div>
         <ul class="finder-results" id="finder-results" data-finder-results aria-label="Suggested categories">
@@ -1147,8 +1158,9 @@ function homePage(rankings, history = []) {
   <section class="catalog" id="catalog" aria-labelledby="catalog-heading">
     <div class="catalog-header reveal">
       <div><p class="kicker">readout</p><h2 id="catalog-heading">${escapeHtml(browseLabel(categoryCount, { all: true }))}</h2></div>
-      <button class="button ghost" type="button" aria-label="Filter categories" data-open-palette hidden>filter <kbd aria-hidden="true">/</kbd></button>
+      <button class="button ghost" type="button" aria-label="Filter categories" data-open-palette hidden>Filter</button>
     </div>
+    <p class="active-filter" hidden><span data-query></span> <button type="button" class="text-link" data-clear>Clear filter</button></p>
     <div class="glass readout-panel reveal">
       <div class="catalog-table">
         <div class="catalog-head" aria-hidden="true" data-catalog-head><span>Category</span><span>${labels.first} · Author</span><span>${labels.second} · Author</span><span>${modern ? "Qualified" : "Competed"}</span></div>
@@ -1157,9 +1169,9 @@ function homePage(rankings, history = []) {
       <p class="filter-empty" data-filter-empty hidden>No categories match.</p>
     </div>
   </section>
-  <!-- The palette is an overlay slot: app.js moves the hero finder into it on / or Ctrl/⌘ K and back on close. -->
+  <!-- The palette is an overlay slot: app.js moves the hero finder into it on Ctrl/⌘ K and back on close. -->
   <div class="palette" role="dialog" aria-modal="true" aria-labelledby="finder-label" data-palette hidden>
-    <button class="palette-backdrop" type="button" tabindex="-1" aria-label="Close the category finder" data-palette-close></button>
+    <div class="palette-backdrop" data-palette-close></div>
     <div class="palette-panel" data-palette-slot></div>
   </div>`;
   return shell({
