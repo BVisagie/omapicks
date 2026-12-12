@@ -222,6 +222,10 @@ test("the hero finder doubles as a command palette and returns to the hero on cl
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/picks\/clipboard\/$/);
+  await page.goBack();
+  await expect(palette).toBeHidden();
+  await expect(page.locator("[inert]")).toHaveCount(0);
+  await expect(page.getByRole("searchbox")).toBeVisible();
 });
 
 test("the palette makes the rest of the page inert and tall sections still reveal on phones", async ({ page }) => {
@@ -600,7 +604,9 @@ test("finder ranks task and option matches, links alternatives and clears a dism
   const alt = { ...winner, id: "scratch", name: "Omascratch", author: "Another author", availability: { status: "unavailable" } };
   rankings.types = [
     { ...rankings.types[0], id: "blocking", name: "App Network Blocking", description: "Network access" },
-    { ...rankings.types[0], id: "network", name: "Network Connections", alternatives: [alt], eligibleCount: 2 },
+    { ...rankings.types[0], id: "network", name: "Network Connections", alternatives: [alt,
+      { ...alt, id: "scratch-2", author: "Second author" },
+      { ...alt, id: "quoted", name: 'Obsidian <img src=x> & "Notes"' }], eligibleCount: 4 },
     { ...rankings.types[0], id: "screenshots", name: "Screen Capture" }
   ];
   await page.route("**/finder-fixture/", route => route.fulfill({ contentType: "text/html", body: renderFixtureHome(rankings) }));
@@ -617,6 +623,12 @@ test("finder ranks task and option matches, links alternatives and clears a dism
     await expect(first).toHaveAttribute("href", "/picks/" + path);
   }
   await expect(first).toContainText("Omascratch · Currently unavailable");
+  await input.fill("omascratch");
+  await expect(page.locator("[data-finder-item]:visible a[href$='#option-scratch-2']")).toContainText("Omascratch");
+  await expect(page.locator("[data-catalog-row]:visible")).toContainText("Also matches Omascratch");
+  await input.fill('Obsidian <img src=x> & "Notes"');
+  await expect(first).toContainText('Obsidian <img src=x> & "Notes"');
+  await expect(first.locator("img")).toHaveCount(0);
   await input.fill("<empty>");
   await page.keyboard.press("Shift+Tab");
   const close = page.getByRole("button", { name: "Close", exact: true });
@@ -687,4 +699,19 @@ test("the method overview and publication index link to the full records", async
   const target = await link.getAttribute("href");
   await link.click();
   await expect(page.locator(target + " h2")).toBeInViewport();
+});
+
+test("every qualified placement is searchable by its full name, including shared names", async ({ page, request }) => {
+  const placements = (await rankedTypes(request)).flatMap(type =>
+    [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean).map(({ name, id }) => ({
+      name, path: `/picks/${encodeURIComponent(type.id)}/#${encodeURIComponent("option-" + encodeURIComponent(id))}`
+    })));
+  await page.goto("/");
+  const missing = await page.getByRole("searchbox").evaluate((field, entries) => entries.filter(({ name, path }) => {
+    field.value = name;
+    field.dispatchEvent(new Event("input"));
+    return !Array.from(document.querySelectorAll("[data-finder-item]:not([hidden]) a"))
+      .some(link => link.getAttribute("href") === path && link.querySelector("strong").textContent.startsWith(name));
+  }), placements);
+  expect(missing).toEqual([]);
 });

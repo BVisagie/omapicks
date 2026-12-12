@@ -351,9 +351,10 @@ function searchIndex(type) {
   const choices = [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean);
   return escapeHtml(JSON.stringify({
     aliases: DISCOVERY.aliases[type.id] ?? [],
-    task: type.taskContract?.outcome ?? type.description,
+    task: [...new Set([type.description, type.taskContract?.outcome].filter(Boolean))].join(" · "),
     choices: choices.map(candidate => ({
-      name: candidate.name, author: candidate.author, status: availabilitySuffix(candidate), target: optionId(candidate)
+      name: candidate.name, author: candidate.author, status: availabilitySuffix(candidate), target: optionId(candidate),
+      alternative: type.alternatives?.includes(candidate) || undefined
     }))
   }));
 }
@@ -957,10 +958,10 @@ function featureArticle(type, slot = 0, method) {
 function catalogRow(type, method) {
   const labels = pickLabels(method);
   const winner = type.winner
-    ? `${type.winner.name} · ${type.winner.author || "Unknown author"}${type.winner.availability?.status === "unavailable" ? " · Currently unavailable" : ""}`
+    ? `${type.winner.name} · ${type.winner.author || "Unknown author"}${availabilitySuffix(type.winner)}`
     : "No pick yet";
   const runnerUp = type.runnerUp
-    ? `${type.runnerUp.name} · ${type.runnerUp.author || "Unknown author"}${type.runnerUp.availability?.status === "unavailable" ? " · Currently unavailable" : ""}`
+    ? `${type.runnerUp.name} · ${type.runnerUp.author || "Unknown author"}${availabilitySuffix(type.runnerUp)}`
     : "—";
   const aria = `${type.name}: ${labels.first.toLowerCase()} ${winner}; ${labels.second.toLowerCase()} ${runnerUp}; ${reviewedPresentation(method) ? `${type.eligibleCount} qualified options` : competedLabel(type.eligibleCount)}`;
   return `<a class="catalog-row" href="/picks/${encodeURIComponent(type.id)}/" aria-label="${escapeHtml(aria)}" data-catalog-row>

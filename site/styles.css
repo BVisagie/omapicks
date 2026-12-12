@@ -920,7 +920,7 @@ kbd {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
-.finder-results a, .active-filter {
+.finder-results a, .active-filter, .catalog-row > * {
   overflow-wrap: anywhere;
 }
 
@@ -937,6 +937,11 @@ kbd {
 .hero-finder:has(input:focus) .finder-results li:not([hidden]):nth-child(1 of :not([hidden])) a:first-child {
   box-shadow: inset 3px 0 var(--accent);
   background: var(--surface-2);
+}
+
+.hero-finder:has(input:focus) .finder-results li:nth-child(1 of :not([hidden])) a:first-child span::before {
+  content: "↵ ";
+  color: var(--accent-text);
 }
 
 .finder-results span {

@@ -2,8 +2,6 @@ const root = document.documentElement;
 const themeButton = document.querySelector("[data-theme-toggle]");
 const reduceMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 const finePointerQuery = matchMedia("(pointer: fine)");
-// One-shot effects (decode, radar) sample the preference at load; pointer effects read it live.
-const reduceMotion = reduceMotionQuery.matches;
 
 // Styles that depend on JavaScript (scroll reveals, tilt) key off this class so that without
 // scripts every element simply renders in its final state.
@@ -59,8 +57,7 @@ function countUp(element) {
   const target = Number.parseFloat(element.dataset.count);
   if (!Number.isFinite(target)) return;
   const decimals = Number(element.dataset.decimals || 0);
-  const suffix = element.dataset.suffix || "";
-  const format = (value) => (decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString("en-US")) + suffix;
+  const format = (value) => decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString("en-US");
   const final = format(target);
   if (reduceMotionQuery.matches) { element.textContent = final; return; }
   // Assistive tech reads the final number throughout; only the visible copy animates.
@@ -166,20 +163,30 @@ const fold = value => (value ?? "").toLowerCase().replace(/[\s-]+/g, "");
 // Both lists start in category order. Keep the original pairs when sorting the finder.
 const records = finderItems.map((item, index) => {
   const link = item.querySelector("a");
-  return { item, link, row: catalogRows[index], title: fold(link.querySelector("span").textContent), ...JSON.parse(item.dataset.search) };
+  const row = catalogRows[index];
+  const title = link.querySelector("span").textContent;
+  return { item, link, row, title, label: row.ariaLabel, ...JSON.parse(item.dataset.search) };
 });
 
 function applyFilter() {
   const text = filter.value.trim();
   const query = fold(text);
   const hits = [];
-  for (const { item, link, row, title, aliases, choices, task } of records) {
+  for (const { item, link, row, title, label, aliases, choices, task } of records) {
+    const name = fold(title);
     const matches = query ? choices.filter(c => fold(c.name).includes(query) || fold(c.author).includes(query)) : [];
     const exact = c => fold(c.name) === query;
-    const rank = title === query ? 0 : matches.some(exact) ? 1 : title.startsWith(query) ? 2
-      : aliases.some(alias => fold(alias).includes(query)) ? 3 : matches.length ? 4
-      : title.includes(query) || fold(task).includes(query) ? 5 : null;
+    const rank = name === query ? 0 : matches.some(exact) ? 1 : name.startsWith(query) ? 2
+      : aliases.some(alias => fold(alias) === query) ? 3 : aliases.some(alias => fold(alias).includes(query)) ? 4
+      : matches.length ? 5
+      : name.includes(query) || fold(task).includes(query) ? 6 : null;
     row.hidden = rank === null;
+    const extras = matches.filter(c => c.alternative).map(c => c.name + c.status);
+    const note = extras.length ? " · Also matches " + extras.join(", ") : "";
+    if (row.firstElementChild.textContent !== title + note) {
+      row.firstElementChild.textContent = title + note;
+      row.ariaLabel = label + note;
+    }
     item.hidden = query ? row.hidden : !item.hasAttribute("data-suggested");
     item.replaceChildren(link);
     if (item.hidden) continue;
@@ -319,7 +326,8 @@ if (palette && finder && filter) {
     trigger.hidden = false;
     trigger.addEventListener("click", openPalette);
   }
-  for (const button of document.querySelectorAll("[data-palette-close]")) button.addEventListener("click", closePalette);
+  closeButton.addEventListener("click", closePalette);
+  window.addEventListener("pagehide", closePalette);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !palette.hidden) { event.preventDefault(); closePalette(); return; }
     if ((event.key === "k" || event.key === "K") && (event.ctrlKey || event.metaKey)) { event.preventDefault(); openPalette(); }
@@ -336,7 +344,7 @@ if (palette && finder && filter) {
 // Decode headline: the server renders the final text; the effect is transient and aria-hidden,
 // and the plain heading is restored as soon as it finishes.
 const heroHeading = document.querySelector(".hero h1");
-if (heroHeading && !reduceMotion && heroHeading.children.length === 0) {
+if (heroHeading && !reduceMotionQuery.matches && heroHeading.children.length === 0) {
   const text = heroHeading.textContent;
   const live = document.createElement("span");
   live.className = "visually-hidden";
@@ -394,10 +402,7 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
   let started;
   let raf = 0;
   let running = false;
-  // The radar keeps its own query and learns of preference changes only from its change events.
-  // In Chromium, reading `matches` refreshes a query list's cached state, so a read between a
-  // preference change and its change event (each animation frame read the shared list, as pointer
-  // effects still do) swallows that event, and the sweep kept running under reduced motion.
+  // Give the radar its own query. Reading matches on a shared query can swallow Chromium change events.
   const stillQuery = matchMedia("(prefers-reduced-motion: reduce)");
   let still = stillQuery.matches;
   let colors = {};
