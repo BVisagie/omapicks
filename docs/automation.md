@@ -60,7 +60,7 @@ Start **Site report** under Actions and choose 7, 28 or 90 days. It reads Cloudf
 ### What protects it
 
 - **Who can run it.** Manual runs only, and the job stops unless it runs on the default branch. Its secrets live in the `site-report` environment, which only `main` may use, so code pushed on any other branch cannot read them.
-- **What it can do.** `contents: read`, `actions: read`, and `id-token: write` so it can ask GitHub for its own identity token for Google. It never commits, deploys or installs npm packages. Its only actions are GitHub's own, pinned by SHA. The one outside program is age v1.3.2, whose SHA-256 is pinned in `scripts/install-age.sh` after checking the release against its Sigsum transparency log.
+- **What it can do.** `contents: read`, `actions: read`, and `id-token: write` so it can ask GitHub for its own identity token for Google. It never commits, deploys or installs npm packages. Its only actions are GitHub's own, pinned by SHA. The one outside program is age v1.4.0, whose SHA-256 is pinned in `scripts/install-age.sh` after checking the release against its Sigsum transparency log.
 - **Where secrets go.** The Cloudflare secrets reach only the *Collect Cloudflare traffic* step and the Google settings only the *Collect Google Search Console* step. The `days` input reaches scripts only as an environment variable.
 - **What leaves Cloudflare.** Fixed queries return totals, plus a day and a count for each crawler-like visitor-day. The crawler-behaviour check runs inside Cloudflare's SQL, so visitor identifiers never reach the runner.
 - **What the report may contain.** Numbers, known page paths (anything else becomes "other"), and bounded, HTML-escaped text such as Google search queries. It never contains account IDs, tokens, dataset names, visitor identifiers or event timestamps. Its Content-Security-Policy blocks every network request.
@@ -144,6 +144,8 @@ The Worker (`functions/measure.mjs`) counts a page view as a person only if all 
 - it does not come from a large cloud provider's network (`functions/cloud-networks.mjs`).
 
 Anything else is stored with its reason and no visitor identifier, and only one in ten is kept, weighted ×10. Version 1 events from before this change carry no reason; the report labels them and marks the date the new filter went live.
+
+The isbot 5.2.5 update prepared on 12 December 2026 changes crawler recognition, including Codex clients and browser extensions that use the word “Manager”. Use the actual Worker deployment date as the boundary when comparing estimates. The event layout stays at version 2.
 
 - **Updating the crawler list.** `functions/vendor/isbot-patterns.mjs` holds isbot's `src/patterns.json`, byte for byte, between its BEGIN and END markers. To update it:
   1. Pick a new isbot release tag and resolve the tag to a commit.

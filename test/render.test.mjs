@@ -242,7 +242,7 @@ test("homepage discovery chrome follows the ranking taxonomy", () => {
   assert.equal([...three.matchAll(/data-catalog-row/g)].length, 3);
   assert.equal([...three.matchAll(/data-finder-item/g)].length, 3);
   assert.equal([...three.matchAll(/data-suggested/g)].length, 2);
-  assert.match(three, /data-finder-item data-search="clipboard paste history[^"]*"[^>]* hidden>/);
+  assert.match(three, /data-finder-item data-search="[^"]*Paste history[^"]*"[^>]* hidden>/);
   assert.equal([...three.matchAll(/<article class="showdown" data-slot="/g)].length, 2);
   assert.deepEqual(catalogNames(three), ["Clipboard", "VPN", "Weather"]);
 });
@@ -335,7 +335,7 @@ test("type rendering explains the ranking in plain language", () => {
   );
   assert.match(
     html,
-    /<a href="https:\/\/github\.com\/example\/safe" target="_blank" rel="noopener noreferrer">Repository<\/a>/
+    /<a href="https:\/\/github\.com\/example\/safe" target="_blank" rel="noopener noreferrer">github\.com\/example\/safe<\/a>/
   );
 });
 
@@ -529,7 +529,7 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.match(pick, /How we pick/);
   if (pickType.winner) assert.match(pick, modern ? /01 Leading reviewed option/ : /01 Champion/);
   if (pickType.winner) assert.match(pick, /target="_blank" rel="noopener noreferrer">Original listing<\/a>/);
-  if (pickType.winner) assert.match(pick, /target="_blank" rel="noopener noreferrer">Repository<\/a>/);
+  if (pickType.winner) assert.ok(pick.includes(`target="_blank" rel="noopener noreferrer">${escapeHtml(new URL(pickType.winner.repository).href.slice(8))}</a>`));
   if (pickType.winner) assert.match(pick, /For plugin authors/);
   if (pickType.winner) assert.match(pick, /Copy this markdown into your README/);
   assert.doesNotMatch(pick, /Winner badge/);
@@ -1024,6 +1024,9 @@ test("superseded same-week publications remain dated and independently visible i
     publicationBaseline: { week: old.week, generatedAt: old.generatedAt, methodologyVersion: old.methodologyVersion },
     changes: [], runnerUpChanges: [{ typeId: "containers", typeName: "Containers", previous: { id: "docker", name: "Docker" }, current: { id: "monitor", name: "Docker Monitor" }, kind: "displaced", reason: "task-definition-changed" }] };
   const page = renderFixtureChangelog([current]);
+  const index = page.match(/<nav class="chips" aria-label="Publications">([\s\S]*?)<\/nav>/)[1];
+  assert.match(index, /href="#publication-2026-W44-20261029T193518101Z">2026-W44 · October 29, 2026 · Superseded/);
+  assert.match(index, /href="#publication-2026-W44-20261030T120000000Z">2026-W44 · October 30, 2026<\/a>/);
   assert.match(page, /Superseded publication · October 29, 2026 · methodology 1\.3\.0/);
   assert.match(page, /Key Promoter<\/strong> replaced Which Key in Shortcut Guides/);
   assert.match(page, /Docker<\/strong> replaced Control Docker as the Containers second reviewed option/);

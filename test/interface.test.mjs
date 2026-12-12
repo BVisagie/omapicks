@@ -65,8 +65,8 @@ test("hero enhancements ship inert: plain heading, hidden radar, palette and tri
   assert.match(html, /<div class="glass radar-panel" data-radar hidden>/);
   assert.match(html, /<canvas class="radar" role="img" aria-label="Radar of 1 category\. Move the pointer over a node to read its leading reviewed option; click to open the category\.">/);
   assert.match(html, /<div class="palette" role="dialog" aria-modal="true" aria-labelledby="finder-label" data-palette hidden>/);
-  assert.equal([...html.matchAll(/data-open-palette hidden/g)].length, 3);
-  assert.match(html, /<div class="hero-finder glass" role="search">/);
+  assert.equal([...html.matchAll(/data-open-palette hidden/g)].length, 2);
+  assert.match(html, /<div class="hero-finder glass" role="search" id="finder">/);
   assert.match(html, /<input id="pick-filter" type="search"[^>]*data-pick-filter>/);
   // Non-home pages carry neither the palette nor its trigger.
   assert.doesNotMatch(renderFixtureMethodology(fixtureRankings()), /data-palette|data-open-palette/);
@@ -110,7 +110,7 @@ test("the no-JavaScript light palette matches the explicit light theme", () => {
 
 test("the finder triggers are named for assistive tech and the weekly tile keeps a short heading", () => {
   const html = renderFixtureHome(fixtureRankings());
-  assert.match(html, /<button class="finder-trigger" type="button" aria-label="Find a category" data-open-palette hidden><span class="finder-trigger-label" aria-hidden="true">find a category<\/span><kbd aria-hidden="true">Ctrl K<\/kbd><\/button>/);
+  assert.match(html, /<button class="finder-trigger" type="button" aria-label="Search categories and plugins" data-open-palette hidden>Search<kbd aria-hidden="true">Ctrl K<\/kbd><\/button>/);
   assert.doesNotMatch(html, /<kbd>[^<]*<\/kbd>/, "every shortcut hint is decorative");
   assert.match(html, /<h2 id="weekly-summary-heading">What changed this week<\/h2>\s*<p class="summary">/);
 });

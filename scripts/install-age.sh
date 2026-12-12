@@ -4,8 +4,8 @@
 # (see docs/automation.md, "Updating the pinned age release").
 set -euo pipefail
 
-AGE_VERSION=v1.3.2
-AGE_SHA256=cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10
+AGE_VERSION=v1.4.0
+AGE_SHA256=63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
 DESTINATION="${1:?usage: install-age.sh <directory>}"
 
 DOWNLOAD_DIR="$(mktemp -d)"

@@ -2,8 +2,6 @@ const root = document.documentElement;
 const themeButton = document.querySelector("[data-theme-toggle]");
 const reduceMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 const finePointerQuery = matchMedia("(pointer: fine)");
-// One-shot effects (decode, radar) sample the preference at load; pointer effects read it live.
-const reduceMotion = reduceMotionQuery.matches;
 
 // Styles that depend on JavaScript (scroll reveals, tilt) key off this class so that without
 // scripts every element simply renders in its final state.
@@ -59,8 +57,7 @@ function countUp(element) {
   const target = Number.parseFloat(element.dataset.count);
   if (!Number.isFinite(target)) return;
   const decimals = Number(element.dataset.decimals || 0);
-  const suffix = element.dataset.suffix || "";
-  const format = (value) => (decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString("en-US")) + suffix;
+  const format = (value) => decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString("en-US");
   const final = format(target);
   if (reduceMotionQuery.matches) { element.textContent = final; return; }
   // Assistive tech reads the final number throughout; only the visible copy animates.
@@ -73,7 +70,7 @@ function countUp(element) {
   element.replaceChildren(live, visible);
   const start = performance.now();
   const tick = (now) => {
-    const progress = Math.min(1, (now - start) / 1300);
+    const progress = reduceMotionQuery.matches ? 1 : Math.min(1, (now - start) / 1100);
     if (progress < 1) {
       visible.textContent = format(target * (1 - (1 - progress) ** 3));
       requestAnimationFrame(tick);
@@ -140,6 +137,7 @@ setTheme(
     : storedTheme() || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
 );
 
+if (themeButton) themeButton.hidden = false;
 themeButton?.addEventListener("click", () => {
   const theme = root.dataset.theme === "dark" ? "light" : "dark";
   setTheme(theme);
@@ -159,48 +157,85 @@ const filterEmpty = document.querySelector("[data-filter-empty]");
 const finderEmpty = document.querySelector("[data-finder-empty]");
 const catalogHead = document.querySelector("[data-catalog-head]");
 
-function matchesQuery(node, query) {
-  return !query || (node.dataset.search ?? "").includes(query);
-}
+const queryLabel = document.querySelector("[data-query]");
+const clearSearch = document.querySelector(".finder-command [data-clear]");
+const fold = value => (value ?? "").toLowerCase().replace(/[\s-]+/g, "");
+// Both lists start in category order. Keep the original pairs when sorting the finder.
+const records = finderItems.map((item, index) => {
+  const link = item.querySelector("a");
+  const row = catalogRows[index];
+  const title = link.querySelector("span").textContent;
+  return { item, link, row, title, label: row.ariaLabel, ...JSON.parse(item.dataset.search) };
+});
 
 function applyFilter() {
-  if (!filter) return;
-  const query = filter.value.trim().toLocaleLowerCase();
-  let visibleRows = 0;
-  let visibleFinder = 0;
-
-  for (const row of catalogRows) {
-    const match = matchesQuery(row, query);
-    row.hidden = !match;
-    if (match) visibleRows += 1;
+  const text = filter.value.trim();
+  const query = fold(text);
+  const hits = [];
+  for (const { item, link, row, title, label, aliases, choices, task } of records) {
+    const name = fold(title);
+    const matches = query ? choices.filter(c => fold(c.name).includes(query) || fold(c.author).includes(query)) : [];
+    const exact = c => fold(c.name) === query;
+    const rank = name === query ? 0 : matches.some(exact) ? 1 : name.startsWith(query) ? 2
+      : aliases.some(alias => fold(alias) === query) ? 3 : aliases.some(alias => fold(alias).includes(query)) ? 4
+      : matches.length ? 5
+      : name.includes(query) || fold(task).includes(query) ? 6 : null;
+    row.hidden = rank === null;
+    const extras = matches.filter(c => c.alternative).map(c => c.name + c.status);
+    const note = extras.length ? " · Also matches " + extras.join(", ") : "";
+    if (row.firstElementChild.textContent !== title + note) {
+      row.firstElementChild.textContent = title + note;
+      row.ariaLabel = label + note;
+    }
+    item.hidden = query ? row.hidden : !item.hasAttribute("data-suggested");
+    item.replaceChildren(link);
+    if (item.hidden) continue;
+    // Keep an exact category first. Otherwise take people straight to the matching choice.
+    if (matches.length) {
+      matches.sort((a, b) => Number(exact(b)) - Number(exact(a)));
+      const links = matches.map(choice => {
+        const match = link.cloneNode(true);
+        match.setAttribute("href", link.pathname + "#" + encodeURIComponent(choice.target));
+        match.querySelector("strong").textContent = choice.name + choice.status;
+        return match;
+      });
+      const category = link.cloneNode(true);
+      category.querySelector("strong").textContent = "View category";
+      item.replaceChildren(...(rank === 0 ? [category, ...links] : [...links, category]));
+    }
+    hits.push({ item, rank });
   }
-
-  for (const item of finderItems) {
-    const match = query ? matchesQuery(item, query) : item.hasAttribute("data-suggested");
-    item.hidden = !match;
-    if (match) visibleFinder += 1;
-  }
-
-  if (filterStatus) {
-    const total = Number(filterStatus.dataset.total) || catalogRows.length;
-    const visible = query ? visibleRows : visibleFinder;
-    filterStatus.textContent = `${visible}/${total}`;
-    filterStatus.setAttribute("aria-label", query
-      ? `${visibleRows} of ${total} categories match`
-      : `${visibleFinder} of ${total} suggested categories shown`);
-  }
-  if (filterEmpty) filterEmpty.hidden = !query || visibleRows > 0;
-  if (finderEmpty) finderEmpty.hidden = !query || visibleFinder > 0;
-  if (catalogHead) catalogHead.hidden = Boolean(query) && visibleRows === 0;
-  if (finderResults) {
-    finderResults.setAttribute("aria-label", query ? "Matching categories" : "Suggested categories");
-  }
+  hits.sort((a, b) => a.rank - b.rank);
+  finderResults.prepend(...(query ? hits.map(hit => hit.item) : finderItems));
+  finderResults.scrollTop = 0;
+  const count = hits.length;
+  const total = records.length;
+  filterStatus.textContent = `${count}/${total}`;
+  filterStatus.setAttribute("aria-label", `${count} of ${total} ${query ? "matching" : "suggested"} categories`);
+  filterEmpty.hidden = finderEmpty.hidden = !query || count > 0;
+  catalogHead.hidden = !filterEmpty.hidden;
+  finderResults.setAttribute("aria-label", query ? "Matching categories" : "Suggested categories");
+  queryLabel.textContent = `${count} of ${total} categories match “${text}”`;
+  queryLabel.parentElement.hidden = !query;
+  clearSearch.hidden = !filter.value;
 }
 
-const visibleFinderLinks = () => finderItems.filter((item) => !item.hidden).map((item) => item.querySelector("a"));
+const visibleFinderLinks = () => [...finderResults.querySelectorAll("li:not([hidden]) a")];
 
 if (filter) {
+  filter.parentElement.hidden = false;
   applyFilter();
+  window.addEventListener("pageshow", () => {
+    applyFilter();
+    if (location.hash === "#finder") filter.focus();
+  });
+  for (const button of document.querySelectorAll("[data-clear]")) {
+    button.addEventListener("click", () => {
+      filter.value = "";
+      applyFilter();
+      (button === clearSearch ? filter : document.querySelector("#catalog button")).focus();
+    });
+  }
   filter.addEventListener("input", applyFilter);
   filter.addEventListener("search", applyFilter);
   filter.addEventListener("keydown", (event) => {
@@ -240,6 +275,7 @@ finderResults?.addEventListener("keydown", (event) => {
 // list whether it is used inline or as a command palette. Triggers are hidden without scripts.
 const finder = document.querySelector(".hero-finder");
 const palette = document.querySelector("[data-palette]");
+const closeButton = finder?.querySelector("[data-palette-close]");
 const paletteSlot = palette?.querySelector("[data-palette-slot]");
 const finderHint = finder?.querySelector("[data-finder-hint]");
 let finderPlaceholder = null;
@@ -263,7 +299,7 @@ function openPalette() {
   finder.replaceWith(finderPlaceholder);
   paletteSlot.append(finder);
   finder.classList.add("is-palette");
-  if (finderHint) finderHint.hidden = false;
+  closeButton.hidden = finderHint.hidden = false;
   inertWhilePaletteOpen = backgroundBranches();
   for (const node of inertWhilePaletteOpen) node.setAttribute("inert", "");
   palette.hidden = false;
@@ -279,7 +315,7 @@ function closePalette() {
   for (const node of inertWhilePaletteOpen) node.removeAttribute("inert");
   inertWhilePaletteOpen = [];
   finder.classList.remove("is-palette");
-  if (finderHint) finderHint.hidden = true;
+  closeButton.hidden = finderHint.hidden = true;
   finderPlaceholder?.replaceWith(finder);
   finderPlaceholder = null;
   paletteReturnFocus?.focus?.();
@@ -290,15 +326,15 @@ if (palette && finder && filter) {
     trigger.hidden = false;
     trigger.addEventListener("click", openPalette);
   }
-  palette.querySelector("[data-palette-close]")?.addEventListener("click", closePalette);
+  for (const control of document.querySelectorAll("[data-palette-close]")) {
+    control.addEventListener("click", closePalette);
+  }
+  window.addEventListener("pagehide", closePalette);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !palette.hidden) { event.preventDefault(); closePalette(); return; }
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? "");
     if ((event.key === "k" || event.key === "K") && (event.ctrlKey || event.metaKey)) { event.preventDefault(); openPalette(); }
-    else if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); openPalette(); }
     else if (event.key === "Tab" && !palette.hidden) {
-      // Keep focus inside the dialog: cycle between the search box and the visible results.
-      const stops = [filter, ...visibleFinderLinks()];
+      const stops = [filter, clearSearch, ...visibleFinderLinks(), closeButton].filter(node => !node.hidden);
       const index = stops.indexOf(document.activeElement);
       const step = index + (event.shiftKey ? -1 : 1);
       const next = stops[((step % stops.length) + stops.length) % stops.length];
@@ -310,7 +346,7 @@ if (palette && finder && filter) {
 // Decode headline: the server renders the final text; the effect is transient and aria-hidden,
 // and the plain heading is restored as soon as it finishes.
 const heroHeading = document.querySelector(".hero h1");
-if (heroHeading && !reduceMotion && heroHeading.children.length === 0) {
+if (heroHeading && !reduceMotionQuery.matches && heroHeading.children.length === 0) {
   const text = heroHeading.textContent;
   const live = document.createElement("span");
   live.className = "visually-hidden";
@@ -324,7 +360,7 @@ if (heroHeading && !reduceMotion && heroHeading.children.length === 0) {
   const start = performance.now();
   let frame = 0;
   const tick = (now) => {
-    const progress = Math.min(1, (now - start) / 950);
+    const progress = reduceMotionQuery.matches ? 1 : Math.min(1, (now - start) / 520);
     let out = "";
     for (let i = 0; i < text.length; i += 1) {
       const threshold = (i / text.length) * 0.8 + 0.12;
@@ -339,8 +375,7 @@ if (heroHeading && !reduceMotion && heroHeading.children.length === 0) {
   requestAnimationFrame(tick);
 }
 
-// Radar: one node per category, read from the finder list already in the page. Four
-// counter-rotating rings and a sweep; hover reads the leading option, click opens the category.
+// Keep each category at a fixed point during and after a single radar sweep.
 const radarPanel = document.querySelector("[data-radar]");
 const radarCanvas = radarPanel?.querySelector("canvas");
 const radarContext = radarCanvas?.getContext?.("2d") ?? null;
@@ -348,16 +383,16 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
   const ctx = radarContext;
   const categoryOut = radarPanel.querySelector("[data-radar-category]");
   const pickOut = radarPanel.querySelector("[data-radar-pick]");
-  const entries = finderItems.map((item) => ({
-    name: item.querySelector("span")?.textContent.trim() ?? "",
-    pick: item.querySelector("strong")?.textContent.trim() ?? "",
-    href: item.querySelector("a")?.getAttribute("href") ?? ""
+  const entries = records.map(({ link }) => ({
+    name: link.querySelector("span")?.textContent.trim() ?? "",
+    pick: link.querySelector("strong")?.textContent.trim() ?? "",
+    href: link.getAttribute("href") ?? ""
   }));
-  const rings = [{ r: 0.34, n: 10, w: 0.06 }, { r: 0.54, n: 14, w: -0.04 }, { r: 0.74, n: 18, w: 0.03 }, { r: 0.94, n: 999, w: -0.02 }];
+  const rings = [{ r: 0.34, n: 10 }, { r: 0.54, n: 14 }, { r: 0.74, n: 18 }, { r: 0.94, n: Infinity }];
   const nodes = [];
   let k = 0;
   rings.forEach((ring, ringIndex) => {
-    const count = ring.n === 999 ? entries.length - k : Math.min(ring.n, entries.length - k);
+    const count = Math.min(ring.n, entries.length - k);
     for (let i = 0; i < count; i += 1, k += 1) {
       nodes.push({ ...entries[k], ring: ringIndex, base: (i / count) * Math.PI * 2 + ringIndex * 0.37, x: 0, y: 0 });
     }
@@ -366,13 +401,10 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
   let pointer = null;
   let hovered = null;
   let sweep = 0;
-  let last = performance.now();
+  let started;
   let raf = 0;
   let running = false;
-  // The radar keeps its own query and learns of preference changes only from its change events.
-  // In Chromium, reading `matches` refreshes a query list's cached state, so a read between a
-  // preference change and its change event (each animation frame read the shared list, as pointer
-  // effects still do) swallows that event, and the sweep kept running under reduced motion.
+  // Give the radar its own query. Reading matches on a shared query can swallow Chromium change events.
   const stillQuery = matchMedia("(prefers-reduced-motion: reduce)");
   let still = stillQuery.matches;
   let colors = {};
@@ -396,7 +428,7 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
     }
     return best;
   }
-  function draw(time) {
+  function draw() {
     if (!size) return;
     const c = size / 2;
     const R = c - 12;
@@ -418,7 +450,7 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
     ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(c + Math.cos(sweep) * R, c + Math.sin(sweep) * R); ctx.stroke();
     for (const node of nodes) {
       const ring = rings[node.ring];
-      const angle = node.base + (still ? 0 : time * ring.w);
+      const angle = node.base;
       node.x = c + Math.cos(angle) * R * ring.r;
       node.y = c + Math.sin(angle) * R * ring.r;
       const behind = (((sweep - angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -452,21 +484,17 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
   }
   function frame(now) {
     if (!running) return;
-    sweep += Math.min(0.05, (now - last) / 1000) * 0.85;
-    last = now;
-    draw(now / 1000);
-    raf = requestAnimationFrame(frame);
+    started ??= now;
+    sweep = Math.min(1, (now - started) / 4400) * 2 * Math.PI;
+    draw();
+    if (sweep < 2 * Math.PI) raf = requestAnimationFrame(frame);
+    else stop();
   }
-  // The loop only runs while the canvas has a size (it is display:none on phones), is on screen
-  // and the document is visible.
-  let onScreen = true;
-  const shouldRun = () => size > 0 && onScreen && !document.hidden && !still;
   const stop = () => { running = false; cancelAnimationFrame(raf); };
   const start = () => {
-    if (!shouldRun()) { stop(); return; }
+    if (!size || still || sweep >= 2 * Math.PI) return stop();
     if (running) return;
     running = true;
-    last = performance.now();
     raf = requestAnimationFrame(frame);
   };
   function resize() {
@@ -477,27 +505,29 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
     radarCanvas.width = Math.round(size * dpr);
     radarCanvas.height = Math.round(size * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw(performance.now() / 1000);
+    draw();
     start();
   }
   radarCanvas.addEventListener("pointermove", (event) => {
     const rect = radarCanvas.getBoundingClientRect();
     pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-    if (still) draw(0);
+    if (!running) draw();
   });
-  radarCanvas.addEventListener("pointerleave", () => { pointer = null; if (still) draw(0); });
+  radarCanvas.addEventListener("pointerleave", () => { pointer = null; if (!running) draw(); });
   // A preference change after load stops the sweep on one static frame, or restarts it.
-  stillQuery.addEventListener("change", (event) => { still = event.matches; if (still) { stop(); draw(0); } else start(); });
+  stillQuery.addEventListener("change", (event) => {
+    still = event.matches;
+    started = undefined;
+    sweep = 0;
+    draw();
+    start();
+  });
   radarCanvas.addEventListener("click", (event) => {
     const rect = radarCanvas.getBoundingClientRect();
     const target = nodeAt(event.clientX - rect.left, event.clientY - rect.top) ?? hovered;
     if (target?.href) window.location.assign(target.href);
   });
-  document.addEventListener("visibilitychange", start);
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; start(); }).observe(radarPanel);
-  }
-  themeButton?.addEventListener("click", () => { readColors(); if (still) draw(0); });
+  themeButton?.addEventListener("click", () => { readColors(); draw(); });
   radarPanel.hidden = false;
   readColors();
   new ResizeObserver(resize).observe(radarCanvas);
@@ -559,23 +589,21 @@ for (const button of document.querySelectorAll("[data-share-url]")) {
 }
 
 for (const button of document.querySelectorAll("[data-copy-command]")) {
+  button.hidden = false;
   button.addEventListener("click", async () => {
-    const command = button.closest(".command-row")?.querySelector("code")?.textContent ?? "";
-    const label = button.dataset.copyLabel || "text";
-    const original = button.textContent;
-    const originalLabel = button.getAttribute("aria-label");
+    const source = button.parentElement.querySelector("code, a");
+    const status = button.nextElementSibling;
+    status.textContent = "";
     try {
-      await copyText(command);
-      button.textContent = "Copied";
-      button.setAttribute("aria-label", `${label} copied`);
+      await copyText(source.textContent);
+      status.textContent = "Copied";
     } catch {
-      button.textContent = "Select";
-      button.setAttribute("aria-label", `Select ${label} manually`);
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = "Could not copy. Use your device’s Copy action on the selected text.";
     }
-    window.setTimeout(() => {
-      button.textContent = original;
-      if (originalLabel) button.setAttribute("aria-label", originalLabel);
-      else button.removeAttribute("aria-label");
-    }, 1800);
   });
 }

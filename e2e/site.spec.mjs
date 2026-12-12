@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { renderFixtureType, withAvailability } from "../build/render.mjs";
+import { renderFixtureHome, renderFixtureType, withAvailability } from "../build/render.mjs";
 import { availabilityFor } from "../build/availability.mjs";
 import { snapshotMethodology } from "../build/methodology.mjs";
 import { migrationsForSnapshot } from "../build/category-migrations.mjs";
@@ -8,13 +8,6 @@ import { migrationsForSnapshot } from "../build/category-migrations.mjs";
 // expectations come from the rendered page and its snapshot rather than hard-coded counts.
 async function rankedTypes(request) {
   return (await (await request.get("/rankings.json")).json()).types;
-}
-
-async function searchMatches(page, query) {
-  return page.locator("[data-catalog-row]").evaluateAll(
-    (rows, q) => rows.filter((row) => row.dataset.search.includes(q)).map((row) => row.getAttribute("href")),
-    query
-  );
 }
 
 test("weekly headlines agree with the leaders on their linked category pages", async ({ page }) => {
@@ -53,11 +46,11 @@ test("RSS navigation opens the HTML feed and keeps the XML subscription link", a
 test("advertised searches filter both lists and Enter opens the first match", async ({ page }) => {
   await page.goto("/");
   for (const [query, id] of [["spotify", "music-players"], ["weather", "weather"], ["clipboard", "clipboard"]]) {
-    const expected = await searchMatches(page, query);
-    expect(expected).toContain(`/picks/${id}/`);
     await page.getByRole("searchbox").fill(query);
-    await expect(page.locator("[data-catalog-row]:visible")).toHaveCount(expected.length);
-    await expect(page.locator("[data-finder-item]:visible")).toHaveCount(expected.length);
+    const paths = links => links.evaluateAll(nodes => nodes.map(n => n.pathname).sort());
+    expect(await paths(page.locator("[data-catalog-row]:visible"))).toEqual(
+      await paths(page.locator("[data-finder-item]:visible a:first-child"))
+    );
     await expect(page.locator(`[data-finder-item]:visible a[href="/picks/${id}/"]`)).toHaveCount(1);
   }
   await page.getByRole("searchbox").fill("spotify");
@@ -105,11 +98,11 @@ test("copy link, install command, email and native sharing use the correct paylo
   });
   await page.goto(`/picks/${id}/`);
   await page.getByRole("button", { name: "Copy link", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Link copied.");
+  await expect(page.locator("[data-share-status]")).toHaveText("Link copied.");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
   const command = await page.locator('.command-row code').first().textContent();
   await page.locator('[data-copy-command]').first().click();
-  await expect(page.locator('[data-copy-command]').first()).toHaveText("Copied");
+  await expect(page.locator('.command-row .copy-status').first()).toHaveText("Copied");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
   const email = new URL(await page.getByRole("link", { name: "Email", exact: true }).getAttribute("href"));
   expect(email.searchParams.get("body")).toContain(url);
@@ -142,7 +135,7 @@ test("skip link reaches main content and theme persists", async ({ page }) => {
   })).toBe(true);
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: /^Browse \d+ categor(?:y|ies)$/ })).toBeFocused();
+  await expect(page.getByRole("searchbox")).toBeFocused();
   const before = await page.locator('html').getAttribute('data-theme');
   await page.locator('[data-theme-toggle]').click();
   await page.reload();
@@ -196,9 +189,9 @@ test("the hero finder doubles as a command palette and returns to the hero on cl
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const palette = page.locator("[data-palette]");
-  await expect(page.locator(".hero-aside .hero-finder")).toHaveCount(1);
+  await expect(page.locator(".hero-copy .hero-finder")).toHaveCount(1);
   await expect(palette).toBeHidden();
-  await page.keyboard.press("/");
+  await page.keyboard.press("Control+k");
   await expect(palette).toBeVisible();
   await expect(palette.locator(".hero-finder")).toHaveCount(1);
   await expect(page.getByRole("searchbox")).toBeFocused();
@@ -216,7 +209,7 @@ test("the hero finder doubles as a command palette and returns to the hero on cl
   await expect(page.getByRole("searchbox")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(palette).toBeHidden();
-  await expect(page.locator(".hero-aside .hero-finder")).toHaveCount(1);
+  await expect(page.locator(".hero-copy .hero-finder")).toHaveCount(1);
   const trigger = page.locator(".site-header [data-open-palette]");
   await expect(trigger).toBeVisible();
   await trigger.click();
@@ -229,12 +222,38 @@ test("the hero finder doubles as a command palette and returns to the hero on cl
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/picks\/clipboard\/$/);
+  await page.goBack();
+  await expect(palette).toBeHidden();
+  await expect(page.locator("[inert]")).toHaveCount(0);
+  await expect(page.getByRole("searchbox")).toBeVisible();
+});
+
+test("clicking outside search restores focus even after scrolling a short dialog", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const trigger = page.locator(".site-header [data-open-palette]");
+  const palette = page.locator("[data-palette]");
+  for (const height of [900, 240]) {
+    await page.setViewportSize({ width: 1440, height });
+    await trigger.click();
+    await expect(palette).toBeVisible();
+    if (height === 240) {
+      expect(await palette.evaluate(el => {
+        el.scrollTop = el.scrollHeight;
+        return el.scrollTop;
+      })).toBeGreaterThan(0);
+    }
+    await palette.locator(".palette-backdrop").click({ position: { x: 20, y: height - 20 } });
+    await expect(palette).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page.locator("[inert]")).toHaveCount(0);
+  }
 });
 
 test("the palette makes the rest of the page inert and tall sections still reveal on phones", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await page.keyboard.press("/");
+  await page.keyboard.press("Control+k");
   await expect(page.locator(".site-header[inert]")).toHaveCount(1);
   await expect(page.locator("footer[inert]")).toHaveCount(1);
   await expect(page.locator(".hero[inert]")).toHaveCount(1);
@@ -337,41 +356,60 @@ test("the radar and headline decode are enhancements that leave the content inta
   const html = await (await request.get("/")).text();
   const heading = html.match(/<h1>([^<]+)<\/h1>/)[1];
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Pause before loading the page so even a slow runner starts at the first sweep frame.
+  await page.clock.install({ time: new Date("2026-10-30T06:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-10-30T07:00:00Z"));
   await page.goto("/");
-  await expect(page.locator("[data-radar]")).toBeVisible();
-  expect(await page.locator("[data-radar] canvas").evaluate((canvas) => canvas.width > 0)).toBe(true);
-  await page.locator("[data-radar] canvas").hover({ position: { x: 145, y: 60 } });
+  const canvas = page.locator("[data-radar] canvas");
+  await expect(canvas).toBeVisible();
+  expect(await canvas.evaluate(el => el.width)).toBeGreaterThan(0);
+  const capture = () => canvas.evaluate(el => el.toDataURL());
+  const advanceSweep = async () => {
+    await page.clock.runFor(32);
+    const start = await capture();
+    await page.clock.runFor(160);
+    expect(await capture()).not.toBe(start);
+  };
+  const setMotion = async reducedMotion => {
+    // Listen after the radar so its own change handler has drawn before inspecting the canvas.
+    await page.evaluate(() => {
+      window.motionChanged = new Promise(resolve => {
+        matchMedia("(prefers-reduced-motion: reduce)")
+          .addEventListener("change", () => resolve(), { once: true });
+      });
+    });
+    await page.emulateMedia({ reducedMotion });
+    await page.evaluate(() => window.motionChanged);
+  };
+
+  await advanceSweep();
+  await canvas.hover({ position: { x: 145, y: 60 } });
+  await page.clock.runFor(32);
   await expect(page.locator("[data-radar-pick]")).not.toHaveText("—");
-  // The sweep runs while motion is allowed, freezes when the preference changes, and resumes.
-  const capture = () => page.locator("[data-radar] canvas").evaluate((canvas) => canvas.toDataURL());
-  // Polled rather than sampled at a fixed interval: a loaded CI runner can take longer than a
-  // frame or two to paint the next sweep position.
-  const changesFrom = (frame) => expect.poll(async () => (await capture()) !== frame, { timeout: 5000 }).toBe(true);
   await page.mouse.move(5, 5);
-  await changesFrom(await capture());
-  // Wait for the page to receive the preference change rather than for a fixed delay: on a loaded
-  // runner the change event can arrive after the next capture. Change events reach media query
-  // lists in creation order, so when this listener runs the radar has already drawn its still frame.
-  await page.evaluate(() => {
-    matchMedia("(prefers-reduced-motion: reduce)")
-      .addEventListener("change", () => { window.reducedMotionSeen = true; }, { once: true });
-  });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.waitForFunction(() => window.reducedMotionSeen === true);
-  const frozen = [await capture(), await page.waitForTimeout(400).then(capture)];
-  expect(frozen[0]).toBe(frozen[1]);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await changesFrom(await capture());
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading, { timeout: 3000 });
-  expect(await page.locator(".hero h1 .decode").count()).toBe(0);
+  await setMotion("reduce");
+  const frozen = await capture();
+  await page.clock.runFor(160);
+  expect(await capture()).toBe(frozen);
+  await setMotion("no-preference");
+  const restartedAt = await page.evaluate(() => performance.now());
+  await advanceSweep();
+  const elapsed = await page.evaluate(() => performance.now()) - restartedAt;
+  await page.clock.fastForward(5000 - elapsed);
+  const settled = await capture();
+  await page.clock.runFor(160);
+  expect(await capture()).toBe(settled);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+  await expect(page.locator(".hero h1 .decode")).toHaveCount(0);
   const context = await browser.newContext({ javaScriptEnabled: false });
   const plain = await context.newPage();
   await plain.goto("http://127.0.0.1:4173/");
   await expect(plain.locator("[data-radar]")).toBeHidden();
   await expect(plain.locator("[data-palette]")).toBeHidden();
-  await expect(plain.locator("[data-open-palette]")).toHaveCount(3);
+  await expect(plain.locator("[data-open-palette]")).toHaveCount(2);
   await expect(plain.locator("[data-open-palette]:visible")).toHaveCount(0);
-  await expect(plain.getByRole("searchbox")).toBeVisible();
+  await expect(plain.getByRole("searchbox")).toHaveCount(0);
+  await expect(plain.locator("[data-suggested] a").first()).toBeVisible();
   await context.close();
 });
 
@@ -412,6 +450,7 @@ test("discovery and email remain usable without JavaScript", async ({ browser })
   await expect(page.locator('.starter-card')).toHaveCount(3);
   await page.locator('.starter-card a').first().click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notes');
+  await expect(page.locator("[data-copy-command]:visible, [data-theme-toggle]:visible")).toHaveCount(0);
   await context.close();
 });
 
@@ -423,16 +462,17 @@ test("recommendation cards expose their task evidence and related tools stay out
   for (const [slot, candidate] of [["champion", type.winner], ["runner-up", type.runnerUp]]) {
     if (!candidate) continue;
     const card = slot === "champion" ? page.locator(".pick-card.champion") : page.locator(".pick-card:not(.champion)");
-    await expect(card.locator(".task-fit-note")).toContainText(candidate.taskFit.reason);
+    const summary = page.locator(".option-summary").nth(slot === "champion" ? 0 : 1);
+    await expect(summary).toContainText(candidate.taskFit.reason);
     const details = card.locator(".capability-evidence");
     if (await details.count()) {
       await details.locator("summary").click();
       await expect(card.getByRole("link", { name: "Capability evidence" }).first()).toHaveAttribute("href", new RegExp(`/blob/${candidate.taskFit.source.revision}/`));
-      for (const requirement of candidate.taskFit.pluginRequirements ?? []) await expect(card.locator(".task-fit-note")).toContainText(requirement);
+      for (const requirement of candidate.taskFit.pluginRequirements ?? []) await expect(summary).toContainText(requirement);
     } else {
       await expect(card.getByRole("link", { name: "Capability evidence" })).toHaveAttribute("href", candidate.taskFit.source.url);
     }
-    for (const constraint of candidate.taskFit.constraints) await expect(card.locator(".task-fit-note")).toContainText(constraint);
+    for (const constraint of candidate.taskFit.constraints) await expect(summary).toContainText(constraint);
   }
   if (type.alternatives?.length || type.relatedTools?.length) {
     const heading = type.alternatives?.length ? "More choices for this task" : "Related tools";
@@ -457,7 +497,7 @@ test("snapshot age reports the last successful publication when a refresh is ove
   await expect(page.locator("[data-snapshot-at]")).toContainText("last successful publication");
 });
 
-test("reviewed evidence opens by keyboard and unavailable selections stay readable on small screens", async ({ page }) => {
+function weatherFixture() {
   const revision = "a".repeat(40);
   const source = { url: "https://github.com/example/forecast", revision, path: "README.md", evidence: `Shows local weather. ${"source-passage-".repeat(25)}` };
   const winner = {
@@ -470,6 +510,11 @@ test("reviewed evidence opens by keyboard and unavailable selections stay readab
   };
   const rankings = { methodologyVersion: "1.3.0", week: "2026-W44", generatedAt: "2026-10-26T06:00:00Z",
     types: [{ id: "weather", name: "Weather", description: "Current conditions and forecasts", eligibleCount: 1, pendingCount: 6, winner, runnerUp: null }] };
+  return { rankings, winner, revision };
+}
+
+test("reviewed evidence opens by keyboard and unavailable selections stay readable on small screens", async ({ page }) => {
+  const { rankings, winner, revision } = weatherFixture();
   const current = withAvailability(rankings, availabilityFor(rankings, { stateSchemaVersion: 2, generatedAt: "2026-10-28T05:00:00Z",
     plugins: [{ id: winner.id, repo: winner.repository, installAvailable: true, installCommand: winner.installCommand, upstreamCheckStatus: "unreachable" }] },
     { now: new Date("2026-10-28T06:00:00Z"), minimumCatalogSize: 0 }));
@@ -482,7 +527,7 @@ test("reviewed evidence opens by keyboard and unavailable selections stay readab
     await expect(card).toContainText("01 Leading reviewed option");
     await expect(card).toContainText("Currently unavailable");
     await expect(card).toContainText("The marketplace could not reach the repository");
-    await expect(card.locator('[data-copy-label="install command"]')).toHaveCount(0);
+    await expect(card.locator("[data-copy-command]")).toHaveCount(0);
     await expect(page.locator(".availability-summary")).toContainText("2 days ago");
     await expect(page.locator(".availability-summary time")).toHaveText("October 28, 2026");
     await expect(page.locator(".availability-summary time")).toHaveAttribute("datetime", "2026-10-28T06:00:00.000Z");
@@ -510,6 +555,11 @@ for (const theme of ["dark", "light"]) {
       await page.setViewportSize({ width, height: 900 });
       for (const route of ["/", "/picks/clipboard/", "/picks/network/", "/picks/file-sync/", "/picks/notifications/", "/methodology/", "/changelog/", "/feed/"]) {
         await page.goto(route);
+        // Finish lazy previews before navigating away, so the next page cannot cancel them.
+        await page.evaluate(() => Promise.all(Array.from(document.images, image => {
+          image.loading = "eager";
+          return image.decode();
+        })));
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route} at ${width}px`).toBe(true);
       }
     }
@@ -562,4 +612,146 @@ test("single and empty reviewed shortlists stay honest on narrow screens", async
   await expect(page.locator(".pick-card")).toHaveCount(0);
   await expect(page.locator("[data-copy-command]")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("denied clipboard selects the complete visible feed address and command", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: null });
+    document.execCommand = () => false;
+  });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/feed/");
+  await page.getByRole("button", { name: "Copy feed URL" }).click();
+  expect(await page.evaluate(() => getSelection().toString())).toBe("https://omapicks.com/feed.xml");
+  const { rankings, winner } = weatherFixture();
+  await page.clock.setFixedTime(new Date(rankings.generatedAt));
+  winner.installCommand = "omarchy plugin add https://github.com/example/" + "long-name".repeat(12) + ".git --enable";
+  await page.route("**/command-fixture/", route => route.fulfill({
+    contentType: "text/html", body: renderFixtureType(rankings.types[0], rankings)
+  }));
+  await page.goto("/command-fixture/");
+  const row = page.locator(".command-row").first();
+  await row.getByRole("button", { name: "Copy install command" }).click();
+  await expect(row.getByRole("status")).toContainText("selected text");
+  expect(await row.locator("code").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => getSelection().toString())).toBe(winner.installCommand);
+});
+
+test("finder ranks task and option matches, links alternatives and clears a dismissed filter", async ({ page }) => {
+  const { rankings, winner } = weatherFixture();
+  await page.clock.setFixedTime(new Date(rankings.generatedAt));
+  const alt = { ...winner, id: "scratch", name: "Omascratch", author: "Another author", availability: { status: "unavailable" } };
+  rankings.types = [
+    { ...rankings.types[0], id: "blocking", name: "App Network Blocking", description: "Network access" },
+    { ...rankings.types[0], id: "network", name: "Network Connections", alternatives: [alt,
+      { ...alt, id: "scratch-2", author: "Second author" },
+      { ...alt, id: "quoted", name: 'Obsidian <img src=x> & "Notes"' }], eligibleCount: 4 },
+    { ...rankings.types[0], id: "screenshots", name: "Screen Capture" }
+  ];
+  await page.route("**/finder-fixture/", route => route.fulfill({ contentType: "text/html", body: renderFixtureHome(rankings) }));
+  await page.goto("/finder-fixture/");
+  await page.keyboard.press("/");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const trigger = page.locator("#catalog [data-open-palette]");
+  await trigger.click();
+  const input = page.getByRole("searchbox");
+  const first = page.locator("[data-finder-item]:visible a").first();
+  for (const [q, path] of [["network", "network/"], ["wi fi", "network/"], ["screen shot", "screenshots/"],
+    ["omascratch", "network/#option-scratch"], ["another author", "network/#option-scratch"]]) {
+    await input.fill(q);
+    await expect(first).toHaveAttribute("href", "/picks/" + path);
+  }
+  await expect(first).toContainText("Omascratch · Currently unavailable");
+  await input.fill("omascratch");
+  await expect(page.locator("[data-finder-item]:visible a[href$='#option-scratch-2']")).toContainText("Omascratch");
+  await expect(page.locator("[data-catalog-row]:visible")).toContainText("Also matches Omascratch");
+  await input.fill('Obsidian <img src=x> & "Notes"');
+  await expect(first).toContainText('Obsidian <img src=x> & "Notes"');
+  await expect(first.locator("img")).toHaveCount(0);
+  await input.fill("<empty>");
+  await page.keyboard.press("Shift+Tab");
+  const close = page.getByRole("button", { name: "Close", exact: true });
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(input).toBeFocused();
+  await close.click();
+  await expect(trigger).toBeFocused();
+  await expect(page.locator("[data-query]")).toContainText("0 of 3 categories match “<empty>”");
+  await page.getByRole("button", { name: "Clear filter" }).click();
+  await expect(page.locator("[data-catalog-row]:visible")).toHaveCount(3);
+  await expect(input).toHaveValue("");
+});
+
+test("the full finder opens above the fold and secondary pages link to it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { rankings } = weatherFixture();
+  await page.clock.setFixedTime(new Date(rankings.generatedAt));
+  await page.route("**/home-fixture/", route => route.fulfill({ contentType: "text/html", body: renderFixtureHome(rankings) }));
+  for (const [width, height] of [[320, 640], [390, 844], [768, 1024]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/home-fixture/");
+    await expect(page.getByRole("searchbox")).toBeInViewport({ ratio: 1 });
+    if (width > 320) await expect(page.locator("[data-suggested] a").first()).toBeInViewport({ ratio: 1 });
+  }
+  await page.goto("/methodology/");
+  await page.getByRole("link", { name: "Search", exact: true }).click();
+  await expect(page.getByRole("searchbox")).toBeFocused();
+});
+
+test("Notes keeps both choices and vault setup in view before previews", async ({ page }) => {
+  const { rankings, winner } = weatherFixture();
+  const description = "Create free-form notes and retrieve their text for reading";
+  const type = { id: "notes", name: "Notes", eligibleCount: 2, description, taskContract: { outcome: description },
+    winner: { ...winner, name: "Omasticky", taskFit: { ...winner.taskFit, pluginRequirements: [],
+      reason: "Creates editable sticky notes, saves them locally and reopens them for reading." } },
+    runnerUp: { ...winner, id: "obsidian", name: "Obsidian Notes", taskFit: { ...winner.taskFit,
+      reason: "Captures Markdown notes in a chosen vault and retrieves them through search, preview and Obsidian opening.",
+      pluginRequirements: ["Requires a configured Markdown vault; opening a full note requires Obsidian. Optional ripgrep improves full-text search."] } }
+  };
+  const fixture = { ...rankings, methodologyVersion: "1.5.0", types: [type], currentAvailability: { generatedAt: rankings.generatedAt } };
+  await page.route("**/notes-fixture/", route => route.fulfill({ contentType: "text/html", body: renderFixtureType(type, fixture) }));
+  await page.clock.setFixedTime(new Date(rankings.generatedAt));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/notes-fixture/");
+  await expect(page.getByText(description, { exact: false })).toHaveCount(1);
+  for (const name of ["Omasticky", "Obsidian Notes"]) {
+    await expect(page.locator(".option-summary").getByRole("heading", { name })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: `Copy install command for ${name}`, exact: true })).toBeVisible();
+  }
+  await expect(page.getByText(/Requires a configured Markdown vault/)).toBeInViewport({ ratio: 1 });
+  await page.locator(".option-summary a").last().click();
+  await expect(page.locator("#details-option-obsidian")).toBeInViewport();
+});
+
+test("the method overview and publication index link to the full records", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/methodology/");
+  for (const id of ["qualification", "weights", "data-sources", "safety"]) {
+    await page.locator(`.method-overview a[href="#${id}"]`).click();
+    await expect(page.locator("#" + id)).toBeInViewport();
+  }
+  await page.goto("/changelog/");
+  await expect(page.locator(".timeline > section").first()).toBeInViewport();
+  await page.getByText("Jump to a publication").click();
+  const link = page.getByRole("navigation", { name: "Publications" }).getByRole("link").last();
+  const target = await link.getAttribute("href");
+  await link.click();
+  await expect(page.locator(target + " h2")).toBeInViewport();
+});
+
+test("every qualified placement is searchable by its full name, including shared names", async ({ page, request }) => {
+  const placements = (await rankedTypes(request)).flatMap(type =>
+    [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean).map(({ name, id }) => ({
+      name, path: `/picks/${encodeURIComponent(type.id)}/#${encodeURIComponent("option-" + encodeURIComponent(id))}`
+    })));
+  await page.goto("/");
+  const missing = await page.getByRole("searchbox").evaluate((field, entries) => entries.filter(({ name, path }) => {
+    field.value = name;
+    field.dispatchEvent(new Event("input"));
+    return !Array.from(document.querySelectorAll("[data-finder-item]:not([hidden]) a"))
+      .some(link => link.getAttribute("href") === path && link.querySelector("strong").textContent.startsWith(name));
+  }), placements);
+  expect(missing).toEqual([]);
 });

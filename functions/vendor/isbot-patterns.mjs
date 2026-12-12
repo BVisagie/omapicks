@@ -1,10 +1,10 @@
-// Crawler user-agent patterns from isbot 5.2.2 (public domain, The Unlicense).
-// Source: https://github.com/omrilotan/isbot/blob/eff2b5a27f837832e57a9260ba2b54560562857a/src/patterns.json
+// Crawler user-agent patterns from isbot 5.2.5 (public domain, The Unlicense).
+// Source: https://github.com/omrilotan/isbot/blob/7d1d056087faa77c5b07366d0352fc5f909d723f/src/patterns.json
 // The text between the BEGIN and END markers is that file, byte for byte. Only data is
 // vendored: no npm code runs in the Worker. To verify or update, see docs/automation.md.
-export const ISBOT_VERSION = "5.2.2";
-export const ISBOT_COMMIT = "eff2b5a27f837832e57a9260ba2b54560562857a";
-export const ISBOT_PATTERNS_SHA256 = "0decc128730972c123c9c638a34e98a1a5153bbfd2a96e5af0bbf4e31cfea8d2";
+export const ISBOT_VERSION = "5.2.5";
+export const ISBOT_COMMIT = "7d1d056087faa77c5b07366d0352fc5f909d723f";
+export const ISBOT_PATTERNS_SHA256 = "0b16b10e16b3366cda3f1a0078a798728d815439c1ae0c767dc30ac582c4641b";
 
 const patterns =
 /* BEGIN isbot src/patterns.json */
@@ -16,6 +16,7 @@ const patterns =
   "(?<! cu)bots?(?:\\b|_)",
   "(?<!cam)scan",
   "(?<!lib)http",
+  "-user/",
   "24x7",
   ";\\s\\w+;$",
   "@[a-z][\\w-]+\\.",
@@ -49,6 +50,7 @@ const patterns =
   "^claude-code/",
   "^client/",
   "^cobweb/",
+  "^codex",
   "^custom",
   "^ddg[_-]android",
   "^discourse",
@@ -70,11 +72,11 @@ const patterns =
   "^microsoft bits",
   "^movabletype",
   "^mozilla/\\d\\.\\d\\s[\\w\\.-]+$",
-  "^mozilla/\\d\\.\\d\\s\\((?:compatible;)?(?:\\s?[\\w\\d-.]+\\/\\d+\\.\\d+)?\\)$",
+  "^mozilla/\\d\\.\\d\\s\\((?:compatible;)?(?:\\s?[\\w\\d-.]+[\\s/]\\d+\\.\\d+)?\\)$",
   "^navermailapp",
   "^netsurf",
   "^offline",
-  "^openai/",
+  "^openai",
   "^owler",
   "^php",
   "^postman",
@@ -159,8 +161,6 @@ const patterns =
   "linkcheck",
   "linktiger",
   "mail\\.ru/",
-  "manager",
-  "manus-user/",
   "marketgoo/",
   "measure",
   "monitor\\b",

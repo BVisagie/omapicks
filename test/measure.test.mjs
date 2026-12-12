@@ -49,6 +49,9 @@ function pageRequest(path, headers = {}, cf) {
 
 // Agents the original keyword filter counted as people, as each tool sends them.
 const AUTOMATED_AGENTS = {
+  "Codex client": "codex_cli_rs/1.0",
+  "User agent fetcher": "Example-User/2.1",
+  "OpenAI client": "OpenAI-Client/1.0",
   "Meta fetcher": "meta-externalfetcher/1.1",
   "Anthropic (legacy)": "anthropic-ai",
   "Claude-User":
@@ -77,6 +80,7 @@ const AUTOMATED_AGENTS = {
 };
 
 const BROWSERS = {
+  "Browser with a manager extension": CHROME + " Manager/1.0",
   "Chrome on Linux": CHROME,
   "Firefox on Linux": "Mozilla/5.0 (X11; Linux x86_64; rv:144.0) Gecko/20100101 Firefox/144.0",
   "Safari on iPhone":
