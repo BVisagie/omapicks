@@ -456,7 +456,7 @@ function nav(pathname = "/") {
         ${navLink("/changelog/", "Changes", pathname)}
         ${navLink("/feed/", "RSS", pathname)}
         ${pathname === "/" ? `<button class="finder-trigger" type="button" aria-label="Find a category" data-open-palette hidden><span class="finder-trigger-label" aria-hidden="true">find a category</span><kbd aria-hidden="true">Ctrl K</kbd></button>` : ""}
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="true">
+        <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch to light theme" aria-pressed="true">
           <span class="theme-label-dark" aria-hidden="true">Dark</span>
           <span class="theme-label-light" aria-hidden="true">Light</span>
         </button>
@@ -679,6 +679,15 @@ function listingAge(candidate, generatedAt) {
   return `<p class="listing-age">Listed ${age} before this snapshot</p>`;
 }
 
+function copyControl(label) {
+  return `<button type="button" data-copy-command data-copy-label="${label}" aria-label="Copy ${label}" hidden>Copy</button>
+    <span class="copy-status" role="status"></span>`;
+}
+
+function commandRow(text, label) {
+  return `<div class="command-row"><code>${escapeHtml(text)}</code>${copyControl(label)}</div>`;
+}
+
 function builtInNote(type, method) {
   const builtIns = (type.builtIns ?? []).filter((entry) => entry?.id);
   if (!builtIns.length) return "";
@@ -690,10 +699,7 @@ function builtInNote(type, method) {
         <ul>${builtIns.map((entry) => `<li>
           <strong>${entry.sourceUrl ? outboundLink(entry.sourceUrl, escapeHtml(entry.name)) : escapeHtml(entry.name)}</strong>
           ${entry.description ? `<p>${escapeHtml(entry.description)}</p>` : ""}
-          ${entry.officialCommand ? `<div class="command-row">
-            <code>${escapeHtml(entry.officialCommand)}</code>
-            <button type="button" data-copy-command data-copy-label="Omarchy command">Copy</button>
-          </div>` : ""}
+          ${entry.officialCommand ? commandRow(entry.officialCommand, "Omarchy command") : ""}
         </li>`).join("")}</ul>
       </div>
     </aside>`;
@@ -731,25 +737,19 @@ function candidateCard(candidate, place, type, week, { runnerUp = null, topScore
       ${reason ? `<p class="why-won">${escapeHtml(reason)}</p>` : ""}
       <p>${escapeHtml(candidate.description)}</p>
       ${availabilityNote(candidate)}
-      ${candidate.availability?.status === "unavailable" ? `<p class="install-unavailable">Installation is unavailable in the latest marketplace check. Recheck the original listing before choosing this option.</p>` : `<div class="command-row">
-        <code>${escapeHtml(candidate.installCommand)}</code>
-        <button type="button" data-copy-command data-copy-label="install command">Copy</button>
-      </div>`}
       <div class="card-links">
         ${outboundLink(candidate.detailUrl, "Original listing")}
-        ${outboundLink(candidate.repository, "Repository")}
+        ${outboundLink(candidate.repository, escapeHtml(safeUrl(candidate.repository, "").slice(8) || "Repository"))}
       </div>
       <p class="install-disclaimer">A ranking is not an endorsement or a safety review. The command installs the repository's current code, not a verified snapshot. Inspect the plugin yourself and install it at your own risk. <a href="/methodology/#safety">Read the full note</a></p>
+      ${candidate.availability?.status === "unavailable" ? `<p class="install-unavailable">Installation is unavailable in the latest marketplace check. Recheck the original listing before choosing this option.</p>` : commandRow(candidate.installCommand, "install command")}
       ${place === "winner" ? `<div class="badge-embed">
         <p class="kicker">For plugin authors</p>
         <p>Copy this markdown into your README to ${reviewedPresentation(method) ? "identify this dated reviewed selection" : "show that you won this category this week"}.</p>
         <div class="badge-preview">
           <img src="${badgePath}" alt="OmaPicks ${escapeHtml(type.name)} ${escapeHtml(labels.first.toLowerCase())}: ${escapeHtml(candidate.name)}" loading="lazy">
         </div>
-        <div class="command-row">
-          <code>${escapeHtml(badgeMarkdown)}</code>
-          <button type="button" data-copy-command data-copy-label="badge markdown">Copy</button>
-        </div>
+        ${commandRow(badgeMarkdown, "badge Markdown")}
       </div>` : ""}
     </div>
   </article>`;
@@ -1598,7 +1598,7 @@ function feedPage(entries, modern = entries.some((entry) => entry.modern)) {
     <p class="eyebrow">RSS feed</p>
     <h1>${title}</h1>
     <p class="page-lede">${description} Feed readers receive the same RSS 2.0 entries.</p>
-    <p class="glass feed-subscribe"><strong>Subscribe:</strong> copy <a href="/feed.xml">${ORIGIN}/feed.xml</a> into your feed reader.</p>
+    <p class="glass feed-subscribe"><strong>Subscribe:</strong> copy <a href="/feed.xml">${ORIGIN}/feed.xml</a> into your feed reader. ${copyControl("feed URL")}</p>
     <section class="feed-entries" aria-label="Recent changes">
       ${entries.length ? entries.map((entry) => `<article class="glass">
         ${entry.published ? `<time datetime="${escapeHtml(entry.publishedAt)}">${escapeHtml(entry.published)}</time>` : "<span></span>"}

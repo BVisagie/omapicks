@@ -105,11 +105,11 @@ test("copy link, install command, email and native sharing use the correct paylo
   });
   await page.goto(`/picks/${id}/`);
   await page.getByRole("button", { name: "Copy link", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Link copied.");
+  await expect(page.locator("[data-share-status]")).toHaveText("Link copied.");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
   const command = await page.locator('.command-row code').first().textContent();
   await page.locator('[data-copy-command]').first().click();
-  await expect(page.locator('[data-copy-command]').first()).toHaveText("Copied");
+  await expect(page.locator('.command-row .copy-status').first()).toHaveText("Copied");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
   const email = new URL(await page.getByRole("link", { name: "Email", exact: true }).getAttribute("href"));
   expect(email.searchParams.get("body")).toContain(url);
@@ -412,6 +412,7 @@ test("discovery and email remain usable without JavaScript", async ({ browser })
   await expect(page.locator('.starter-card')).toHaveCount(3);
   await page.locator('.starter-card a').first().click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notes');
+  await expect(page.locator("[data-copy-command]:visible, [data-theme-toggle]:visible")).toHaveCount(0);
   await context.close();
 });
 
@@ -457,7 +458,7 @@ test("snapshot age reports the last successful publication when a refresh is ove
   await expect(page.locator("[data-snapshot-at]")).toContainText("last successful publication");
 });
 
-test("reviewed evidence opens by keyboard and unavailable selections stay readable on small screens", async ({ page }) => {
+function weatherFixture() {
   const revision = "a".repeat(40);
   const source = { url: "https://github.com/example/forecast", revision, path: "README.md", evidence: `Shows local weather. ${"source-passage-".repeat(25)}` };
   const winner = {
@@ -470,6 +471,11 @@ test("reviewed evidence opens by keyboard and unavailable selections stay readab
   };
   const rankings = { methodologyVersion: "1.3.0", week: "2026-W44", generatedAt: "2026-10-26T06:00:00Z",
     types: [{ id: "weather", name: "Weather", description: "Current conditions and forecasts", eligibleCount: 1, pendingCount: 6, winner, runnerUp: null }] };
+  return { rankings, winner, revision };
+}
+
+test("reviewed evidence opens by keyboard and unavailable selections stay readable on small screens", async ({ page }) => {
+  const { rankings, winner, revision } = weatherFixture();
   const current = withAvailability(rankings, availabilityFor(rankings, { stateSchemaVersion: 2, generatedAt: "2026-10-28T05:00:00Z",
     plugins: [{ id: winner.id, repo: winner.repository, installAvailable: true, installCommand: winner.installCommand, upstreamCheckStatus: "unreachable" }] },
     { now: new Date("2026-10-28T06:00:00Z"), minimumCatalogSize: 0 }));
@@ -562,4 +568,26 @@ test("single and empty reviewed shortlists stay honest on narrow screens", async
   await expect(page.locator(".pick-card")).toHaveCount(0);
   await expect(page.locator("[data-copy-command]")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("denied clipboard selects the complete visible feed address and command", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: null });
+    document.execCommand = () => false;
+  });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/feed/");
+  await page.getByRole("button", { name: "Copy feed URL" }).click();
+  expect(await page.evaluate(() => getSelection().toString())).toBe("https://omapicks.com/feed.xml");
+  const { rankings, winner } = weatherFixture();
+  winner.installCommand = "omarchy plugin add https://github.com/example/" + "long-name".repeat(12) + ".git --enable";
+  await page.route("**/command-fixture/", route => route.fulfill({
+    contentType: "text/html", body: renderFixtureType(rankings.types[0], rankings)
+  }));
+  await page.goto("/command-fixture/");
+  const row = page.locator(".command-row").first();
+  await row.getByRole("button", { name: "Copy install command" }).click();
+  await expect(row.getByRole("status")).toContainText("selected text");
+  expect(await row.locator("code").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => getSelection().toString())).toBe(winner.installCommand);
 });

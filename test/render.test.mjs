@@ -335,7 +335,7 @@ test("type rendering explains the ranking in plain language", () => {
   );
   assert.match(
     html,
-    /<a href="https:\/\/github\.com\/example\/safe" target="_blank" rel="noopener noreferrer">Repository<\/a>/
+    /<a href="https:\/\/github\.com\/example\/safe" target="_blank" rel="noopener noreferrer">github\.com\/example\/safe<\/a>/
   );
 });
 
@@ -529,7 +529,7 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.match(pick, /How we pick/);
   if (pickType.winner) assert.match(pick, modern ? /01 Leading reviewed option/ : /01 Champion/);
   if (pickType.winner) assert.match(pick, /target="_blank" rel="noopener noreferrer">Original listing<\/a>/);
-  if (pickType.winner) assert.match(pick, /target="_blank" rel="noopener noreferrer">Repository<\/a>/);
+  if (pickType.winner) assert.ok(pick.includes(`target="_blank" rel="noopener noreferrer">${escapeHtml(new URL(pickType.winner.repository).href.slice(8))}</a>`));
   if (pickType.winner) assert.match(pick, /For plugin authors/);
   if (pickType.winner) assert.match(pick, /Copy this markdown into your README/);
   assert.doesNotMatch(pick, /Winner badge/);

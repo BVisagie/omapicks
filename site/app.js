@@ -140,6 +140,7 @@ setTheme(
     : storedTheme() || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
 );
 
+if (themeButton) themeButton.hidden = false;
 themeButton?.addEventListener("click", () => {
   const theme = root.dataset.theme === "dark" ? "light" : "dark";
   setTheme(theme);
@@ -497,7 +498,8 @@ if (radarPanel && radarCanvas && radarContext && finderItems.length) {
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; start(); }).observe(radarPanel);
   }
-  themeButton?.addEventListener("click", () => { readColors(); if (still) draw(0); });
+  if (themeButton) themeButton.hidden = false;
+themeButton?.addEventListener("click", () => { readColors(); if (still) draw(0); });
   radarPanel.hidden = false;
   readColors();
   new ResizeObserver(resize).observe(radarCanvas);
@@ -559,23 +561,21 @@ for (const button of document.querySelectorAll("[data-share-url]")) {
 }
 
 for (const button of document.querySelectorAll("[data-copy-command]")) {
+  button.hidden = false;
   button.addEventListener("click", async () => {
-    const command = button.closest(".command-row")?.querySelector("code")?.textContent ?? "";
-    const label = button.dataset.copyLabel || "text";
-    const original = button.textContent;
-    const originalLabel = button.getAttribute("aria-label");
+    const source = button.parentElement.querySelector("code, a");
+    const status = button.nextElementSibling;
+    status.textContent = "";
     try {
-      await copyText(command);
-      button.textContent = "Copied";
-      button.setAttribute("aria-label", `${label} copied`);
+      await copyText(source.textContent);
+      status.textContent = "Copied";
     } catch {
-      button.textContent = "Select";
-      button.setAttribute("aria-label", `Select ${label} manually`);
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = "Could not copy. Use your device’s Copy action on the selected text.";
     }
-    window.setTimeout(() => {
-      button.textContent = original;
-      if (originalLabel) button.setAttribute("aria-label", originalLabel);
-      else button.removeAttribute("aria-label");
-    }, 1800);
   });
 }

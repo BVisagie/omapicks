@@ -2088,28 +2088,32 @@ kbd {
 
 .command-row {
   display: flex;
-  overflow: hidden;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 0.8rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--r-inner);
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
-}
-
-.card-body > .command-row {
-  margin-top: auto;
+  background: var(--well);
 }
 
 .command-row code {
+  flex: 1 1 14rem;
   min-width: 0;
-  flex: 1;
-  overflow: hidden;
   padding: 0.7rem 0.8rem;
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font: 0.8rem/1.5 var(--mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: all;
 }
 
-.command-row button {
+.copy-status:not(:empty) {
+  width: 100%;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.86rem;
+}
+
+[data-copy-command] {
+  min-height: 2rem;
   margin: 0.3rem;
   padding: 0 0.9rem;
   border: 1px solid var(--line-strong);
@@ -2122,7 +2126,7 @@ kbd {
   transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
 }
 
-.command-row button:hover {
+[data-copy-command]:hover {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
@@ -2130,6 +2134,8 @@ kbd {
 
 .card-links {
   display: flex;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   gap: 1rem;
   min-height: 1.2em;
   margin-top: 0.9rem;
