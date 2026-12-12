@@ -39,7 +39,7 @@ The exact weights and tie-breaks live in `build/methodology.mjs` and are publish
 
 ## Develop
 
-You need Node.js 24.22.1 or newer. `.nvmrc` and `.node-version` pin the Node 24 LTS release that CI uses.
+You need Node.js 24.24.0 or newer. `.nvmrc` and `.node-version` pin the Node 24 LTS release that CI uses.
 
 ```sh
 npm ci                # install the pinned development dependencies
