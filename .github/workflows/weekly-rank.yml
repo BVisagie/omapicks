@@ -53,6 +53,8 @@ jobs:
       - name: Validate generated data and pages
         run: npm run check
       - name: Validate generated browser behavior
+        env:
+          E2E_SKIP_BUILD: '1'
         run: npm run test:e2e
       - name: Package validated changes
         id: package

@@ -12,7 +12,7 @@
     "build": "node build/index.mjs",
     "refresh": "node build/refresh.mjs",
     "test": "node --test test/*.test.mjs",
-    "check": "npm test && node build/index.mjs",
+    "check": "node build/index.mjs && OMAPICKS_DIST_BUILT=1 npm test",
     "traffic": "node scripts/report-traffic.mjs",
     "report": "node scripts/site-report.mjs",
     "report:keygen": "node scripts/report-keygen.mjs",

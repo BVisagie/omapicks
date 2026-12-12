@@ -30,6 +30,8 @@ jobs:
       - name: Test and render
         run: npm run check
       - name: Verify browser interactions and mobile layouts
+        env:
+          E2E_SKIP_BUILD: '1'
         run: npm run test:e2e
       - name: Preserve browser diagnostics
         if: failure()
