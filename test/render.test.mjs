@@ -1024,6 +1024,9 @@ test("superseded same-week publications remain dated and independently visible i
     publicationBaseline: { week: old.week, generatedAt: old.generatedAt, methodologyVersion: old.methodologyVersion },
     changes: [], runnerUpChanges: [{ typeId: "containers", typeName: "Containers", previous: { id: "docker", name: "Docker" }, current: { id: "monitor", name: "Docker Monitor" }, kind: "displaced", reason: "task-definition-changed" }] };
   const page = renderFixtureChangelog([current]);
+  const index = page.match(/<nav class="chips" aria-label="Publications">([\s\S]*?)<\/nav>/)[1];
+  assert.match(index, /href="#publication-2026-W44-20261029T193518101Z">2026-W44 · October 29, 2026 · Superseded/);
+  assert.match(index, /href="#publication-2026-W44-20261030T120000000Z">2026-W44 · October 30, 2026<\/a>/);
   assert.match(page, /Superseded publication · October 29, 2026 · methodology 1\.3\.0/);
   assert.match(page, /Key Promoter<\/strong> replaced Which Key in Shortcut Guides/);
   assert.match(page, /Docker<\/strong> replaced Control Docker as the Containers second reviewed option/);

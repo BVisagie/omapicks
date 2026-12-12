@@ -2582,6 +2582,17 @@ summary {
   margin-right: auto;
 }
 
+.method-overview {
+  max-width: 42rem;
+  padding-left: 1.4rem;
+  font-size: 1.1rem;
+}
+
+.method-overview li,
+.publication-index {
+  margin-bottom: 1rem;
+}
+
 .prose h2 {
   max-width: 42rem;
   margin: 2.6rem 0 0.7rem;
@@ -2608,7 +2619,8 @@ summary {
 }
 
 .page-lede + .feed-subscribe,
-.page-lede + .timeline {
+.page-lede + .timeline,
+.publication-index {
   margin-top: 2.5rem;
 }
 

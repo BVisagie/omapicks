@@ -671,3 +671,20 @@ test("Notes keeps both choices and vault setup in view before previews", async (
   await page.locator(".option-summary a").last().click();
   await expect(page.locator("#details-option-obsidian")).toBeInViewport();
 });
+
+test("the method overview and publication index link to the full records", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/methodology/");
+  for (const id of ["qualification", "weights", "data-sources", "safety"]) {
+    await page.locator(`.method-overview a[href="#${id}"]`).click();
+    await expect(page.locator("#" + id)).toBeInViewport();
+  }
+  await page.goto("/changelog/");
+  await expect(page.locator(".timeline > section").first()).toBeInViewport();
+  await page.getByText("Jump to a publication").click();
+  const link = page.getByRole("navigation", { name: "Publications" }).getByRole("link").last();
+  const target = await link.getAttribute("href");
+  await link.click();
+  await expect(page.locator(target + " h2")).toBeInViewport();
+});
