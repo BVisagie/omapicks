@@ -6,6 +6,12 @@ The site is static. Visitors never call the source APIs, and there are no accoun
 
 OmaPicks is not affiliated with Omarchy, 37signals or omarchyplugins.com.
 
+## Finding a plugin
+
+Search the home page by task, alias, plugin or author. Ctrl+K or Command+K opens the same finder. Use the arrow keys to move between results, Enter to follow a link and Escape to close the dialog. The alphabetical catalog keeps the filter until you clear it. Searches stay in the page.
+
+On a task page, check the built-in tools and compare requirements before opening the evidence or copying a command. Without JavaScript, the catalog, links, disclosures and selectable commands still work.
+
 ## How the ranking works
 
 1. **Eligibility.** A plugin must be installable and point to an HTTPS repository. A failed or unreachable marketplace check excludes it immediately, and built-ins never rank.

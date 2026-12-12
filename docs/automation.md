@@ -145,7 +145,7 @@ The Worker (`functions/measure.mjs`) counts a page view as a person only if all 
 
 Anything else is stored with its reason and no visitor identifier, and only one in ten is kept, weighted ×10. Version 1 events from before this change carry no reason; the report labels them and marks the date the new filter went live.
 
-The isbot 5.2.5 update changes crawler recognition, including Codex clients and browser extensions that use the word “Manager”. Compare estimates across its deployment with that change in mind. The event layout stays at version 2.
+The isbot 5.2.5 update prepared on 12 December 2026 changes crawler recognition, including Codex clients and browser extensions that use the word “Manager”. Use the actual Worker deployment date as the boundary when comparing estimates. The event layout stays at version 2.
 
 - **Updating the crawler list.** `functions/vendor/isbot-patterns.mjs` holds isbot's `src/patterns.json`, byte for byte, between its BEGIN and END markers. To update it:
   1. Pick a new isbot release tag and resolve the tag to a commit.

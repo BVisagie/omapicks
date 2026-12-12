@@ -24,6 +24,7 @@ Each record explains why a methodology version changed.
 
 These record a point in time and aren't kept up to date. Their file paths, workflow names and counts describe the repository when they were written.
 
+- [Site dependencies, 12 December 2026](dependencies-2026-12-12.md)
 - [Migration comparison, 30 October 2026](analysis/2026-10-30-migration.md), with the [category audit](analysis/2026-10-30-category-audit.json), [discovery audit](analysis/2026-10-30-discovery-recall.json) and [supplemental reviews](analysis/2026-10-30-supplemental-reviews.json)
 - [Migration comparison, 29 October 2026](analysis/2026-10-29-migration.md)
 - [Recommendation evidence audit, 29 October 2026](recommendation-evaluation.md)
