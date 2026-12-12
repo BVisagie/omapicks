@@ -28,14 +28,18 @@ const rankings = await json("data/rankings.json");
 const pages = knownPages(rankings);
 const CLOUDFLARE_ENV = { CLOUDFLARE_ACCOUNT_ID: ACCOUNT_ID, CLOUDFLARE_API_TOKEN: CLOUDFLARE_TOKEN };
 
+let cachedSiteData;
 async function siteData() {
-  const files = (await readdir(new URL("../data/history/", import.meta.url))).filter((name) => name.endsWith(".json"));
-  return {
-    rankings,
-    unclassified: await json("data/unclassified-report.json"),
-    availability: await json("data/availability.json"),
-    history: await Promise.all(files.map((name) => json(`data/history/${name}`)))
-  };
+  if (!cachedSiteData) {
+    const files = (await readdir(new URL("../data/history/", import.meta.url))).filter((name) => name.endsWith(".json"));
+    cachedSiteData = {
+      rankings,
+      unclassified: await json("data/unclassified-report.json"),
+      availability: await json("data/availability.json"),
+      history: await Promise.all(files.map((name) => json(`data/history/${name}`)))
+    };
+  }
+  return cachedSiteData;
 }
 
 async function fullReport() {

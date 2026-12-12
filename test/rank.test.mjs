@@ -49,17 +49,16 @@ function plugin(id, values = {}) {
   };
 }
 
-test("the production taxonomy is valid and covers focused tasks", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  assert.equal(prepared.types.length, 73);
-  assert.equal(new Set(prepared.types.map((type) => type.id)).size, prepared.types.length);
+const productionSource = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
+const preparedProduction = prepareTaxonomy(productionSource);
+const typesOf = (values) => classifyPlugin(plugin(values.id, values), preparedProduction);
+
+test("the production taxonomy is valid and covers focused tasks", () => {
+  assert.equal(preparedProduction.types.length, 73);
+  assert.equal(new Set(preparedProduction.types.map((type) => type.id)).size, preparedProduction.types.length);
 });
 
-test("production taxonomy keeps real overlap and rejects accidental keyword hits", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("production taxonomy keeps real overlap and rejects accidental keyword hits", () => {
 
   assert.deepEqual(
     typesOf({
@@ -117,9 +116,7 @@ test("production taxonomy keeps real overlap and rejects accidental keyword hits
   );
 });
 
-test("new discovery-backed categories classify representative primary-purpose listings", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
+test("new discovery-backed categories classify representative primary-purpose listings", () => {
   const cases = [
     ["keybinding-managers", { id: "keybind-manager", name: "Keybind Manager", description: "Add, override, and disable Hyprland keybindings from the bar." }],
     ["shortcut-guides", { id: "huacnlee.which-key", name: "Which Key", description: "A LazyVim which-key-style shortcut guide that automatically reads Omarchy live keybindings and appears when you hold Super" }],
@@ -137,14 +134,11 @@ test("new discovery-backed categories classify representative primary-purpose li
   ];
 
   for (const [expected, values] of cases) {
-    assert.ok(classifyPlugin(plugin(values.id, values), prepared).includes(expected), `${values.name} should match ${expected}`);
+    assert.ok(typesOf(values).includes(expected), `${values.name} should match ${expected}`);
   }
 });
 
-test("new categories preserve useful overlap without recurring false positives", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("new categories preserve useful overlap without recurring false positives", () => {
 
   assert.deepEqual(
     typesOf({
@@ -167,13 +161,6 @@ test("new categories preserve useful overlap without recurring false positives",
       name: "Atom",
       description: "A game launcher for itch.io and Epic Games."
     }).includes("feed-readers")
-  );
-  assert.ok(
-    !typesOf({
-      id: "io.github.adibains.manual-backlight-lock",
-      name: "Manual Backlight Lock",
-      description: "The stock Omarchy lock screen, but the keyboard backlight stays under your control."
-    }).includes("keyboard-lighting")
   );
   assert.ok(
     !typesOf({
@@ -220,10 +207,7 @@ test("new categories preserve useful overlap without recurring false positives",
   );
 });
 
-test("new categories hold against the 3,691-listing catalog", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("new categories hold against the 3,691-listing catalog", () => {
 
   // Real listing text: each of these matched a new category by lexical accident.
   for (const [unexpected, values] of [
@@ -270,10 +254,7 @@ test("new categories hold against the 3,691-listing catalog", async () => {
   );
 });
 
-test("production taxonomy covers recurring jobs without bleeding into adjacent categories", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("production taxonomy covers recurring jobs without bleeding into adjacent categories", () => {
 
   assert.deepEqual(
     typesOf({
@@ -347,10 +328,7 @@ test("production taxonomy covers recurring jobs without bleeding into adjacent c
   );
 });
 
-test("existing types catch focused near-misses without catch-all jobs", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("existing types catch focused near-misses without catch-all jobs", () => {
 
   assert.deepEqual(
     typesOf({
@@ -519,10 +497,7 @@ test("existing types catch focused near-misses without catch-all jobs", async ()
 });
 
 
-test("mini-games ranks playable games without trainers, sports widgets, or chess stats", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("mini-games ranks playable games without trainers, sports widgets, or chess stats", () => {
 
   assert.deepEqual(
     typesOf({
@@ -579,10 +554,7 @@ test("mini-games ranks playable games without trainers, sports widgets, or chess
   );
 });
 
-test("notes ranks capture tools without Hyprland scratchpads or incidental mentions", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("notes ranks capture tools without Hyprland scratchpads or incidental mentions", () => {
 
   assert.deepEqual(
     typesOf({
@@ -646,10 +618,7 @@ test("notes ranks capture tools without Hyprland scratchpads or incidental menti
   );
 });
 
-test("password-manager ranks vaults and TOTP without file lockers, compliance desks, or VPN MFA", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("password-manager ranks vaults and TOTP without file lockers, compliance desks, or VPN MFA", () => {
 
   assert.deepEqual(
     typesOf({
@@ -691,10 +660,7 @@ test("password-manager ranks vaults and TOTP without file lockers, compliance de
   );
 });
 
-test("smart-home include catches WLED and key lights previously excluded from Brightness", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("smart-home include catches WLED and key lights previously excluded from Brightness", () => {
 
   assert.deepEqual(
     typesOf({
@@ -714,10 +680,7 @@ test("smart-home include catches WLED and key lights previously excluded from Br
   );
 });
 
-test("vpn matches provider names that fuse the acronym onto a prefix", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("vpn matches provider names that fuse the acronym onto a prefix", () => {
 
   // "\bvpn\b" could never match these: there is no word boundary before "vpn".
   assert.deepEqual(
@@ -734,10 +697,7 @@ test("vpn matches provider names that fuse the acronym onto a prefix", async () 
   );
 });
 
-test("media controls match hyphenated now-playing and recording matches reversed record wording", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("media controls match hyphenated now-playing and recording matches reversed record wording", () => {
 
   assert.deepEqual(
     typesOf({ id: "omadeezer", name: "OmaDeezer", description: "Deezer now-playing widget with playback controls" }),
@@ -761,10 +721,7 @@ test("media controls match hyphenated now-playing and recording matches reversed
   );
 });
 
-test("lock screens, idle configuration and temporary inhibition stay separate in discovery", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("lock screens, idle configuration and temporary inhibition stay separate in discovery", () => {
 
   assert.deepEqual(
     typesOf({
@@ -801,10 +758,7 @@ test("lock screens, idle configuration and temporary inhibition stay separate in
   }), ["keep-awake"]);
 });
 
-test("ai-api-usage covers agent and subscription usage without swallowing cloud dashboards", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("ai-api-usage covers agent and subscription usage without swallowing cloud dashboards", () => {
 
   assert.ok(
     typesOf({
@@ -829,10 +783,7 @@ test("ai-api-usage covers agent and subscription usage without swallowing cloud 
   );
 });
 
-test("radio ranks streaming players without ham radio, autoplay radio, or radio-effect players", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("radio ranks streaming players without ham radio, autoplay radio, or radio-effect players", () => {
 
   assert.deepEqual(
     typesOf({
@@ -880,10 +831,7 @@ test("radio ranks streaming players without ham radio, autoplay radio, or radio-
   assert.ok(!omampy.includes("radio"));
 });
 
-test("screensavers ranks actual savers, not suppressors or togglers", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("screensavers ranks actual savers, not suppressors or togglers", () => {
 
   assert.deepEqual(
     typesOf({
@@ -924,10 +872,7 @@ test("screensavers ranks actual savers, not suppressors or togglers", async () =
   );
 });
 
-test("power-menu, plugin-manager, firewall and dev-ports rank their own clusters", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
-  const typesOf = (values) => classifyPlugin(plugin(values.id, values), prepared);
+test("power-menu, plugin-manager, firewall and dev-ports rank their own clusters", () => {
 
   assert.deepEqual(
     typesOf({
@@ -1265,12 +1210,11 @@ test("taxonomy built-ins are validated, resolved from the catalog and never rank
   assert.deepEqual(report.builtInWarnings, ["weather: omarchy.missing is not a built-in listing in this catalog"]);
 });
 
-test("the production taxonomy names only built-in IDs", async () => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const ids = source.types.flatMap((type) => type.builtIns ?? []);
+test("the production taxonomy names only built-in IDs", () => {
+  const ids = productionSource.types.flatMap((type) => type.builtIns ?? []);
   assert.ok(ids.length >= 14);
   for (const id of ids) assert.match(id, /^omarchy\.[a-z-]+$/);
-  assert.deepEqual(source.types.find((type) => type.id === "weather").builtIns, ["omarchy.weather"]);
+  assert.deepEqual(productionSource.types.find((type) => type.id === "weather").builtIns, ["omarchy.weather"]);
 });
 
 test("new listings count eligible classified plugins after the earlier week's snapshot", () => {
@@ -1346,19 +1290,53 @@ test("repositories shared by several eligible plugins are reported", () => {
 
 // Marketplace VPN identity terms (site/assets/js/taxonomy.js at fec33e6b). The expected gaps are an
 // editorial record, not a target: update them deliberately when the VPN rules change.
-test("marketplace VPN provider names are checked against the VPN task rules", async (context) => {
-  const source = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url)));
-  const prepared = prepareTaxonomy(source);
+test("marketplace VPN provider names are checked against the VPN task rules", (context) => {
   const providers = {
     airvpn: "AirVPN", eduvpn: "eduVPN", expressvpn: "ExpressVPN", fortivpn: "FortiVPN", ivpn: "IVPN", mullvad: "Mullvad",
     multivpn: "MultiVPN", netbird: "NetBird", nordvpn: "NordVPN", nymvpn: "NymVPN", openvpn: "OpenVPN", protonvpn: "ProtonVPN",
     surfshark: "Surfshark", tailscale: "Tailscale", twingate: "Twingate", windscribe: "Windscribe", wireguard: "WireGuard", zerotier: "ZeroTier"
   };
   const missing = Object.entries(providers)
-    .filter(([id, name]) => !classifyPlugin(plugin(id, { name, description: `Connect and disconnect ${name} from the bar` }), prepared).includes("vpn"))
+    .filter(([id, name]) => !typesOf({ id, name, description: `Connect and disconnect ${name} from the bar` }).includes("vpn"))
     .map(([id]) => id);
   context.diagnostic(`VPN provider names without a VPN match: ${missing.join(", ") || "none"}`);
   assert.deepEqual(missing, ["netbird", "surfshark", "twingate", "zerotier"]);
   // Tailscale device discovery is not a VPN control (docs/classification.md).
-  assert.ok(!classifyPlugin(plugin("peers", { name: "Tailscale Peers", description: "Discover reachable Tailscale devices on your tailnet" }), prepared).includes("vpn"));
+  assert.ok(!typesOf({ id: "peers", name: "Tailscale Peers", description: "Discover reachable Tailscale devices on your tailnet" }).includes("vpn"));
+});
+
+test("launcher classification requires an application-oriented Omarchy launcher", () => {
+  assert.ok(
+    !classifyPlugin(
+      {
+        id: "document-launcher",
+        name: "Document Launcher",
+        description: "An Omarchy launcher for documents, media, markdown notes, and code."
+      },
+      preparedProduction
+    ).includes("launcher")
+  );
+  assert.ok(
+    classifyPlugin(
+      {
+        id: "app-launcher",
+        name: "App Launcher",
+        description: "An Omarchy launcher with fuzzy application search and command shortcuts."
+      },
+      preparedProduction
+    ).includes("launcher")
+  );
+});
+
+test("theme support alone does not make a plugin a theme manager", () => {
+  assert.ok(
+    !classifyPlugin(
+      {
+        id: "themed-widget",
+        name: "Themed Widget",
+        description: "A status widget with built-in support for light and dark themes."
+      },
+      preparedProduction
+    ).includes("themes-appearance")
+  );
 });

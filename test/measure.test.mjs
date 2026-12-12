@@ -275,15 +275,16 @@ test("measurement fails open when the analytics binding throws", async () => {
 });
 
 test("pages without a binding still render", async () => {
-  const points = [];
-  await recordPageView(
-    {
-      request: pageRequest("/picks/network/"),
-      env: {}
-    },
-    htmlResponse()
+  assert.equal(
+    await recordPageView(
+      {
+        request: pageRequest("/picks/network/"),
+        env: {}
+      },
+      htmlResponse()
+    ),
+    undefined
   );
-  assert.deepEqual(points, []);
 });
 
 test("the Worker redirects HTTP and www requests to canonical HTTPS", async () => {
