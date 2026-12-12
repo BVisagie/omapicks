@@ -37,6 +37,8 @@ jobs:
       - name: Validate availability and rendered pages
         run: npm run check
       - name: Validate install actions and current status
+        env:
+          E2E_SKIP_BUILD: '1'
         run: npm run test:e2e
       - name: Package validated changes
         id: package

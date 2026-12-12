@@ -75,6 +75,9 @@ export function shippedAt(plugin) {
   return times.length ? new Date(Math.max(...times)).toISOString() : null;
 }
 
+const CAPTION_PATTERN = /\b(?:(?:the|this)\s+)?(?:screenshots?|preview(?: image)?|images?)\s+(?:shows?|depicts?|illustrates?)\b/giu;
+const NEGATION_PATTERN = /\b(?:no|not|without|never|does(?:n['’]t| not)|do(?:n['’]t| not))\s+(?:any\s+)?$/iu;
+
 function compilePatterns(patterns, label) {
   assert(Array.isArray(patterns) && patterns.length > 0, `${label} must be a non-empty array`);
   return patterns.map((pattern, index) => {
@@ -85,6 +88,10 @@ function compilePatterns(patterns, label) {
       throw new Error(`${label}[${index}] is invalid: ${error.message}`);
     }
   });
+}
+
+function globalPatterns(patterns) {
+  return patterns.map((pattern) => new RegExp(pattern.source, "giu"));
 }
 
 export function prepareTaxonomy(taxonomy) {
@@ -101,12 +108,18 @@ export function prepareTaxonomy(taxonomy) {
     // Omarchy built-ins shown beside a category's picks. Display only: never classified or ranked.
     assert(type.builtIns == null || (Array.isArray(type.builtIns) &&
       type.builtIns.every((id) => typeof id === "string" && id.length > 0)), `${label}.builtIns must be an array of plugin IDs`);
+    const includePatterns = compilePatterns(type.include, `${label}.include`);
+    const namePatterns = type.nameInclude == null || (Array.isArray(type.nameInclude) && !type.nameInclude.length) ? [] : compilePatterns(type.nameInclude, `${label}.nameInclude`);
+    const excludePatterns = type.exclude == null || (Array.isArray(type.exclude) && type.exclude.length === 0)
+      ? [] : compilePatterns(type.exclude, `${label}.exclude`);
     return {
       ...type,
-      includePatterns: compilePatterns(type.include, `${label}.include`),
-      namePatterns: type.nameInclude == null || (Array.isArray(type.nameInclude) && !type.nameInclude.length) ? [] : compilePatterns(type.nameInclude, `${label}.nameInclude`),
-      excludePatterns: type.exclude == null || (Array.isArray(type.exclude) && type.exclude.length === 0)
-        ? [] : compilePatterns(type.exclude, `${label}.exclude`)
+      includePatterns,
+      namePatterns,
+      excludePatterns,
+      includeGlobalPatterns: globalPatterns(includePatterns),
+      nameGlobalPatterns: globalPatterns(namePatterns),
+      excludeGlobalPatterns: globalPatterns(excludePatterns)
     };
   });
 
@@ -141,14 +154,14 @@ export function prepareTaxonomy(taxonomy) {
   return { types, discoveryExclusions, discoveryInclusions, overrides: { include: overrides.include ?? {}, exclude: overrides.exclude ?? {}, review: overrides.review ?? {}, reasons: overrides.reasons ?? {} } };
 }
 
-function matchedEvidence(patterns, fields, rule, version = CLASSIFICATION_VERSION, contextScope = "clause") {
+function matchedEvidence(patterns, fields, rule, version = CLASSIFICATION_VERSION, contextScope = "clause", captionsByField = null) {
   const evidence = [];
   for (const [field, value] of Object.entries(fields)) {
     if (typeof value !== "string") continue;
     const captions = version >= 3 && rule !== "exclude"
-      ? [...value.matchAll(/\b(?:(?:the|this)\s+)?(?:screenshots?|preview(?: image)?|images?)\s+(?:shows?|depicts?|illustrates?)\b/giu)] : [];
+      ? (captionsByField?.[field] ?? [...value.matchAll(CAPTION_PATTERN)]) : [];
     for (const pattern of patterns) {
-      const matches = version < 3 ? [pattern.exec(value)].filter(Boolean) : [...value.matchAll(new RegExp(pattern.source, "giu"))];
+      const matches = version < 3 ? [pattern.exec(value)].filter(Boolean) : [...value.matchAll(pattern)];
       for (const match of matches) {
         const start = match.index;
         const before = value.slice(0, start);
@@ -158,7 +171,7 @@ function matchedEvidence(patterns, fields, rule, version = CLASSIFICATION_VERSIO
         const after = value.slice(start + match[0].length);
         const end = after.search(contextScope === "sentence" ? /[.\n]/ : /[,;.\n]/);
         const context = value.slice(contextStart, end < 0 ? value.length : start + match[0].length + end);
-        const negated = rule !== "exclude" && /\b(?:no|not|without|never|does(?:n['’]t| not)|do(?:n['’]t| not))\s+(?:any\s+)?$/iu.test(before.slice(-50));
+        const negated = rule !== "exclude" && NEGATION_PATTERN.test(before.slice(-50));
         const preview = captions.some((caption) => start >= caption.index && start + match[0].length <= caption.index + caption[0].length);
         evidence.push({ rule, pattern: pattern.source, field, match: match[0], ...(version >= 3 ? { context: context.trim(), ignored: negated ? "negated-capability" : preview ? "preview-reference" : null } : {}) });
       }
@@ -194,6 +207,10 @@ export function discoveryCurationStatus(catalog, preparedTaxonomy) {
 export function explainClassification(plugin, preparedTaxonomy, version = CLASSIFICATION_VERSION, taskReviews = null) {
   assert([2, 3].includes(version), `Unsupported classifier version: ${version}`);
   const fields = { name: plugin.name, description: plugin.description };
+  const captionsByField = version >= 3 ? {
+    name: typeof plugin.name === "string" ? [...plugin.name.matchAll(CAPTION_PATTERN)] : [],
+    description: typeof plugin.description === "string" ? [...plugin.description.matchAll(CAPTION_PATTERN)] : []
+  } : null;
   const forced = new Set(preparedTaxonomy.overrides.include[plugin.id] ?? []);
   const blocked = new Set(preparedTaxonomy.overrides.exclude[plugin.id] ?? []);
   const review = new Set(preparedTaxonomy.overrides.review[plugin.id] ?? []);
@@ -204,11 +221,11 @@ export function explainClassification(plugin, preparedTaxonomy, version = CLASSI
     const inclusion = preparedTaxonomy.discoveryInclusions.get(`${plugin.id}/${type.id}`);
     const discoveryInclusion = coversListing(inclusion, listingHash) ? inclusion : null;
     const evidence = [
-      ...matchedEvidence(type.includePatterns, fields, "include", version, type.exclusionScope),
-      ...matchedEvidence(type.namePatterns, { name: plugin.name }, "nameInclude", version, type.exclusionScope)
+      ...matchedEvidence(version < 3 ? type.includePatterns : (type.includeGlobalPatterns ?? globalPatterns(type.includePatterns)), fields, "include", version, type.exclusionScope, captionsByField),
+      ...matchedEvidence(version < 3 ? type.namePatterns : (type.nameGlobalPatterns ?? globalPatterns(type.namePatterns)), { name: plugin.name }, "nameInclude", version, type.exclusionScope, captionsByField)
     ];
     const positive = evidence.filter((match) => !match.ignored);
-    const exclusions = matchedEvidence(type.excludePatterns, fields, "exclude", version, type.exclusionScope);
+    const exclusions = matchedEvidence(version < 3 ? type.excludePatterns : (type.excludeGlobalPatterns ?? globalPatterns(type.excludePatterns)), fields, "exclude", version, type.exclusionScope);
     const allowed = version >= 3 && ["clause", "sentence"].includes(type.exclusionScope)
       ? positive.filter((match) => !type.excludePatterns.some((pattern) => pattern.test(match.context))) : exclusions.length ? [] : positive;
     const taskFit = taskReviews ? explainTaskFit(plugin, type, taskReviews) : null;

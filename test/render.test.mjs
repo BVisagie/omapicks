@@ -387,8 +387,14 @@ test("rejected plugin URLs stay as inert in-page hashes", () => {
 test("production render emits the offline site, SEO files, RSS, and immutable badges", async () => {
   const rankings = JSON.parse(await readFile(new URL("../data/rankings.json", import.meta.url), "utf8"));
   const modern = snapshotMethodology(rankings).eligibility.repositoryEvidence === true;
-  const result = await render();
-  assert.equal(result.typeCount, rankings.types.length);
+  if (process.env.OMAPICKS_DIST_BUILT === "1") {
+    assert.ok((await stat(new URL("../dist/index.html", import.meta.url))).isFile(), "OMAPICKS_DIST_BUILT=1 requires a built dist/index.html");
+    const builtRankings = await readFile(new URL("../dist/rankings.json", import.meta.url), "utf8");
+    assert.equal(builtRankings, JSON.stringify(rankings, null, 2) + "\n", "dist/rankings.json must match data/rankings.json");
+  } else {
+    const result = await render();
+    assert.equal(result.typeCount, rankings.types.length);
+  }
   const pickType = rankings.types.find((type) => type.id === "weather" && type.winner) ?? rankings.types.find((type) => type.winner) ?? rankings.types[0];
   const [home, methodology, changelog, feedPage, privacy, pick, sitemap, feed, headers, routes, manifestSource, badge] = await Promise.all([
     readFile(new URL("../dist/index.html", import.meta.url), "utf8"),

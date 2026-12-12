@@ -14,5 +14,5 @@ runs:
     - run: npm ci
       shell: bash
     - if: inputs.browser == 'true'
-      run: npx playwright install --with-deps chromium
+      run: npx playwright install --with-deps --only-shell chromium
       shell: bash

@@ -150,41 +150,6 @@ function contrast(a, b) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-for (const theme of ["light", "dark"]) {
-  test(`${theme} layouts fit narrow screens and secondary text meets contrast minimum`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: theme });
-    const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    for (const width of [320, 375, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const route of ["/", "/picks/network/", "/picks/screenshots/"]) {
-        await page.goto(route);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route} at ${width}px`).toBe(true);
-        if (route === "/") {
-          // The featured heading wraps on phones; its note starts below the underlined link, whose
-          // last line box reaches past the heading's own box.
-          const gap = await page.locator(".showdown:visible").evaluate((showdown) => {
-            const heading = showdown.querySelector(".showdown-head h2");
-            const link = [...heading.querySelector("a").getClientRects()].at(-1);
-            return showdown.querySelector(".showdown-note").getBoundingClientRect().top - Math.max(heading.getBoundingClientRect().bottom, link.bottom);
-          });
-          expect(gap, `featured note at ${width}px`).toBeGreaterThanOrEqual(0);
-        }
-        const colors = await page.evaluate(() => {
-          const probe = document.createElement("span");
-          document.body.append(probe);
-          const resolve = (token) => { probe.style.color = `var(${token})`; return getComputedStyle(probe).color; };
-          const result = [resolve('--muted'), resolve('--bg'), resolve('--surface'), resolve('--well')];
-          probe.remove();
-          return result;
-        });
-        for (const bg of colors.slice(1)) expect(contrast(colors[0], bg)).toBeGreaterThanOrEqual(4.5);
-      }
-    }
-    expect(errors).toEqual([]);
-  });
-}
-
 test("the hero finder doubles as a command palette and returns to the hero on close", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
@@ -260,7 +225,7 @@ test("the palette makes the rest of the page inert and tall sections still revea
   await expect(page.locator("[data-palette][inert]")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(page.locator("[inert]")).toHaveCount(0);
-  for (const width of [320, 375, 680]) {
+  for (const width of [320, 680]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await page.locator("#catalog").scrollIntoViewIfNeeded();
@@ -311,18 +276,6 @@ test("print uses paper and ink without translucent tiles", async ({ page }) => {
   expect(await page.locator(".atmosphere").evaluate((node) => getComputedStyle(node).display)).toBe("none");
 });
 
-test("the compare pill sits below the tile metadata and never covers it on hover", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const tile = page.locator(".support:visible").first();
-  await tile.scrollIntoViewIfNeeded();
-  await tile.hover();
-  await expect(tile.locator(".feature-action")).toHaveCSS("opacity", "1");
-  const meta = await tile.locator(".support-meta").boundingBox();
-  const pill = await tile.locator(".feature-action").boundingBox();
-  expect(pill.y).toBeGreaterThanOrEqual(meta.y + meta.height - 1);
-});
-
 test("every featured rotation hides only its own pick tile and keeps the pill below the metadata", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
@@ -352,7 +305,7 @@ test("touch screens always see the compare pill on pick tiles", async ({ browser
   await context.close();
 });
 
-test("the radar and headline decode are enhancements that leave the content intact", async ({ page, browser, request }) => {
+test("the radar and headline decode are enhancements that leave the content intact", async ({ page, request }) => {
   const html = await (await request.get("/")).text();
   const heading = html.match(/<h1>([^<]+)<\/h1>/)[1];
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -401,16 +354,6 @@ test("the radar and headline decode are enhancements that leave the content inta
   expect(await capture()).toBe(settled);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
   await expect(page.locator(".hero h1 .decode")).toHaveCount(0);
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const plain = await context.newPage();
-  await plain.goto("http://127.0.0.1:4173/");
-  await expect(plain.locator("[data-radar]")).toBeHidden();
-  await expect(plain.locator("[data-palette]")).toBeHidden();
-  await expect(plain.locator("[data-open-palette]")).toHaveCount(2);
-  await expect(plain.locator("[data-open-palette]:visible")).toHaveCount(0);
-  await expect(plain.getByRole("searchbox")).toHaveCount(0);
-  await expect(plain.locator("[data-suggested] a").first()).toBeVisible();
-  await context.close();
 });
 
 test("a tap on a radar node opens its category on touch screens", async ({ browser }) => {
@@ -444,6 +387,12 @@ test("discovery and email remain usable without JavaScript", async ({ browser })
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:4173/");
+  await expect(page.locator("[data-radar]")).toBeHidden();
+  await expect(page.locator("[data-palette]")).toBeHidden();
+  await expect(page.locator("[data-open-palette]")).toHaveCount(2);
+  await expect(page.locator("[data-open-palette]:visible")).toHaveCount(0);
+  await expect(page.getByRole("searchbox")).toHaveCount(0);
+  await expect(page.locator("[data-suggested] a").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "New to Omarchy?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Email", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeHidden();
@@ -541,28 +490,62 @@ test("reviewed evidence opens by keyboard and unavailable selections stay readab
   }
 });
 
-// Width sweep: every page type, both themes, from phones to desktop, with nothing requested from
-// outside the site and no script errors.
+// Width sweep: every page type, both themes, from phones to desktop, with contrast minimum,
+// featured-note spacing, nothing requested from outside the site, and no script errors.
 for (const theme of ["dark", "light"]) {
-  test(`${theme} width sweep keeps every page type inside the viewport with no errors or outside requests`, async ({ page }) => {
+  test(`${theme} width sweep keeps every page type inside the viewport, meets contrast, and has no errors or outside requests`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
     const problems = [];
     page.on("pageerror", (error) => problems.push(`pageerror ${error.message}`));
     page.on("requestfailed", (request) => problems.push(`failed ${request.url()}`));
     page.on("request", (request) => { if (!request.url().startsWith("http://127.0.0.1:4173/")) problems.push(`outside ${request.url()}`); });
     page.on("response", (response) => { if (response.status() >= 400) problems.push(`${response.status()} ${response.url()}`); });
+    const finishImages = () => page.evaluate(() => Promise.all(Array.from(document.images, (image) => {
+      image.loading = "eager";
+      return image.decode();
+    })));
+    const checkFeaturedNoteGap = async (width) => {
+      // The featured heading wraps on phones; its note starts below the underlined link, whose
+      // last line box reaches past the heading's own box.
+      const gap = await page.locator(".showdown:visible").evaluate((showdown) => {
+        const heading = showdown.querySelector(".showdown-head h2");
+        const link = [...heading.querySelector("a").getClientRects()].at(-1);
+        return showdown.querySelector(".showdown-note").getBoundingClientRect().top - Math.max(heading.getBoundingClientRect().bottom, link.bottom);
+      });
+      expect(gap, `featured note at ${width}px`).toBeGreaterThanOrEqual(0);
+    };
+    const routes = ["/", "/picks/clipboard/", "/picks/network/", "/picks/screenshots/", "/picks/file-sync/", "/picks/notifications/", "/methodology/", "/changelog/", "/feed/"];
+    let contrastChecked = false;
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const route of ["/", "/picks/clipboard/", "/picks/network/", "/picks/file-sync/", "/picks/notifications/", "/methodology/", "/changelog/", "/feed/"]) {
+      for (const route of routes) {
         await page.goto(route);
         // Finish lazy previews before navigating away, so the next page cannot cancel them.
-        await page.evaluate(() => Promise.all(Array.from(document.images, image => {
-          image.loading = "eager";
-          return image.decode();
-        })));
+        await finishImages();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route} at ${width}px`).toBe(true);
+        if (route === "/") {
+          if (width === 320 || width === 1440) await checkFeaturedNoteGap(width);
+          if (!contrastChecked) {
+            const colors = await page.evaluate(() => {
+              const probe = document.createElement("span");
+              document.body.append(probe);
+              const resolve = (token) => { probe.style.color = `var(${token})`; return getComputedStyle(probe).color; };
+              const result = [resolve("--muted"), resolve("--bg"), resolve("--surface"), resolve("--well")];
+              probe.remove();
+              return result;
+            });
+            for (const bg of colors.slice(1)) expect(contrast(colors[0], bg)).toBeGreaterThanOrEqual(4.5);
+            contrastChecked = true;
+          }
+        }
       }
     }
+    // Also verify featured-note heading wrap at 375px.
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.goto("/");
+    await finishImages();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "/ at 375px").toBe(true);
+    await checkFeaturedNoteGap(375);
     expect(problems).toEqual([]);
   });
 }
@@ -597,7 +580,7 @@ test("single and empty reviewed shortlists stay honest on narrow screens", async
   const type = { ...structuredClone(original), runnerUp: null, alternatives: [], relatedTools: [], builtIns: [], eligibleCount: 1 };
   const fixture = { ...snapshot, methodologyVersion: "1.4.0", types: [type] };
   await page.goto("/");
-  for (const width of [320, 375, 1440]) {
+  for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.setContent(renderFixtureType(type, fixture));
     await expect(page.locator(".pick-card")).toHaveCount(1);

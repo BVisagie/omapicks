@@ -51,7 +51,7 @@ You need Node.js 24.24.0 or newer. `.nvmrc` and `.node-version` pin the Node 24 
 npm ci                # install the pinned development dependencies
 npm test              # unit and rendering tests
 npm run build         # offline render into dist/
-npm run check         # tests followed by a production render
+npm run check         # production render followed by tests
 npx playwright install chromium
 npm run test:e2e      # browser interactions, mobile layouts, contrast
 npm run lint:workflows # lint the GitHub Actions workflows

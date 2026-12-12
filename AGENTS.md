@@ -27,7 +27,7 @@ CI runs these three, so run them before a pull request:
 
 ```bash
 bash scripts/lint-workflows.sh
-npm run check      # Node tests, then the production build
+npm run check      # production build, then Node tests
 npm run test:e2e   # needs Chromium: npx playwright install chromium
 ```
 

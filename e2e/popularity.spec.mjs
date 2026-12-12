@@ -27,11 +27,16 @@ function snapshot({ longNames = false } = {}) {
   };
 }
 
-async function fixture(page, options) {
+async function registerFixture(page, options) {
   const rankings = snapshot(options);
   await page.route("**/popularity-fixture/", (route) => route.fulfill({
     contentType: "text/html", body: renderFixtureType(rankings.types[0], rankings)
   }));
+  return rankings;
+}
+
+async function fixture(page, options) {
+  const rankings = await registerFixture(page, options);
   await page.goto("/popularity-fixture/");
   return rankings;
 }
@@ -63,9 +68,10 @@ test("popularity explains the ordering with keyboard-accessible exact scores and
 for (const theme of ["dark", "light"]) {
   test(`${theme} popularity comparison wraps long names and follows requirements on phones and desktop`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await registerFixture(page, { longNames: true });
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await fixture(page, { longNames: true });
+      await page.goto("/popularity-fixture/");
       const comparison = page.locator(".popularity-comparison");
       await expect(comparison.locator(".popularity-row")).toHaveCount(2);
       const readingOrder = await comparison.evaluate((element) => {
