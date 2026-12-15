@@ -1,536 +1,72 @@
 {
   "schemaVersion": 1,
-  "week": "2026-W50",
-  "generatedAt": "2026-12-08T15:03:12.693Z",
+  "week": "2026-W51",
+  "generatedAt": "2026-12-15T02:00:10.630Z",
   "changes": [
     {
-      "typeId": "battery",
-      "typeName": "Battery",
+      "typeId": "github",
+      "typeName": "GitHub",
       "kind": "displaced",
       "previous": {
-        "id": "crmne.omastats",
-        "name": "OmaStats"
+        "id": "robzolkos.github",
+        "name": "GitHub"
       },
       "current": {
-        "id": "io.github.diegopluna.argus",
-        "name": "Argus"
+        "id": "dev.git",
+        "name": "Git"
       },
       "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "docks",
-      "typeName": "Application Docks",
-      "kind": "displaced",
-      "previous": {
-        "id": "rosakodu.dock",
-        "name": "Dock"
-      },
-      "current": {
-        "id": "io.github.claudsondouglas.arcdock",
-        "name": "Arc Dock"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "network",
-      "typeName": "Network Connections",
-      "kind": "displaced",
-      "previous": {
-        "id": "community.network",
-        "name": "Network Manager (with Repeater & Hotspot)"
-      },
-      "current": {
-        "id": "angeeeld.omaltbar",
-        "name": "Omaltbar"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "hotspots",
-      "typeName": "Hotspots & Internet Sharing",
-      "kind": "displaced",
-      "previous": {
-        "id": "community.network",
-        "name": "Network Manager (with Repeater & Hotspot)"
-      },
-      "current": {
-        "id": "io.github.shivamnarkar47.omarchy-hotspot",
-        "name": "Mobile Hotspot"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "network-diagnostics",
-      "typeName": "Network Traffic",
-      "kind": "displaced",
-      "previous": {
-        "id": "crmne.omastats",
-        "name": "OmaStats"
-      },
-      "current": {
-        "id": "davedes.omcontrol",
-        "name": "OmaControl"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "brightness",
-      "typeName": "Screen Brightness",
-      "kind": "displaced",
-      "previous": {
-        "id": "crmne.hyprmoncfg",
-        "name": "hyprmoncfg: Multi-Monitor Manager for Omarchy"
-      },
-      "current": {
-        "id": "omarchy-display",
-        "name": "Display Settings"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "display-monitors",
-      "typeName": "Display & Monitors",
-      "kind": "displaced",
-      "previous": {
-        "id": "crmne.hyprmoncfg",
-        "name": "hyprmoncfg: Multi-Monitor Manager for Omarchy"
-      },
-      "current": {
-        "id": "im0001gt.screens",
-        "name": "Screens"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "lock-screen",
-      "typeName": "Lock Screen Appearance",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.sirjul1337.lock-explorer",
-        "name": "Lock Screen Explorer"
-      },
-      "current": {
-        "id": "io.github.smoothpixels.lock-designs",
-        "name": "Lock Designs"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "password-manager",
-      "typeName": "Password Manager",
-      "kind": "vacated",
-      "previous": {
-        "id": "io.github.salemsayed.omawarden",
-        "name": "OmaWarden"
-      },
-      "current": null,
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "screenshots",
-      "typeName": "Screen Capture",
-      "kind": "displaced",
-      "previous": {
-        "id": "chyld.easy-capture",
-        "name": "Easy Capture"
-      },
-      "current": {
-        "id": "glasschan.oma-swiss",
-        "name": "OmaSwiss"
-      }
-    },
-    {
-      "typeId": "screen-recording",
-      "typeName": "Screen Recording",
-      "kind": "displaced",
-      "previous": {
-        "id": "chyld.easy-capture",
-        "name": "Easy Capture"
-      },
-      "current": {
-        "id": "glasschan.oma-swiss",
-        "name": "OmaSwiss"
-      }
-    },
-    {
-      "typeId": "agent-monitoring",
-      "typeName": "Agent Monitoring",
-      "kind": "displaced",
-      "previous": {
-        "id": "meviusisback.agent-orchestr",
-        "name": "Agent Orchestrator"
-      },
-      "current": {
-        "id": "io.github.fabean.herdr",
-        "name": "Herdr"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "keybinding-managers",
-      "typeName": "Keybinding Managers",
-      "kind": "displaced",
-      "previous": {
-        "id": "meviusisback.keybinds",
-        "name": "Keybindings"
-      },
-      "current": {
-        "id": "davedes.mouse-keybind-settings",
-        "name": "Mouse & Keybind Settings"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "file-search",
-      "typeName": "File Search",
-      "kind": "displaced",
-      "previous": {
-        "id": "jesseburlamaque.omarchy-find",
-        "name": "Omarchy Find"
-      },
-      "current": {
-        "id": "arh.file-picker",
-        "name": "File Picker"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "file-sync",
-      "typeName": "File Synchronization",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.ilyazar.syncthing",
-        "name": "Syncthing"
-      },
-      "current": {
-        "id": "io.github.vitorpacheco.mega",
-        "name": "MEGA Sync"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "screensavers",
-      "typeName": "Screensavers",
-      "kind": "displaced",
-      "previous": {
-        "id": "omarchy-undercover",
-        "name": "Omarchy Undercover"
-      },
-      "current": {
-        "id": "brianirish.screensaver",
-        "name": "Screensaver"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "peripheral-battery",
-      "typeName": "Peripheral Batteries",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.r-witz.nothing-ear",
-        "name": "Nothing Audio"
-      },
-      "current": {
-        "id": "io.github.69harold69.gadget-batteries",
-        "name": "Gadget Batteries"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "battery",
-      "typeName": "Battery",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.diegopluna.argus",
-        "name": "Argus"
-      },
-      "current": {
-        "id": "crmne.omastats",
-        "name": "OmaStats"
-      }
-    },
-    {
-      "typeId": "network-diagnostics",
-      "typeName": "Network Traffic",
-      "kind": "displaced",
-      "previous": {
-        "id": "davedes.omcontrol",
-        "name": "OmaControl"
-      },
-      "current": {
-        "id": "crmne.omastats",
-        "name": "OmaStats"
-      }
-    },
-    {
-      "typeId": "bluetooth",
-      "typeName": "Bluetooth",
-      "kind": "displaced",
-      "previous": {
-        "id": "ssupt.bluetooth-audio",
-        "name": "Advanced Bluetooth Audio"
-      },
-      "current": {
-        "id": "angeeeld.omaltbar",
-        "name": "Omaltbar"
-      },
-      "reason": "awaiting-task-qualification"
-    }
-  ],
-  "runnerUpChanges": [
-    {
-      "typeId": "system-monitor",
-      "typeName": "System Monitor",
-      "kind": "vacated",
-      "previous": {
-        "id": "stappmus.activity-monitor",
-        "name": "Activity Monitor"
-      },
-      "current": null,
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "battery",
-      "typeName": "Battery",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.diegopluna.argus",
-        "name": "Argus"
-      },
-      "current": {
-        "id": "patcastle.power",
-        "name": "Power + Battery Health"
-      }
-    },
-    {
-      "typeId": "docks",
-      "typeName": "Application Docks",
-      "kind": "vacated",
-      "previous": {
-        "id": "omadock",
-        "name": "Dock (OmaDock)"
-      },
-      "current": null,
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "network",
-      "typeName": "Network Connections",
-      "kind": "vacated",
-      "previous": {
-        "id": "angeeeld.omaltbar",
-        "name": "Omaltbar"
-      },
-      "current": null
-    },
-    {
-      "typeId": "hotspots",
-      "typeName": "Hotspots & Internet Sharing",
-      "kind": "vacated",
-      "previous": {
-        "id": "io.github.shivamnarkar47.omarchy-hotspot",
-        "name": "Mobile Hotspot"
-      },
-      "current": null
-    },
-    {
-      "typeId": "network-diagnostics",
-      "typeName": "Network Traffic",
-      "kind": "vacated",
-      "previous": {
-        "id": "davedes.omcontrol",
-        "name": "OmaControl"
-      },
-      "current": null
-    },
-    {
-      "typeId": "brightness",
-      "typeName": "Screen Brightness",
-      "kind": "displaced",
-      "previous": {
-        "id": "omarchy-display",
-        "name": "Display Settings"
-      },
-      "current": {
-        "id": "angeeeld.omaltbar",
-        "name": "Omaltbar"
-      }
-    },
-    {
-      "typeId": "display-monitors",
-      "typeName": "Display & Monitors",
-      "kind": "displaced",
-      "previous": {
-        "id": "im0001gt.screens",
-        "name": "Screens"
-      },
-      "current": {
-        "id": "io.github.bmontythe3rd.display-manager",
-        "name": "Omarchy Display Manager"
-      }
-    },
-    {
-      "typeId": "lock-screen",
-      "typeName": "Lock Screen Appearance",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.smoothpixels.lock-designs",
-        "name": "Lock Designs"
-      },
-      "current": {
-        "id": "bibek.lock",
-        "name": "Better Lock"
-      }
-    },
-    {
-      "typeId": "workspaces",
-      "typeName": "Workspaces",
-      "kind": "vacated",
-      "previous": {
-        "id": "mirador",
-        "name": "Mirador"
-      },
-      "current": null,
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "screenshots",
-      "typeName": "Screen Capture",
-      "kind": "displaced",
-      "previous": {
-        "id": "glasschan.oma-swiss",
-        "name": "OmaSwiss"
-      },
-      "current": {
-        "id": "chyld.easy-capture",
-        "name": "Easy Capture"
-      }
-    },
-    {
-      "typeId": "screen-recording",
-      "typeName": "Screen Recording",
-      "kind": "displaced",
-      "previous": {
-        "id": "glasschan.oma-swiss",
-        "name": "OmaSwiss"
-      },
-      "current": {
-        "id": "chyld.easy-capture",
-        "name": "Easy Capture"
-      }
-    },
-    {
-      "typeId": "agent-monitoring",
-      "typeName": "Agent Monitoring",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.fabean.herdr",
-        "name": "Herdr"
-      },
-      "current": {
-        "id": "njpatel.omaherdr",
-        "name": "Omaherdr"
-      }
-    },
-    {
-      "typeId": "keybinding-managers",
-      "typeName": "Keybinding Managers",
-      "kind": "vacated",
-      "previous": {
-        "id": "davedes.mouse-keybind-settings",
-        "name": "Mouse & Keybind Settings"
-      },
-      "current": null
-    },
-    {
-      "typeId": "file-search",
-      "typeName": "File Search",
-      "kind": "vacated",
-      "previous": {
-        "id": "arh.file-picker",
-        "name": "File Picker"
-      },
-      "current": null
-    },
-    {
-      "typeId": "file-sync",
-      "typeName": "File Synchronization",
-      "kind": "vacated",
-      "previous": {
-        "id": "io.github.vitorpacheco.mega",
-        "name": "MEGA Sync"
-      },
-      "current": null
     },
     {
       "typeId": "radio",
       "typeName": "Radio",
       "kind": "vacated",
       "previous": {
-        "id": "io.github.kaibur02.omarchy-world-radio",
-        "name": "World Radio"
+        "id": "akshar.radio-atlas",
+        "name": "Radio Atlas"
+      },
+      "current": null,
+      "reason": "recheck-after-update"
+    }
+  ],
+  "runnerUpChanges": [
+    {
+      "typeId": "lock-screen",
+      "typeName": "Lock Screen Appearance",
+      "kind": "vacated",
+      "previous": {
+        "id": "bibek.lock",
+        "name": "Better Lock"
       },
       "current": null,
       "reason": "recheck-after-update"
     },
     {
-      "typeId": "screensavers",
-      "typeName": "Screensavers",
+      "typeId": "agent-monitoring",
+      "typeName": "Agent Monitoring",
       "kind": "vacated",
       "previous": {
-        "id": "brianirish.screensaver",
-        "name": "Screensaver"
+        "id": "njpatel.omaherdr",
+        "name": "Omaherdr"
       },
-      "current": null
+      "current": null,
+      "reason": "retired"
     },
     {
-      "typeId": "peripheral-battery",
-      "typeName": "Peripheral Batteries",
+      "typeId": "github",
+      "typeName": "GitHub",
       "kind": "vacated",
       "previous": {
-        "id": "io.github.69harold69.gadget-batteries",
-        "name": "Gadget Batteries"
+        "id": "dev.git",
+        "name": "Git"
       },
       "current": null
-    },
-    {
-      "typeId": "system-monitor",
-      "typeName": "System Monitor",
-      "kind": "new-runner-up",
-      "previous": null,
-      "current": {
-        "id": "stappmus.activity-monitor",
-        "name": "Activity Monitor"
-      }
-    },
-    {
-      "typeId": "battery",
-      "typeName": "Battery",
-      "kind": "displaced",
-      "previous": {
-        "id": "patcastle.power",
-        "name": "Power + Battery Health"
-      },
-      "current": {
-        "id": "io.github.diegopluna.argus",
-        "name": "Argus"
-      }
-    },
-    {
-      "typeId": "network-diagnostics",
-      "typeName": "Network Traffic",
-      "kind": "new-runner-up",
-      "previous": null,
-      "current": {
-        "id": "davedes.omcontrol",
-        "name": "OmaControl"
-      }
     }
   ],
   "categoryChanges": [],
   "publicationBaseline": {
-    "week": "2026-W49",
-    "generatedAt": "2026-11-30T19:25:44.451Z",
+    "week": "2026-W50",
+    "generatedAt": "2026-12-08T15:03:12.693Z",
     "methodologyVersion": "1.5.0"
   }
 }
