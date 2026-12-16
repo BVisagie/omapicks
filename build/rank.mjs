@@ -21,6 +21,12 @@ function finiteCount(value) {
   return Number.isFinite(number) && number > 0 ? number : 0;
 }
 
+function observedCount(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? number : null;
+}
+
 // Coverage relates a verified snapshot to the upstream commit the marketplace last observed.
 const COVERAGE_STATES = new Set(["snapshot-verified", "update-unverified", "unverified"]);
 
@@ -316,14 +322,149 @@ function normalizedSignalMap(valuesById, methodology) {
   );
 }
 
+function midrankInSorted(value, sortedValues) {
+  const n = sortedValues.length;
+  if (n === 0) return 0;
+  if (n === 1) return 0.5;
+  let lo = 0;
+  let hi = n;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (sortedValues[mid] < value) lo = mid + 1;
+    else hi = mid;
+  }
+  const lower = lo;
+  hi = n;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (sortedValues[mid] <= value) lo = mid + 1;
+    else hi = mid;
+  }
+  const countEqual = lo - lower;
+  if (countEqual > 0) return (lower + (countEqual - 1) / 2) / (n - 1);
+  return Math.min(1, Math.max(0, lower / n));
+}
+
+function globalCountNorm(value, sortedRef, p99, rankShare) {
+  if (value === null || value <= 0 || sortedRef.length === 0) return 0;
+  const scale = p99 > 0 ? Math.min(1, Math.log1p(value) / Math.log1p(p99)) : 0;
+  const mid = midrankInSorted(value, sortedRef);
+  return (1 - rankShare) * scale + rankShare * mid;
+}
+
+function globalRateNorm(value, sortedRef, p99, rankShare) {
+  if (value === null || value <= 0 || sortedRef.length === 0) return 0;
+  const scale = p99 > 0 ? Math.min(1, value / p99) : 0;
+  const mid = midrankInSorted(value, sortedRef);
+  return (1 - rankShare) * scale + rankShare * mid;
+}
+
+export function buildScoringReference(catalog, stats, methodology) {
+  const scoring = methodology.scoring ?? {};
+  const scaleQuantile = scoring.scaleQuantile ?? 0.99;
+  const rankShare = scoring.globalRankShare ?? 0.2;
+  const kCopies = scoring.damping?.copies ?? 5;
+  const unratedPriorFactor = scoring.unratedRatePriorFactor ?? 0.25;
+  const wC = methodology.weights?.copies ?? 0;
+  const wR = methodology.weights?.installRateLowerBound ?? 0;
+  const engSum = wC + wR;
+
+  const unique = new Map();
+  for (const plugin of catalog) {
+    if (plugin && typeof plugin.id === "string" && plugin.id && !unique.has(plugin.id)) unique.set(plugin.id, plugin);
+  }
+  const refAll = [...unique.values()]
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .filter((plugin) => !eligibilityReason(plugin, methodology) &&
+      plugin.upstreamCheckStatus === "passed" &&
+      normalizeCompatibility(plugin).status === "ready");
+  const refCmd = refAll.filter((plugin) => normalizeInstallation(plugin)?.mode === "command");
+
+  const hearts = [];
+  const stars = [];
+  for (const plugin of refAll) {
+    const s = observedCount(plugin.stars);
+    if (s !== null) stars.push(s);
+    if (Object.hasOwn(stats, plugin.id) && stats[plugin.id] != null) {
+      const h = observedCount(stats[plugin.id].hearts);
+      if (h !== null) hearts.push(h);
+    }
+  }
+  const copies = [];
+  const ratedWilson = [];
+  for (const plugin of refCmd) {
+    if (!Object.hasOwn(stats, plugin.id) || stats[plugin.id] == null) continue;
+    const eng = stats[plugin.id];
+    const c = observedCount(eng.copies);
+    if (c !== null) copies.push(c);
+    const r = installRateLowerBound(eng.copies, eng.views, methodology.installRate ?? undefined);
+    if (r !== null) ratedWilson.push(r);
+  }
+  hearts.sort((a, b) => a - b);
+  stars.sort((a, b) => a - b);
+  copies.sort((a, b) => a - b);
+  ratedWilson.sort((a, b) => a - b);
+
+  const p99Hearts = quantile(hearts, scaleQuantile);
+  const p99Stars = quantile(stars, scaleQuantile);
+  const p99Copies = quantile(copies, scaleQuantile);
+  const p99Rate = quantile(ratedWilson, scaleQuantile);
+  const medianRate = quantile(ratedWilson, 0.5);
+
+  const cmdEs = [];
+  for (const plugin of refCmd) {
+    const eng = Object.hasOwn(stats, plugin.id) && stats[plugin.id] != null ? stats[plugin.id] : null;
+    const cRaw = eng ? observedCount(eng.copies) : null;
+    const rRaw = eng ? installRateLowerBound(eng.copies, eng.views, methodology.installRate ?? undefined) : null;
+    const cVal = cRaw !== null && cRaw > 0
+      ? (cRaw / (cRaw + kCopies)) * globalCountNorm(cRaw, copies, p99Copies, rankShare)
+      : 0;
+    const rVal = rRaw !== null
+      ? globalRateNorm(rRaw, ratedWilson, p99Rate, rankShare)
+      : (cRaw !== null && cRaw > 0 && medianRate > 0
+        ? globalRateNorm(unratedPriorFactor * medianRate, ratedWilson, p99Rate, rankShare)
+        : 0);
+    cmdEs.push(engSum > 0 ? (wC * cVal + wR * rVal) / engSum : 0);
+  }
+  cmdEs.sort((a, b) => a - b);
+  const medianCmdE = quantile(cmdEs, 0.5);
+
+  return {
+    refAllCount: refAll.length,
+    refCmdCount: refCmd.length,
+    hearts,
+    stars,
+    copies,
+    ratedWilson,
+    p99Hearts,
+    p99Stars,
+    p99Copies,
+    p99Rate,
+    medianRate,
+    medianCmdE
+  };
+}
+
 function decay(time, now, halfLifeDays) {
   const ageDays = Math.max(0, (now.getTime() - time) / DAY_MS);
   return Math.exp((-Math.log(2) * ageDays) / halfLifeDays);
 }
 
 export function freshnessDetail(plugin, now, methodology = METHODOLOGY) {
-  const { halfLifeDays, shippingBonus } = methodology.freshness;
+  const { halfLifeDays, shippingBonus, shippingShare } = methodology.freshness;
   const pushed = timestamp(plugin?.repositoryUpdatedAt);
+  if (Number.isFinite(shippingShare) && shippingShare > 0) {
+    const nowMs = now.getTime();
+    const pushDecay = Number.isFinite(pushed)
+      ? Math.pow(2, -Math.max(0, (nowMs - Math.min(nowMs, pushed)) / DAY_MS) / halfLifeDays)
+      : 0;
+    const shipped = timestamp(shippedAt(plugin));
+    const shipDecay = Number.isFinite(shipped)
+      ? Math.pow(2, -Math.max(0, (nowMs - Math.min(nowMs, shipped)) / DAY_MS) / halfLifeDays)
+      : 0;
+    const value = (1 - shippingShare) * pushDecay + shippingShare * shipDecay;
+    return { base: pushDecay, bonus: shippingShare * shipDecay, uncapped: value, value };
+  }
   if (!shippingBonus) {
     const value = Number.isFinite(pushed) ? decay(pushed, now, halfLifeDays) : 0;
     return { base: value, bonus: 0, uncapped: value, value };
@@ -338,7 +479,7 @@ export function freshnessDetail(plugin, now, methodology = METHODOLOGY) {
 
 function evidenceCount(metrics, methodology) {
   const { viewWeight, viewCap } = methodology.evidence;
-  return metrics.copies + metrics.hearts + Math.min(metrics.views * viewWeight, viewCap);
+  return finiteCount(metrics.copies) + finiteCount(metrics.hearts) + Math.min(finiteCount(metrics.views) * viewWeight, viewCap);
 }
 
 function round(value, places = 6) {
@@ -413,7 +554,153 @@ function rateSignalMap(valuesById, methodology) {
   }));
 }
 
-function scoreCohort(plugins, stats, now, methodology) {
+export function compareCandidates(a, b, methodology = METHODOLOGY) {
+  if (methodology.scoring?.model === "v2") {
+    return (
+      b.score - a.score ||
+      (b.normalized?.baseQuality ?? 0) - (a.normalized?.baseQuality ?? 0) ||
+      (b.metrics.hearts ?? -1) - (a.metrics.hearts ?? -1) ||
+      (b.metrics.stars ?? -1) - (a.metrics.stars ?? -1) ||
+      a.id.localeCompare(b.id)
+    );
+  }
+  return (
+    b.score - a.score ||
+    b.metrics.copies - a.metrics.copies ||
+    b.metrics.hearts - a.metrics.hearts ||
+    b.metrics.stars - a.metrics.stars ||
+    a.id.localeCompare(b.id)
+  );
+}
+
+function scoreCohortV2(plugins, stats, now, methodology, reference, rolesById = null) {
+  const ordered = [...plugins].sort((a, b) => a.id.localeCompare(b.id));
+  const scoring = methodology.scoring ?? {};
+  const rankShare = scoring.globalRankShare ?? 0.2;
+  const maxLocalWeight = scoring.localBlend?.maxWeight ?? 0.25;
+  const minLocalCohort = scoring.localBlend?.minCohort ?? 3;
+  const localSpan = scoring.localBlend?.span ?? 20;
+  const kHearts = scoring.damping?.hearts ?? 2;
+  const kStars = scoring.damping?.stars ?? 2;
+  const kCopies = scoring.damping?.copies ?? 5;
+  const kManual = scoring.manualPriorK ?? 5;
+  const unratedPriorFactor = scoring.unratedRatePriorFactor ?? 0.25;
+  const secondaryFocusFactor = scoring.secondaryFocusFactor ?? 0.95;
+
+  const wH = methodology.weights?.hearts ?? 0;
+  const wF = methodology.weights?.freshness ?? 0;
+  const wS = methodology.weights?.stars ?? 0;
+  const wV = methodology.weights?.verified ?? 0;
+  const wC = methodology.weights?.copies ?? 0;
+  const wR = methodology.weights?.installRateLowerBound ?? 0;
+  const baseSum = wH + wF + wS + wV;
+  const engSum = wC + wR;
+
+  const localWeightFor = (n) => localSpan > 0 ? Math.min(maxLocalWeight, Math.max(0, (n - minLocalCohort) / localSpan)) : 0;
+
+  const rows = ordered.map((plugin) => {
+    const mode = normalizeInstallation(plugin)?.mode ?? "command";
+    const hasStats = Object.hasOwn(stats, plugin.id) && stats[plugin.id] != null;
+    const eng = hasStats ? stats[plugin.id] : null;
+    const metrics = {
+      copies: mode === "command" && eng ? observedCount(eng.copies) : null,
+      hearts: eng ? observedCount(eng.hearts) : null,
+      stars: observedCount(plugin.stars),
+      views: mode === "command" && eng ? observedCount(eng.views) : null,
+      copyViewRatio: mode === "command" && eng ? copyViewRatio(eng.copies, eng.views) : null,
+      installRateLowerBound: mode === "command" && eng ? installRateLowerBound(eng.copies, eng.views, methodology.installRate ?? undefined) : null
+    };
+    return { plugin, mode, metrics };
+  });
+
+  const cohortHearts = rows.map((r) => r.metrics.hearts).filter((v) => v !== null).sort((a, b) => a - b);
+  const cohortStars = rows.map((r) => r.metrics.stars).filter((v) => v !== null).sort((a, b) => a - b);
+  const cohortCopies = rows.filter((r) => r.mode === "command" && r.metrics.copies !== null).map((r) => r.metrics.copies).sort((a, b) => a - b);
+  const cohortRates = rows.filter((r) => r.mode === "command" && r.metrics.installRateLowerBound !== null).map((r) => r.metrics.installRateLowerBound).sort((a, b) => a - b);
+
+  const scoreCount = (value, refSorted, p99, cohortSorted, k) => {
+    if (value === null || value <= 0) return 0;
+    const g = globalCountNorm(value, refSorted, p99, rankShare);
+    const lw = localWeightFor(cohortSorted.length);
+    const l = lw > 0 ? midrankInSorted(value, cohortSorted) : 0;
+    const blended = (1 - lw) * g + lw * l;
+    return (value / (value + k)) * blended;
+  };
+
+  return rows
+    .map(({ plugin, mode, metrics }) => {
+      const H = scoreCount(metrics.hearts, reference.hearts, reference.p99Hearts, cohortHearts, kHearts);
+      const S = scoreCount(metrics.stars, reference.stars, reference.p99Stars, cohortStars, kStars);
+      const F = freshnessDetail(plugin, now, methodology).value;
+      const V = verificationCredit(plugin, methodology);
+      const B = baseSum > 0 ? (wH * H + wF * F + wS * S + wV * V) / baseSum : 0;
+
+      let C = null;
+      let R = null;
+      let E = 0;
+      let P = 0;
+      if (mode === "command") {
+        C = scoreCount(metrics.copies, reference.copies, reference.p99Copies, cohortCopies, kCopies);
+        if (metrics.installRateLowerBound !== null) {
+          if (metrics.installRateLowerBound <= 0) R = 0;
+          else {
+            const g = globalRateNorm(metrics.installRateLowerBound, reference.ratedWilson, reference.p99Rate, rankShare);
+            const lw = localWeightFor(cohortRates.length);
+            const l = lw > 0 ? midrankInSorted(metrics.installRateLowerBound, cohortRates) : 0;
+            R = (1 - lw) * g + lw * l;
+          }
+        } else {
+          R = metrics.copies !== null && metrics.copies > 0 && reference.medianRate > 0
+            ? globalRateNorm(unratedPriorFactor * reference.medianRate, reference.ratedWilson, reference.p99Rate, rankShare)
+            : 0;
+        }
+        E = engSum > 0 ? (wC * C + wR * R) / engSum : 0;
+      } else {
+        P = metrics.hearts !== null && metrics.hearts > 0 && reference.medianCmdE > 0
+          ? reference.medianCmdE * (metrics.hearts / (metrics.hearts + kManual))
+          : 0;
+      }
+
+      const role = rolesById?.get(plugin.id) ?? null;
+      const focus = role === "substantial-secondary" ? secondaryFocusFactor : 1;
+      const score = (baseSum * B + engSum * (mode === "manual" ? P : E)) * focus;
+
+      const normalized = {
+        hearts: round(H),
+        freshness: round(F),
+        stars: round(S),
+        verified: round(V),
+        copies: C === null ? null : round(C),
+        installRateLowerBound: R === null ? null : round(R),
+        baseQuality: round(B),
+        engagement: round(mode === "manual" ? P : E),
+        focus
+      };
+      const contributions = mode === "manual"
+        ? {
+            hearts: round(wH * H * focus),
+            freshness: round(wF * F * focus),
+            stars: round(wS * S * focus),
+            verified: round(wV * V * focus),
+            manualEngagementPrior: round(engSum * P * focus)
+          }
+        : {
+            hearts: round(wH * H * focus),
+            freshness: round(wF * F * focus),
+            stars: round(wS * S * focus),
+            verified: round(wV * V * focus),
+            copies: round(wC * C * focus),
+            installRateLowerBound: round(wR * R * focus)
+          };
+      return publicCandidate(plugin, metrics, score, normalized, contributions, now, methodology);
+    })
+    .sort((a, b) => compareCandidates(a, b, methodology));
+}
+
+function scoreCohort(plugins, stats, now, methodology, reference = null, rolesById = null) {
+  if (methodology.scoring?.model === "v2") {
+    return scoreCohortV2(plugins, stats, now, methodology, reference, rolesById);
+  }
   const raw = new Map();
   for (const plugin of plugins) {
     const engagement = stats[plugin.id] ?? {};
@@ -456,14 +743,7 @@ function scoreCohort(plugins, stats, now, methodology) {
       }
       return publicCandidate(plugin, metrics, score, normalized, contributions, now, methodology);
     })
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        b.metrics.copies - a.metrics.copies ||
-        b.metrics.hearts - a.metrics.hearts ||
-        b.metrics.stars - a.metrics.stars ||
-        a.id.localeCompare(b.id)
-    );
+    .sort((a, b) => compareCandidates(a, b, methodology));
 }
 
 export function pickWithHysteresis(candidates, incumbentId, excludedIds = new Set(), methodology = METHODOLOGY) {
@@ -480,10 +760,13 @@ export function explainPick(candidates, incumbentId, selected, excludedIds = new
   const incumbent = available.find((candidate) => candidate.id === incumbentId);
   const challenger = available[0];
   const threshold = methodology.hysteresis * 100;
+  const tieDescription = methodology.scoring?.model === "v2"
+    ? "ties use base quality, hearts, stars, then ID"
+    : "ties use copies, hearts, stars, then ID";
   if (!selected) return "No eligible candidates remain for this place.";
-  if (methodology.hysteresis === 0) return `${selected.name} (${selected.score}) is the highest-ranked available candidate; ties use copies, hearts, stars, then ID. Weekly publication provides stability.`;
+  if (methodology.hysteresis === 0) return `${selected.name} (${selected.score}) is the highest-ranked available candidate; ${tieDescription}. Weekly publication provides stability.`;
   if (!incumbent) return `${selected.name} (${selected.score}) is the highest-ranked available candidate; ${incumbentId ? "the previous pick is no longer available for this place" : "there was no previous pick"}.`;
-  if (incumbent.id === challenger.id) return `${selected.name} (${selected.score}) remains highest-ranked${available.length === 1 ? " and is the only available candidate" : "; score ties use copies, hearts, stars, then ID"}.`;
+  if (incumbent.id === challenger.id) return `${selected.name} (${selected.score}) remains highest-ranked${available.length === 1 ? " and is the only available candidate" : `; score ${tieDescription}`}.`;
   const comparison = `${challenger.name} (${challenger.score}) versus incumbent ${incumbent.name} (${incumbent.score}); replacement requires a score strictly above ${incumbent.score * (1 + methodology.hysteresis)} (+${threshold}%)`;
   return `${selected.id === incumbent.id ? "Incumbent retained" : "Challenger replaces incumbent"}: ${comparison}.`;
 }
@@ -553,6 +836,7 @@ export function rankPlugins({ catalog, stats, taxonomy, taskReviews = { schemaVe
     for (const typeId of typeIds) cohorts.get(typeId).push(plugin);
   }
 
+  const scoringReference = methodology.scoring?.model === "v2" ? buildScoringReference(catalog, stats, methodology) : null;
   const previousByType = new Map((previous?.types ?? []).map((type) => [type.id, type]));
   const decisions = [];
   const builtInWarnings = [];
@@ -565,7 +849,8 @@ export function rankPlugins({ catalog, stats, taxonomy, taskReviews = { schemaVe
       if (fit.qualified) qualifiedTypeIdsById.set(plugin.id, [...(qualifiedTypeIdsById.get(plugin.id) ?? []), type.id]);
       return fit.qualified;
     }) : members;
-    const candidates = scoreCohort(qualified, stats, now, methodology);
+    const rolesById = reviewed ? new Map(members.map((plugin) => [plugin.id, fits.get(`${plugin.id}/${type.id}`)?.role ?? null])) : null;
+    const candidates = scoreCohort(qualified, stats, now, methodology, scoringReference, rolesById);
     const displayedPicks = methodology?.selection?.displayedPicks ?? 2;
     const priorDisplayedIds = (priorType) => [priorType?.winner?.id, priorType?.runnerUp?.id, ...(displayedPicks > 2 ? (priorType?.alternatives ?? []).slice(0, displayedPicks - 2).map((p) => p.id) : [])].filter(Boolean);
     if (reviewed) {
@@ -576,11 +861,11 @@ export function rankPlugins({ catalog, stats, taxonomy, taskReviews = { schemaVe
         }
       }
       // Prospective activity scores prioritize research; they cannot confer headline eligibility.
-      const research = scoreCohort(members.filter((plugin) => !["related", "rejected"].includes(fits.get(`${plugin.id}/${type.id}`).status)), stats, now, methodology);
+      const research = scoreCohort(members.filter((plugin) => !["related", "rejected"].includes(fits.get(`${plugin.id}/${type.id}`).status)), stats, now, methodology, scoringReference, rolesById);
       // Research scores span every lead, so they compress near 1 and cannot be compared with
       // the shortlist. A candidate would enter the podium only if it places in the top slots
       // when scored alongside the options that already qualify.
-      const entersPodium = (id) => scoreCohort([...qualified.filter((p) => p.id !== id), members.find((p) => p.id === id)], stats, now, methodology)
+      const entersPodium = (id) => scoreCohort([...qualified.filter((p) => p.id !== id), members.find((p) => p.id === id)], stats, now, methodology, scoringReference, rolesById)
         .slice(0, displayedPicks).some((p) => p.id === id);
       for (const candidate of research) {
         const fit = fits.get(`${candidate.id}/${type.id}`);

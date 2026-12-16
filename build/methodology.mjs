@@ -131,6 +131,53 @@ export function snapshotMethodology(snapshot) {
   return methodologyFor(snapshot?.methodologyVersion ?? LEGACY_METHODOLOGY_VERSION);
 }
 
+// Unregistered experimental baseline for Commit 6 fixed-input ablation studies.
+// Never in REGISTRY, so no published snapshot can reference it until 2.0.0 is frozen.
+export const EXPERIMENTAL_2_0_0_BASELINE = deepFreeze({
+  version: "2.0.0-experimental",
+  hysteresis: 0,
+  priorStrength: 12,
+  evidence: { viewWeight: 0, viewCap: 0 },
+  scoring: {
+    model: "v2",
+    scaleQuantile: 0.99,
+    globalRankShare: 0.2,
+    localBlend: { maxWeight: 0.25, minCohort: 3, span: 20 },
+    damping: { hearts: 2, stars: 2, copies: 5 },
+    manualPriorK: 5,
+    unratedRatePriorFactor: 0.25,
+    secondaryFocusFactor: 0.95
+  },
+  normalization: { percentileShare: 0.2, scaleQuantile: 0.99 },
+  freshness: { halfLifeDays: 90, shippingShare: 0.2, shippingBonus: null },
+  verification: { rule: "coverage", updateUnverifiedCredit: 0.6 },
+  installRate: { minimumViews: 20, z: 1.96 },
+  eligibility: {
+    upstreamHealth: true,
+    requireHealthPassed: true,
+    omarchyCompat: true,
+    allowManualRoot: true,
+    reviewedTaskEvidence: true,
+    repositoryEvidence: true,
+    evidenceV2: true,
+    sourceMaxAgeDays: 8,
+    nonMaterialAuditQueueDays: 60,
+    nonMaterialAuditMaxDays: 90,
+    taskCoherence: true,
+    suppressInstallInGrace: true,
+    recheckGrace: { publications: 2, manifestKeys: ["entryPoints", "kinds"] }
+  },
+  selection: { displayedPicks: 3 },
+  weights: {
+    hearts: 0.32,
+    freshness: 0.22,
+    copies: 0.18,
+    stars: 0.13,
+    verified: 0.08,
+    installRateLowerBound: 0.07
+  }
+});
+
 // Research variants for offline comparisons. They are never registered, so no snapshot can use them.
 export function deriveMethodology(base, overrides, label) {
   const merged = structuredClone(base);
@@ -138,6 +185,9 @@ export function deriveMethodology(base, overrides, label) {
     merged[key] = value && typeof value === "object" && !Array.isArray(value) && merged[key] && typeof merged[key] === "object"
       ? { ...merged[key], ...value }
       : value;
+  }
+  for (const [metric, weight] of Object.entries(merged.weights)) {
+    if (weight === undefined || weight === null) delete merged.weights[metric];
   }
   const weights = Object.values(merged.weights);
   const total = weights.reduce((sum, weight) => sum + weight, 0);
