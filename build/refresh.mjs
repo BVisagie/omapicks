@@ -582,7 +582,7 @@ export async function refresh({
   const feedValidation = validateFeeds(catalogResult.body, statsResult.body, minimumCatalogSize, previous, { previousState, registry });
 
   const evidenceObservations = methodology.eligibility.repositoryEvidence
-    ? await captureEvidence({ catalog: catalogResult.body.plugins, taskReviews, pluginProfiles, taxonomy, registry, now, fetchImpl, recheck: methodology.eligibility.recheckGrace ?? null })
+    ? await captureEvidence({ catalog: catalogResult.body.plugins, taskReviews, pluginProfiles, taxonomy, registry, now, fetchImpl, recheck: methodology.eligibility.recheckGrace ?? null, version: methodology.eligibility.evidenceV2 ? 2 : 1 })
     : { schemaVersion: 1, plugins: {} };
   const source = {
     catalog: {
@@ -631,7 +631,7 @@ export async function refresh({
   await writeJsonAtomic(path.join(output, "inputs.json"), auditInputs);
   const expectedObservations = evidenceObservations.expected ?? evidenceObservations.attempted;
   if (methodology.eligibility.repositoryEvidence && expectedObservations > 0 && evidenceObservations.completed < Math.ceil(expectedObservations * 0.75)) throw new Error("Source observation coverage fell below 75%; publication stopped. Replay inputs retain failed and missing observations.");
-  const { rankings, report, decisions, exclusions, typeIdsById, taskStatusByAssignment } = rankPlugins({
+  const { rankings, report, decisions, exclusions, typeIdsById, taskStatusByAssignment, graceHistory } = rankPlugins({
     catalog: catalogResult.body.plugins,
     stats: statsResult.body.plugins,
     taxonomy,
@@ -663,7 +663,7 @@ export async function refresh({
   const previousReport = await readJson(path.join(root, "data", "unclassified-report.json"), null);
   const classificationAudit = auditClassifications({ catalog: catalogResult.body.plugins, stats: statsResult.body.plugins, taxonomy, taskReviews, pluginProfiles, evidenceObservations, previous, previousState, previousReviewQueue, now, methodology });
   classificationAudit.inputsHash = checksum(auditInputs);
-  const reviewQueue = { ...updateTaskReviewQueue(classificationAudit.reviewQueue ?? [], previousReviewQueue, now.toISOString()), taxonomyHash: taxonomySha, taskReviewsHash: reviewsSha, ...(methodology.eligibility.repositoryEvidence ? { pluginProfilesHash: profilesSha, evidenceObservationsHash: evidenceHash(evidenceObservations) } : {}) };
+  const reviewQueue = { ...updateTaskReviewQueue(classificationAudit.reviewQueue ?? [], previousReviewQueue, now.toISOString(), graceHistory ?? null), taxonomyHash: taxonomySha, taskReviewsHash: reviewsSha, ...(methodology.eligibility.repositoryEvidence ? { pluginProfilesHash: profilesSha, evidenceObservationsHash: evidenceHash(evidenceObservations) } : {}) };
   const summary = {
     changed: true,
     week,

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prepare re-checks for qualified reviews whose repository changed after review.
+// Prepare re-checks for qualified reviews whose repository changed or migrated after review.
 // Fetches cited text and GitHub's file comparison only. Never clones, imports,
 // builds, installs or executes plugin code, and never decides a qualification:
 // a person (or agent) reads the proposal and accepts or rejects each plugin.
@@ -7,19 +7,23 @@ import { createHash } from "node:crypto";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { evidenceHash, reviewSources } from "../build/evidence.mjs";
+import { normalizeCompatibility } from "../build/compatibility.mjs";
+import { canonicalManifestPath, compareManifestObjects, evidenceHash, isPlainUncitedSafeAsset, isSensitivePath, repositoryKey, reviewSources } from "../build/evidence.mjs";
 import { methodologyFor } from "../build/methodology.mjs";
 import { publicationWeeksSince, taskMetadataHash } from "../build/task-fit.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SHA = /^[a-f0-9]{40}$/;
-const usage = "Usage: node scripts/recheck-reviews.mjs --input inputs.json [--queue review-queue.json] [--limit 30] [--output DIR]\n" +
-  "       node scripts/recheck-reviews.mjs --apply proposal.json --accept <pluginId>[,<pluginId>...] [--reviewed-at YYYY-MM-DD]";
+const usage = "Usage: node scripts/recheck-reviews.mjs --input inputs.json [--queue review-queue.json] [--limit 30] [--recover] [--output DIR]\n" +
+  "       node scripts/recheck-reviews.mjs --apply proposal.json --accept <pluginId>[,<pluginId>...] [--reviewed-at YYYY-MM-DD] [--allow-transfer]";
 
 export function parseArgs(argv) {
-  const options = { limit: 30, output: path.join(root, "tmp", "review-recheck"), accept: [] };
+  const options = { limit: 30, output: path.join(root, "tmp", "review-recheck"), accept: [], recover: false, allowTransfer: false };
   for (let i = 0; i < argv.length; i++) {
-    const [flag, value] = [argv[i], argv[i + 1]];
+    const flag = argv[i];
+    if (flag === "--recover") { options.recover = true; continue; }
+    if (flag === "--allow-transfer") { options.allowTransfer = true; continue; }
+    const value = argv[i + 1];
     if (!value || value.startsWith("--")) throw new Error(usage);
     if (flag === "--input") options.input = path.resolve(value);
     else if (flag === "--queue") options.queue = path.resolve(value);
@@ -86,8 +90,28 @@ export function repinSource(source, bytes, repository, revision) {
 // is routine; a changed entry point, kind or permission is worth reading.
 export function manifestChanges(before, after) {
   if (before == null || after == null) return before === after ? [] : ["manifest.json added or removed"];
-  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((key) => key !== "version").sort();
-  return keys.filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
+  return compareManifestObjects(before, after).nonVersionKeys;
+}
+
+export function classifyRiskTier({
+  files = [],
+  manifestPath = "manifest.json",
+  manifestDiffKeys = [],
+  sensitiveFiles = [],
+  passagesUnchanged = false,
+  comparisonError = false,
+  comparisonTruncated = false,
+  migration = null
+} = {}) {
+  if (migration?.verified) {
+    return migration.ownerChanged ? "migration-transfer" : "migration-rename";
+  }
+  if (comparisonError || comparisonTruncated || !passagesUnchanged || sensitiveFiles.length > 0 || manifestDiffKeys.length > 0) {
+    return "sensitive-or-structural";
+  }
+  const nonManifestImpl = files.filter((f) => f.path !== manifestPath && !isPlainUncitedSafeAsset({ path: f.path, mode: "100644", type: "blob" }));
+  if (nonManifestImpl.length === 0) return "non-material";
+  return "code-only";
 }
 
 async function fetchLimited(url, { token, accept } = {}) {
@@ -126,18 +150,19 @@ async function compareFiles(repository, base, head, token) {
   };
 }
 
-// Methodology 1.5.0 keeps a changed pick on the site for a limited number of weekly
+// Methodology 1.5.0+ keeps a changed pick on the site for a limited number of weekly
 // publications. A pick still on the site leaves at the next publication when that
-// grace is used up, or when it cannot get grace: its listing text, cited passages or
-// manifest entry points changed, or the re-check capture failed. `grace` is the
-// methodology's recheckGrace policy. The next publication is counted from the later of
-// the previous publication and this run, so a skipped week still flags the pick.
+// grace is used up, or when it cannot get grace.
 export function recheckUrgency(entry, { previous, observation, grace, plugin = null, review = null, now = null }) {
   const type = (previous?.types ?? []).find((t) => t.id === entry.typeId);
-  const pick = [type?.winner, type?.runnerUp].find((p) => p?.id === entry.pluginId);
+  const pick = [type?.winner, type?.runnerUp, ...(type?.alternatives ?? []).slice(0, 1)].find((p) => p?.id === entry.pluginId);
   if (!pick) return { published: false, leavesNext: false };
   const listingChanged = Boolean(plugin && review?.metadataHash) && taskMetadataHash(plugin) !== review.metadataHash;
-  const graceable = Boolean(grace) && !listingChanged && observation?.recheck?.status === "checked" && observation.recheck.passagesPresent === true &&
+  const v2Sensitive = Array.isArray(observation?.sensitiveChanges) && observation.sensitiveChanges.length > 0;
+  const v2Passages = observation?.schemaVersion === 2
+    ? observation.profileCitations?.passagesPresent === true && observation.assignments?.[entry.typeId]?.passagesPresent === true
+    : observation?.recheck?.passagesPresent === true;
+  const graceable = Boolean(grace) && !listingChanged && !v2Sensitive && observation?.recheck?.status === "checked" && v2Passages &&
     Array.isArray(observation.recheck.manifestChanges) && observation.recheck.manifestChanges.length === 0;
   const since = pick.taskFit?.evidenceStatus === "recheck-pending" ? pick.taskFit.recheckSince : null;
   const latest = Math.max(...[previous.generatedAt, now].map((date) => Date.parse(date)).filter(Number.isFinite));
@@ -147,44 +172,121 @@ export function recheckUrgency(entry, { previous, observation, grace, plugin = n
 }
 
 // Previous picks and podium entrants. Picks that leave at the next publication come
-// first, then other picks still on the site, then the rest in queue order. The limit
-// counts plugins, and never drops a pick that is still on the site.
-export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceObservations, queue, limit, previous = null, grace = null, now = null }) {
+// first, then other picks still on the site, then the rest in queue order.
+// With `recover: true`, also recovers all ready stale-source and verified migration-pending
+// repository-qualified plugins so recovery passes can process the full compatible backlog.
+export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceObservations, queue, limit, previous = null, grace = null, now = null, recover = false }) {
   const byId = new Map(catalog.map((plugin) => [plugin.id, plugin]));
   const reviewFor = (entry) => taskReviews.assignments.find((review) => review.pluginId === entry.pluginId && review.typeId === entry.typeId) ?? null;
-  const priority = (queue?.assignments ?? []).filter((entry) => entry.status === "stale-source" && (entry.previousPick || entry.wouldEnterPodium))
-    .map((entry, index) => ({ entry, index, ...recheckUrgency(entry, { previous, observation: evidenceObservations.plugins?.[entry.pluginId], grace,
-      plugin: byId.get(entry.pluginId) ?? null, review: reviewFor(entry), now }) }))
-    .sort((a, b) => (b.leavesNext - a.leavesNext) || (b.published - a.published) || (a.index - b.index));
+
+  const candidateEntries = [];
+  const seenKeys = new Set();
+  for (const entry of queue?.assignments ?? []) {
+    const eligibleStatus = entry.status === "stale-source" || (recover && ["source-unavailable", "audit-due"].includes(entry.status));
+    if (!eligibleStatus) continue;
+    if (!recover && !(entry.previousPick || entry.wouldEnterPodium)) continue;
+    const key = `${entry.pluginId}/${entry.typeId}`;
+    seenKeys.add(key);
+    candidateEntries.push(entry);
+  }
+  if (recover) {
+    for (const review of taskReviews.assignments ?? []) {
+      if (review.decision !== "qualified" || review.provenance !== "repository-evidence") continue;
+      const key = `${review.pluginId}/${review.typeId}`;
+      if (seenKeys.has(key)) continue;
+      const obs = evidenceObservations?.plugins?.[review.pluginId];
+      if (!obs || !["changed", "migration-pending"].includes(obs.status)) continue;
+      const plugin = byId.get(review.pluginId);
+      if (!plugin) continue;
+      const compat = normalizeCompatibility(plugin);
+      if (plugin.omarchyCompat && compat.status !== "ready") continue;
+      if (plugin.upstreamCheckStatus && !["passed", "ok"].includes(plugin.upstreamCheckStatus)) continue;
+      seenKeys.add(key);
+      candidateEntries.push({
+        pluginId: review.pluginId,
+        typeId: review.typeId,
+        status: obs.status === "migration-pending" ? "migration-pending" : "stale-source",
+        previousPick: false,
+        wouldEnterPodium: false,
+        prospectiveScore: null
+      });
+    }
+  }
+
+  const priority = candidateEntries
+    .map((entry, index) => ({
+      entry,
+      index,
+      ...recheckUrgency(entry, {
+        previous,
+        observation: evidenceObservations?.plugins?.[entry.pluginId],
+        grace,
+        plugin: byId.get(entry.pluginId) ?? null,
+        review: reviewFor(entry),
+        now
+      })
+    }))
+    .sort((a, b) => (b.leavesNext - a.leavesNext) || (b.published - a.published) ||
+      (Number(Boolean(b.entry.previousPick)) - Number(Boolean(a.entry.previousPick))) ||
+      (Number(Boolean(b.entry.wouldEnterPodium)) - Number(Boolean(a.entry.wouldEnterPodium))) ||
+      (a.index - b.index));
+
   const plugins = new Map();
   for (const { entry, published, leavesNext } of priority) {
     const plugin = byId.get(entry.pluginId);
-    const observation = evidenceObservations.plugins?.[entry.pluginId];
-    const profile = pluginProfiles.plugins?.[entry.pluginId];
-    if (!plugin || observation?.status !== "changed" || !SHA.test(observation.currentRevision ?? "") || profile?.requirementsStatus !== "reviewed") continue;
+    const observation = evidenceObservations?.plugins?.[entry.pluginId];
+    const profile = pluginProfiles?.plugins?.[entry.pluginId];
+    const isMigration = observation?.status === "migration-pending" && observation?.migration?.verified === true;
+    const isChanged = observation?.status === "changed";
+    if (!plugin || (!isChanged && !(recover && isMigration)) || !SHA.test(observation.currentRevision ?? "") || profile?.requirementsStatus !== "reviewed") continue;
+    if (recover && plugin.omarchyCompat && normalizeCompatibility(plugin).status !== "ready") continue;
     if (!plugins.has(entry.pluginId)) {
       if (plugins.size >= limit && !published) continue;
       // Every qualified repository review of the plugin moves to the new
       // revision together, because a plugin's citations share one commit.
       const reviews = taskReviews.assignments.filter((review) => review.pluginId === entry.pluginId &&
         review.provenance === "repository-evidence" && reviewSources(review).every((s) => s.revision === observation.reviewRevision));
-      plugins.set(entry.pluginId, { plugin, observation, profile, reviews, queued: [] });
+      plugins.set(entry.pluginId, {
+        plugin,
+        observation,
+        profile,
+        reviews,
+        groupKey: `${repositoryKey(plugin.repo)}@${observation.reviewRevision}`,
+        queued: []
+      });
     }
-    plugins.get(entry.pluginId).queued.push({ typeId: entry.typeId, previousPick: entry.previousPick, wouldEnterPodium: entry.wouldEnterPodium,
-      prospectiveScore: entry.prospectiveScore, published, leavesNext });
+    plugins.get(entry.pluginId).queued.push({
+      typeId: entry.typeId,
+      previousPick: entry.previousPick,
+      wouldEnterPodium: entry.wouldEnterPodium,
+      prospectiveScore: entry.prospectiveScore,
+      published,
+      leavesNext
+    });
   }
   return [...plugins.values()];
 }
 
-export async function prepareRecheck(group, { token, fetchText = rawFile, compare = compareFiles } = {}) {
+export async function prepareRecheck(group, { token, fetchText = rawFile, compare = compareFiles, compareCache = null } = {}) {
   const { plugin, observation, profile, reviews } = group;
   const [from, to] = [observation.reviewRevision, observation.currentRevision];
-  const cited = [...new Set([...reviews.flatMap(reviewSources), ...profile.sources].map((s) => s.path))].sort();
+  const manifestPath = canonicalManifestPath(plugin);
+  const installSources = profile.installationSource ? [profile.installationSource] : [];
+  const cited = [...new Set([...reviews.flatMap(reviewSources), ...profile.sources, ...installSources].map((s) => s.path))].sort();
   const bodies = new Map();
   for (const file of cited) bodies.set(file, await fetchText(plugin.repo, to, file));
-  const [before, after] = await Promise.all([fetchText(plugin.repo, from, "manifest.json"), fetchText(plugin.repo, to, "manifest.json")]);
+  const [before, after] = await Promise.all([fetchText(plugin.repo, from, manifestPath), fetchText(plugin.repo, to, manifestPath)]);
   const parse = (bytes) => { try { return bytes == null ? null : JSON.parse(bytes.toString("utf8")); } catch { return { unreadable: true }; } };
-  const changes = await compare(plugin.repo, from, to, token).catch((error) => ({ error: error.message, files: [] }));
+
+  const cacheKey = `${repositoryKey(plugin.repo)}:${from}...${to}`;
+  const getCompare = async () => {
+    if (compareCache?.has(cacheKey)) return compareCache.get(cacheKey);
+    const promise = compare(plugin.repo, from, to, token).catch((error) => ({ error: error.message, files: [] }));
+    if (compareCache) compareCache.set(cacheKey, promise);
+    return promise;
+  };
+  const changes = await getCompare();
+
   const repin = (source) => bodies.get(source.path) == null ? { status: "file-removed", missing: [source.path] } : repinSource(source, bodies.get(source.path), plugin.repo, to);
   const reviewResults = reviews.map((review) => {
     const results = reviewSources(review).map(repin);
@@ -198,19 +300,55 @@ export async function prepareRecheck(group, { token, fetchText = rawFile, compar
   });
   const profileResults = profile.sources.map(repin);
   const profileOk = profileResults.every((r) => r.status === "relocated");
+  const installResult = profile.installationSource ? repin(profile.installationSource) : null;
+  const installOk = !installResult || installResult.status === "relocated";
+  const manifestDiffKeys = manifestChanges(parse(before), parse(after));
+  const sensitiveFiles = [...new Set([
+    ...(Array.isArray(observation.sensitiveChanges) ? observation.sensitiveChanges : []),
+    ...(changes.files ?? []).filter((f) => isSensitivePath(f.path, { manifestPath })).map((f) => f.path)
+  ])].sort();
+  const passagesUnchanged = reviewResults.every((r) => r.ok) && profileOk && installOk;
+  const migration = observation.migration?.verified ? observation.migration : null;
+  const riskTier = classifyRiskTier({
+    files: changes.files ?? [],
+    manifestPath,
+    manifestDiffKeys,
+    sensitiveFiles,
+    passagesUnchanged,
+    comparisonError: Boolean(changes.error),
+    comparisonTruncated: Boolean(changes.truncated),
+    migration
+  });
+
   return {
-    pluginId: plugin.id, name: plugin.name, repository: plugin.repo, fromRevision: from, toRevision: to,
-    queued: group.queued, manifestChanges: manifestChanges(parse(before), parse(after)),
+    pluginId: plugin.id,
+    name: plugin.name,
+    repository: plugin.repo,
+    groupKey: group.groupKey ?? `${repositoryKey(plugin.repo)}@${from}`,
+    manifestPath,
+    fromRevision: from,
+    toRevision: to,
+    queued: group.queued,
+    manifestChanges: manifestDiffKeys,
+    sensitiveFiles,
+    riskTier,
+    ...(migration ? { migration } : {}),
     comparison: changes,
     reviews: reviewResults,
-    profile: { ok: profileOk, originalHash: evidenceHash(profile), missing: profileResults.flatMap((r) => r.missing ?? []), sources: profileOk ? profileResults.map((r) => r.source) : null },
-    mechanicalStatus: reviewResults.every((r) => r.ok) && profileOk ? "passages-unchanged" : "passages-changed",
+    profile: {
+      ok: profileOk && installOk,
+      originalHash: evidenceHash(profile),
+      missing: [...profileResults.flatMap((r) => r.missing ?? []), ...(installResult?.missing ?? [])],
+      sources: profileOk ? profileResults.map((r) => r.source) : null,
+      ...(installResult ? { installationSource: installOk ? installResult.source : null } : {})
+    },
+    mechanicalStatus: passagesUnchanged ? "passages-unchanged" : "passages-changed",
   };
 }
 
 export function renderMarkdown(proposal) {
   const lines = [`# Review re-checks for ${proposal.generatedAt.slice(0, 10)}`, "",
-    "Each plugin below was a recent pick or podium entrant, and its repository changed after its capability review. " +
+    "Each plugin below was a recent pick, podium entrant, or compatible recovery target whose repository changed or migrated after its capability review. " +
     "\"Passages unchanged\" only means the cited text still appears at the new commit. It is not a review: read the changes, " +
     "confirm the task still completes, then accept the plugin with `--apply`.", ""];
   const leaving = proposal.plugins.filter((item) => item.queued?.some((q) => q.leavesNext));
@@ -229,8 +367,11 @@ export function renderMarkdown(proposal) {
     lines.push(`## ${item.name} (\`${item.pluginId}\`)`, "",
       `- Categories: ${item.queued.map((q) => `${q.typeId}${label(q)}`).join(", ")}`,
       `- Repository: ${item.repository}/compare/${item.fromRevision.slice(0, 12)}...${item.toRevision.slice(0, 12)}`,
+      ...(item.riskTier ? [`- Risk tier: \`${item.riskTier}\``] : []),
+      ...(item.migration ? [`- Repository migration: ${item.migration.fromRepository} -> ${item.migration.toRepository} (${item.migration.ownerChanged ? "cross-owner transfer — requires full trust review" : "same-owner rename"})`] : []),
       `- Cited passages: ${item.mechanicalStatus === "passages-unchanged" ? "unchanged" : `changed (${[...new Set([...item.reviews.flatMap((r) => r.missing), ...item.profile.missing])].join("; ")})`}`,
-      `- Manifest changes besides version: ${item.manifestChanges.length ? item.manifestChanges.join(", ") : "none"}`,
+      `- Manifest changes besides version (${item.manifestPath ?? "manifest.json"}): ${item.manifestChanges.length ? item.manifestChanges.join(", ") : "none"}`,
+      ...(item.sensitiveFiles?.length ? [`- Sensitive files changed: ${item.sensitiveFiles.join(", ")}`] : []),
       item.comparison.error ? `- File comparison unavailable: ${item.comparison.error}` :
         `- ${item.comparison.commits} commits, ${files.length}${item.comparison.truncated ? "+" : ""} files: ${files.slice(0, 25).map((f) => `${f.path} (${f.status}, +${f.additions}/-${f.deletions})`).join(", ")}${files.length > 25 ? ", …" : ""}`,
       "");
@@ -240,16 +381,25 @@ export function renderMarkdown(proposal) {
 
 // Writes accepted re-checks into the editorial files. Rejected or unlisted
 // plugins stay as they are, so they remain queued.
-export function applyRecheck(proposal, accept, reviews, profiles, reviewedAt) {
+export function applyRecheck(proposal, accept, reviews, profiles, reviewedAt, { allowTransfer = false } = {}) {
   const wanted = new Set(accept);
   const items = proposal.plugins.filter((item) => wanted.has(item.pluginId));
   const unknown = [...wanted].filter((id) => !items.some((item) => item.pluginId === id));
   if (unknown.length) throw new Error(`Not in this proposal: ${unknown.join(", ")}`);
   for (const item of items) {
+    if (item.migration?.ownerChanged && !allowTransfer) {
+      throw new Error(`${item.pluginId}: cross-owner repository transfer requires explicit trust review (--allow-transfer)`);
+    }
     if (item.mechanicalStatus !== "passages-unchanged") throw new Error(`${item.pluginId}: cited passages changed; write a new review instead`);
     const profile = profiles.plugins[item.pluginId];
     if (evidenceHash(profile) !== item.profile.originalHash) throw new Error(`${item.pluginId}: requirements changed since the proposal`);
-    profiles.plugins[item.pluginId] = { ...profile, reviewedAt, sources: item.profile.sources };
+    profiles.plugins[item.pluginId] = {
+      ...profile,
+      ...(item.repository && profile.repository ? { repository: item.repository } : {}),
+      reviewedAt,
+      sources: item.profile.sources,
+      ...(item.profile.installationSource ? { installationSource: item.profile.installationSource } : {})
+    };
     for (const result of item.reviews) {
       const index = reviews.assignments.findIndex((r) => r.pluginId === item.pluginId && r.typeId === result.typeId);
       if (index < 0 || evidenceHash(reviews.assignments[index]) !== result.originalHash) throw new Error(`${item.pluginId}/${result.typeId}: review changed since the proposal`);
@@ -267,7 +417,7 @@ async function main() {
     const proposal = JSON.parse(await readFile(options.apply, "utf8"));
     const reviewsFile = path.join(root, "data", "task-reviews.json");
     const profilesFile = path.join(root, "data", "plugin-profiles.json");
-    const result = applyRecheck(proposal, options.accept, JSON.parse(await readFile(reviewsFile, "utf8")), JSON.parse(await readFile(profilesFile, "utf8")), reviewedAt);
+    const result = applyRecheck(proposal, options.accept, JSON.parse(await readFile(reviewsFile, "utf8")), JSON.parse(await readFile(profilesFile, "utf8")), reviewedAt, { allowTransfer: options.allowTransfer });
     await writeFile(reviewsFile, `${JSON.stringify(result.reviews, null, 2)}\n`);
     await writeFile(profilesFile, `${JSON.stringify(result.profiles, null, 2)}\n`);
     console.log(`Re-pinned ${result.applied.length} plugins: ${result.applied.join(", ")}`);
@@ -277,15 +427,26 @@ async function main() {
   const queue = options.queue ? JSON.parse(await readFile(options.queue, "utf8")) : inputs.previousReviewQueue;
   const catalog = inputs.catalog?.body?.plugins ?? inputs.catalog?.body ?? [];
   const grace = methodologyFor(inputs.methodologyVersion).eligibility?.recheckGrace ?? null;
-  const groups = selectRechecks({ catalog, taskReviews: inputs.taskReviews, pluginProfiles: inputs.pluginProfiles, evidenceObservations: inputs.evidenceObservations,
-    queue, limit: options.limit, previous: inputs.previous ?? null, grace, now: inputs.now ?? null });
+  const groups = selectRechecks({
+    catalog,
+    taskReviews: inputs.taskReviews,
+    pluginProfiles: inputs.pluginProfiles,
+    evidenceObservations: inputs.evidenceObservations,
+    queue,
+    limit: options.limit,
+    previous: inputs.previous ?? null,
+    grace,
+    now: inputs.now ?? null,
+    recover: options.recover
+  });
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;
+  const compareCache = new Map();
   const plugins = [];
   for (const group of groups) {
-    try { plugins.push(await prepareRecheck(group, { token })); }
-    catch (error) { plugins.push({ pluginId: group.plugin.id, name: group.plugin.name, repository: group.plugin.repo, error: error.message, queued: group.queued, comparison: { files: [] }, reviews: [], profile: { missing: [] }, manifestChanges: [], mechanicalStatus: "unavailable", fromRevision: group.observation.reviewRevision, toRevision: group.observation.currentRevision }); }
+    try { plugins.push(await prepareRecheck(group, { token, compareCache })); }
+    catch (error) { plugins.push({ pluginId: group.plugin.id, name: group.plugin.name, repository: group.plugin.repo, error: error.message, queued: group.queued, comparison: { files: [] }, reviews: [], profile: { missing: [] }, manifestChanges: [], sensitiveFiles: [], riskTier: "sensitive-or-structural", mechanicalStatus: "unavailable", fromRevision: group.observation.reviewRevision, toRevision: group.observation.currentRevision }); }
   }
-  const proposal = { schemaVersion: 1, generatedAt: inputs.now ?? new Date().toISOString(), codeRevision: inputs.codeRevision ?? null, limit: options.limit, plugins };
+  const proposal = { schemaVersion: 2, generatedAt: inputs.now ?? new Date().toISOString(), codeRevision: inputs.codeRevision ?? null, limit: options.limit, recover: options.recover, plugins };
   await mkdir(options.output, { recursive: true });
   await writeFile(path.join(options.output, "proposal.json"), `${JSON.stringify(proposal, null, 2)}\n`);
   await writeFile(path.join(options.output, "proposal.md"), renderMarkdown(proposal));

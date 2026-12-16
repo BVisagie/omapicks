@@ -1,11 +1,15 @@
 import { createHash } from "node:crypto";
+import { normalizeCompatibility, normalizeInstallation } from "./compatibility.mjs";
 import { resolveRegistryMigration, verifyMigrationWithGitHub } from "./migrations.mjs";
 
 export const evidenceHash = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 export const repositoryKey = (value) => String(value ?? "").toLowerCase().replace(/\.git\/?$/, "").replace(/\/+$/, "");
 const SHA = /^[a-f0-9]{40}$/;
 const HASH = /^[a-f0-9]{64}$/;
+const DAY_MS = 86_400_000;
 const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value ?? "") && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+const weekStart = (date) => { const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.getTime(); };
+const publicationWeeksBetween = (since, now) => Math.round((weekStart(now) - weekStart(new Date(since))) / (7 * DAY_MS));
 
 // A citation is an inspectable, immutable passage, not an attestation that the code works.
 export function pinnedSource(source, repository = null) {
@@ -22,11 +26,25 @@ export function pinnedSource(source, repository = null) {
 
 export function reviewSources(review) { return review?.sources?.length ? review.sources : review?.source ? [review.source] : []; }
 
+export function canonicalManifestPath(plugin) {
+  const raw = typeof plugin?.manifestPath === "string" ? plugin.manifestPath.trim().replace(/^\/+/, "") : "";
+  if (!raw) return "manifest.json";
+  const segments = raw.split("/");
+  if (segments.some((segment) => !segment || segment === "." || segment === "..")) return "manifest.json";
+  return segments.join("/");
+}
+
 export function validateProfiles(profiles) {
   if (profiles?.schemaVersion !== 1 || !profiles.plugins || typeof profiles.plugins !== "object" || Array.isArray(profiles.plugins)) throw new Error("Unsupported plugin profiles schema");
   for (const [id, profile] of Object.entries(profiles.plugins)) {
     if (!["unknown", "reviewed"].includes(profile.requirementsStatus) || !Array.isArray(profile.requirements) || profile.requirements.some((s) => typeof s !== "string" || !s.trim())) throw new Error(`Invalid shared requirements: ${id}`);
     if (profile.requirementsStatus === "reviewed" && (!validDate(profile.reviewedAt) || !Array.isArray(profile.sources) || !profile.sources.length || !profile.sources.every((s) => pinnedSource(s)))) throw new Error(`Reviewed requirements need pinned evidence: ${id}`);
+    if (profile.installationMode != null && !["command", "manual"].includes(profile.installationMode)) throw new Error(`Invalid installationMode: ${id}`);
+    if (profile.installationSource != null) {
+      if (!pinnedSource(profile.installationSource) || (profile.installationSource.sha256 != null && !HASH.test(profile.installationSource.sha256))) {
+        throw new Error(`Invalid installationSource citation: ${id}`);
+      }
+    }
   }
   return profiles;
 }
@@ -38,22 +56,32 @@ export function observationCurrent(observation, plugin, sources, now, maxAgeDays
     SHA.test(plugin.upstreamObservedCommit ?? "") && observation.currentRevision === plugin.upstreamObservedCommit &&
     sources.every((s) => s.revision === observation.reviewRevision && observation.evidencePaths?.includes(s.path)) &&
     HASH.test(observation.baselineFingerprint ?? "") && observation.baselineFingerprint === observation.currentFingerprint &&
-    Number.isFinite(age) && age >= 0 && age <= maxAgeDays * 86400000;
+    Number.isFinite(age) && age >= 0 && age <= maxAgeDays * DAY_MS;
 }
 
 // Every cited "<path> lines a-b:\n<text>" passage still appears, word for word and
-// anywhere in the file. Line numbers may move; the text may not.
-export function passagesPresent(evidence, body) {
+// anywhere in the file. Also reports whether each passage appears uniquely.
+export function checkPassages(evidence, body) {
+  if (typeof evidence !== "string" || typeof body !== "string") return { present: false, unique: false };
   const lines = body.split(/\r?\n/);
-  return evidence.split(/\n\n(?=[^\n]+ lines \d+-\d+:\n)/).every((passage) => {
+  let allPresent = true;
+  let allUnique = true;
+  for (const passage of evidence.split(/\n\n(?=[^\n]+ lines \d+-\d+:\n)/)) {
     const match = /^[^\n]+ lines \d+-\d+:\n([\s\S]+)$/.exec(passage);
-    if (!match) return false;
+    if (!match) return { present: false, unique: false };
     const wanted = match[1].split("\n");
+    let matches = 0;
     for (let start = 0; start + wanted.length <= lines.length; start++) {
-      if (wanted.every((line, offset) => lines[start + offset] === line)) return true;
+      if (wanted.every((line, offset) => lines[start + offset] === line)) matches += 1;
     }
-    return false;
-  });
+    if (matches === 0) allPresent = false;
+    if (matches !== 1) allUnique = false;
+  }
+  return { present: allPresent, unique: allPresent && allUnique };
+}
+
+export function passagesPresent(evidence, body) {
+  return checkPassages(evidence, body).present;
 }
 
 // Methodology 1.5.0: a changed repository can keep a previous pick in place while the
@@ -68,7 +96,149 @@ export function observationGraceable(observation, plugin, sources, now, maxAgeDa
     sources.every((s) => s.revision === observation.reviewRevision && observation.evidencePaths?.includes(s.path)) &&
     observation.recheck?.status === "checked" && observation.recheck.passagesPresent === true &&
     Array.isArray(observation.recheck.manifestChanges) && observation.recheck.manifestChanges.length === 0 &&
-    Number.isFinite(age) && age >= 0 && age <= maxAgeDays * 86400000;
+    Number.isFinite(age) && age >= 0 && age <= maxAgeDays * DAY_MS;
+}
+
+const SAFE_ROOT_EXTENSIONLESS = new Set(["LICENSE", "COPYING", "NOTICE", "AUTHORS", "CREDITS", "CHANGELOG", "HISTORY", "README"]);
+const SAFE_DOC_MEDIA_EXT = /\.(?:md|mdx|rst|png|jpe?g|gif|webp|svg|ico|mp4|webm|woff2?|ttf|otf)$/i;
+const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:\.github\/(?:workflows|actions)|\.githooks|hooks|scripts|bin|sbin|systemd|udev|polkit|sudoers)(?:\/|$)/i;
+const SENSITIVE_BASENAMES = /^(?:package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|cargo\.toml|cargo\.lock|pyproject\.toml|poetry\.lock|uv\.lock|requirements[^/]*\.txt|pipfile(?:\.lock)?|go\.mod|go\.sum|gemfile(?:\.lock)?|composer\.(?:json|lock)|(?:gnu)?makefile|cmakelists\.txt|meson\.build|justfile|rakefile|taskfile[^/]*|dockerfile[^/]*|docker-compose[^/]*|pkgbuild|\.srcinfo|flake\.(?:nix|lock)|(?:shell|default)\.nix|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|sudoers[^/]*)$/i;
+const SENSITIVE_EXTENSIONS = /\.(?:sh|bash|zsh|fish|py|pl|rb|js|mjs|cjs|ts|mts|cts|lua|ps1|bat|cmd|awk|sed|php|expect|so|dll|dylib|bin|exe|appimage|wasm|jar|deb|rpm|tar|gz|tgz|zip|xz|bz2|zst|7z|service|socket|timer|target|desktop|rules|policy|nix|cmake|mk|patch|diff)$/i;
+
+// Checked BEFORE documentation/media exclusions so executables, symlinks, submodules,
+// scripts, CI workflows, build/install/privilege files and extensionless binaries can
+// never hide under docs/ or assets/.
+export function isSensitiveEntry(entry, manifestPath = "manifest.json") {
+  if (!entry || typeof entry.path !== "string" || !entry.path) return true;
+  if (entry.type !== "blob") return true;
+  if (entry.mode !== "100644") return true;
+  const filePath = entry.path;
+  if (SENSITIVE_PATH_SEGMENTS.test(filePath)) return true;
+  const slash = filePath.lastIndexOf("/");
+  const base = slash >= 0 ? filePath.slice(slash + 1) : filePath;
+  if (/(?:^|\/)manifest\.json$/i.test(filePath) && filePath !== manifestPath) return true;
+  if (SENSITIVE_BASENAMES.test(base)) return true;
+  if (SENSITIVE_EXTENSIONS.test(base)) return true;
+  if (!base.includes(".")) {
+    if (slash >= 0 || !SAFE_ROOT_EXTENSIONLESS.has(base.toUpperCase())) return true;
+  }
+  return false;
+}
+
+// Conservative allowlist for files that can change without touching implementation or
+// sensitive surfaces (provided they are not cited by a review or profile).
+export function isPlainUncitedSafeAsset(entry) {
+  if (!entry || entry.type !== "blob" || entry.mode !== "100644") return false;
+  if (SENSITIVE_PATH_SEGMENTS.test(entry.path)) return false;
+  const slash = entry.path.lastIndexOf("/");
+  const base = slash >= 0 ? entry.path.slice(slash + 1) : entry.path;
+  if (SENSITIVE_BASENAMES.test(base)) return false;
+  if (SAFE_DOC_MEDIA_EXT.test(base)) return true;
+  if (slash < 0 && SAFE_ROOT_EXTENSIONLESS.has(base.toUpperCase())) return true;
+  return false;
+}
+
+export function isSensitivePath(filePath, { mode = "100644", type = "blob", manifestPath = "manifest.json" } = {}) {
+  return isSensitiveEntry({ path: filePath, mode, type }, manifestPath);
+}
+
+export function canonicalJsonEqual(left, right) {
+  if (left === right) return true;
+  if (left == null || right == null || typeof left !== typeof right) return false;
+  if (Array.isArray(left) || Array.isArray(right)) {
+    return Array.isArray(left) && Array.isArray(right) && left.length === right.length &&
+      left.every((item, index) => canonicalJsonEqual(item, right[index]));
+  }
+  if (typeof left === "object") {
+    const leftKeys = Object.keys(left).sort();
+    const rightKeys = Object.keys(right).sort();
+    return leftKeys.length === rightKeys.length &&
+      leftKeys.every((key, index) => key === rightKeys[index] && canonicalJsonEqual(left[key], right[key]));
+  }
+  return false;
+}
+
+export function compareManifestObjects(beforeObj, afterObj, graceKeys = ["entryPoints", "kinds"]) {
+  const plain = (value) => value != null && typeof value === "object" && !Array.isArray(value);
+  if (!plain(beforeObj) || !plain(afterObj)) {
+    return { valid: false, versionOnly: false, nonVersionKeys: ["manifest.json"], graceKeyChanges: ["manifest.json"] };
+  }
+  const allKeys = [...new Set([...Object.keys(beforeObj), ...Object.keys(afterObj)])].filter((key) => key !== "version").sort();
+  const nonVersionKeys = allKeys.filter((key) => !canonicalJsonEqual(beforeObj[key], afterObj[key]));
+  const graceKeyChanges = graceKeys.filter((key) => !canonicalJsonEqual(beforeObj[key], afterObj[key]));
+  return { valid: true, versionOnly: nonVersionKeys.length === 0, nonVersionKeys, graceKeyChanges };
+}
+
+function validateTreeEntries(tree) {
+  if (tree?.truncated || !Array.isArray(tree?.tree)) throw new Error("Incomplete repository tree");
+  const byPath = new Map();
+  for (const entry of tree.tree) {
+    if (typeof entry.path !== "string" || !entry.path || byPath.has(entry.path) || !SHA.test(entry.sha ?? "") || !["blob", "commit", "tree"].includes(entry.type) || !/^[0-7]{6}$/.test(entry.mode ?? "")) {
+      throw new Error("Malformed repository tree entry");
+    }
+    byPath.set(entry.path, { path: entry.path, sha: entry.sha, mode: entry.mode, type: entry.type });
+  }
+  return byPath;
+}
+
+export function diffTrees(beforeTree, afterTree, { manifestPath = "manifest.json" } = {}) {
+  const beforeMap = validateTreeEntries(beforeTree);
+  const afterMap = validateTreeEntries(afterTree);
+  const allPaths = [...new Set([...beforeMap.keys(), ...afterMap.keys()])].sort();
+  const allChanges = [];
+  const sensitiveChanges = [];
+  const nonManifestImplementationChanges = [];
+  const docMediaChanges = [];
+  let manifestChanged = false;
+  let manifestSafeBlob = true;
+
+  for (const filePath of allPaths) {
+    const before = beforeMap.get(filePath) ?? null;
+    const after = afterMap.get(filePath) ?? null;
+    if ((before?.type === "tree" || !before) && (after?.type === "tree" || !after)) continue;
+    const same = Boolean(before && after && before.sha === after.sha && before.mode === after.mode && before.type === after.type);
+    if (same) continue;
+    const status = !before ? "added" : !after ? "removed" : "modified";
+    allChanges.push({ path: filePath, status, before, after });
+
+    const sensitive = (before && before.type !== "tree" && isSensitiveEntry(before, manifestPath)) ||
+      (after && after.type !== "tree" && isSensitiveEntry(after, manifestPath));
+    if (sensitive) {
+      sensitiveChanges.push(filePath);
+      continue;
+    }
+    if (filePath === manifestPath) {
+      manifestChanged = true;
+      if (!before || !after || before.type !== "blob" || after.type !== "blob" || before.mode !== "100644" || after.mode !== "100644") {
+        manifestSafeBlob = false;
+        sensitiveChanges.push(filePath);
+      }
+      continue;
+    }
+    const plainSafe = (!before || isPlainUncitedSafeAsset(before)) && (!after || isPlainUncitedSafeAsset(after));
+    if (plainSafe) docMediaChanges.push(filePath);
+    else nonManifestImplementationChanges.push(filePath);
+  }
+
+  return {
+    beforeMap,
+    afterMap,
+    allChanges,
+    sensitiveChanges: [...new Set(sensitiveChanges)].sort(),
+    manifestChanged,
+    manifestSafeBlob,
+    nonManifestImplementationChanges: nonManifestImplementationChanges.sort(),
+    docMediaChanges: docMediaChanges.sort(),
+    implementationChanged: sensitiveChanges.length > 0 || manifestChanged || nonManifestImplementationChanges.length > 0
+  };
+}
+
+export function implementationFingerprint(tree) {
+  const byPath = validateTreeEntries(tree);
+  const entries = [...byPath.values()]
+    .filter((entry) => ["blob", "commit"].includes(entry.type) && !isPlainUncitedSafeAsset(entry))
+    .sort((a, b) => a.path.localeCompare(b.path));
+  return evidenceHash(entries);
 }
 
 async function rawText(repository, revision, file, fetchImpl) {
@@ -82,33 +252,64 @@ async function rawText(repository, revision, file, fetchImpl) {
   return text;
 }
 
-// What a re-check needs to know about a changed repository, recorded with the observation
-// so replays never fetch. A failure is recorded too and simply grants no grace.
+// What a re-check needs to know about a changed repository (1.5.0 schema v1).
 async function recheckEvidence(plugin, sources, from, to, manifestKeys, fetchImpl) {
   try {
+    const manifestPath = canonicalManifestPath(plugin);
     const bodies = new Map();
     for (const file of [...new Set(sources.map((s) => s.path))]) bodies.set(file, await rawText(plugin.repo, to, file, fetchImpl));
     const present = sources.every((s) => bodies.get(s.path) != null && passagesPresent(s.evidence, bodies.get(s.path)));
-    const [before, after] = await Promise.all([rawText(plugin.repo, from, "manifest.json", fetchImpl), rawText(plugin.repo, to, "manifest.json", fetchImpl)]);
+    const [before, after] = await Promise.all([rawText(plugin.repo, from, manifestPath, fetchImpl), rawText(plugin.repo, to, manifestPath, fetchImpl)]);
     const parse = (text) => (text == null ? null : JSON.parse(text));
     const [a, b] = [parse(before), parse(after)];
-    const manifestChanges = a == null || b == null ? ["manifest.json"] : manifestKeys.filter((key) => JSON.stringify(a[key]) !== JSON.stringify(b[key]));
+    const manifestChanges = a == null || b == null ? [manifestPath] : manifestKeys.filter((key) => !canonicalJsonEqual(a[key], b[key]));
     return { status: "checked", passagesPresent: present, manifestChanges };
   } catch (error) { return { status: "unavailable", reason: error.message }; }
+}
+
+async function inspectCitationGroup(sources, beforeMap, afterMap, repo, toRevision, bodyCache, fetchImpl) {
+  const paths = [...new Set(sources.map((s) => s.path))].sort();
+  let unchanged = true;
+  for (const filePath of paths) {
+    const before = beforeMap.get(filePath);
+    const after = afterMap.get(filePath);
+    if (!before || before.type !== "blob") throw new Error(`Missing evidence file: ${filePath}`);
+    if (!after || after.type !== "blob" || before.sha !== after.sha || before.mode !== after.mode) unchanged = false;
+  }
+  if (unchanged) return { paths, unchanged: true, passagesPresent: true, uniqueMatch: true };
+  try {
+    let allPresent = true;
+    let allUnique = true;
+    for (const source of sources) {
+      if (!afterMap.has(source.path) || afterMap.get(source.path).type !== "blob") {
+        allPresent = false;
+        allUnique = false;
+        continue;
+      }
+      if (!bodyCache.has(source.path)) bodyCache.set(source.path, await rawText(repo, toRevision, source.path, fetchImpl));
+      const body = bodyCache.get(source.path);
+      if (body == null) {
+        allPresent = false;
+        allUnique = false;
+        continue;
+      }
+      const checked = checkPassages(source.evidence, body);
+      if (!checked.present) allPresent = false;
+      if (!checked.unique) allUnique = false;
+    }
+    return { paths, unchanged: false, passagesPresent: allPresent, uniqueMatch: allUnique };
+  } catch (error) {
+    return { paths, unchanged: false, passagesPresent: false, uniqueMatch: false, error: error.message };
+  }
 }
 
 // All non-documentation/non-media files participate, including manifests, lockfiles,
 // scripts and newly added source files. Cited documentation always participates.
 // This intentionally makes no semantic or runtime compatibility claim.
 export function relevantTreeFingerprint(tree, evidencePaths) {
-  if (tree?.truncated || !Array.isArray(tree?.tree)) throw new Error("Incomplete repository tree");
-  const paths = new Set();
-  for (const entry of tree.tree) {
-    if (typeof entry.path !== "string" || !entry.path || paths.has(entry.path) || !SHA.test(entry.sha ?? "") || !["blob", "commit", "tree"].includes(entry.type) || !/^[0-7]{6}$/.test(entry.mode ?? "")) throw new Error("Malformed repository tree entry");
-    paths.add(entry.path);
-  }
+  const byPath = validateTreeEntries(tree);
   const cited = new Set(evidencePaths);
-  const entries = tree.tree.filter((entry) => {
+  const entries = [...byPath.values()].filter((entry) => {
     if (!["blob", "commit"].includes(entry.type)) return false;
     if (cited.has(entry.path)) return true;
     if (/^\.github(?:\/|$)/i.test(entry.path)) return false;
@@ -133,14 +334,169 @@ async function githubTree(repository, revision, fetchImpl, token) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
+function citationCoversSources(citationRecord, sources) {
+  if (!citationRecord || !Array.isArray(citationRecord.paths)) return false;
+  return sources.every((source) => citationRecord.paths.includes(source.path));
+}
+
+function pluginVerificationCoverage(plugin) {
+  const explicit = plugin?.verificationCoverage;
+  if (explicit != null) return ["snapshot-verified", "update-unverified", "unverified"].includes(explicit) ? explicit : "unverified";
+  return plugin?.verificationStatus === "verified" ? "snapshot-verified" : "unverified";
+}
+
+// Single pure source-observation evaluator shared between build/task-fit.mjs
+// (`explainTaskFit`) and `assertTaskQualifiedSnapshot`.
+export function evaluateSourceObservation({
+  observation,
+  plugin,
+  assignmentSources,
+  profileSources,
+  installationSource = null,
+  typeId,
+  reviewReviewedAt,
+  profileReviewedAt,
+  now,
+  policy = {},
+  previousPick = false,
+  graceSince = null,
+  metadataChanged = false
+}) {
+  const maxAgeDays = policy.sourceMaxAgeDays ?? 8;
+  const allSources = [...assignmentSources, ...profileSources, ...(installationSource ? [installationSource] : [])];
+
+  if (!policy.evidenceV2) {
+    if (observationCurrent(observation, plugin, allSources, now, maxAgeDays)) {
+      return { eligible: true, evidenceStatus: metadataChanged ? "metadata-reconciliation" : "current", recheckSince: null, auditDue: false };
+    }
+    if (policy.recheckGrace && !metadataChanged && previousPick && graceSince &&
+      observationGraceable(observation, plugin, allSources, now, maxAgeDays) &&
+      publicationWeeksBetween(graceSince, now) < policy.recheckGrace.publications) {
+      return { eligible: true, evidenceStatus: "recheck-pending", recheckSince: graceSince, auditDue: false };
+    }
+    return {
+      eligible: false,
+      status: observation?.status === "changed" ? "stale-source" : "source-unavailable",
+      reason: observation?.status === "changed"
+        ? "Relevant source or supporting documentation changed after review."
+        : "Current source evidence could not be revalidated; last-known review is retained for research."
+    };
+  }
+
+  // Schema v2 precedence state machine (Methodology 2.0.0+).
+  if (!observation || observation.schemaVersion !== 2) {
+    return { eligible: false, status: "source-unavailable", reason: "Current source evidence observation (v2) is unavailable." };
+  }
+  if (observation.status === "migration-pending") {
+    return { eligible: false, status: "source-unavailable", reason: observation.reason || "Repository migration requires editorial repinning or trust review." };
+  }
+  if (observation.status === "unavailable") {
+    return { eligible: false, status: "source-unavailable", reason: observation.reason || "Current source evidence could not be revalidated; last-known review is retained for research." };
+  }
+  const checked = Date.parse(observation.checkedAt);
+  const age = now.getTime() - checked;
+  const identityOk = repositoryKey(observation.repository) === repositoryKey(plugin.repo) &&
+    SHA.test(plugin.upstreamObservedCommit ?? "") &&
+    observation.currentRevision === plugin.upstreamObservedCommit &&
+    allSources.every((s) => s.revision === observation.reviewRevision) &&
+    Number.isFinite(age) && age >= 0 && age <= maxAgeDays * DAY_MS;
+  if (!identityOk) {
+    return { eligible: false, status: "source-unavailable", reason: "Current source evidence could not be revalidated; last-known review is retained for research." };
+  }
+
+  const sensitiveChanges = Array.isArray(observation.sensitiveChanges) ? observation.sensitiveChanges : null;
+  const profileCitation = observation.profileCitations;
+  const installCitation = installationSource ? observation.installationCitation : null;
+  const assignmentCitation = observation.assignments?.[typeId];
+  if (!sensitiveChanges || !citationCoversSources(profileCitation, profileSources) ||
+      (installationSource && !citationCoversSources(installCitation, [installationSource])) ||
+      !citationCoversSources(assignmentCitation, assignmentSources)) {
+    return { eligible: false, status: "source-unavailable", reason: "Incomplete source observation coverage for reviewed citations." };
+  }
+
+  const allCitationsUnchanged = profileCitation.unchanged === true &&
+    (!installationSource || installCitation.unchanged === true) &&
+    assignmentCitation.unchanged === true;
+
+  // Exact reviewed commit with zero relevant, sensitive, or cited changes.
+  if (observation.reviewRevision === observation.currentRevision &&
+      observation.implementationChanged === false &&
+      sensitiveChanges.length === 0 &&
+      allCitationsUnchanged &&
+      HASH.test(observation.baselineImplementationFingerprint ?? "") &&
+      observation.baselineImplementationFingerprint === observation.currentImplementationFingerprint) {
+    return { eligible: true, evidenceStatus: metadataChanged ? "metadata-reconciliation" : "current", recheckSince: null, auditDue: false };
+  }
+
+  // Mechanically provable non-material commit change:
+  // (a) identical non-doc/non-media/sensitive tree with unchanged citations, OR
+  // (b) canonical manifestPath version-only patch with zero other implementation/sensitive/cited changes.
+  const nonMaterial = sensitiveChanges.length === 0 && allCitationsUnchanged &&
+    (observation.implementationChanged === false || observation.manifestVersionOnly === true);
+  if (nonMaterial) {
+    const reviewAgeDays = Math.max(0, (now.getTime() - Date.parse(reviewReviewedAt)) / DAY_MS);
+    const profileAgeDays = Math.max(0, (now.getTime() - Date.parse(profileReviewedAt)) / DAY_MS);
+    const editorialAgeDays = Math.max(reviewAgeDays, profileAgeDays);
+    const maxAuditDays = policy.nonMaterialAuditMaxDays ?? 90;
+    const queueAuditDays = policy.nonMaterialAuditQueueDays ?? 60;
+    if (!Number.isFinite(editorialAgeDays) || editorialAgeDays >= maxAuditDays) {
+      return { eligible: false, status: "stale-source", reason: `Non-material auto-revalidation reached its ${maxAuditDays}-day editorial audit ceiling; re-review at the current commit.` };
+    }
+    return {
+      eligible: true,
+      evidenceStatus: metadataChanged ? "metadata-reconciliation" : "revalidated-non-material",
+      recheckSince: null,
+      auditDue: editorialAgeDays >= queueAuditDays
+    };
+  }
+
+  // Shared profile / manual install citation failure cannot bypass via grace if passages broke.
+  const allPassagesSurviveUniquely = profileCitation.passagesPresent === true && profileCitation.uniqueMatch === true &&
+    (!installationSource || (installCitation.passagesPresent === true && installCitation.uniqueMatch === true)) &&
+    assignmentCitation.passagesPresent === true && assignmentCitation.uniqueMatch === true;
+
+  const compat = normalizeCompatibility(plugin);
+  const installMode = plugin?.installation?.mode ?? normalizeInstallation(plugin)?.mode ?? null;
+  const manifestGraceOk = observation.recheck?.status === "checked" &&
+    Array.isArray(observation.recheck.manifestChanges) && observation.recheck.manifestChanges.length === 0;
+  const graceAllowed = Boolean(policy.recheckGrace) &&
+    previousPick &&
+    !metadataChanged &&
+    Boolean(graceSince) &&
+    Number.isFinite(Date.parse(graceSince)) &&
+    publicationWeeksBetween(graceSince, now) < policy.recheckGrace.publications &&
+    sensitiveChanges.length === 0 &&
+    observation.ownerChanged !== true &&
+    plugin.upstreamCheckStatus === "passed" &&
+    compat.status === "ready" &&
+    pluginVerificationCoverage(plugin) !== "unverified" &&
+    (observation.installMode == null || observation.installMode === installMode) &&
+    manifestGraceOk &&
+    allPassagesSurviveUniquely;
+
+  if (graceAllowed) {
+    return { eligible: true, evidenceStatus: "recheck-pending", recheckSince: graceSince, auditDue: false };
+  }
+
+  if (sensitiveChanges.length > 0) {
+    return { eligible: false, status: "stale-source", reason: `Sensitive repository files changed after review (${sensitiveChanges.slice(0, 3).join(", ")}).` };
+  }
+  if (!profileCitation.unchanged || (installationSource && !installCitation.unchanged)) {
+    return { eligible: false, status: "stale-source", reason: "Shared requirements or installation documentation changed after review." };
+  }
+  return { eligible: false, status: "stale-source", reason: "Relevant source or supporting documentation changed after review." };
+}
+
 // Read-only repository observation. Every result, including failure, travels with
 // replay inputs. Only the final weekly publication persists a ranking decision.
-// `recheck` (methodology 1.5.0's recheckGrace) adds passage and manifest evidence for
-// changed repositories; without it the observation is exactly as before.
-export async function captureEvidence({ catalog, taskReviews, pluginProfiles, taxonomy = null, registry = null, now = new Date(), fetchImpl = fetch, token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN, concurrency = 6, recheck = null }) {
+// `version === 1` preserves exact Methodology 1.3.0-1.5.0 observations;
+// `version === 2` records per-assignment citations, sensitive-file diffs, and
+// canonical manifest version-only checks for Methodology 2.0.0+.
+export async function captureEvidence({ catalog, taskReviews, pluginProfiles, taxonomy = null, registry = null, now = new Date(), fetchImpl = fetch, token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN, concurrency = 6, recheck = null, version = 1 }) {
   validateProfiles(pluginProfiles);
   const byId = new Map(catalog.map((p) => [p.id, p]));
   const groups = new Map();
+  const assignmentsByPlugin = new Map();
   const expected = new Set();
   const contracts = new Map((taxonomy?.types ?? []).map((type) => [type.id, type.contract?.version]));
   for (const review of taskReviews.assignments) if (review.decision === "qualified" && review.provenance === "repository-evidence") {
@@ -150,10 +506,14 @@ export async function captureEvidence({ catalog, taskReviews, pluginProfiles, ta
     if (byId.has(review.pluginId)) expected.add(review.pluginId);
     // One plugin observation follows its shared requirements review. An older
     // category review cannot poison newer reviews for the same plugin; it will
-    // independently fail the revision match in observationCurrent.
+    // independently fail the revision match in observationCurrent / evaluateSourceObservation.
     const revision = pluginProfiles.plugins[review.pluginId]?.sources?.[0]?.revision;
     const sources = reviewSources(review);
-    if (revision && sources.every((source) => source.revision === revision)) groups.set(review.pluginId, [...(groups.get(review.pluginId) ?? []), ...sources]);
+    if (revision && sources.every((source) => source.revision === revision)) {
+      groups.set(review.pluginId, [...(groups.get(review.pluginId) ?? []), ...sources]);
+      if (!assignmentsByPlugin.has(review.pluginId)) assignmentsByPlugin.set(review.pluginId, new Map());
+      assignmentsByPlugin.get(review.pluginId).set(review.typeId, sources);
+    }
   }
   const cache = new Map();
   const tree = (repo, sha) => { const key = `${repositoryKey(repo)}/${sha}`; if (!cache.has(key)) cache.set(key, githubTree(repo, sha, fetchImpl, token)); return cache.get(key); };
@@ -164,8 +524,16 @@ export async function captureEvidence({ catalog, taskReviews, pluginProfiles, ta
     while (pending.length) {
       const [id, citations] = pending.shift();
       const plugin = byId.get(id); const profile = pluginProfiles.plugins[id];
-      const sources = [...citations, ...(profile?.sources ?? [])];
-      const base = { repository: plugin?.repo ?? null, reviewRevision: sources[0]?.revision ?? null, currentRevision: plugin?.upstreamObservedCommit ?? null, checkedAt: now.toISOString(), evidencePaths: [...new Set(sources.map((s) => s.path))].sort() };
+      const installSources = profile?.installationSource ? [profile.installationSource] : [];
+      const sources = [...citations, ...(profile?.sources ?? []), ...installSources];
+      const base = {
+        ...(version >= 2 ? { schemaVersion: 2 } : {}),
+        repository: plugin?.repo ?? null,
+        reviewRevision: sources[0]?.revision ?? null,
+        currentRevision: plugin?.upstreamObservedCommit ?? null,
+        checkedAt: now.toISOString(),
+        evidencePaths: [...new Set(sources.map((s) => s.path))].sort()
+      };
       if (plugin) attempted += 1;
       try {
         if (!plugin || profile?.requirementsStatus !== "reviewed" || !sources.length) throw new Error("Missing or inconsistent review and requirement sources");
@@ -185,7 +553,14 @@ export async function captureEvidence({ catalog, taskReviews, pluginProfiles, ta
               ? await verifyMigrationWithGitHub(ledger, { reviewRevision: base.reviewRevision, currentRevision: base.currentRevision, now, fetchImpl, token })
               : { verified: false, reason: ledger.reason, checkedAt: now.toISOString() };
             // Migrated repos require explicit editorial repinning (and full trust review on transfers).
-            plugins[id] = { ...base, status: verified.verified ? "migration-pending" : "unavailable", reason: verified.verified ? (verified.ownerChanged ? "Cross-owner repository transfer verified; trust and requirements review required." : "Same-owner repository rename verified; editorial citation repin required.") : `Repository migration check failed (${verified.reason})`, migration: verified };
+            plugins[id] = {
+              ...base,
+              status: verified.verified ? "migration-pending" : "unavailable",
+              reason: verified.verified
+                ? (verified.ownerChanged ? "Cross-owner repository transfer verified; trust and requirements review required." : "Same-owner repository rename verified; editorial citation repin required.")
+                : `Repository migration check failed (${verified.reason})`,
+              migration: verified
+            };
             if (verified.verified) completed += 1;
             continue;
           }
@@ -194,11 +569,95 @@ export async function captureEvidence({ catalog, taskReviews, pluginProfiles, ta
         const [before, after] = await Promise.all([tree(plugin.repo, base.reviewRevision), tree(plugin.repo, base.currentRevision)]);
         const baselineFingerprint = relevantTreeFingerprint(before, base.evidencePaths);
         const currentFingerprint = relevantTreeFingerprint(after, base.evidencePaths);
-        plugins[id] = { ...base, baselineFingerprint, currentFingerprint, status: baselineFingerprint === currentFingerprint ? "current" : "changed" };
-        if (recheck && plugins[id].status === "changed") plugins[id].recheck = await recheckEvidence(plugin, sources, base.reviewRevision, base.currentRevision, recheck.manifestKeys, fetchImpl);
+
+        if (version < 2) {
+          plugins[id] = { ...base, baselineFingerprint, currentFingerprint, status: baselineFingerprint === currentFingerprint ? "current" : "changed" };
+          if (recheck && plugins[id].status === "changed") plugins[id].recheck = await recheckEvidence(plugin, sources, base.reviewRevision, base.currentRevision, recheck.manifestKeys, fetchImpl);
+          completed += 1;
+          continue;
+        }
+
+        // Schema v2 observation: full tree diff, sensitive-file detector before doc exclusions,
+        // canonical manifestPath diff, shared profile/install citations, and per-assignment citations.
+        const manifestPath = canonicalManifestPath(plugin);
+        const diff = diffTrees(before, after, { manifestPath });
+        const baselineImplementationFingerprint = implementationFingerprint(before);
+        const currentImplementationFingerprint = implementationFingerprint(after);
+        const graceKeys = recheck?.manifestKeys ?? ["entryPoints", "kinds"];
+
+        let manifestVersionOnly = false;
+        let manifestNonVersionKeys = [];
+        const hasManifestBoth = diff.beforeMap.get(manifestPath)?.type === "blob" && diff.afterMap.get(manifestPath)?.type === "blob";
+        let recheckManifest = hasManifestBoth
+          ? { status: "checked", manifestPath, manifestChanges: [] }
+          : { status: "checked", manifestPath, manifestChanges: [manifestPath] };
+        if (diff.manifestChanged && diff.manifestSafeBlob) {
+          try {
+            const [beforeText, afterText] = await Promise.all([
+              rawText(plugin.repo, base.reviewRevision, manifestPath, fetchImpl),
+              rawText(plugin.repo, base.currentRevision, manifestPath, fetchImpl)
+            ]);
+            const beforeObj = beforeText == null ? null : JSON.parse(beforeText);
+            const afterObj = afterText == null ? null : JSON.parse(afterText);
+            const compared = compareManifestObjects(beforeObj, afterObj, graceKeys);
+            manifestNonVersionKeys = compared.nonVersionKeys;
+            manifestVersionOnly = compared.versionOnly && diff.sensitiveChanges.length === 0 && diff.nonManifestImplementationChanges.length === 0;
+            recheckManifest = { status: "checked", manifestPath, manifestChanges: compared.graceKeyChanges, nonVersionKeys: compared.nonVersionKeys };
+          } catch (error) {
+            recheckManifest = { status: "unavailable", manifestPath, reason: error.message };
+          }
+        } else if (diff.manifestChanged) {
+          recheckManifest = { status: "checked", manifestPath, manifestChanges: [manifestPath] };
+        }
+
+        const bodyCache = new Map();
+        const profileCitations = await inspectCitationGroup(profile.sources, diff.beforeMap, diff.afterMap, plugin.repo, base.currentRevision, bodyCache, fetchImpl);
+        const installationCitation = profile.installationSource
+          ? await inspectCitationGroup([profile.installationSource], diff.beforeMap, diff.afterMap, plugin.repo, base.currentRevision, bodyCache, fetchImpl)
+          : null;
+        const assignments = {};
+        const pluginAssignments = assignmentsByPlugin.get(id) ?? new Map();
+        for (const [typeId, assignmentSources] of [...pluginAssignments.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+          assignments[typeId] = await inspectCitationGroup(assignmentSources, diff.beforeMap, diff.afterMap, plugin.repo, base.currentRevision, bodyCache, fetchImpl);
+        }
+
+        const anyAssignmentChanged = Object.values(assignments).some((entry) => !entry.unchanged);
+        const sharedCitationsUnchanged = profileCitations.unchanged && (!installationCitation || installationCitation.unchanged);
+        const exactCurrent = base.reviewRevision === base.currentRevision && !diff.implementationChanged && sharedCitationsUnchanged && !anyAssignmentChanged;
+        const nonMaterialEligible = !exactCurrent && diff.sensitiveChanges.length === 0 && sharedCitationsUnchanged &&
+          (!diff.implementationChanged || manifestVersionOnly);
+
+        plugins[id] = {
+          ...base,
+          manifestPath,
+          installMode: plugin?.installation?.mode ?? normalizeInstallation(plugin)?.mode ?? null,
+          baselineFingerprint,
+          currentFingerprint,
+          baselineImplementationFingerprint,
+          currentImplementationFingerprint,
+          implementationChanged: diff.implementationChanged,
+          manifestChanged: diff.manifestChanged,
+          manifestVersionOnly,
+          manifestNonVersionKeys,
+          sensitiveChanges: diff.sensitiveChanges,
+          nonManifestImplementationChanges: diff.nonManifestImplementationChanges,
+          docMediaChanges: diff.docMediaChanges,
+          profileCitations,
+          ...(installationCitation ? { installationCitation } : {}),
+          assignments,
+          recheck: recheckManifest,
+          status: exactCurrent ? "current" : nonMaterialEligible ? "revalidated-non-material" : "changed"
+        };
         completed += 1;
       } catch (error) { plugins[id] = { ...base, status: "unavailable", reason: error.message }; }
     }
   }));
-  return { schemaVersion: 1, generatedAt: now.toISOString(), expected: expected.size, attempted, completed, plugins: Object.fromEntries(Object.entries(plugins).sort(([a], [b]) => a.localeCompare(b))) };
+  return {
+    schemaVersion: version >= 2 ? 2 : 1,
+    generatedAt: now.toISOString(),
+    expected: expected.size,
+    attempted,
+    completed,
+    plugins: Object.fromEntries(Object.entries(plugins).sort(([a], [b]) => a.localeCompare(b)))
+  };
 }

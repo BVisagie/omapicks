@@ -55,6 +55,19 @@ export async function fetchText(document, fetchImpl = fetch) {
   return Buffer.concat(chunks);
 }
 
+export function collectCitations({ evaluation, profiles, reviews }) {
+  return [
+    ...(evaluation?.cases ?? []).map((entry) => entry.source),
+    ...Object.values(profiles?.plugins ?? {}).flatMap((profile) => [
+      ...(profile.sources ?? []),
+      ...(profile.installationSource ? [profile.installationSource] : [])
+    ]),
+    // Legacy catalog citations cannot qualify current recommendations and are not
+    // immutable repository text. Verify every pinned active task citation too.
+    ...(reviews?.assignments ?? []).flatMap(reviewSources).filter((source) => pinnedSource(source)),
+  ];
+}
+
 async function main() {
   const args = process.argv.slice(2);
   let cache = path.join(root, "tmp", "review-source-cache");
@@ -68,13 +81,7 @@ async function main() {
   const [evaluation, profiles, reviews] = await Promise.all([
     readJson("recommendation-evaluation.json"), readJson("plugin-profiles.json"), readJson("task-reviews.json"),
   ]);
-  const citations = [
-    ...evaluation.cases.map((entry) => entry.source),
-    ...Object.values(profiles.plugins).flatMap((profile) => profile.sources),
-    // Legacy catalog citations cannot qualify current recommendations and are not
-    // immutable repository text. Verify every pinned active task citation too.
-    ...reviews.assignments.flatMap(reviewSources).filter((source) => pinnedSource(source)),
-  ];
+  const citations = collectCitations({ evaluation, profiles, reviews });
   const documents = new Map();
   for (const source of citations) {
     if (!pinnedSource(source) || !/^[a-f0-9]{64}$/.test(source.sha256 ?? "")) {
