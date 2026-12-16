@@ -388,7 +388,9 @@ test("rejected plugin URLs stay as inert in-page hashes", () => {
 
 test("production render emits the offline site, SEO files, RSS, and immutable badges", async () => {
   const rankings = JSON.parse(await readFile(new URL("../data/rankings.json", import.meta.url), "utf8"));
-  const modern = snapshotMethodology(rankings).eligibility.repositoryEvidence === true;
+  const method = snapshotMethodology(rankings);
+  const modern = method.eligibility.repositoryEvidence === true;
+  const isV2 = method.scoring?.model === "v2";
   if (process.env.OMAPICKS_DIST_BUILT === "1") {
     assert.ok((await stat(new URL("../dist/index.html", import.meta.url))).isFile(), "OMAPICKS_DIST_BUILT=1 requires a built dist/index.html");
     const builtRankings = await readFile(new URL("../dist/rankings.json", import.meta.url), "utf8");
@@ -490,7 +492,7 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.match(methodology, /class="page-section prose"/);
   assert.match(methodology, /aria-current="page">Method/);
   assert.match(methodology, /In plain terms/);
-  assert.match(methodology, /Copying the install command counts most/);
+  assert.match(methodology, isV2 ? /Marketplace hearts and recent maintenance count most/ : /Copying the install command counts most/);
   assert.match(methodology, /weight-track/);
   assert.match(methodology, /id="data-sources"/);
   assert.match(methodology, /id="safety"/);
@@ -534,7 +536,7 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.doesNotMatch(home, /platform\.twitter\.com/);
   assert.doesNotMatch(pick, /platform\.twitter\.com/);
   assert.doesNotMatch(home, /widgets\.js/);
-  if (pickType.winner) assert.match(pick, modern ? /Popularity among reviewed/ : /How they compare/);
+  if (pickType.winner) assert.match(pick, isV2 ? /Quality and adoption score among reviewed/ : modern ? /Popularity among reviewed/ : /How they compare/);
   if (pickType.winner) assert.match(pick, /These bars are raw public counts/);
   // The live Weather race may be a clear win, a close race, or a champion held by the
   // stability rule; each sentence has its own fixture test above.
