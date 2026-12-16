@@ -4,15 +4,19 @@ import { fileURLToPath } from "node:url";
 import { boundedFetch, fetchJson, fetchRetirements } from "./refresh.mjs";
 import { validateCatalogFeed } from "./feeds.mjs";
 import { candidateInstallMode, isManualRootCandidate, isSuiteListing, normalizeCompatibility } from "./compatibility.mjs";
+import { snapshotMethodology } from "./methodology.mjs";
 import { resolveRegistryMigration } from "./migrations.mjs";
 import { eligibilityReason, verificationCoverage } from "./rank.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const CATALOG_URL = "https://plugins.omarchy.org/catalog.json";
+const FULL_SHA = /^[a-f0-9]{40}$/i;
 const repository = (value) => String(value ?? "").toLowerCase().replace(/\.git\/?$/, "").replace(/\/+$/, "");
+const shaOrNull = (value) => typeof value === "string" && FULL_SHA.test(value.trim()) ? value.trim().toLowerCase() : null;
 
 export function availabilityFor(rankings, catalog, { now = new Date(), minimumCatalogSize = 1000, previousState = null, registry = null } = {}) {
   if (!Array.isArray(rankings?.types)) throw new Error("Availability requires a ranking snapshot");
+  const method = snapshotMethodology(rankings);
   const validation = validateCatalogFeed(catalog, {
     minimumCatalogSize,
     previous: rankings,
@@ -20,7 +24,8 @@ export function availabilityFor(rankings, catalog, { now = new Date(), minimumCa
     registry,
     now,
     requireTimestamp: true,
-    requireSchema2: true
+    requireSchema2: true,
+    requireCompatCoverage: Boolean(method?.eligibility?.omarchyCompat)
   });
   const listings = new Map(catalog.plugins.map((plugin) => [plugin.id, plugin]));
   const picks = new Map(rankings.types.flatMap((type) => [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)).map((pick) => [pick.id, pick]));
@@ -33,24 +38,29 @@ export function availabilityFor(rankings, catalog, { now = new Date(), minimumCa
       : plugin.installAvailable === true && typeof plugin.installCommand === "string" && plugin.installCommand.trim() ? "command"
       : isManualRootCandidate(plugin) ? "manual"
       : "unavailable";
+    const expectedCommit = shaOrNull(pick.upstreamObservedCommit)
+      ?? shaOrNull(pick.taskFit?.evidenceObservation?.currentRevision)
+      ?? shaOrNull(pick.taskFit?.source?.revision)
+      ?? shaOrNull(pick.taskFit?.sources?.[0]?.revision);
+    const observedCommit = shaOrNull(plugin?.upstreamObservedCommit);
+    const migrationCheck = plugin
+      ? resolveRegistryMigration({ pluginId: id, fromRepository: pick.repository, toRepository: plugin.repo, registry, since: pick.taskFit?.reviewedAt ?? null })
+      : null;
     let reason = null;
     let status = "available";
     let migration = null;
     if (!plugin) {
       status = "unavailable";
       reason = "missing-from-catalog";
-    } else if (repository(plugin.repo) !== repository(pick.repository)) {
-      const migrated = resolveRegistryMigration({ pluginId: id, fromRepository: pick.repository, toRepository: plugin.repo, registry });
-      if (migrated.status === "verified-ledger") {
-        // Daily availability never uses GitHub REST; hold migrated repos as unknown until
-        // authenticated weekly evidence capture and explicit editorial repin accept them.
-        status = "unknown";
-        reason = "repository-migrated-review";
-        migration = { kind: migrated.kind, fromRepository: migrated.fromRepository, toRepository: migrated.toRepository, nodeId: migrated.nodeId, databaseId: migrated.databaseId, ownerChanged: migrated.ownerChanged };
-      } else {
-        status = "unavailable";
-        reason = "repository-changed";
-      }
+    } else if (migrationCheck?.status === "verified-ledger") {
+      // Daily availability never uses GitHub REST; hold migrated repos (including exact-name
+      // round-trip transfers) as unknown until authenticated weekly capture & editorial repin.
+      status = "unknown";
+      reason = "repository-migrated-review";
+      migration = { kind: migrationCheck.kind, fromRepository: migrationCheck.fromRepository, toRepository: migrationCheck.toRepository, nodeId: migrationCheck.nodeId, databaseId: migrationCheck.databaseId, ownerChanged: migrationCheck.ownerChanged };
+    } else if (repository(plugin.repo) !== repository(pick.repository) || migrationCheck?.status === "rejected") {
+      status = "unavailable";
+      reason = "repository-changed";
     } else if (plugin.sourceType === "builtin" || plugin.builtIn === true) {
       status = "unavailable";
       reason = "built-in";
@@ -79,14 +89,20 @@ export function availabilityFor(rankings, catalog, { now = new Date(), minimumCa
       status = "unknown";
       reason = "compatibility-unchecked";
     } else if (expectedMode === "command" && observedMode !== "command") {
-      status = "unavailable";
+      status = observedMode === "manual" ? "unknown" : "unavailable";
       reason = observedMode === "manual" ? "install-mode-changed" : "not-installable";
     } else if (expectedMode === "manual" && observedMode !== "manual") {
-      status = "unavailable";
-      reason = "install-mode-changed";
+      status = observedMode === "command" ? "unknown" : "unavailable";
+      reason = observedMode === "command" ? "install-mode-changed" : "not-installable";
     } else if (expectedMode === "command" && eligibilityReason(plugin)) {
       status = "unavailable";
       reason = eligibilityReason(plugin);
+    } else if (!observedCommit && (expectedCommit || method?.eligibility?.repositoryEvidence)) {
+      status = "unknown";
+      reason = "revision-missing";
+    } else if (expectedCommit && observedCommit !== expectedCommit) {
+      status = "unknown";
+      reason = "revision-changed";
     }
     return [id, {
       status,
@@ -95,7 +111,7 @@ export function availabilityFor(rankings, catalog, { now = new Date(), minimumCa
       verificationCoverage: plugin ? verificationCoverage(plugin) : "unverified",
       compatibility,
       ...(migration ? { migration } : {}),
-      observedCommit: plugin?.upstreamObservedCommit ?? null,
+      observedCommit,
       installationMode: observedMode
     }];
   }));

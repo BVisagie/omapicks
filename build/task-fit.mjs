@@ -13,6 +13,8 @@ export const graceHistoryKey = (pluginId, typeId, reviewRevision, contractVersio
 
 const DAY_MS = 86_400_000;
 const GRACE_HISTORY_RETENTION_DAYS = 180;
+const HASH = /^[a-f0-9]{64}$/;
+const FULL_SHA = /^[a-f0-9]{40}$/;
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -150,8 +152,8 @@ export function explainTaskFit(plugin, type, reviews) {
       }
       if (currentMode === "manual") {
         const rev = profile.sources[0]?.revision;
-        if (!profile.installationSource || !pinnedSource(profile.installationSource, plugin.repo) || profile.installationSource.revision !== rev) {
-          return { ...base, status: "pending-requirements", reason: "Manual-installation plugin needs pinned installation instructions evidence at the reviewed commit before recommendation." };
+        if (!profile.installationSource || !pinnedSource(profile.installationSource, plugin.repo) || !HASH.test(profile.installationSource.sha256 ?? "") || profile.installationSource.revision !== rev) {
+          return { ...base, status: "pending-requirements", reason: "Manual-installation plugin needs pinned, SHA-256-verified installation instructions evidence at the reviewed commit before recommendation." };
         }
         installationSource = profile.installationSource;
       }
@@ -253,13 +255,33 @@ export function assertTaskQualifiedSnapshot(snapshot, methodology = null) {
         assert(Date.parse(fit.reviewedAt) <= Date.parse(snapshot.generatedAt) && Date.parse(fit.profileReviewedAt) <= Date.parse(snapshot.generatedAt) && fit.lastValidatedAt === fit.evidenceObservation?.checkedAt, `Invalid recommendation dates: ${candidate.id}`);
         const assignmentSources = reviewSources(fit);
         const installationSource = fit.installationSource ?? null;
-        if (eligibility.allowManualRoot) {
-          const mode = candidate.installation?.mode ?? (candidate.installCommand ? "command" : "manual");
-          if (mode === "manual") {
-            assert(installationSource && pinnedSource(installationSource, candidate.repository) && installationSource.revision === fit.profileSources[0]?.revision, `Missing pinned manual installationSource: ${candidate.id}`);
+        if (eligibility.upstreamHealth) {
+          assert(!["failed", "unreachable"].includes(candidate.upstreamCheckStatus), `Recommendation failed upstream health check: ${candidate.id}`);
+          if (eligibility.requireHealthPassed) {
+            assert(candidate.upstreamCheckStatus === "passed", `Recommendation requires passed upstream health check: ${candidate.id}`);
           }
-          if (fit.installationMode) assert(fit.installationMode === mode, `Installation mode mismatch: ${candidate.id}`);
         }
+        if (eligibility.omarchyCompat) {
+          assert(candidate.compatibility?.status === "ready", `Recommendation requires ready Omarchy compatibility: ${candidate.id}`);
+        }
+        if (eligibility.allowManualRoot) {
+          assert(candidate.installation && ["command", "manual"].includes(candidate.installation.mode), `Missing installation mode metadata: ${candidate.id}`);
+          const mode = candidate.installation.mode;
+          if (mode === "command") {
+            assert(typeof candidate.installCommand === "string" && candidate.installCommand.trim().length > 0, `Command-mode recommendation requires installCommand: ${candidate.id}`);
+          } else {
+            assert(
+              installationSource &&
+              pinnedSource(installationSource, candidate.repository) &&
+              HASH.test(installationSource.sha256 ?? "") &&
+              installationSource.revision === fit.profileSources[0]?.revision &&
+              candidate.installation.instructionsUrl === installationSource.url,
+              `Manual recommendation requires hashed pinned installationSource bound to instructionsUrl: ${candidate.id}`
+            );
+          }
+          assert(fit.installationMode === mode, `Installation mode mismatch: ${candidate.id}`);
+        }
+        assert(FULL_SHA.test(candidate.upstreamObservedCommit ?? ""), `Recommendation requires accepted commit SHA: ${candidate.id}`);
         const sources = [...assignmentSources, ...fit.profileSources, ...(installationSource ? [installationSource] : [])];
         assert(sources.every((s) => pinnedSource(s, candidate.repository)), `Unpinned recommendation evidence: ${candidate.id}`);
         if (fit.evidenceStatus === "recheck-pending") {

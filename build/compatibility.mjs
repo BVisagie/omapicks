@@ -102,8 +102,11 @@ export function candidateInstallMode(candidate) {
   return "command";
 }
 
+const HASH_64 = /^[a-f0-9]{64}$/i;
+
 // Affirmative permission predicate for rendering an install action (command copy or manual-setup link).
-// Never exposes a command for unavailable, unknown, compatibility-unobserved, needs-fixes, or grace-suppressed code.
+// Never exposes a command for unavailable, unknown, compatibility-unobserved, needs-fixes,
+// revision-mismatched, unhashed manual, or grace-suppressed code.
 export function canShowInstallControl(candidate, method = null) {
   if (!candidate) return false;
   const mode = candidateInstallMode(candidate);
@@ -112,16 +115,31 @@ export function canShowInstallControl(candidate, method = null) {
     : typeof candidate.installCommand === "string" && candidate.installCommand.trim().length > 0;
   if (!hasAction) return false;
 
-  if (method?.eligibility?.suppressInstallInGrace && candidate.taskFit?.evidenceStatus === "recheck-pending") {
+  if (candidate.taskFit?.evidenceStatus === "recheck-pending") {
     return false;
   }
 
-  const observation = candidate.availability;
-  if (!observation) {
-    // Fixture or historical render without an attached daily availability overlay.
-    return true;
+  if (mode === "manual") {
+    const installSrc = candidate.taskFit?.installationSource;
+    if (!installSrc || typeof installSrc.sha256 !== "string" || !HASH_64.test(installSrc.sha256)) return false;
+    if (candidate.installation?.instructionsUrl !== installSrc.url) return false;
   }
+
+  const observation = candidate.availability;
+  if (!observation) return false;
   if (observation.status !== "available") return false;
   if (observation.compatibility?.status !== "ready") return false;
+  if (observation.installationMode && observation.installationMode !== mode) return false;
+
+  const acceptedRevision = shaOrNull(candidate.upstreamObservedCommit)
+    ?? shaOrNull(candidate.taskFit?.evidenceObservation?.currentRevision)
+    ?? shaOrNull(candidate.taskFit?.source?.revision)
+    ?? shaOrNull(candidate.taskFit?.sources?.[0]?.revision);
+  const observedCommit = shaOrNull(observation.observedCommit);
+  if (acceptedRevision) {
+    if (observedCommit !== acceptedRevision) return false;
+  } else if (method?.eligibility?.repositoryEvidence && !observedCommit) {
+    return false;
+  }
   return true;
 }

@@ -856,8 +856,12 @@ export function rankPlugins({ catalog, stats, taxonomy, taskReviews = { schemaVe
     if (reviewed) {
       for (const candidate of candidates) {
         candidate.taskFit = fits.get(`${candidate.id}/${type.id}`);
-        if (methodology.eligibility.allowManualRoot && candidate.installation?.mode === "manual" && candidate.taskFit?.installationSource?.url) {
-          candidate.installation = { ...candidate.installation, instructionsUrl: candidate.taskFit.installationSource.url, requirements: candidate.taskFit.pluginRequirements ?? [] };
+        if (methodology.eligibility.allowManualRoot && candidate.installation?.mode === "manual") {
+          candidate.installation = {
+            ...candidate.installation,
+            instructionsUrl: candidate.taskFit?.installationSource?.url ?? null,
+            requirements: candidate.taskFit?.pluginRequirements ?? []
+          };
         }
       }
       // Prospective activity scores prioritize research; they cannot confer headline eligibility.

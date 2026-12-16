@@ -85,12 +85,12 @@ export function validateBaselineState(previousState, previousRankings = null, { 
       throw new Error(`Classification baseline has ${ids.size} entries; published rankings recorded ${priorCount}`);
     }
     const priorTaxonomySha = previousRankings.source?.taxonomy?.sha256;
-    if (priorTaxonomySha && previousState.taxonomyHash && previousState.taxonomyHash !== priorTaxonomySha) {
+    if (priorTaxonomySha && (typeof previousState.taxonomyHash !== "string" || previousState.taxonomyHash !== priorTaxonomySha)) {
       throw new Error("Classification baseline taxonomyHash does not match the published rankings snapshot");
     }
     const priorVersion = previousRankings.source?.taxonomy?.classificationVersion;
-    if (requireClassifierMatch && Number.isInteger(priorVersion) && Number.isInteger(previousState.classificationVersion) &&
-        previousState.classificationVersion !== priorVersion) {
+    if (requireClassifierMatch && Number.isInteger(priorVersion) &&
+        (!Number.isInteger(previousState.classificationVersion) || previousState.classificationVersion !== priorVersion)) {
       throw new Error("Classification baseline classificationVersion does not match the published rankings snapshot");
     }
   }
@@ -114,7 +114,8 @@ export function validateCatalogFeed(catalogFeed, {
   requireSchema2 = false,
   retentionThreshold = DEFAULT_RETENTION_THRESHOLD,
   unexplainedWarningShare = DEFAULT_UNEXPLAINED_WARNING_SHARE,
-  checkFieldDrop = true
+  checkFieldDrop = true,
+  requireCompatCoverage = false
 } = {}) {
   if (!catalogFeed || !Array.isArray(catalogFeed.plugins)) {
     throw new Error("Catalog feed is missing plugins[]");
@@ -159,10 +160,13 @@ export function validateCatalogFeed(catalogFeed, {
     if (Number.isFinite(priorCompatCoverage) && priorCompatCoverage >= 0.5 && compatCoverage < 0.85) {
       throw new Error(`Catalog omarchyCompat coverage dropped to ${(compatCoverage * 100).toFixed(1)}% (was ${(priorCompatCoverage * 100).toFixed(1)}%)`);
     }
+    if (requireCompatCoverage && (compatCoverage == null || compatCoverage < 0.5)) {
+      throw new Error(`Catalog omarchyCompat coverage is ${(Number(compatCoverage ?? 0) * 100).toFixed(1)}%; expected at least 50% for compatibility-gated publication`);
+    }
   }
 
   const registryAvailable = registry?.status === "available" && Array.isArray(registry.retiredPluginIds);
-  const baseline = validateBaselineState(previousState, previous, { requireClassifierMatch: registryAvailable });
+  const baseline = validateBaselineState(previousState, previous, { requireClassifierMatch: true });
   const retiredIds = registryAvailable ? new Set(registry.retiredPluginIds) : null;
   const retirementConflicts = retiredIds ? [...ids].filter((id) => retiredIds.has(id)).sort() : [];
   const warnings = [];
@@ -305,7 +309,8 @@ export function validateFeeds(catalogFeed, statsFeed, minimumCatalogSize = DEFAU
     requireSchema2: options.requireSchema2 ?? false,
     retentionThreshold: options.retentionThreshold ?? DEFAULT_RETENTION_THRESHOLD,
     unexplainedWarningShare: options.unexplainedWarningShare ?? DEFAULT_UNEXPLAINED_WARNING_SHARE,
-    checkFieldDrop: options.checkFieldDrop ?? true
+    checkFieldDrop: options.checkFieldDrop ?? true,
+    requireCompatCoverage: options.requireCompatCoverage ?? false
   });
   const stats = validateStatsFeed(statsFeed, catalog.ids, {
     previous,

@@ -40,8 +40,11 @@ export function validateProfiles(profiles) {
     if (!["unknown", "reviewed"].includes(profile.requirementsStatus) || !Array.isArray(profile.requirements) || profile.requirements.some((s) => typeof s !== "string" || !s.trim())) throw new Error(`Invalid shared requirements: ${id}`);
     if (profile.requirementsStatus === "reviewed" && (!validDate(profile.reviewedAt) || !Array.isArray(profile.sources) || !profile.sources.length || !profile.sources.every((s) => pinnedSource(s)))) throw new Error(`Reviewed requirements need pinned evidence: ${id}`);
     if (profile.installationMode != null && !["command", "manual"].includes(profile.installationMode)) throw new Error(`Invalid installationMode: ${id}`);
+    if (profile.installationMode === "manual" && profile.installationSource == null) {
+      throw new Error(`Manual installation requires pinned installationSource citation: ${id}`);
+    }
     if (profile.installationSource != null) {
-      if (!pinnedSource(profile.installationSource) || (profile.installationSource.sha256 != null && !HASH.test(profile.installationSource.sha256))) {
+      if (!pinnedSource(profile.installationSource) || !HASH.test(profile.installationSource.sha256 ?? "")) {
         throw new Error(`Invalid installationSource citation: ${id}`);
       }
     }
@@ -101,9 +104,9 @@ export function observationGraceable(observation, plugin, sources, now, maxAgeDa
 
 const SAFE_ROOT_EXTENSIONLESS = new Set(["LICENSE", "COPYING", "NOTICE", "AUTHORS", "CREDITS", "CHANGELOG", "HISTORY", "README"]);
 const SAFE_DOC_MEDIA_EXT = /\.(?:md|mdx|rst|png|jpe?g|gif|webp|svg|ico|mp4|webm|woff2?|ttf|otf)$/i;
-const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:\.github\/(?:workflows|actions)|\.githooks|hooks|scripts|bin|sbin|systemd|udev|polkit|sudoers)(?:\/|$)/i;
-const SENSITIVE_BASENAMES = /^(?:package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|cargo\.toml|cargo\.lock|pyproject\.toml|poetry\.lock|uv\.lock|requirements[^/]*\.txt|pipfile(?:\.lock)?|go\.mod|go\.sum|gemfile(?:\.lock)?|composer\.(?:json|lock)|(?:gnu)?makefile|cmakelists\.txt|meson\.build|justfile|rakefile|taskfile[^/]*|dockerfile[^/]*|docker-compose[^/]*|pkgbuild|\.srcinfo|flake\.(?:nix|lock)|(?:shell|default)\.nix|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|sudoers[^/]*)$/i;
-const SENSITIVE_EXTENSIONS = /\.(?:sh|bash|zsh|fish|py|pl|rb|js|mjs|cjs|ts|mts|cts|lua|ps1|bat|cmd|awk|sed|php|expect|so|dll|dylib|bin|exe|appimage|wasm|jar|deb|rpm|tar|gz|tgz|zip|xz|bz2|zst|7z|service|socket|timer|target|desktop|rules|policy|nix|cmake|mk|patch|diff)$/i;
+const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:\.github\/(?:workflows|actions)|\.circleci|\.buildkite|\.gitlab|\.githooks|\.husky|\.devcontainer|hooks|scripts|bin|sbin|systemd|udev|polkit|sudoers|init\.d)(?:\/|$)/i;
+const SENSITIVE_BASENAMES = /^(?:package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|deno\.jsonc?|deno\.lock|cargo\.toml|cargo\.lock|pyproject\.toml|poetry\.lock|uv\.lock|requirements[^/]*\.txt|pipfile(?:\.lock)?|go\.mod|go\.sum|gemfile(?:\.lock)?|composer\.(?:json|lock)|mix\.(?:exs|lock)|build\.gradle(?:\.kts)?|settings\.gradle(?:\.kts)?|pom\.xml|build\.xml|build\.zig(?:\.zon)?|build\.sbt|stack\.yaml|cabal\.project|podfile(?:\.lock)?|cartfile(?:\.resolved)?|brewfile|vagrantfile|procfile|conanfile[^/]*|vcpkg\.json|sconstruct|wscript|(?:gnu)?makefile|cmakelists\.txt|meson\.build|justfile|rakefile|taskfile[^/]*|dockerfile[^/]*|containerfile[^/]*|docker-compose[^/]*|compose\.ya?ml|helmfile\.ya?ml|kustomization\.ya?ml|pkgbuild|\.srcinfo|flake\.(?:nix|lock)|(?:shell|default)\.nix|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|sudoers[^/]*|jenkinsfile[^/]*|\.gitlab-ci\.ya?ml|azure-pipelines\.ya?ml|\.travis\.ya?ml|appveyor\.ya?ml|bitbucket-pipelines\.ya?ml|\.drone\.ya?ml|cloudbuild\.ya?ml|\.(?:bashrc|bash_profile|bash_login|bash_logout|profile|zshrc|zprofile|zshenv|zlogin|zlogout|kshrc|cshrc|tcshrc|xinitrc|xprofile|xsession|env(?:\.[^/]+)?|npmrc|yarnrc(?:\.ya?ml)?|pypirc|netrc|gitmodules|gitattributes|pre-commit-config\.ya?ml))$/i;
+const SENSITIVE_EXTENSIONS = /\.(?:sh|bash|zsh|fish|csh|tcsh|ksh|dash|nu|py|pl|rb|js|mjs|cjs|ts|mts|cts|lua|ps1|bat|cmd|awk|sed|php|expect|lock|lockb|install|gradle|kts|sbt|bazel|bzl|ninja|pro|pri|gyp|gypi|spec|ebuild|plist|reg|inf|msi|pkg|dmg|snap|flatpak|flatpakref|dockerfile|so|dll|dylib|bin|exe|appimage|wasm|jar|deb|rpm|tar|gz|tgz|zip|xz|bz2|zst|7z|service|socket|timer|target|desktop|rules|policy|nix|cmake|mk|patch|diff)$/i;
 
 // Checked BEFORE documentation/media exclusions so executables, symlinks, submodules,
 // scripts, CI workflows, build/install/privilege files and extensionless binaries can
@@ -129,10 +132,9 @@ export function isSensitiveEntry(entry, manifestPath = "manifest.json") {
 // sensitive surfaces (provided they are not cited by a review or profile).
 export function isPlainUncitedSafeAsset(entry) {
   if (!entry || entry.type !== "blob" || entry.mode !== "100644") return false;
-  if (SENSITIVE_PATH_SEGMENTS.test(entry.path)) return false;
+  if (isSensitiveEntry(entry)) return false;
   const slash = entry.path.lastIndexOf("/");
   const base = slash >= 0 ? entry.path.slice(slash + 1) : entry.path;
-  if (SENSITIVE_BASENAMES.test(base)) return false;
   if (SAFE_DOC_MEDIA_EXT.test(base)) return true;
   if (slash < 0 && SAFE_ROOT_EXTENSIONLESS.has(base.toUpperCase())) return true;
   return false;
@@ -267,16 +269,26 @@ async function recheckEvidence(plugin, sources, from, to, manifestKeys, fetchImp
   } catch (error) { return { status: "unavailable", reason: error.message }; }
 }
 
-async function inspectCitationGroup(sources, beforeMap, afterMap, repo, toRevision, bodyCache, fetchImpl) {
+async function inspectCitationGroup(sources, beforeMap, afterMap, repo, toRevision, bodyCache, fetchImpl, { verifyPassages = false } = {}) {
   const paths = [...new Set(sources.map((s) => s.path))].sort();
   let unchanged = true;
+  const missingBaseline = [];
   for (const filePath of paths) {
     const before = beforeMap.get(filePath);
     const after = afterMap.get(filePath);
-    if (!before || before.type !== "blob") throw new Error(`Missing evidence file: ${filePath}`);
+    if (!before || before.type !== "blob") {
+      unchanged = false;
+      missingBaseline.push(filePath);
+      continue;
+    }
     if (!after || after.type !== "blob" || before.sha !== after.sha || before.mode !== after.mode) unchanged = false;
   }
-  if (unchanged) return { paths, unchanged: true, passagesPresent: true, uniqueMatch: true };
+  if (missingBaseline.length) {
+    return { paths, unchanged: false, passagesPresent: false, uniqueMatch: false, missingPaths: missingBaseline };
+  }
+  if (unchanged && !verifyPassages) {
+    return { paths, unchanged: true, passagesPresent: null, uniqueMatch: null };
+  }
   try {
     let allPresent = true;
     let allUnique = true;
@@ -297,9 +309,9 @@ async function inspectCitationGroup(sources, beforeMap, afterMap, repo, toRevisi
       if (!checked.present) allPresent = false;
       if (!checked.unique) allUnique = false;
     }
-    return { paths, unchanged: false, passagesPresent: allPresent, uniqueMatch: allUnique };
+    return { paths, unchanged, passagesPresent: allPresent, uniqueMatch: allUnique };
   } catch (error) {
-    return { paths, unchanged: false, passagesPresent: false, uniqueMatch: false, error: error.message };
+    return { paths, unchanged, passagesPresent: false, uniqueMatch: false, error: error.message };
   }
 }
 
@@ -403,6 +415,13 @@ export function evaluateSourceObservation({
   if (!identityOk) {
     return { eligible: false, status: "source-unavailable", reason: "Current source evidence could not be revalidated; last-known review is retained for research." };
   }
+  if (policy.requireHealthPassed && plugin.upstreamCheckStatus !== "passed") {
+    return { eligible: false, status: "source-unavailable", reason: "Plugin does not report a passed marketplace health check." };
+  }
+  const compat = normalizeCompatibility(plugin);
+  if (policy.omarchyCompat && compat.status !== "ready") {
+    return { eligible: false, status: "source-unavailable", reason: "Plugin does not have ready Omarchy compatibility status." };
+  }
 
   const sensitiveChanges = Array.isArray(observation.sensitiveChanges) ? observation.sensitiveChanges : null;
   const profileCitation = observation.profileCitations;
@@ -455,7 +474,6 @@ export function evaluateSourceObservation({
     (!installationSource || (installCitation.passagesPresent === true && installCitation.uniqueMatch === true)) &&
     assignmentCitation.passagesPresent === true && assignmentCitation.uniqueMatch === true;
 
-  const compat = normalizeCompatibility(plugin);
   const installMode = plugin?.installation?.mode ?? normalizeInstallation(plugin)?.mode ?? null;
   const manifestGraceOk = observation.recheck?.status === "checked" &&
     Array.isArray(observation.recheck.manifestChanges) && observation.recheck.manifestChanges.length === 0;
@@ -538,20 +556,24 @@ export async function captureEvidence({ catalog, taskReviews, pluginProfiles, ta
       try {
         if (!plugin || profile?.requirementsStatus !== "reviewed" || !sources.length) throw new Error("Missing or inconsistent review and requirement sources");
         const sameRev = sources.every((s) => s.revision === base.reviewRevision);
+        const citedRepo = (() => {
+          try {
+            const parts = new URL(sources[0].url).pathname.split("/").filter(Boolean);
+            return parts.length >= 2 ? `https://github.com/${parts[0]}/${parts[1]}` : null;
+          } catch { return null; }
+        })();
+        const allPinnedOnCitedRepo = sameRev && Boolean(citedRepo) && sources.every((s) => pinnedSource(s, citedRepo));
         const allPinnedOnCurrentRepo = sameRev && sources.every((s) => pinnedSource(s, plugin.repo));
-        if (!allPinnedOnCurrentRepo) {
-          // Check whether citations point to a Stage 4 migrated repository for this pluginId.
-          const citedRepo = (() => {
-            try {
-              const parts = new URL(sources[0].url).pathname.split("/").filter(Boolean);
-              return parts.length >= 2 ? `https://github.com/${parts[0]}/${parts[1]}` : null;
-            } catch { return null; }
-          })();
-          if (sameRev && citedRepo && sources.every((s) => pinnedSource(s, citedRepo)) && repositoryKey(citedRepo) !== repositoryKey(plugin.repo)) {
-            const ledger = resolveRegistryMigration({ pluginId: id, fromRepository: citedRepo, toRepository: plugin.repo, registry });
-            const verified = ledger.status === "verified-ledger"
-              ? await verifyMigrationWithGitHub(ledger, { reviewRevision: base.reviewRevision, currentRevision: base.currentRevision, now, fetchImpl, token })
-              : { verified: false, reason: ledger.reason, checkedAt: now.toISOString() };
+        const migrationLedger = allPinnedOnCitedRepo
+          ? resolveRegistryMigration({ pluginId: id, fromRepository: citedRepo, toRepository: plugin.repo, registry, since: profile.reviewedAt ?? null })
+          : null;
+        if (!allPinnedOnCurrentRepo || (migrationLedger && migrationLedger.status !== "none")) {
+          // Check whether citations point to a Stage 4 migrated repository (including exact-name
+          // round-trip transfers such as alice/tool -> bob/tool -> alice/tool after review).
+          if (allPinnedOnCitedRepo && migrationLedger && (repositoryKey(citedRepo) !== repositoryKey(plugin.repo) || migrationLedger.status !== "none")) {
+            const verified = migrationLedger.status === "verified-ledger"
+              ? await verifyMigrationWithGitHub(migrationLedger, { reviewRevision: base.reviewRevision, currentRevision: base.currentRevision, now, fetchImpl, token })
+              : { verified: false, reason: migrationLedger.reason, checkedAt: now.toISOString() };
             // Migrated repos require explicit editorial repinning (and full trust review on transfers).
             plugins[id] = {
               ...base,
@@ -567,10 +589,10 @@ export async function captureEvidence({ catalog, taskReviews, pluginProfiles, ta
           throw new Error("Missing or inconsistent review and requirement sources");
         }
         const [before, after] = await Promise.all([tree(plugin.repo, base.reviewRevision), tree(plugin.repo, base.currentRevision)]);
-        const baselineFingerprint = relevantTreeFingerprint(before, base.evidencePaths);
-        const currentFingerprint = relevantTreeFingerprint(after, base.evidencePaths);
 
         if (version < 2) {
+          const baselineFingerprint = relevantTreeFingerprint(before, base.evidencePaths);
+          const currentFingerprint = relevantTreeFingerprint(after, base.evidencePaths);
           plugins[id] = { ...base, baselineFingerprint, currentFingerprint, status: baselineFingerprint === currentFingerprint ? "current" : "changed" };
           if (recheck && plugins[id].status === "changed") plugins[id].recheck = await recheckEvidence(plugin, sources, base.reviewRevision, base.currentRevision, recheck.manifestKeys, fetchImpl);
           completed += 1;
@@ -611,28 +633,39 @@ export async function captureEvidence({ catalog, taskReviews, pluginProfiles, ta
         }
 
         const bodyCache = new Map();
-        const profileCitations = await inspectCitationGroup(profile.sources, diff.beforeMap, diff.afterMap, plugin.repo, base.currentRevision, bodyCache, fetchImpl);
+        const pluginAssignments = assignmentsByPlugin.get(id) ?? new Map();
+        const sortedAssignments = [...pluginAssignments.entries()].sort(([a], [b]) => a.localeCompare(b));
+        const groupUnchanged = (groupSources) => groupSources.every((source) => {
+          const b = diff.beforeMap.get(source.path);
+          const a = diff.afterMap.get(source.path);
+          return b?.type === "blob" && a?.type === "blob" && b.sha === a.sha && b.mode === a.mode;
+        });
+        const anyGroupChanged = !groupUnchanged(profile.sources) ||
+          (profile.installationSource ? !groupUnchanged([profile.installationSource]) : false) ||
+          sortedAssignments.some(([, assignmentSources]) => !groupUnchanged(assignmentSources));
+        const verifyPassages = base.reviewRevision !== base.currentRevision &&
+          diff.sensitiveChanges.length === 0 &&
+          (anyGroupChanged || (diff.implementationChanged && !manifestVersionOnly));
+
+        const profileCitations = await inspectCitationGroup(profile.sources, diff.beforeMap, diff.afterMap, plugin.repo, base.currentRevision, bodyCache, fetchImpl, { verifyPassages });
         const installationCitation = profile.installationSource
-          ? await inspectCitationGroup([profile.installationSource], diff.beforeMap, diff.afterMap, plugin.repo, base.currentRevision, bodyCache, fetchImpl)
+          ? await inspectCitationGroup([profile.installationSource], diff.beforeMap, diff.afterMap, plugin.repo, base.currentRevision, bodyCache, fetchImpl, { verifyPassages })
           : null;
         const assignments = {};
-        const pluginAssignments = assignmentsByPlugin.get(id) ?? new Map();
-        for (const [typeId, assignmentSources] of [...pluginAssignments.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-          assignments[typeId] = await inspectCitationGroup(assignmentSources, diff.beforeMap, diff.afterMap, plugin.repo, base.currentRevision, bodyCache, fetchImpl);
+        for (const [typeId, assignmentSources] of sortedAssignments) {
+          assignments[typeId] = await inspectCitationGroup(assignmentSources, diff.beforeMap, diff.afterMap, plugin.repo, base.currentRevision, bodyCache, fetchImpl, { verifyPassages });
         }
 
         const anyAssignmentChanged = Object.values(assignments).some((entry) => !entry.unchanged);
         const sharedCitationsUnchanged = profileCitations.unchanged && (!installationCitation || installationCitation.unchanged);
         const exactCurrent = base.reviewRevision === base.currentRevision && !diff.implementationChanged && sharedCitationsUnchanged && !anyAssignmentChanged;
-        const nonMaterialEligible = !exactCurrent && diff.sensitiveChanges.length === 0 && sharedCitationsUnchanged &&
+        const nonMaterialEligible = !exactCurrent && diff.sensitiveChanges.length === 0 && sharedCitationsUnchanged && !anyAssignmentChanged &&
           (!diff.implementationChanged || manifestVersionOnly);
 
         plugins[id] = {
           ...base,
           manifestPath,
           installMode: plugin?.installation?.mode ?? normalizeInstallation(plugin)?.mode ?? null,
-          baselineFingerprint,
-          currentFingerprint,
           baselineImplementationFingerprint,
           currentImplementationFingerprint,
           implementationChanged: diff.implementationChanged,

@@ -18,7 +18,8 @@ export { validateFeeds };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CATALOG_URL = "https://plugins.omarchy.org/catalog.json";
 const STATS_URL = "https://api.omarchyplugins.com/v1/stats";
-// The marketplace source registry (MIT); only retiredPluginIds is consumed. Not served on the website.
+// The marketplace source registry (MIT): retiredPluginIds, repositoryMigrations, and
+// source repositoryIdentity records. Not served on the website.
 export const REGISTRY_URL = "https://raw.githubusercontent.com/omacom/omarchy-plugin-marketplace/main/registry.json";
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_FEED_BYTES = 20 * 1024 * 1024;
@@ -621,7 +622,7 @@ export async function refresh({
     fetchJson(STATS_URL, { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
     fetchRetirements(fetchImpl)
   ]);
-  const feedValidation = validateFeeds(catalogResult.body, statsResult.body, minimumCatalogSize, previous, { previousState, registry });
+  const feedValidation = validateFeeds(catalogResult.body, statsResult.body, minimumCatalogSize, previous, { previousState, registry, requireCompatCoverage: Boolean(methodology?.eligibility?.omarchyCompat) });
 
   const evidenceObservations = methodology.eligibility.repositoryEvidence
     ? await captureEvidence({ catalog: catalogResult.body.plugins, taskReviews, pluginProfiles, taxonomy, registry, now, fetchImpl, recheck: methodology.eligibility.recheckGrace ?? null, version: methodology.eligibility.evidenceV2 ? 2 : 1 })

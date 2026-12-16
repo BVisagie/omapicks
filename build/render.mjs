@@ -478,7 +478,7 @@ export function featuredTypes(rankings, count = 6) {
   if (modern && hasV2Availability(rankings)) {
     const availableCount = (type) => [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(isCandidateAvailable).length;
     const ranked = types
-      .filter((type) => type.winner && isCandidateAvailable(type.winner) && availableCount(type) >= 2)
+      .filter((type) => type.winner && type.runnerUp && isCandidateAvailable(type.winner) && isCandidateAvailable(type.runnerUp))
       .slice()
       .sort((a, b) => availableCount(b) - availableCount(a) || b.eligibleCount - a.eligibleCount || a.id.localeCompare(b.id));
     return selectDiversified(ranked, count, { diversifyDomains: true });
@@ -987,11 +987,13 @@ function glanceUpdatedLabel(candidate, method) {
 }
 
 function glanceSignalsLabel(candidate) {
-  const hearts = Number(candidate.metrics?.hearts ?? 0);
+  const heartsRaw = candidate.metrics?.hearts;
+  const hearts = Number.isFinite(heartsRaw) ? `${heartsRaw.toLocaleString("en-US")} hearts` : "Hearts unavailable";
   const mode = candidateInstallMode(candidate);
-  if (mode === "manual") return `${hearts.toLocaleString("en-US")} hearts · Manual`;
-  const copies = Number(candidate.metrics?.copies ?? 0);
-  return `${hearts.toLocaleString("en-US")} hearts · ${copies.toLocaleString("en-US")} copies`;
+  if (mode === "manual") return `${hearts} · Manual`;
+  const copiesRaw = candidate.metrics?.copies;
+  const copies = Number.isFinite(copiesRaw) ? `${copiesRaw.toLocaleString("en-US")} copies` : "Copies unavailable";
+  return `${hearts} · ${copies}`;
 }
 
 function glanceRequirementsLabel(candidate) {
@@ -1065,7 +1067,7 @@ function installActionControl(candidate, method) {
   if (observation?.status === "unavailable") {
     return `<p class="install-unavailable">Installation is unavailable in the latest marketplace check. Recheck the original listing before choosing this option.</p>`;
   }
-  if (method?.eligibility?.suppressInstallInGrace && candidate.taskFit?.evidenceStatus === "recheck-pending") {
+  if (candidate.taskFit?.evidenceStatus === "recheck-pending") {
     return `<p class="install-unavailable">Install action is paused while updated repository code awaits re-review. Inspect the upstream repository directly.</p>`;
   }
   return `<p class="install-unavailable">Current Omarchy compatibility has not been confirmed in this observation. Recheck the original listing before installing.</p>`;
@@ -1127,6 +1129,8 @@ const AVAILABILITY_REASONS = Object.freeze({
   suite: "This repository is a shell suite rather than an installable plugin",
   "health-check-missing": "The marketplace did not report a passed upstream check",
   "install-mode-changed": "The marketplace installation mode changed after publication",
+  "revision-changed": "The upstream repository moved to a newer unreviewed commit",
+  "revision-missing": "The marketplace observation did not report a repository commit hash",
   "not-installable": "The marketplace no longer provides an install command",
   "built-in": "This plugin is now included with Omarchy",
   "check-unavailable": "The marketplace has not reported a current check",
