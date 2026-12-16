@@ -404,3 +404,84 @@ test("discovery captures durable former-pick history and replays it without read
     assert.equal(await readFile(path.join(root, "live", file), "utf8"), await readFile(path.join(root, "replay", file), "utf8"), file);
   }
 });
+
+test("report-only hybrid discovery surfaces 6 lexical leads with fresh IDs, ready-first queue tiers, and inactive watchlist without mutating classification", async () => {
+  const { taskMetadataHash } = await import("../build/task-fit.mjs");
+  const { classifyPlugin, prepareTaxonomy } = await import("../build/rank.mjs");
+  const hybridTaxonomy = {
+    schemaVersion: 1,
+    types: [
+      { id: "weather-radar", name: "Weather Radar", include: ["\\bprecipitation\\s+map\\b"], contract: { version: 1, outcome: "View precipitation radar map", capabilitySets: [["view-radar"]] } },
+      { id: "agent-monitoring", name: "Agent Monitoring", include: ["\\bagent\\s+monitor\\b"], contract: { version: 1, outcome: "Inspect running coding agents", capabilitySets: [["inspect"]] } },
+      { id: "network-diagnostics", name: "Network Diagnostics", include: ["\\blatency\\s+probe\\b"], contract: { version: 1, outcome: "Inspect network traffic", capabilitySets: [["inspect"]] } },
+      { id: "launcher", name: "Application Launchers", include: ["\\bapp\\s+search\\b"], contract: { version: 1, outcome: "Find and launch apps", capabilitySets: [["launch"]] } },
+      { id: "themes-appearance", name: "Themes & Appearance", include: ["\\bcolor\\s+scheme\\b"], contract: { version: 1, outcome: "Switch desktop themes", capabilitySets: [["theme"]] } },
+      { id: "radio", name: "Internet Radio", include: ["\\bshoutcast\\b"], contract: { version: 1, outcome: "Play internet radio", capabilitySets: [["play"]] } }
+    ]
+  };
+  const mkReady = (id, name, description, extra = {}) => ({
+    ...plugin(id, description), name, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready", issues: [] }, ...extra
+  });
+  const freshLeads = [
+    mkReady("fresh.storm-view", "OmaStorm View", "Live NEXRAD storm radar for your desktop"),
+    mkReady("fresh.herdr-panel", "Herdr Bar", "Shows herdr coding-agent sessions in the bar"),
+    mkReady("fresh.speed-gauge", "NetSpeed", "Compact bandwidth monitor in the top bar"),
+    mkReady("fresh.menu-plus", "Better Menu", "A fast Omarchy menu replacement"),
+    mkReady("fresh.extra-look", "Extra Themes", "Browse Omarchy themes from a gallery"),
+    mkReady("fresh.station-fm", "Station Player", "Compact FM radio station tuner")
+  ];
+  const brokenReviewed = {
+    ...plugin("broken.radar", "Precipitation map"),
+    upstreamCheckStatus: "passed",
+    omarchyCompat: { status: "needs-fixes", issues: ["qt612-unqualified-color"] }
+  };
+  const returningReady = mkReady("returning.radar", "Returning Radar", "General desktop helper");
+  const tagLead = mkReady("tagged.radio", "StreamBox", "Audio streams", { tags: ["Internet Radio"] });
+
+  const prepared = prepareTaxonomy(hybridTaxonomy);
+  for (const p of freshLeads) assert.deepEqual(classifyPlugin(p, prepared), [], `${p.id} must stay report-only`);
+
+  const taskReviews = {
+    schemaVersion: 2,
+    assignments: [
+      {
+        pluginId: brokenReviewed.id, typeId: "weather-radar", decision: "qualified", role: "core", contractVersion: 1,
+        metadataHash: taskMetadataHash(brokenReviewed), capabilities: ["view-radar"], constraints: [],
+        reason: "Shows precipitation radar map in the bar.", reviewedAt: "2026-10-01",
+        provenance: "catalog-evidence", source: { url: brokenReviewed.repo, revision: "fix", evidence: "Precipitation map" }
+      },
+      {
+        pluginId: returningReady.id, typeId: "weather-radar", decision: "qualified", role: "core", contractVersion: 1,
+        metadataHash: taskMetadataHash(returningReady), capabilities: ["view-radar"], constraints: [],
+        reason: "Shows precipitation radar map in the bar.", reviewedAt: "2026-10-01",
+        provenance: "catalog-evidence", source: { url: returningReady.repo, revision: "fix", evidence: "Radar" }
+      }
+    ]
+  };
+  const report = analyze({
+    ...input,
+    catalog: [...freshLeads, brokenReviewed, returningReady, tagLead],
+    taxonomy: hybridTaxonomy,
+    taskReviews,
+    registry: { status: "available", retiredPluginIds: [returningReady.id] },
+    now: firstDate
+  });
+  assert.equal(report.algorithmVersion, 7);
+  for (const [id, typeId] of [
+    ["fresh.storm-view", "weather-radar"],
+    ["fresh.herdr-panel", "agent-monitoring"],
+    ["fresh.speed-gauge", "network-diagnostics"],
+    ["fresh.menu-plus", "launcher"],
+    ["fresh.extra-look", "themes-appearance"],
+    ["fresh.station-fm", "radio"]
+  ]) {
+    assert.ok(report.hybridLeads.some((l) => l.pluginId === id && l.typeId === typeId && l.reasons.includes("lexical-supplement")), `missing lexical lead ${id}/${typeId}`);
+  }
+  assert.ok(report.hybridLeads.some((l) => l.pluginId === "tagged.radio" && l.reasons.includes("contextual-tags-kind")));
+  assert.ok(report.hybridLeads.some((l) => l.pluginId === "returning.radar" && l.reasons.includes("returning-ready")));
+  assert.ok(report.inactiveWatchlist.some((item) => item.pluginId === "broken.radar" && item.inactiveReason === "omarchy-needs-fixes"));
+  assert.ok(!report.taskReviewQueue.some((item) => item.pluginId === "broken.radar"));
+  const md = renderReport(report);
+  assert.match(md, /## Report-only hybrid leads/);
+  assert.match(md, /## Inactive diagnostic watchlist/);
+});

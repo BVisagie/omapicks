@@ -94,6 +94,28 @@
         "headset battery",
         "keyboard battery"
       ]
+    },
+    {
+      "id": "removable-drives",
+      "name": "Removable drives and storage mounting",
+      "terms": [
+        "removable drives",
+        "usb storage",
+        "safely eject",
+        "usb drives",
+        "mount unmount"
+      ]
+    },
+    {
+      "id": "custom-bars",
+      "name": "Custom status bars",
+      "terms": [
+        "custom bar",
+        "island bar",
+        "floating bar",
+        "status bar replacement",
+        "pill bar"
+      ]
     }
   ],
   "decisions": [
@@ -500,6 +522,30 @@
         "github.com/lionel-arnaud/tts-clip",
         "github.com/shirak-semonian/bibletales-omarchy-plugin",
         "github.com/shirak-semonian/newsflash-omarchy-plugin"
+      ]
+    },
+    {
+      "id": "concept:removable-drives",
+      "status": "in-review",
+      "reason": "Assessed against live 2026-12-16 ready catalog: 5 eligible ready repositories across 5 independent owners cover mounting, browsing, and safely ejecting USB/external drives. Deferred from Methodology 2.0.0 migration to avoid unpersisted taxonomy churn; await a second weekly observation and source contract review before admitting.",
+      "repositories": [
+        "github.com/brm-src/omadrives",
+        "github.com/gameticharles/drives",
+        "github.com/hakatamike/omarchy-usb-storage",
+        "github.com/swaits/omarchy-freespace",
+        "github.com/wian47/omarchy-removable-drives"
+      ]
+    },
+    {
+      "id": "concept:custom-bars",
+      "status": "in-review",
+      "reason": "Assessed against live 2026-12-16 ready catalog: 5 eligible ready repositories across 5 independent owners replace the Omarchy top bar shell layout. Deferred from Methodology 2.0.0 migration pending a second weekly persistence observation and source contract review.",
+      "repositories": [
+        "github.com/dicey-dev/dicey-bar",
+        "github.com/dragosol/hyprpillbar",
+        "github.com/hugorolimf/omarchy-bar",
+        "github.com/outcrop-labs/skal-bar",
+        "github.com/thepixelgardener-create/barcraft"
       ]
     }
   ]
