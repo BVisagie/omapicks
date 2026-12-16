@@ -311,7 +311,7 @@ async function attachImages(rankings, { previous = null, root = ROOT, methodolog
   return warnings;
 }
 
-function withoutLocalImages(snapshot) {
+export function withoutLocalImages(snapshot) {
   const copy = structuredClone(snapshot);
   for (const type of copy.types) {
     for (const candidate of [type.winner, type.runnerUp, ...(type.alternatives ?? [])]) {
@@ -319,6 +319,43 @@ function withoutLocalImages(snapshot) {
     }
   }
   return copy;
+}
+
+export function buildWeeklyArtifacts({
+  week,
+  rankings,
+  report = null,
+  classificationAudit = null,
+  reviewQueue = null,
+  changes = [],
+  weeklyRunnerUpChanges = [],
+  weeklyCategoryChanges = [],
+  publications = null,
+  methodology = METHODOLOGY
+}) {
+  const hasCoherence = Boolean(methodology?.eligibility?.taskCoherence);
+  const history = {
+    ...withoutLocalImages(rankings),
+    changes,
+    runnerUpChanges: weeklyRunnerUpChanges,
+    ...(hasCoherence ? { categoryChanges: weeklyCategoryChanges, supersededPublications: publications?.supersededPublications ?? [] } : {})
+  };
+  const changelog = {
+    schemaVersion: 1,
+    week,
+    generatedAt: rankings.generatedAt,
+    changes,
+    runnerUpChanges: weeklyRunnerUpChanges,
+    ...(hasCoherence ? { categoryChanges: weeklyCategoryChanges, publicationBaseline: publications?.publicationBaseline ?? rankings.publicationBaseline ?? null } : {})
+  };
+  return {
+    rankings,
+    history,
+    changelog,
+    unclassifiedReport: report,
+    classificationState: classificationAudit?.state ?? null,
+    reviewQueue
+  };
 }
 
 // Append only within one methodology. A migration starts its own event set so
@@ -689,6 +726,7 @@ export async function refresh({
     weeklyRunnerUpChanges,
     categoryChanges,
     weeklyCategoryChanges,
+    publications,
     retirementConflicts: registry.status === "available" ? registry.retiredPluginIds.filter((id) => context.catalogIds.has(id)) : [],
     invertedRaces: invertedRawScoreRaces(rankings),
     coverageWarnings: coverageWarnings(previous, rankings, previousReport, report),
@@ -707,25 +745,24 @@ export async function refresh({
   if (dryRun) return summary;
 
   const imageWarnings = await attachImages(rankings, { fetchImpl, previous, root, methodology });
-  const history = {
-    ...withoutLocalImages(rankings),
-    changes,
-    runnerUpChanges: weeklyRunnerUpChanges,
-    ...(methodology.eligibility.taskCoherence ? { categoryChanges: weeklyCategoryChanges, supersededPublications: publications.supersededPublications } : {})
-  };
-  await writeJsonAtomic(historyFile, history);
-  await writeJsonAtomic(path.join(root, "data", "changelog.json"), {
-    schemaVersion: 1,
+  const artifacts = buildWeeklyArtifacts({
     week,
-    generatedAt: rankings.generatedAt,
+    rankings,
+    report,
+    classificationAudit,
+    reviewQueue,
     changes,
-    runnerUpChanges: weeklyRunnerUpChanges,
-    ...(methodology.eligibility.taskCoherence ? { categoryChanges: weeklyCategoryChanges, publicationBaseline: publications.publicationBaseline } : {})
+    weeklyRunnerUpChanges,
+    weeklyCategoryChanges,
+    publications,
+    methodology
   });
-  await writeJsonAtomic(path.join(root, "data", "unclassified-report.json"), report);
-  await writeJsonAtomic(path.join(root, "data", "classification-state.json"), classificationAudit.state);
-  if (methodology.eligibility.reviewedTaskEvidence) await writeJsonAtomic(path.join(root, "data", "task-review-queue.json"), reviewQueue);
-  await writeJsonAtomic(rankingsFile, rankings);
+  await writeJsonAtomic(historyFile, artifacts.history);
+  await writeJsonAtomic(path.join(root, "data", "changelog.json"), artifacts.changelog);
+  await writeJsonAtomic(path.join(root, "data", "unclassified-report.json"), artifacts.unclassifiedReport);
+  await writeJsonAtomic(path.join(root, "data", "classification-state.json"), artifacts.classificationState);
+  if (methodology.eligibility.reviewedTaskEvidence) await writeJsonAtomic(path.join(root, "data", "task-review-queue.json"), artifacts.reviewQueue);
+  await writeJsonAtomic(rankingsFile, artifacts.rankings);
   await removeStaleImages(rankings, root, methodology);
 
   return { ...summary, imageWarnings };

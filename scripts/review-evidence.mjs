@@ -2,8 +2,9 @@ import { appendFile, cp, mkdir, readFile, rm, symlink, writeFile } from "node:fs
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { refresh, boundedFetch, fetchJson, codeRevision } from "../build/refresh.mjs";
+import { refresh, boundedFetch, fetchJson, codeRevision, buildWeeklyArtifacts } from "../build/refresh.mjs";
 import { availabilityFor } from "../build/availability.mjs";
+import { snapshotMethodology } from "../build/methodology.mjs";
 import { ALGORITHM_VERSION, run as discovery } from "./category-discovery.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -16,16 +17,31 @@ export async function stageCandidate({ root, output, result }) {
   for (const name of ["build", "scripts", "site", "data", "docs", "functions", "workers", "test", "e2e", ".github", ".nvmrc", ".node-version", "package.json", "package-lock.json", "playwright.config.mjs"]) await cp(path.join(root, name), path.join(output, name), { recursive: true });
   await symlink(path.join(root, "node_modules"), path.join(output, "node_modules"), "dir");
   const rankings = structuredClone(result.rankings);
+  const methodology = result.methodology ?? snapshotMethodology(rankings);
   const previousImages = new Map((result.auditInputs.previous?.types ?? []).flatMap((type) => [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)).map((pick) => [pick.id, pick]));
   for (const type of rankings.types) for (const pick of [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)) {
     const previous = previousImages.get(pick.id);
     if (previous?.previewSource === pick.previewSource) pick.localImage = previous.localImage;
   }
-  await save(path.join(output, "data/rankings.json"), rankings);
-  await save(path.join(output, `data/history/${rankings.week}.json`), { ...rankings, changes: result.changes, runnerUpChanges: result.weeklyRunnerUpChanges });
-  await save(path.join(output, "data/changelog.json"), { schemaVersion: 1, week: rankings.week, generatedAt: rankings.generatedAt, changes: result.changes, runnerUpChanges: result.weeklyRunnerUpChanges });
-  await save(path.join(output, "data/task-review-queue.json"), result.reviewQueue);
-  await save(path.join(output, "data/availability.json"), availabilityFor(rankings, result.auditInputs.catalog.body, { now: new Date(result.auditInputs.now), previousState: result.auditInputs.previousState ?? null, registry: result.auditInputs.registry ?? null }));
+  const artifacts = buildWeeklyArtifacts({
+    week: result.week ?? rankings.week,
+    rankings,
+    report: result.report ?? null,
+    classificationAudit: result.classificationAudit ?? null,
+    reviewQueue: result.reviewQueue,
+    changes: result.changes ?? [],
+    weeklyRunnerUpChanges: result.weeklyRunnerUpChanges ?? [],
+    weeklyCategoryChanges: result.weeklyCategoryChanges ?? rankings.categoryChanges ?? [],
+    publications: result.publications ?? null,
+    methodology
+  });
+  await save(path.join(output, "data/rankings.json"), artifacts.rankings);
+  await save(path.join(output, `data/history/${rankings.week}.json`), artifacts.history);
+  await save(path.join(output, "data/changelog.json"), artifacts.changelog);
+  if (artifacts.unclassifiedReport) await save(path.join(output, "data/unclassified-report.json"), artifacts.unclassifiedReport);
+  if (artifacts.classificationState) await save(path.join(output, "data/classification-state.json"), artifacts.classificationState);
+  await save(path.join(output, "data/task-review-queue.json"), artifacts.reviewQueue);
+  await save(path.join(output, "data/availability.json"), availabilityFor(rankings, result.auditInputs.catalog.body, { now: new Date(result.auditInputs.now), previousState: artifacts.classificationState ?? null, registry: result.auditInputs.registry ?? null }));
   return output;
 }
 

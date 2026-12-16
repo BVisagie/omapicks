@@ -17,7 +17,9 @@ Artifacts are retained for 90 days, subject to repository retention policy. They
 
 ## How the pilot finds leads
 
-`data/category-discovery.json` contains a small, editable set of focused concepts. The scanner also discovers repeated two-word phrases from the whole eligible catalog, including already-classified plugins. Common presentation and implementation language is excluded from phrase discovery. No externally generated regular expressions or plugin code are executed.
+`data/category-discovery.json` contains a small, editable set of focused concepts. The scanner also discovers repeated two-word phrases from the whole eligible catalog, including already-classified plugins, and evaluates six supplementary report-only lexical leads (`REPORT_LEXICAL_LEADS` in `scripts/category-discovery.mjs`, leaving historical classifier patterns in `data/app-types.json` untouched so dated recall audits replay unchanged). Common presentation and implementation language is excluded from phrase discovery. No externally generated regular expressions or plugin code are executed.
+
+Under `ALGORITHM_VERSION = 7`, discovery also prioritises a ready-first review queue (tiers 1–6: active compatible picks, returning-ready leads, empty/single-option category rescues, and prospective challengers) and separates non-ready or inactive leads into `inactiveWatchlist`, while surfacing contextual tags/kind and Explorer neighbours of already-qualified picks strictly as report-only research leads.
 
 A lead needs at least three distinct unclassified repositories across two repository owners with a matching phrase in the name or first 100 description characters. This lexical prominence reduces incidental matches but **does not establish primary purpose**. Repository aliases ending in `.git` and GitHub tree/blob subpaths are normalized; repository ownership is a diversity proxy, not verified author independence or fork detection. These checks remain part of the LLM/human probe.
 
@@ -76,7 +78,7 @@ For an offline replay, check out the workflow commit recorded in `inputs.json`, 
 node scripts/category-discovery.mjs --input /path/to/inputs.json --output tmp/category-discovery-replay
 ```
 
-Replay uses only the captured inputs, including the explorer response and feed-validation baseline: it makes no network requests, does not read `data/`, and reproduces `report.json`, `report.md` and `state.json` byte for byte. Timestamps and a checksum alone could not replay an evolving graph, which is why the full response is kept. `ALGORITHM_VERSION` 6 adds shared requirement and source observations to the task-review context, resetting incompatible observations. Replay rejects other algorithm versions; use the capture's recorded workflow commit for algorithm 5 and earlier artifacts.
+Replay uses only the captured inputs, including the explorer response and feed-validation baseline: it makes no network requests, does not read `data/`, and reproduces `report.json`, `report.md` and `state.json` byte for byte. Timestamps and a checksum alone could not replay an evolving graph, which is why the full response is kept. `ALGORITHM_VERSION` 7 adds compatibility-aware ready-first queue tiers, returning-ready leads, supplementary report-only lexical leads, qualified-pick Explorer neighbours, and a separate `inactiveWatchlist`, resetting incompatible observations. Replay rejects other algorithm versions; use the capture's recorded workflow commit for algorithm 6 and earlier artifacts.
 
 ## Four-week evaluation
 
