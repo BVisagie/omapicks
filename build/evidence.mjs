@@ -28,12 +28,30 @@ export function pinnedSource(source, repository = null) {
 
 export function reviewSources(review) { return review?.sources?.length ? review.sources : review?.source ? [review.source] : []; }
 
+const SAFE_ROOT_EXTENSIONLESS = new Set(["LICENSE", "COPYING", "NOTICE", "AUTHORS", "CREDITS", "CHANGELOG", "HISTORY", "README"]);
+const SAFE_DOTFILES = new Set([".gitignore", ".gitkeep", ".editorconfig", ".nomedia"]);
+const SAFE_DOC_MEDIA_EXT = /\.(?:md|mdx|rst|png|jpe?g|gif|webp|svg|ico|mp4|webm|woff2?|ttf|otf)$/i;
+// Fail-closed allowlist for non-sensitive plugin source/UI files outside sensitive paths.
+// Build manifests, lockfiles, scripts, shell configs, dotfiles, CI configs, and unknown formats
+// default to sensitive so they can never slip through grace regardless of ecosystem or directory.
+const SAFE_IMPL_SOURCE_EXT = /\.(?:qml|qss|css|scss|sass|less|c|h|cc|cpp|cxx|hh|hpp|hxx|m|mm|rs|go|zig|vala|vapi|glsl|vert|frag|comp|wgsl|hlsl|po|pot|qm|ftl)$/i;
+const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:hooks|scripts|script|bin|sbin|systemd|udev|polkit|sudoers|init\.d|rc\.d|pam\.d|modprobe\.d|sysctl\.d|tmpfiles\.d|modules-load\.d|cron\.[a-z]+|workflows|actions|packaging|debian|rpm|aur|installer|installers|gradle|wrapper|buildsrc|cmake|autotools|build-aux|m4|meson|bazel|nix|ci|magefiles|xtask|xtasks|hack|build|builds)(?:\/|$)/i;
+const SENSITIVE_SOURCE_BASENAMES = /^(?:build[^/]*\.(?:rs|zig|go|c|h|cc|cpp|cxx|hh|hpp|hxx|m|mm)|magefile[^/]*\.go|nob(?:uild)?\.c|package\.swift|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|autogen[^/]*)$/i;
+
+export function isValidManifestPath(raw) {
+  if (typeof raw !== "string" || !raw) return false;
+  if (/\\|[\x00-\x1f\x7f]/.test(raw)) return false;
+  const segments = raw.split("/");
+  if (segments.some((segment) => !segment || segment === "." || segment === "..")) return false;
+  if (segments.at(-1) !== "manifest.json") return false;
+  if (segments.slice(0, -1).some((segment) => segment.startsWith("."))) return false;
+  if (SENSITIVE_PATH_SEGMENTS.test(raw)) return false;
+  return true;
+}
+
 export function canonicalManifestPath(plugin) {
   const raw = typeof plugin?.manifestPath === "string" ? plugin.manifestPath.trim().replace(/^\/+/, "") : "";
-  if (!raw) return "manifest.json";
-  const segments = raw.split("/");
-  if (segments.some((segment) => !segment || segment === "." || segment === "..")) return "manifest.json";
-  return segments.join("/");
+  return isValidManifestPath(raw) ? raw : "manifest.json";
 }
 
 export function validateProfiles(profiles) {
@@ -104,19 +122,9 @@ export function observationGraceable(observation, plugin, sources, now, maxAgeDa
     Number.isFinite(age) && age >= 0 && age <= maxAgeDays * DAY_MS;
 }
 
-const SAFE_ROOT_EXTENSIONLESS = new Set(["LICENSE", "COPYING", "NOTICE", "AUTHORS", "CREDITS", "CHANGELOG", "HISTORY", "README"]);
-const SAFE_DOTFILES = new Set([".gitignore", ".gitkeep", ".editorconfig", ".nomedia"]);
-const SAFE_DOC_MEDIA_EXT = /\.(?:md|mdx|rst|png|jpe?g|gif|webp|svg|ico|mp4|webm|woff2?|ttf|otf)$/i;
-// Fail-closed allowlist for non-sensitive plugin source/UI files outside sensitive paths.
-// Build manifests, lockfiles, scripts, shell configs, dotfiles, CI configs, and unknown formats
-// default to sensitive so they can never slip through grace regardless of ecosystem or directory.
-const SAFE_IMPL_SOURCE_EXT = /\.(?:qml|qss|css|scss|sass|less|c|h|cc|cpp|cxx|hh|hpp|hxx|m|mm|rs|go|zig|vala|vapi|glsl|vert|frag|comp|wgsl|hlsl|po|pot|qm|ftl)$/i;
-const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:hooks|scripts|script|bin|sbin|systemd|udev|polkit|sudoers|init\.d|rc\.d|pam\.d|modprobe\.d|sysctl\.d|tmpfiles\.d|modules-load\.d|cron\.[a-z]+|workflows|actions|packaging|debian|rpm|aur|installer|installers|gradle|wrapper|buildsrc|cmake|autotools|build-aux|m4|meson|bazel|nix|ci|magefiles|xtask|xtasks|hack|build|builds)(?:\/|$)/i;
-const SENSITIVE_SOURCE_BASENAMES = /^(?:build(?:[._-][^/]*)?\.(?:rs|zig|go|c|cc|cpp|cxx)|magefile[^/]*\.go|nob(?:uild)?\.c|package\.swift|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|autogen[^/]*)$/i;
-
 // Fail-closed sensitive-file classifier run BEFORE documentation/media exclusions.
 // Only regular 100644 blobs outside dot-directories and sensitive directories that match
-// the canonical manifestPath, safe docs/media/legal files, harmless dotfiles, or explicit
+// a valid canonical manifestPath, safe docs/media/legal files, harmless dotfiles, or explicit
 // non-build UI/compiled source extensions are non-sensitive. Everything else is sensitive.
 export function isSensitiveEntry(entry, manifestPath = "manifest.json") {
   if (!entry || typeof entry.path !== "string" || !entry.path) return true;
@@ -130,7 +138,7 @@ export function isSensitiveEntry(entry, manifestPath = "manifest.json") {
   if (segments.slice(0, -1).some((segment) => segment.startsWith("."))) return true;
   if (SENSITIVE_PATH_SEGMENTS.test(filePath)) return true;
   if (base.startsWith(".")) return !SAFE_DOTFILES.has(base.toLowerCase());
-  if (filePath === manifestPath) return false;
+  if (isValidManifestPath(manifestPath) && filePath === manifestPath) return false;
   if (/(?:^|\/)manifest\.json$/i.test(filePath)) return true;
   if (SENSITIVE_SOURCE_BASENAMES.test(base)) return true;
   if (SAFE_DOC_MEDIA_EXT.test(base)) return false;
@@ -474,16 +482,13 @@ export function evaluateSourceObservation({
       typeof observation.manifestVersionOnly !== "boolean") {
     return { eligible: false, status: "source-unavailable", reason: "Incomplete source evidence diff fields." };
   }
-  const pluginHasManifestPath = typeof plugin?.manifestPath === "string" && plugin.manifestPath.trim().length > 0;
+  const expectedManifestPath = canonicalManifestPath(plugin);
   if (observation.manifestPath != null) {
-    if (typeof observation.manifestPath !== "string" || canonicalManifestPath({ manifestPath: observation.manifestPath }) !== observation.manifestPath) {
-      return { eligible: false, status: "source-unavailable", reason: "Observation manifestPath is not a valid canonical path." };
-    }
-    if (pluginHasManifestPath && observation.manifestPath !== canonicalManifestPath(plugin)) {
-      return { eligible: false, status: "source-unavailable", reason: "Observation manifestPath disagrees with plugin canonical manifest path." };
+    if (!isValidManifestPath(observation.manifestPath) || observation.manifestPath !== expectedManifestPath) {
+      return { eligible: false, status: "source-unavailable", reason: "Observation manifestPath is invalid or disagrees with plugin canonical manifest path." };
     }
   }
-  const manifestPathName = observation.manifestPath ?? canonicalManifestPath(plugin);
+  const manifestPathName = expectedManifestPath;
   if (observation.recheck?.manifestPath != null && observation.recheck.manifestPath !== manifestPathName) {
     return { eligible: false, status: "source-unavailable", reason: "Recheck manifestPath disagrees with plugin canonical manifest path." };
   }

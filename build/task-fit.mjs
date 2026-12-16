@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { normalizeInstallation } from "./compatibility.mjs";
-import { evaluateSourceObservation, pinnedSource, repositoryKey, reviewSources, validateProfiles } from "./evidence.mjs";
+import { evaluateSourceObservation, isValidManifestPath, pinnedSource, repositoryKey, reviewSources, validateProfiles } from "./evidence.mjs";
 import { snapshotMethodology } from "./methodology.mjs";
 
 export const TASK_REVIEW_SCHEMA_VERSION = 2;
@@ -299,6 +299,9 @@ export function assertTaskQualifiedSnapshot(snapshot, methodology = null) {
         if (fit.evidenceStatus === "recheck-pending") {
           assert(eligibility.recheckGrace && fit.recheckSince && publicationWeeksSince(fit.recheckSince, now) < eligibility.recheckGrace.publications, `Expired re-check grace: ${candidate.id}`);
         }
+        if (eligibility.evidenceV2) {
+          assert(isValidManifestPath(candidate.manifestPath), `Recommendation requires valid canonical manifestPath: ${candidate.id}`);
+        }
         const evalResult = evaluateSourceObservation({
           observation: fit.evidenceObservation,
           plugin: {
@@ -310,7 +313,8 @@ export function assertTaskQualifiedSnapshot(snapshot, methodology = null) {
             verificationStatus: candidate.verificationStatus,
             installAvailable: candidate.installation ? candidate.installation.mode === "command" : Boolean(candidate.installCommand),
             installCommand: candidate.installCommand,
-            installation: candidate.installation
+            installation: candidate.installation,
+            ...(typeof candidate.manifestPath === "string" ? { manifestPath: candidate.manifestPath } : {})
           },
           assignmentSources,
           profileSources: fit.profileSources,

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { CURRENT_METHODOLOGY_VERSION, methodologyFor, snapshotMethodology } from "./methodology.mjs";
+import { canonicalManifestPath } from "./evidence.mjs";
 import { isManualRootCandidate, isSuiteListing, normalizeCompatibility, normalizeInstallation } from "./compatibility.mjs";
 import { displayedPicksForSnapshot, explainTaskFit, prepareTaskReviews, preserveTaskReviewHistory, taskMetadataHash, validateTaskContracts } from "./task-fit.mjs";
 import { taskDefinitionChanged } from "./category-migrations.mjs";
@@ -508,6 +509,7 @@ function publicCandidate(plugin, metrics, score, normalized, contributions, now,
     detailUrl: `https://plugins.omarchy.org/plugin.html?id=${encodeURIComponent(plugin.id)}`,
     installCommand: typeof plugin.installCommand === "string" && plugin.installCommand.trim() ? plugin.installCommand.trim() : null,
     ...(methodology.eligibility.allowManualRoot ? { installation: normalizeInstallation(plugin) } : {}),
+    ...(methodology.eligibility.evidenceV2 ? { manifestPath: canonicalManifestPath(plugin) } : {}),
     ...(methodology.eligibility.omarchyCompat ? { compatibility: normalizeCompatibility(plugin) } : {}),
     verificationStatus: String(plugin.verificationStatus || "unverified"),
     verificationCoverage: verificationCoverage(plugin),

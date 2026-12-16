@@ -327,10 +327,25 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
   const byId = new Map(catalog.map((plugin) => [plugin.id, plugin]));
   const reviewFor = (entry) => taskReviews.assignments.find((review) => review.pluginId === entry.pluginId && review.typeId === entry.typeId) ?? null;
 
+  const latestRefMs = Math.max(...[previous?.generatedAt, now].map((date) => Date.parse(date)).filter(Number.isFinite));
+  const nextPub = Number.isFinite(latestRefMs) ? nextScheduledPublication(new Date(latestRefMs)) : null;
+  const hasFutureOrInvalidDate = (review, profile) => {
+    if (!review || !profile || !nextPub) return false;
+    const reviewMs = Date.parse(review.reviewedAt);
+    const profileMs = Date.parse(profile.reviewedAt);
+    return !Number.isFinite(reviewMs) || !Number.isFinite(profileMs) ||
+      reviewMs > nextPub.getTime() || profileMs > nextPub.getTime();
+  };
+
   const candidateEntries = [];
   const seenKeys = new Set();
   for (const entry of queue?.assignments ?? []) {
-    const eligibleStatus = entry.status === "stale-source" || (recover && ["source-unavailable", "audit-due"].includes(entry.status));
+    const review = reviewFor(entry);
+    const profile = pluginProfiles?.plugins?.[entry.pluginId];
+    const isFutureDatedPending = entry.status === "pending-source" &&
+      review?.decision === "qualified" && review?.provenance === "repository-evidence" &&
+      profile?.requirementsStatus === "reviewed" && hasFutureOrInvalidDate(review, profile);
+    const eligibleStatus = entry.status === "stale-source" || isFutureDatedPending || (recover && ["source-unavailable", "audit-due"].includes(entry.status));
     if (!eligibleStatus) continue;
     if (!recover && !(entry.previousPick || entry.wouldEnterPodium)) continue;
     const key = `${entry.pluginId}/${entry.typeId}`;
@@ -354,8 +369,9 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
     const key = `${review.pluginId}/${review.typeId}`;
     if (seenKeys.has(key)) continue;
     const obs = evidenceObservations?.plugins?.[review.pluginId];
-    if (!obs || obs.status === "current") continue;
     const profile = pluginProfiles?.plugins?.[review.pluginId];
+    const futureDated = profile?.requirementsStatus === "reviewed" && hasFutureOrInvalidDate(review, profile);
+    if (!obs || (obs.status === "current" && !futureDated)) continue;
     const assignmentChanged = obs.schemaVersion === 2 && obs.assignments?.[review.typeId]?.unchanged === false;
     const assignmentNonMaterial = isAssignmentNonMaterialV2(obs, review.typeId);
     const editorialAgeDays = Number.isFinite(nowMs)
@@ -369,15 +385,16 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
     const isExpiredNonMaterial = isNonMaterial && Number.isFinite(editorialAgeDays) && editorialAgeDays >= 90;
     if (!recover) {
       // Even without a precomputed queue, standard selection catches previously displayed
-      // picks whose non-material auto-revalidation expired past its 90-day ceiling.
-      if (!isPreviousPick || !isExpiredNonMaterial) continue;
+      // picks whose non-material auto-revalidation expired past its 90-day ceiling or whose
+      // review/profile date is later than the next scheduled Monday publication.
+      if (!isPreviousPick || (!isExpiredNonMaterial && !futureDated)) continue;
       const plugin = byId.get(review.pluginId);
       if (!plugin) continue;
       seenKeys.add(key);
       candidateEntries.push({
         pluginId: review.pluginId,
         typeId: review.typeId,
-        status: "stale-source",
+        status: futureDated ? "pending-source" : "stale-source",
         previousPick: true,
         wouldEnterPodium: false,
         prospectiveScore: null
@@ -386,14 +403,14 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
     }
     const isDueAudit = isNonMaterial && Number.isFinite(editorialAgeDays) && editorialAgeDays >= 60;
     const assignmentNeedsRecheck = obs.status === "migration-pending" || assignmentChanged || (obs.status === "changed" && !assignmentNonMaterial);
-    if (!assignmentNeedsRecheck && !isDueAudit) continue;
+    if (!assignmentNeedsRecheck && !isDueAudit && !futureDated) continue;
     const plugin = byId.get(review.pluginId);
     if (!isRecoverReadyPlugin(plugin)) continue;
     seenKeys.add(key);
     candidateEntries.push({
       pluginId: review.pluginId,
       typeId: review.typeId,
-      status: obs.status === "migration-pending" ? "migration-pending" : isDueAudit && !assignmentNeedsRecheck ? (editorialAgeDays >= 90 ? "stale-source" : "audit-due") : "stale-source",
+      status: futureDated && !assignmentNeedsRecheck ? "pending-source" : obs.status === "migration-pending" ? "migration-pending" : isDueAudit && !assignmentNeedsRecheck ? (editorialAgeDays >= 90 ? "stale-source" : "audit-due") : "stale-source",
       previousPick: isPreviousPick,
       wouldEnterPodium: false,
       prospectiveScore: null
@@ -425,13 +442,16 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
     const plugin = byId.get(entry.pluginId);
     const observation = evidenceObservations?.plugins?.[entry.pluginId];
     const profile = pluginProfiles?.plugins?.[entry.pluginId];
+    const review = reviewFor(entry);
+    const isFutureDated = review?.decision === "qualified" && review?.provenance === "repository-evidence" &&
+      profile?.requirementsStatus === "reviewed" && hasFutureOrInvalidDate(review, profile);
     const isMigration = observation?.status === "migration-pending" && observation?.migration?.verified === true;
     const isChanged = observation?.status === "changed";
     const isAssignmentChanged = observation?.schemaVersion === 2 && observation?.assignments?.[entry.typeId]?.unchanged === false;
     const isNonMaterialAuditOrExpired = ["audit-due", "stale-source"].includes(entry.status) &&
       observation?.reviewRevision !== observation?.currentRevision &&
       (observation?.status === "revalidated-non-material" || isAssignmentNonMaterialV2(observation, entry.typeId));
-    if (!plugin || (!isChanged && !isAssignmentChanged && !isNonMaterialAuditOrExpired && !(recover && isMigration)) || !SHA.test(observation?.currentRevision ?? "") || profile?.requirementsStatus !== "reviewed") continue;
+    if (!plugin || (!isChanged && !isAssignmentChanged && !isNonMaterialAuditOrExpired && !isFutureDated && !(recover && isMigration)) || !SHA.test(observation?.currentRevision ?? "") || profile?.requirementsStatus !== "reviewed") continue;
     if (recover && !isRecoverReadyPlugin(plugin)) continue;
     if (!plugins.has(entry.pluginId)) {
       if (plugins.size >= limit && !published) continue;
