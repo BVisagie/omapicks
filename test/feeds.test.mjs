@@ -167,6 +167,34 @@ test("catalog validation catches mass disappearance of upstreamCheckStatus and o
     () => validateCatalogFeed(allMissingCompat, { minimumCatalogSize: 100, previous: priorWithoutCompat, requireCompatCoverage: true }),
     /omarchyCompat coverage is 0\.0%.*at least 50%/
   );
+
+  // Empty omarchyCompat objects, missing stateSchemaVersion, and missing sourceType must NOT bypass compatibility coverage.
+  const emptyCompatObjects = {
+    stateSchemaVersion: 2,
+    generatedAt: "2026-12-16T12:00:00Z",
+    plugins: ids.map((id) => makePlugin(id, { omarchyCompat: {} }))
+  };
+  assert.throws(
+    () => validateCatalogFeed(emptyCompatObjects, { minimumCatalogSize: 100, previous: priorWithoutCompat, requireCompatCoverage: true }),
+    /omarchyCompat coverage is 0\.0%.*at least 50%/
+  );
+  const missingSchemaAndCompat = {
+    generatedAt: "2026-12-16T12:00:00Z",
+    plugins: ids.map((id) => makePlugin(id, { omarchyCompat: undefined }))
+  };
+  assert.throws(
+    () => validateCatalogFeed(missingSchemaAndCompat, { minimumCatalogSize: 100, previous: priorWithoutCompat, requireCompatCoverage: true }),
+    /omarchyCompat coverage is 0\.0%.*at least 50%/
+  );
+  const missingSourceTypeAndCompat = {
+    stateSchemaVersion: 2,
+    generatedAt: "2026-12-16T12:00:00Z",
+    plugins: ids.map((id) => makePlugin(id, { sourceType: undefined, omarchyCompat: undefined }))
+  };
+  assert.throws(
+    () => validateCatalogFeed(missingSourceTypeAndCompat, { minimumCatalogSize: 100, previous: priorWithoutCompat, requireCompatCoverage: true }),
+    /omarchyCompat coverage is 0\.0%.*at least 50%/
+  );
 });
 
 test("stats validation allows retired-ID purge when active coverage stays high, but rejects dropped measured picks", () => {

@@ -189,6 +189,9 @@ test("ablation harness evaluates Factor 6 on reviewed assignments, compares full
     assignments: [mkReview(p1, "core"), mkReview(p2, "substantial-secondary"), mkReview(p3, "core")]
   };
   const report = runAblation({ catalog, stats, taxonomy: clockTax, taskReviews, now: NOW });
+  assert.ok(report.comparisons.some((c) => c.candidate === "1.5-compat" && c.baseline === "1.5-raw"), "Factor 1a isolates compat/health gate");
+  assert.ok(report.comparisons.some((c) => c.candidate === "1.5-compat-manual" && c.baseline === "1.5-compat"), "Factor 1b isolates manual-root eligibility");
+  assert.ok(report.comparisons.some((c) => c.candidate === "v2-full" && c.baseline === "1.5-compat-manual"), "Combined 2.0.0 compares on identical eligible cohort");
   assert.ok(report.reviewedFocusComparison, "Factor 6 reviewed comparison runs");
   assert.equal(report.reviewedFocusComparison.secondaryCompeting, 1);
   assert.ok(report.reviewedFocusComparison.maxAbsDelta > 0, "Factor 6 measures nonzero delta on substantial-secondary");

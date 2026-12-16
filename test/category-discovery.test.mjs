@@ -524,6 +524,44 @@ test("report-only hybrid discovery surfaces 6 lexical leads with fresh IDs, read
   assert.ok(week2.hybridLeads.some((lead) => lead.pluginId === nowReady.id && lead.typeId === "weather-radar" && lead.reasons.includes("returning-ready")));
   const queuedReturning = week2.taskReviewQueue.find((entry) => entry.pluginId === nowReady.id && entry.typeId === "weather-radar");
   assert.equal(queuedReturning?.priorityTier, 2, "returning-ready reviewed assignment gets Tier 2 queue priority");
+
+  // Finding #8: explicit status: "delisted" / "retired" with retained passed/ready fields MUST route to inactiveWatchlist,
+  // persist in state.inactiveReviewedKeys, and surface as returning-ready when restored next week.
+  const delistedReviewed = {
+    ...plugin("delisted.radar", "Precipitation map"),
+    status: "delisted",
+    upstreamCheckStatus: "passed",
+    omarchyCompat: { status: "ready", issues: [] }
+  };
+  const delistedReviews = {
+    schemaVersion: 2,
+    assignments: [{
+      pluginId: delistedReviewed.id, typeId: "weather-radar", decision: "qualified", role: "core", contractVersion: 1,
+      metadataHash: taskMetadataHash(delistedReviewed), capabilities: ["view-radar"], constraints: [],
+      reason: "Shows precipitation radar map in the bar.", reviewedAt: "2026-10-01",
+      provenance: "catalog-evidence", source: { url: delistedReviewed.repo, revision: "fix", evidence: "Precipitation map" }
+    }]
+  };
+  const delistWeek1 = analyze({
+    ...input,
+    catalog: [delistedReviewed],
+    taxonomy: hybridTaxonomy,
+    taskReviews: delistedReviews,
+    now: firstDate
+  });
+  assert.ok(delistWeek1.inactiveWatchlist.some((item) => item.pluginId === delistedReviewed.id && item.inactiveReason === "delisted-or-retired"));
+  assert.ok(delistWeek1.state.inactiveReviewedKeys.includes(`${delistedReviewed.id}/weather-radar`));
+
+  const restoredReviewed = { ...delistedReviewed, status: "active" };
+  const delistWeek2 = analyze({
+    ...input,
+    catalog: [restoredReviewed],
+    taxonomy: hybridTaxonomy,
+    taskReviews: delistedReviews,
+    previous: delistWeek1.state,
+    now: laterDate
+  });
+  assert.ok(delistWeek2.hybridLeads.some((lead) => lead.pluginId === restoredReviewed.id && lead.typeId === "weather-radar" && lead.reasons.includes("returning-ready")));
 });
 
 test("live discovery capture uses schemaVersion 2 evidence observations and passes registry", async (context) => {

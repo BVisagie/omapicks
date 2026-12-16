@@ -648,7 +648,7 @@ test("denied clipboard selects the complete visible feed address and command", a
   const { rankings, winner, revision } = weatherFixture();
   await page.clock.setFixedTime(new Date(rankings.generatedAt));
   winner.installCommand = "omarchy plugin add https://github.com/example/" + "long-name".repeat(12) + ".git --enable";
-  winner.availability = { status: "available", checkedAt: rankings.generatedAt, observedCommit: revision, compatibility: { status: "ready" } };
+  winner.availability = { status: "available", installationMode: "command", checkedAt: rankings.generatedAt, observedCommit: revision, compatibility: { status: "ready" } };
   await page.route("**/command-fixture/", route => route.fulfill({
     contentType: "text/html", body: renderFixtureType(rankings.types[0], rankings)
   }));
@@ -723,7 +723,7 @@ test("the full finder opens above the fold and secondary pages link to it", asyn
 
 test("Notes keeps both choices and vault setup in view before previews", async ({ page }) => {
   const { rankings, winner, revision } = weatherFixture();
-  const avail = { status: "available", checkedAt: rankings.generatedAt, observedCommit: revision, compatibility: { status: "ready" } };
+  const avail = { status: "available", installationMode: "command", checkedAt: rankings.generatedAt, observedCommit: revision, compatibility: { status: "ready" } };
   const description = "Create free-form notes and retrieve their text for reading";
   const type = { id: "notes", name: "Notes", eligibleCount: 2, description, taskContract: { outcome: description },
     winner: { ...winner, name: "Omasticky", availability: avail, taskFit: { ...winner.taskFit, pluginRequirements: [],

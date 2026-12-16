@@ -73,7 +73,7 @@ test("research stages candidate pages separately without mutating published inpu
   for (const file of [".nvmrc", ".node-version", "package.json", "package-lock.json", "playwright.config.mjs"]) await writeFile(path.join(root, file), "{}");
   const before = { week: "2026-W43", types: [] }, candidate = { week: "2026-W44", generatedAt: "2026-10-29T12:00:00Z", types: [] };
   await writeFile(path.join(root, "data/rankings.json"), JSON.stringify(before));
-  const catalog = { stateSchemaVersion: 2, generatedAt: candidate.generatedAt, plugins: Array.from({ length: 1000 }, (_, i) => ({ id: `plugin-${i}` })) };
+  const catalog = { stateSchemaVersion: 2, generatedAt: candidate.generatedAt, plugins: Array.from({ length: 1000 }, (_, i) => ({ id: `plugin-${i}`, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready", issues: [] } })) };
   const output = path.join(root, "tmp/stage");
   await stageCandidate({ root, output, result: { rankings: candidate, auditInputs: { previous: before, now: candidate.generatedAt, catalog: { body: catalog } }, changes: [], weeklyRunnerUpChanges: [], reviewQueue: { assignments: [] } } });
   assert.deepEqual(JSON.parse(await readFile(path.join(root, "data/rankings.json"), "utf8")), before);

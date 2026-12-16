@@ -18,7 +18,7 @@ import { assertTaskQualifiedSnapshot, graceHistoryKey, taskMetadataHash, updateT
 import { collectCitations } from "../scripts/capture-review-evidence.mjs";
 import { compareMethodologies } from "../scripts/compare-methodologies.mjs";
 import { compareTaskFit } from "../scripts/compare-task-fit.mjs";
-import { applyRecheck, classifyRiskTier, parseArgs, prepareRecheck, selectRechecks } from "../scripts/recheck-reviews.mjs";
+import { applyRecheck, classifyRiskTier, parseArgs, prepareRecheck, recheckUrgency, selectRechecks } from "../scripts/recheck-reviews.mjs";
 
 const REV1 = "a".repeat(40);
 const REV2 = "b".repeat(40);
@@ -138,11 +138,17 @@ test("sensitive-file policy runs before doc/media exclusions and catches modes, 
     { path: "docs/build.gradle", mode: "100644", type: "blob" },
     { path: "docs/pkg.install", mode: "100644", type: "blob" },
     { path: "docs/.bashrc", mode: "100644", type: "blob" },
-    { path: "docs/.gitlab-ci.yml", mode: "100644", type: "blob" }
+    { path: "docs/.gitlab-ci.yml", mode: "100644", type: "blob" },
+    { path: "docs/.envrc", mode: "100644", type: "blob" },
+    { path: "docs/build.rs", mode: "100644", type: "blob" },
+    { path: "docs/init.tcl", mode: "100644", type: "blob" },
+    { path: "docs/.gitea/workflows/build.yml", mode: "100644", type: "blob" },
+    { path: "docs/foo.mount", mode: "100644", type: "blob" }
   ]) {
     assert.equal(isSensitiveEntry(entry, "manifest.json"), true, `${entry.path} (${entry.mode}/${entry.type}) must be sensitive`);
     assert.equal(isSensitivePath(entry.path, { mode: entry.mode, type: entry.type, manifestPath: "manifest.json" }), true);
   }
+  assert.equal(isSensitiveEntry({ path: "src/main.rs", mode: "100644", type: "blob" }, "manifest.json"), false);
 
   // Canonical nested manifestPath is NOT treated as a foreign manifest.
   assert.equal(isSensitiveEntry({ path: "nested/manifest.json", mode: "100644", type: "blob" }, "nested/manifest.json"), false);
@@ -311,8 +317,8 @@ test("hardened cumulative grace suppresses installs, rejects duplicates/sensitiv
   const gracedWinner = runW1.rankings.types[0].winner;
   assert.equal(gracedWinner.id, basePlugin.id);
   assert.equal(gracedWinner.taskFit.evidenceStatus, "recheck-pending");
-  assert.equal(canShowInstallControl({ ...gracedWinner, availability: { status: "available", observedCommit: REV2, compatibility: { status: "ready" } } }, V2_METHOD), false);
-  assert.equal(canShowInstallControl({ ...gracedWinner, availability: { status: "available", observedCommit: REV2, compatibility: { status: "ready" } } }, methodologyFor("1.5.0")), false);
+  assert.equal(canShowInstallControl({ ...gracedWinner, availability: { status: "available", installationMode: "command", observedCommit: REV2, compatibility: { status: "ready" } } }, V2_METHOD), false);
+  assert.equal(canShowInstallControl({ ...gracedWinner, availability: { status: "available", installationMode: "command", observedCommit: REV2, compatibility: { status: "ready" } } }, methodologyFor("1.5.0")), false);
 
   // Non-unique passage in an unchanged README MUST fail uniqueMatch verification and deny grace!
   const dupReadme = `${README}\nRequires grim.\n`;
@@ -581,6 +587,10 @@ test("snapshot and profile validation reject unhashed/unbound manual evidence an
   }), /Invalid installationSource citation/);
   assert.throws(() => validateProfiles({
     schemaVersion: 1,
+    plugins: { [manualPlugin.id]: makeProfile(manualPlugin, { installationMode: "manual", installationSource: { ...hashedInstall, sha256: [hashedInstall.sha256] } }) }
+  }), /Invalid installationSource citation/, "non-string array hash must be rejected");
+  assert.throws(() => validateProfiles({
+    schemaVersion: 1,
     plugins: { [manualPlugin.id]: makeProfile(manualPlugin, { installationMode: "manual" }) }
   }), /Manual installation requires pinned installationSource/);
 
@@ -603,14 +613,29 @@ test("snapshot and profile validation reject unhashed/unbound manual evidence an
   });
   assertTaskQualifiedSnapshot(ranked.rankings, V2_METHOD);
 
-  // Tamper: strip sha256 or point instructionsUrl elsewhere -> assertTaskQualifiedSnapshot must reject.
+  // Tamper: strip sha256, coerce non-string array sha256, or point instructionsUrl elsewhere -> assertTaskQualifiedSnapshot must reject.
   const noHashSnap = structuredClone(ranked.rankings);
   delete noHashSnap.types[0].winner.taskFit.installationSource.sha256;
   assert.throws(() => assertTaskQualifiedSnapshot(noHashSnap, V2_METHOD));
 
+  const arrayHashSnap = structuredClone(ranked.rankings);
+  arrayHashSnap.types[0].winner.taskFit.installationSource.sha256 = [hashedInstall.sha256];
+  assert.throws(() => assertTaskQualifiedSnapshot(arrayHashSnap, V2_METHOD));
+
   const badUrlSnap = structuredClone(ranked.rankings);
   badUrlSnap.types[0].winner.installation.instructionsUrl = "https://example.org/unreviewed";
   assert.throws(() => assertTaskQualifiedSnapshot(badUrlSnap, V2_METHOD), /bound to instructionsUrl/);
+
+  // Tamper: inconsistent or missing implementation fingerprints on current/non-material observations -> must reject.
+  const missingFpSnap = structuredClone(ranked.rankings);
+  delete missingFpSnap.types[0].winner.taskFit.evidenceObservation.currentImplementationFingerprint;
+  missingFpSnap.types[0].winner.taskFit.evidenceStatus = "revalidated-non-material";
+  assert.throws(() => assertTaskQualifiedSnapshot(missingFpSnap, V2_METHOD), /Invalid recommendation observation/);
+
+  const zeroFpSameRevSnap = structuredClone(ranked.rankings);
+  zeroFpSameRevSnap.types[0].winner.taskFit.evidenceObservation.currentImplementationFingerprint = "0".repeat(64);
+  zeroFpSameRevSnap.types[0].winner.taskFit.evidenceStatus = "revalidated-non-material";
+  assert.throws(() => assertTaskQualifiedSnapshot(zeroFpSameRevSnap, V2_METHOD), /Invalid recommendation observation/);
 
   // Tamper: flip compatibility to needs-fixes or health to failed on a current pick -> must reject.
   const brokenCompatSnap = structuredClone(ranked.rankings);
@@ -724,4 +749,133 @@ test("recheck --recover selects audit-due non-material entries and offline compa
     variants: [{ id: "v2", label: "V2", methodology: m200, baselines: [] }]
   });
   assert.equal(methodCmp.variants[0].diagnostics.uniqueCandidates, 0, "compareMethodologies matches direct rankPlugins on exhausted cumulative grace");
+
+  // Finding #1 (compareMethodologies): complete omarchyCompat disappearance on large catalog fails closed for 2.0.0 variants.
+  const largeNoCompat = Array.from({ length: 120 }, (_, i) => ({
+    ...basePlugin,
+    id: `p.${i}`,
+    omarchyCompat: undefined
+  }));
+  assert.throws(() => compareMethodologies({
+    ...capturedInputs,
+    catalog: { body: { stateSchemaVersion: 2, generatedAt: week3.toISOString(), plugins: largeNoCompat } },
+    stats: { body: { schemaVersion: 1, plugins: Object.fromEntries(largeNoCompat.map((p) => [p.id, { copies: 1, hearts: 1, views: 10 }])) } },
+    previous: null
+  }, { variants: [{ id: "v2", label: "V2", methodology: m200, baselines: [] }] }), /omarchyCompat coverage is 0\.0%/);
+});
+
+test("grace eligibility honours the previous snapshot's displayed slot count, fallback queue tracks previous 2.0.0 third picks, and recovery urgency/filtering stay accurate", async () => {
+  const m200 = methodologyFor("2.0.0");
+  const codeChangedTree = {
+    truncated: false,
+    tree: baseTree.tree.map((e) => e.path === "Main.qml" ? { ...e, sha: "9".repeat(40) } : e)
+  };
+  const fetchImpl = async (url) => {
+    if (url.includes("/git/trees/")) return new Response(JSON.stringify(url.includes(REV1) ? baseTree : codeChangedTree));
+    if (url.endsWith("/README.md")) return new Response(README);
+    return new Response("", { status: 404 });
+  };
+  const obsChanged = await captureEvidence({
+    catalog: [basePlugin],
+    taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    taxonomy, now: NOW, fetchImpl, version: 2, recheck: m200.eligibility.recheckGrace
+  });
+
+  // Finding #4: plugin in alternatives[0] of a 1.5.0 snapshot (2 displayed slots) MUST NOT receive grace under 2.0.0,
+  // whereas plugin in alternatives[0] of a 2.0.0 snapshot (3 displayed slots) DOES receive grace.
+  const prev15WithAlt = {
+    methodologyVersion: "1.5.0",
+    generatedAt: "2026-12-09T12:00:00Z",
+    types: [{ id: "capture", name: "Capture", winner: { id: "other.1" }, runnerUp: { id: "other.2" }, alternatives: [{ id: basePlugin.id, name: basePlugin.name, taskFit: { evidenceStatus: "current" } }] }]
+  };
+  const runFrom15 = rankPlugins({
+    catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: obsChanged, previous: prev15WithAlt, now: NOW, methodology: m200
+  });
+  assert.equal(runFrom15.rankings.types[0].winner, null, "1.5.0 alternative[0] was not a displayed pick and must not receive 2.0.0 grace");
+
+  const prev20WithAlt = { ...prev15WithAlt, methodologyVersion: "2.0.0" };
+  const runFrom20 = rankPlugins({
+    catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: obsChanged, previous: prev20WithAlt, now: NOW, methodology: m200
+  });
+  assert.equal(runFrom20.rankings.types[0].winner?.id, basePlugin.id, "2.0.0 displayed third pick is eligible for grace");
+
+  // Finding #8: previous 2.0.0 third pick whose description stops matching enters fallback queue with previousPick: true.
+  const unmatchingThird = { ...basePlugin, description: "Completely unrelated utility" };
+  const runFallback = rankPlugins({
+    catalog: [unmatchingThird], stats: { [unmatchingThird.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [unmatchingThird.id]: makeProfile() } },
+    evidenceObservations: obsChanged, previous: prev20WithAlt, now: NOW, methodology: m200
+  });
+  const fallbackEntry = runFallback.reviewQueue.find((e) => e.pluginId === unmatchingThird.id && e.typeId === "capture");
+  assert.equal(fallbackEntry?.previousPick, true, "fallback queue preserves previousPick for former 2.0.0 third pick");
+
+  // Finding #7: non-material pick reviewed Oct 10 (67d old on Dec 16 -> 74d on Dec 23 < 90d ceiling) has leavesNext: false;
+  // an 85-day-old review (92d next week >= 90d ceiling) has leavesNext: true; deleting B.md leaves unaffected A with leavesNext: false;
+  // and --recover skips omitted compat, missing health, and queued failed-health plugins.
+  const nonMatObs = {
+    schemaVersion: 2,
+    status: "revalidated-non-material",
+    repository: REPO,
+    reviewRevision: REV1,
+    currentRevision: REV2,
+    implementationChanged: false,
+    manifestVersionOnly: true,
+    sensitiveChanges: [],
+    profileCitations: { paths: ["README.md"], unchanged: true, passagesPresent: null, uniqueMatch: null },
+    assignments: {
+      capture: { paths: ["README.md"], unchanged: true, passagesPresent: null, uniqueMatch: null },
+      record: { paths: ["docs/b.md"], unchanged: false, passagesPresent: false, uniqueMatch: false }
+    },
+    recheck: { status: "checked", manifestChanges: [] }
+  };
+  const prevPublished = {
+    methodologyVersion: "2.0.0",
+    generatedAt: "2026-12-16T06:00:00Z",
+    types: [
+      { id: "capture", winner: { id: basePlugin.id, taskFit: { reviewedAt: "2026-10-10", profileReviewedAt: "2026-10-10" } }, runnerUp: null, alternatives: [] },
+      { id: "record", winner: { id: basePlugin.id, taskFit: { reviewedAt: "2026-10-10", profileReviewedAt: "2026-10-10" } }, runnerUp: null, alternatives: [] }
+    ]
+  };
+  const urgencyOct10 = recheckUrgency({ pluginId: basePlugin.id, typeId: "capture", status: "audit-due" }, {
+    previous: prevPublished, observation: nonMatObs, grace: m200.eligibility.recheckGrace,
+    plugin: basePlugin, review: reviewA(basePlugin, "2026-10-10"), profile: { ...makeProfile(), reviewedAt: "2026-10-10" },
+    now: "2026-12-16T12:00:00Z"
+  });
+  assert.deepEqual(urgencyOct10, { published: true, leavesNext: false });
+
+  const urgencyExpiring = recheckUrgency({ pluginId: basePlugin.id, typeId: "capture", status: "audit-due" }, {
+    previous: prevPublished, observation: nonMatObs, grace: m200.eligibility.recheckGrace,
+    plugin: basePlugin, review: reviewA(basePlugin, "2026-09-20"), profile: { ...makeProfile(), reviewedAt: "2026-09-20" },
+    now: "2026-12-16T12:00:00Z"
+  });
+  assert.deepEqual(urgencyExpiring, { published: true, leavesNext: true });
+
+  const urgencyBrokenB = recheckUrgency({ pluginId: basePlugin.id, typeId: "record", status: "stale-source" }, {
+    previous: prevPublished, observation: { ...nonMatObs, status: "changed" }, grace: m200.eligibility.recheckGrace,
+    plugin: basePlugin, review: reviewB(basePlugin, "2026-10-10"), profile: { ...makeProfile(), reviewedAt: "2026-10-10" },
+    now: "2026-12-16T12:00:00Z"
+  });
+  assert.deepEqual(urgencyBrokenB, { published: true, leavesNext: true });
+
+  const noCompat = { ...basePlugin, id: "example.nocompat", omarchyCompat: undefined };
+  const noHealth = { ...basePlugin, id: "example.nohealth", upstreamCheckStatus: undefined };
+  const failedQueued = { ...basePlugin, id: "example.failedq", upstreamCheckStatus: "failed" };
+  const mkChangedObs = (p) => ({ schemaVersion: 2, status: "changed", repository: p.repo, reviewRevision: REV1, currentRevision: REV2 });
+  const recovered = selectRechecks({
+    catalog: [basePlugin, noCompat, noHealth, failedQueued],
+    taskReviews: { assignments: [reviewA(basePlugin), reviewA(noCompat), reviewA(noHealth), reviewA(failedQueued)] },
+    pluginProfiles: { plugins: { [basePlugin.id]: makeProfile(basePlugin), [noCompat.id]: makeProfile(noCompat), [noHealth.id]: makeProfile(noHealth), [failedQueued.id]: makeProfile(failedQueued) } },
+    evidenceObservations: { plugins: { [basePlugin.id]: mkChangedObs(basePlugin), [noCompat.id]: mkChangedObs(noCompat), [noHealth.id]: mkChangedObs(noHealth), [failedQueued.id]: mkChangedObs(failedQueued) } },
+    queue: { assignments: [{ pluginId: failedQueued.id, typeId: "capture", status: "stale-source", previousPick: true, wouldEnterPodium: true }] },
+    limit: 10, now: NOW.toISOString(), recover: true
+  });
+  assert.deepEqual(recovered.map((g) => g.plugin.id), [basePlugin.id], "--recover excludes omitted compat, missing health, and queued failed-health plugins");
 });

@@ -149,6 +149,8 @@ test("affirmative install predicate suppresses commands for legacy v1, unknown, 
     availability: { status: "available", installationMode: "manual", observedCommit: fixture.plugins.readyCommand.upstreamObservedCommit, compatibility: { status: "ready" } }
   };
   assert.equal(canShowInstallControl(validManual, methodologyFor("2.0.0")), true);
+  assert.equal(canShowInstallControl({ ...validManual, availability: { ...validManual.availability, installationMode: undefined } }, methodologyFor("2.0.0")), false);
+  assert.equal(canShowInstallControl({ ...readyProj.types[0].winner, availability: { ...readyProj.types[0].winner.availability, installationMode: undefined } }, methodologyFor("1.5.0")), false);
   assert.equal(canShowInstallControl({ ...validManual, taskFit: { ...validManual.taskFit, installationSource: { ...validManual.taskFit.installationSource, sha256: undefined } } }, methodologyFor("2.0.0")), false);
   assert.equal(canShowInstallControl({ ...validManual, installation: { mode: "manual", instructionsUrl: "https://example.org/other" } }, methodologyFor("2.0.0")), false);
 });
