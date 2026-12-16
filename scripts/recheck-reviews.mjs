@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { normalizeCompatibility } from "../build/compatibility.mjs";
 import { canonicalManifestPath, compareManifestObjects, evidenceHash, isPlainUncitedSafeAsset, isSensitivePath, repositoryKey, reviewSources } from "../build/evidence.mjs";
 import { methodologyFor } from "../build/methodology.mjs";
-import { publicationWeeksSince, taskMetadataHash } from "../build/task-fit.mjs";
+import { displayedPicksForSnapshot, publicationWeeksSince, taskMetadataHash } from "../build/task-fit.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SHA = /^[a-f0-9]{40}$/;
@@ -150,13 +150,45 @@ async function compareFiles(repository, base, head, token) {
   };
 }
 
+function isRecoverReadyPlugin(plugin) {
+  if (!plugin) return false;
+  if (plugin.sourceType === "builtin" || plugin.builtIn === true) return false;
+  if (["retired", "delisted"].includes(String(plugin.status).toLowerCase())) return false;
+  if (plugin.upstreamCheckStatus !== "passed") return false;
+  if (normalizeCompatibility(plugin).status !== "ready") return false;
+  return true;
+}
+
+function isAssignmentNonMaterialV2(observation, typeId) {
+  if (observation?.schemaVersion !== 2) return false;
+  if (!Array.isArray(observation.sensitiveChanges) || observation.sensitiveChanges.length > 0) return false;
+  const sharedUnchanged = observation.profileCitations?.unchanged === true &&
+    (!observation.installationCitation || observation.installationCitation.unchanged === true);
+  if (!sharedUnchanged || observation.assignments?.[typeId]?.unchanged !== true) return false;
+  return observation.implementationChanged === false || observation.manifestVersionOnly === true;
+}
+
 // Methodology 1.5.0+ keeps a changed pick on the site for a limited number of weekly
 // publications. A pick still on the site leaves at the next publication when that
-// grace is used up, or when it cannot get grace.
-export function recheckUrgency(entry, { previous, observation, grace, plugin = null, review = null, now = null }) {
+// grace is used up, when a non-material audit reaches its 90-day ceiling by next week,
+// or when it cannot get grace.
+export function recheckUrgency(entry, { previous, observation, grace, plugin = null, review = null, profile = null, now = null, maxAuditDays = 90 }) {
   const type = (previous?.types ?? []).find((t) => t.id === entry.typeId);
-  const pick = [type?.winner, type?.runnerUp, ...(type?.alternatives ?? []).slice(0, 1)].find((p) => p?.id === entry.pluginId);
+  const prevSlots = displayedPicksForSnapshot(previous, 2);
+  const extraSlots = Math.max(0, prevSlots - 2);
+  const pick = [type?.winner, type?.runnerUp, ...(extraSlots > 0 ? (type?.alternatives ?? []).slice(0, extraSlots) : [])].find((p) => p?.id === entry.pluginId);
   if (!pick) return { published: false, leavesNext: false };
+  const latest = Math.max(...[previous.generatedAt, now].map((date) => Date.parse(date)).filter(Number.isFinite));
+  if (isAssignmentNonMaterialV2(observation, entry.typeId)) {
+    const DAY_MS = 86_400_000;
+    const nextWeekMs = Number.isFinite(latest) ? latest + 7 * DAY_MS : Number.NaN;
+    const reviewDate = Date.parse(review?.reviewedAt ?? pick.taskFit?.reviewedAt ?? "");
+    const profileDate = Date.parse(profile?.reviewedAt ?? pick.taskFit?.profileReviewedAt ?? review?.reviewedAt ?? pick.taskFit?.reviewedAt ?? "");
+    const editorialAgeNextWeek = Number.isFinite(nextWeekMs) && Number.isFinite(reviewDate) && Number.isFinite(profileDate)
+      ? Math.max((nextWeekMs - reviewDate) / DAY_MS, (nextWeekMs - profileDate) / DAY_MS)
+      : Number.NaN;
+    return { published: true, leavesNext: !Number.isFinite(editorialAgeNextWeek) || editorialAgeNextWeek >= maxAuditDays };
+  }
   const listingChanged = Boolean(plugin && review?.metadataHash) && taskMetadataHash(plugin) !== review.metadataHash;
   const v2Sensitive = Array.isArray(observation?.sensitiveChanges) && observation.sensitiveChanges.length > 0;
   const v2Passages = observation?.schemaVersion === 2
@@ -167,7 +199,6 @@ export function recheckUrgency(entry, { previous, observation, grace, plugin = n
   const graceable = Boolean(grace) && !listingChanged && !v2Sensitive && observation?.recheck?.status === "checked" && v2Passages &&
     Array.isArray(observation.recheck.manifestChanges) && observation.recheck.manifestChanges.length === 0;
   const since = pick.taskFit?.evidenceStatus === "recheck-pending" ? pick.taskFit.recheckSince : null;
-  const latest = Math.max(...[previous.generatedAt, now].map((date) => Date.parse(date)).filter(Number.isFinite));
   const lastWeek = graceable && since != null && Number.isFinite(latest) &&
     publicationWeeksSince(since, new Date(latest)) + 1 >= grace.publications;
   return { published: true, leavesNext: !graceable || lastWeek };
@@ -202,24 +233,23 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
       if (!obs) continue;
       const profile = pluginProfiles?.plugins?.[review.pluginId];
       const assignmentChanged = obs.schemaVersion === 2 && obs.assignments?.[review.typeId]?.unchanged === false;
+      const assignmentNonMaterial = isAssignmentNonMaterialV2(obs, review.typeId);
       const editorialAgeDays = Number.isFinite(nowMs)
         ? Math.max(
           (nowMs - Date.parse(review.reviewedAt)) / DAY_MS,
           (nowMs - Date.parse(profile?.reviewedAt ?? review.reviewedAt)) / DAY_MS
         )
         : Number.NaN;
-      const isDueAudit = obs.status === "revalidated-non-material" && Number.isFinite(editorialAgeDays) && editorialAgeDays >= 60;
-      if (!["changed", "migration-pending"].includes(obs.status) && !assignmentChanged && !isDueAudit) continue;
+      const isDueAudit = (obs.status === "revalidated-non-material" || assignmentNonMaterial) && Number.isFinite(editorialAgeDays) && editorialAgeDays >= 60;
+      const assignmentNeedsRecheck = obs.status === "migration-pending" || assignmentChanged || (obs.status === "changed" && !assignmentNonMaterial);
+      if (!assignmentNeedsRecheck && !isDueAudit) continue;
       const plugin = byId.get(review.pluginId);
-      if (!plugin) continue;
-      const compat = normalizeCompatibility(plugin);
-      if (plugin.omarchyCompat && compat.status !== "ready") continue;
-      if (plugin.upstreamCheckStatus && !["passed", "ok"].includes(plugin.upstreamCheckStatus)) continue;
+      if (!isRecoverReadyPlugin(plugin)) continue;
       seenKeys.add(key);
       candidateEntries.push({
         pluginId: review.pluginId,
         typeId: review.typeId,
-        status: obs.status === "migration-pending" ? "migration-pending" : isDueAudit && !assignmentChanged ? "audit-due" : "stale-source",
+        status: obs.status === "migration-pending" ? "migration-pending" : isDueAudit && !assignmentNeedsRecheck ? "audit-due" : "stale-source",
         previousPick: false,
         wouldEnterPodium: false,
         prospectiveScore: null
@@ -237,6 +267,7 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
         grace,
         plugin: byId.get(entry.pluginId) ?? null,
         review: reviewFor(entry),
+        profile: pluginProfiles?.plugins?.[entry.pluginId] ?? null,
         now
       })
     }))
@@ -253,9 +284,9 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
     const isMigration = observation?.status === "migration-pending" && observation?.migration?.verified === true;
     const isChanged = observation?.status === "changed";
     const isAssignmentChanged = observation?.schemaVersion === 2 && observation?.assignments?.[entry.typeId]?.unchanged === false;
-    const isAuditDue = entry.status === "audit-due" && observation?.status === "revalidated-non-material";
+    const isAuditDue = entry.status === "audit-due" && (observation?.status === "revalidated-non-material" || isAssignmentNonMaterialV2(observation, entry.typeId));
     if (!plugin || (!isChanged && !isAssignmentChanged && !isAuditDue && !(recover && isMigration)) || !SHA.test(observation?.currentRevision ?? "") || profile?.requirementsStatus !== "reviewed") continue;
-    if (recover && plugin.omarchyCompat && normalizeCompatibility(plugin).status !== "ready") continue;
+    if (recover && !isRecoverReadyPlugin(plugin)) continue;
     if (!plugins.has(entry.pluginId)) {
       if (plugins.size >= limit && !published) continue;
       // Every qualified repository review of the plugin moves to the new

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { normalizeCompatibility } from "./compatibility.mjs";
 
 export const SUPPORTED_CATALOG_SCHEMAS = new Set([undefined, 2]);
 export const DEFAULT_MIN_CATALOG_SIZE = 1000;
@@ -148,17 +149,19 @@ export function validateCatalogFeed(catalogFeed, {
     throw new Error(`Catalog contains ${catalogFeed.plugins.length} plugins; expected at least ${minimumCatalogSize}`);
   }
 
-  const community = catalogFeed.plugins.filter((plugin) => plugin.sourceType === "community");
-  const compatPresent = community.filter((plugin) => plugin.omarchyCompat && typeof plugin.omarchyCompat === "object").length;
+  const community = catalogFeed.plugins.filter((plugin) => plugin.sourceType !== "builtin" && plugin.builtIn !== true);
+  const compatPresent = community.filter((plugin) => normalizeCompatibility(plugin).status !== "unchecked").length;
   const compatCoverage = community.length > 0 ? compatPresent / community.length : null;
-  if (checkFieldDrop && catalogFeed.stateSchemaVersion === 2 && community.length >= 100) {
-    const missingHealth = community.filter((plugin) => typeof plugin.upstreamCheckStatus !== "string").length;
-    if (missingHealth / community.length > 0.10) {
-      throw new Error(`Catalog upstreamCheckStatus disappeared on ${missingHealth} of ${community.length} community listings`);
+  if (checkFieldDrop && catalogFeed.plugins.length >= 100 && (catalogFeed.stateSchemaVersion === 2 || requireCompatCoverage)) {
+    if (community.length > 0) {
+      const missingHealth = community.filter((plugin) => typeof plugin.upstreamCheckStatus !== "string").length;
+      if (missingHealth / community.length > 0.10) {
+        throw new Error(`Catalog upstreamCheckStatus disappeared on ${missingHealth} of ${community.length} community listings`);
+      }
     }
     const priorCompatCoverage = previous?.source?.catalog?.compatCoverage;
-    if (Number.isFinite(priorCompatCoverage) && priorCompatCoverage >= 0.5 && compatCoverage < 0.85) {
-      throw new Error(`Catalog omarchyCompat coverage dropped to ${(compatCoverage * 100).toFixed(1)}% (was ${(priorCompatCoverage * 100).toFixed(1)}%)`);
+    if (Number.isFinite(priorCompatCoverage) && priorCompatCoverage >= 0.5 && (compatCoverage == null || compatCoverage < 0.85)) {
+      throw new Error(`Catalog omarchyCompat coverage dropped to ${(Number(compatCoverage ?? 0) * 100).toFixed(1)}% (was ${(priorCompatCoverage * 100).toFixed(1)}%)`);
     }
     if (requireCompatCoverage && (compatCoverage == null || compatCoverage < 0.5)) {
       throw new Error(`Catalog omarchyCompat coverage is ${(Number(compatCoverage ?? 0) * 100).toFixed(1)}%; expected at least 50% for compatibility-gated publication`);

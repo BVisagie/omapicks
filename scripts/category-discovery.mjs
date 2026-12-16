@@ -181,6 +181,7 @@ function analyzeExplorer(explorer, eligible, prepared, catalog, catalogGenerated
 
 function isQueueReadyPlugin(plugin, methodology = METHODOLOGY) {
   if (!plugin) return false;
+  if (eligibilityReason(plugin, methodology) !== null) return false;
   if (methodology?.eligibility?.requireHealthPassed) {
     if (plugin.upstreamCheckStatus !== "passed") return false;
   } else if (["failed", "unreachable"].includes(plugin.upstreamCheckStatus)) {
@@ -194,13 +195,15 @@ function isQueueReadyPlugin(plugin, methodology = METHODOLOGY) {
 
 function inactiveReasonFor(plugin, methodology = METHODOLOGY) {
   if (!plugin) return "delisted-or-retired";
+  const reason = eligibilityReason(plugin, methodology);
+  if (reason === "retired") return "delisted-or-retired";
   if (["failed", "unreachable"].includes(plugin.upstreamCheckStatus)) return `upstream-${plugin.upstreamCheckStatus}`;
   if (methodology?.eligibility?.requireHealthPassed && plugin.upstreamCheckStatus !== "passed") return "health-check-missing";
   if (methodology?.eligibility?.omarchyCompat) {
     const compatStatus = normalizeCompatibility(plugin).status;
     if (compatStatus !== "ready") return `omarchy-${compatStatus}`;
   }
-  return "ineligible";
+  return reason ?? "ineligible";
 }
 
 function buildHybridLeads({ eligible, prepared, taskReviews, explorer, previousRankings, previous = null, registry, methodology = METHODOLOGY }) {

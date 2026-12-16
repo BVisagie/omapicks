@@ -15,6 +15,8 @@ const DAY_MS = 86_400_000;
 const GRACE_HISTORY_RETENTION_DAYS = 180;
 const HASH = /^[a-f0-9]{64}$/;
 const FULL_SHA = /^[a-f0-9]{40}$/;
+const isHex64 = (value) => typeof value === "string" && HASH.test(value);
+const isSha40 = (value) => typeof value === "string" && FULL_SHA.test(value);
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -39,7 +41,16 @@ export function previousPicksForRecheck(previous, displayedPicks = 2) {
   return picks;
 }
 
-function loadGraceHistory(previousReviewQueue, previous, now) {
+export function displayedPicksForSnapshot(snapshot, fallback = 2) {
+  if (!snapshot) return fallback;
+  try {
+    return snapshotMethodology(snapshot)?.selection?.displayedPicks ?? 2;
+  } catch {
+    return fallback;
+  }
+}
+
+function loadGraceHistory(previousReviewQueue, previous, now, previousDisplayedPicks = 2) {
   const history = new Map();
   const cutoff = now.getTime() - GRACE_HISTORY_RETENTION_DAYS * DAY_MS;
   for (const [key, entry] of Object.entries(previousReviewQueue?.graceHistory ?? {})) {
@@ -56,9 +67,10 @@ function loadGraceHistory(previousReviewQueue, previous, now) {
       lastSeenAt: entry.lastSeenAt ?? entry.firstGraceAt
     });
   }
-  // Carry forward any active 1.5.0 recheck-pending picks into cumulative graceHistory.
+  // Carry forward any active recheck-pending picks from slots actually displayed in the previous publication.
+  const extraSlots = Math.max(0, previousDisplayedPicks - 2);
   for (const type of previous?.types ?? []) {
-    for (const pick of [type.winner, type.runnerUp, ...(type.alternatives ?? []).slice(0, 1)].filter(Boolean)) {
+    for (const pick of [type.winner, type.runnerUp, ...(extraSlots > 0 ? (type.alternatives ?? []).slice(0, extraSlots) : [])].filter(Boolean)) {
       const fit = pick.taskFit;
       const rev = fit?.evidenceObservation?.reviewRevision ?? fit?.source?.revision;
       if (fit?.evidenceStatus === "recheck-pending" && fit.recheckSince && rev && fit.contractVersion) {
@@ -90,9 +102,9 @@ export function prepareTaskReviews(reviews, types, { methodology = null, pluginP
   result.profiles = result.policy.repositoryEvidence ? validateProfiles(pluginProfiles).plugins : {};
   result.observations = evidenceObservations?.plugins ?? {};
   result.now = now;
-  const displayedPicks = result.selection.displayedPicks ?? 2;
-  result.previousPicks = result.policy.recheckGrace ? previousPicksForRecheck(previous, displayedPicks) : new Map();
-  result.graceHistory = result.policy.evidenceV2 ? loadGraceHistory(previousReviewQueue, previous, now) : new Map();
+  const previousDisplayedPicks = displayedPicksForSnapshot(previous, result.selection.displayedPicks ?? 2);
+  result.previousPicks = result.policy.recheckGrace ? previousPicksForRecheck(previous, previousDisplayedPicks) : new Map();
+  result.graceHistory = result.policy.evidenceV2 ? loadGraceHistory(previousReviewQueue, previous, now, previousDisplayedPicks) : new Map();
   result.recordedGrace = new Map(result.graceHistory);
   for (const review of reviews.assignments) {
     const label = `${review.pluginId}/${review.typeId}`;
@@ -101,7 +113,7 @@ export function prepareTaskReviews(reviews, types, { methodology = null, pluginP
     assert(["qualified", "related", "rejected"].includes(review.decision), `Invalid task review decision: ${label}`);
     assert(["core", "substantial-secondary", "integration"].includes(review.role), `Invalid task review role: ${label}`);
     assert(Number.isInteger(review.contractVersion) && review.contractVersion > 0, `Missing task contract version: ${label}`);
-    assert(/^[a-f0-9]{64}$/.test(review.metadataHash), `Missing task metadata hash: ${label}`);
+    assert(isHex64(review.metadataHash), `Missing task metadata hash: ${label}`);
     assert(Array.isArray(review.capabilities) && review.capabilities.every((c) => typeof c === "string" && /^[a-z0-9-]+$/.test(c)), `Invalid capabilities: ${label}`);
     assert(Array.isArray(review.constraints) && review.constraints.every((c) => typeof c === "string" && c.trim()), `Invalid constraints: ${label}`);
     assert(typeof review.reason === "string" && review.reason.trim().length >= 20, `Missing task rationale: ${label}`);
@@ -152,7 +164,7 @@ export function explainTaskFit(plugin, type, reviews) {
       }
       if (currentMode === "manual") {
         const rev = profile.sources[0]?.revision;
-        if (!profile.installationSource || !pinnedSource(profile.installationSource, plugin.repo) || !HASH.test(profile.installationSource.sha256 ?? "") || profile.installationSource.revision !== rev) {
+        if (!profile.installationSource || !pinnedSource(profile.installationSource, plugin.repo) || !isHex64(profile.installationSource.sha256) || profile.installationSource.revision !== rev) {
           return { ...base, status: "pending-requirements", reason: "Manual-installation plugin needs pinned, SHA-256-verified installation instructions evidence at the reviewed commit before recommendation." };
         }
         installationSource = profile.installationSource;
@@ -273,7 +285,7 @@ export function assertTaskQualifiedSnapshot(snapshot, methodology = null) {
             assert(
               installationSource &&
               pinnedSource(installationSource, candidate.repository) &&
-              HASH.test(installationSource.sha256 ?? "") &&
+              isHex64(installationSource.sha256) &&
               installationSource.revision === fit.profileSources[0]?.revision &&
               candidate.installation.instructionsUrl === installationSource.url,
               `Manual recommendation requires hashed pinned installationSource bound to instructionsUrl: ${candidate.id}`
@@ -281,7 +293,7 @@ export function assertTaskQualifiedSnapshot(snapshot, methodology = null) {
           }
           assert(fit.installationMode === mode, `Installation mode mismatch: ${candidate.id}`);
         }
-        assert(FULL_SHA.test(candidate.upstreamObservedCommit ?? ""), `Recommendation requires accepted commit SHA: ${candidate.id}`);
+        assert(isSha40(candidate.upstreamObservedCommit), `Recommendation requires accepted commit SHA: ${candidate.id}`);
         const sources = [...assignmentSources, ...fit.profileSources, ...(installationSource ? [installationSource] : [])];
         assert(sources.every((s) => pinnedSource(s, candidate.repository)), `Unpinned recommendation evidence: ${candidate.id}`);
         if (fit.evidenceStatus === "recheck-pending") {

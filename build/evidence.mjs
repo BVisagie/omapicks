@@ -6,6 +6,8 @@ export const evidenceHash = (value) => createHash("sha256").update(JSON.stringif
 export const repositoryKey = (value) => String(value ?? "").toLowerCase().replace(/\.git\/?$/, "").replace(/\/+$/, "");
 const SHA = /^[a-f0-9]{40}$/;
 const HASH = /^[a-f0-9]{64}$/;
+const isSha40 = (value) => typeof value === "string" && SHA.test(value);
+const isHex64 = (value) => typeof value === "string" && HASH.test(value);
 const DAY_MS = 86_400_000;
 const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value ?? "") && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 const weekStart = (date) => { const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.getTime(); };
@@ -17,7 +19,7 @@ export function pinnedSource(source, repository = null) {
     const url = new URL(source.url);
     const parts = url.pathname.split("/").filter(Boolean);
     return url.origin === "https://github.com" && !url.username && !url.password &&
-      parts.length >= 5 && parts[2] === "blob" && SHA.test(source.revision) && parts[3] === source.revision &&
+      parts.length >= 5 && parts[2] === "blob" && isSha40(source.revision) && parts[3] === source.revision &&
       source.path === decodeURIComponent(parts.slice(4).join("/")) &&
       typeof source.evidence === "string" && source.evidence.trim().length > 0 &&
       (!repository || repositoryKey(`https://github.com/${parts[0]}/${parts[1]}`) === repositoryKey(repository));
@@ -44,7 +46,7 @@ export function validateProfiles(profiles) {
       throw new Error(`Manual installation requires pinned installationSource citation: ${id}`);
     }
     if (profile.installationSource != null) {
-      if (!pinnedSource(profile.installationSource) || !HASH.test(profile.installationSource.sha256 ?? "")) {
+      if (!pinnedSource(profile.installationSource) || !isHex64(profile.installationSource.sha256)) {
         throw new Error(`Invalid installationSource citation: ${id}`);
       }
     }
@@ -56,9 +58,9 @@ export function observationCurrent(observation, plugin, sources, now, maxAgeDays
   const checked = Date.parse(observation?.checkedAt);
   const age = now.getTime() - checked;
   return observation?.status === "current" && repositoryKey(observation.repository) === repositoryKey(plugin.repo) &&
-    SHA.test(plugin.upstreamObservedCommit ?? "") && observation.currentRevision === plugin.upstreamObservedCommit &&
+    isSha40(plugin.upstreamObservedCommit) && observation.currentRevision === plugin.upstreamObservedCommit &&
     sources.every((s) => s.revision === observation.reviewRevision && observation.evidencePaths?.includes(s.path)) &&
-    HASH.test(observation.baselineFingerprint ?? "") && observation.baselineFingerprint === observation.currentFingerprint &&
+    isHex64(observation.baselineFingerprint) && observation.baselineFingerprint === observation.currentFingerprint &&
     Number.isFinite(age) && age >= 0 && age <= maxAgeDays * DAY_MS;
 }
 
@@ -95,7 +97,7 @@ export function observationGraceable(observation, plugin, sources, now, maxAgeDa
   const checked = Date.parse(observation?.checkedAt);
   const age = now.getTime() - checked;
   return observation?.status === "changed" && repositoryKey(observation.repository) === repositoryKey(plugin.repo) &&
-    SHA.test(plugin.upstreamObservedCommit ?? "") && observation.currentRevision === plugin.upstreamObservedCommit &&
+    isSha40(plugin.upstreamObservedCommit) && observation.currentRevision === plugin.upstreamObservedCommit &&
     sources.every((s) => s.revision === observation.reviewRevision && observation.evidencePaths?.includes(s.path)) &&
     observation.recheck?.status === "checked" && observation.recheck.passagesPresent === true &&
     Array.isArray(observation.recheck.manifestChanges) && observation.recheck.manifestChanges.length === 0 &&
@@ -104,9 +106,9 @@ export function observationGraceable(observation, plugin, sources, now, maxAgeDa
 
 const SAFE_ROOT_EXTENSIONLESS = new Set(["LICENSE", "COPYING", "NOTICE", "AUTHORS", "CREDITS", "CHANGELOG", "HISTORY", "README"]);
 const SAFE_DOC_MEDIA_EXT = /\.(?:md|mdx|rst|png|jpe?g|gif|webp|svg|ico|mp4|webm|woff2?|ttf|otf)$/i;
-const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:\.github\/(?:workflows|actions)|\.circleci|\.buildkite|\.gitlab|\.githooks|\.husky|\.devcontainer|hooks|scripts|bin|sbin|systemd|udev|polkit|sudoers|init\.d)(?:\/|$)/i;
-const SENSITIVE_BASENAMES = /^(?:package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|deno\.jsonc?|deno\.lock|cargo\.toml|cargo\.lock|pyproject\.toml|poetry\.lock|uv\.lock|requirements[^/]*\.txt|pipfile(?:\.lock)?|go\.mod|go\.sum|gemfile(?:\.lock)?|composer\.(?:json|lock)|mix\.(?:exs|lock)|build\.gradle(?:\.kts)?|settings\.gradle(?:\.kts)?|pom\.xml|build\.xml|build\.zig(?:\.zon)?|build\.sbt|stack\.yaml|cabal\.project|podfile(?:\.lock)?|cartfile(?:\.resolved)?|brewfile|vagrantfile|procfile|conanfile[^/]*|vcpkg\.json|sconstruct|wscript|(?:gnu)?makefile|cmakelists\.txt|meson\.build|justfile|rakefile|taskfile[^/]*|dockerfile[^/]*|containerfile[^/]*|docker-compose[^/]*|compose\.ya?ml|helmfile\.ya?ml|kustomization\.ya?ml|pkgbuild|\.srcinfo|flake\.(?:nix|lock)|(?:shell|default)\.nix|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|sudoers[^/]*|jenkinsfile[^/]*|\.gitlab-ci\.ya?ml|azure-pipelines\.ya?ml|\.travis\.ya?ml|appveyor\.ya?ml|bitbucket-pipelines\.ya?ml|\.drone\.ya?ml|cloudbuild\.ya?ml|\.(?:bashrc|bash_profile|bash_login|bash_logout|profile|zshrc|zprofile|zshenv|zlogin|zlogout|kshrc|cshrc|tcshrc|xinitrc|xprofile|xsession|env(?:\.[^/]+)?|npmrc|yarnrc(?:\.ya?ml)?|pypirc|netrc|gitmodules|gitattributes|pre-commit-config\.ya?ml))$/i;
-const SENSITIVE_EXTENSIONS = /\.(?:sh|bash|zsh|fish|csh|tcsh|ksh|dash|nu|py|pl|rb|js|mjs|cjs|ts|mts|cts|lua|ps1|bat|cmd|awk|sed|php|expect|lock|lockb|install|gradle|kts|sbt|bazel|bzl|ninja|pro|pri|gyp|gypi|spec|ebuild|plist|reg|inf|msi|pkg|dmg|snap|flatpak|flatpakref|dockerfile|so|dll|dylib|bin|exe|appimage|wasm|jar|deb|rpm|tar|gz|tgz|zip|xz|bz2|zst|7z|service|socket|timer|target|desktop|rules|policy|nix|cmake|mk|patch|diff)$/i;
+const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:\.github\/(?:workflows|actions)|\.gitea\/(?:workflows|actions)|\.forgejo\/(?:workflows|actions)|\.woodpecker|\.circleci|\.buildkite|\.gitlab|\.semaphore|\.azure-pipelines|\.cargo|\.githooks|\.husky|\.devcontainer|hooks|scripts|bin|sbin|systemd|udev|polkit|sudoers|init\.d|rc\.d|pam\.d|modprobe\.d|sysctl\.d|tmpfiles\.d|modules-load\.d|cron\.[a-z]+)(?:\/|$)/i;
+const SENSITIVE_BASENAMES = /^(?:package\.json|package-lock\.json|pnpm-lock\.yaml|pnpmfile\.cjs|\.pnpmfile\.cjs|yarn\.lock|bun\.lockb?|deno\.jsonc?|deno\.lock|cargo\.toml|cargo\.lock|build\.rs|rust-toolchain(?:\.toml)?|\.rust-toolchain(?:\.toml)?|pyproject\.toml|poetry\.lock|uv\.lock|hatch\.toml|requirements[^/]*\.txt|pipfile(?:\.lock)?|go\.mod|go\.sum|gemfile(?:\.lock)?|composer\.(?:json|lock)|mix\.(?:exs|lock)|build\.gradle(?:\.kts)?|settings\.gradle(?:\.kts)?|pom\.xml|build\.xml|build\.zig(?:\.zon)?|build\.sbt|stack\.yaml|cabal\.project|podfile(?:\.lock)?|cartfile(?:\.resolved)?|brewfile|vagrantfile|procfile|earthfile|tiltfile|skaffold\.ya?ml|conanfile[^/]*|vcpkg\.json|sconstruct|wscript|(?:gnu)?makefile|cmakelists\.txt|meson\.build|justfile|rakefile|taskfile[^/]*|dockerfile[^/]*|containerfile[^/]*|docker-compose[^/]*|compose\.ya?ml|helmfile\.ya?ml|kustomization\.ya?ml|pkgbuild|\.srcinfo|flake\.(?:nix|lock)|(?:shell|default)\.nix|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|sudoers[^/]*|jenkinsfile[^/]*|\.gitlab-ci\.ya?ml|azure-pipelines\.ya?ml|\.travis\.ya?ml|\.cirrus\.ya?ml|\.woodpecker\.ya?ml|appveyor\.ya?ml|bitbucket-pipelines\.ya?ml|\.drone\.ya?ml|cloudbuild\.ya?ml|\.?mise\.toml|\.tool-versions|\.(?:bashrc|bash_profile|bash_login|bash_logout|profile|zshrc|zprofile|zshenv|zlogin|zlogout|kshrc|cshrc|tcshrc|xinitrc|xprofile|xsession|env(?:rc|\.[^/]+)?|direnvrc|npmrc|yarnrc(?:\.ya?ml)?|pypirc|netrc|gitconfig|gitmodules|gitattributes|pre-commit-config\.ya?ml|pre-commit-hooks\.ya?ml))$/i;
+const SENSITIVE_EXTENSIONS = /\.(?:sh|bash|zsh|fish|csh|tcsh|ksh|dash|nu|py|pl|pm|rb|js|mjs|cjs|ts|mts|cts|lua|tcl|tk|raku|groovy|ps1|psm1|psd1|bat|cmd|vbs|vbe|wsf|wsh|hta|awk|sed|php|expect|lock|lockb|install|gradle|kts|sbt|bazel|bzl|ninja|pro|pri|gyp|gypi|spec|ebuild|plist|reg|inf|msi|msp|pkg|dmg|snap|flatpak|flatpakref|apk|ipa|run|command|dockerfile|so|dll|dylib|bin|exe|com|scr|pif|appimage|wasm|jar|deb|rpm|tar|gz|tgz|zip|xz|bz2|zst|7z|service|socket|timer|target|mount|automount|swap|path|slice|scope|device|link|netdev|network|dnssd|nspawn|desktop|rules|policy|nix|cmake|mk|m4|patch|diff)$/i;
 
 // Checked BEFORE documentation/media exclusions so executables, symlinks, submodules,
 // scripts, CI workflows, build/install/privilege files and extensionless binaries can
@@ -408,8 +410,9 @@ export function evaluateSourceObservation({
   const checked = Date.parse(observation.checkedAt);
   const age = now.getTime() - checked;
   const identityOk = repositoryKey(observation.repository) === repositoryKey(plugin.repo) &&
-    SHA.test(plugin.upstreamObservedCommit ?? "") &&
+    isSha40(plugin.upstreamObservedCommit) &&
     observation.currentRevision === plugin.upstreamObservedCommit &&
+    isSha40(observation.reviewRevision) &&
     allSources.every((s) => s.revision === observation.reviewRevision) &&
     Number.isFinite(age) && age >= 0 && age <= maxAgeDays * DAY_MS;
   if (!identityOk) {
@@ -437,21 +440,34 @@ export function evaluateSourceObservation({
     (!installationSource || installCitation.unchanged === true) &&
     assignmentCitation.unchanged === true;
 
+  const validFingerprints = isHex64(observation.baselineImplementationFingerprint) &&
+    isHex64(observation.currentImplementationFingerprint);
+  const fingerprintsMatch = validFingerprints &&
+    observation.baselineImplementationFingerprint === observation.currentImplementationFingerprint;
+
   // Exact reviewed commit with zero relevant, sensitive, or cited changes.
   if (observation.reviewRevision === observation.currentRevision &&
       observation.implementationChanged === false &&
       sensitiveChanges.length === 0 &&
       allCitationsUnchanged &&
-      HASH.test(observation.baselineImplementationFingerprint ?? "") &&
-      observation.baselineImplementationFingerprint === observation.currentImplementationFingerprint) {
+      fingerprintsMatch) {
     return { eligible: true, evidenceStatus: metadataChanged ? "metadata-reconciliation" : "current", recheckSince: null, auditDue: false };
   }
 
-  // Mechanically provable non-material commit change:
-  // (a) identical non-doc/non-media/sensitive tree with unchanged citations, OR
-  // (b) canonical manifestPath version-only patch with zero other implementation/sensitive/cited changes.
-  const nonMaterial = sensitiveChanges.length === 0 && allCitationsUnchanged &&
-    (observation.implementationChanged === false || observation.manifestVersionOnly === true);
+  // Mechanically provable non-material commit change (must be a distinct commit with valid fingerprints):
+  // (a) identical non-doc/non-media/sensitive implementation tree with matching fingerprints and unchanged citations, OR
+  // (b) canonical manifestPath version-only patch with verified empty non-version/non-manifest implementation diffs.
+  const manifestVersionOnlyVerified = observation.manifestVersionOnly === true &&
+    observation.manifestChanged === true &&
+    Array.isArray(observation.manifestNonVersionKeys) && observation.manifestNonVersionKeys.length === 0 &&
+    Array.isArray(observation.nonManifestImplementationChanges) && observation.nonManifestImplementationChanges.length === 0 &&
+    observation.recheck?.status === "checked" &&
+    Array.isArray(observation.recheck?.manifestChanges) && observation.recheck.manifestChanges.length === 0;
+  const nonMaterial = observation.reviewRevision !== observation.currentRevision &&
+    validFingerprints &&
+    sensitiveChanges.length === 0 &&
+    allCitationsUnchanged &&
+    ((observation.implementationChanged === false && fingerprintsMatch) || manifestVersionOnlyVerified);
   if (nonMaterial) {
     const reviewAgeDays = Math.max(0, (now.getTime() - Date.parse(reviewReviewedAt)) / DAY_MS);
     const profileAgeDays = Math.max(0, (now.getTime() - Date.parse(profileReviewedAt)) / DAY_MS);

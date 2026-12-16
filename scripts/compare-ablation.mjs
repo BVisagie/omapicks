@@ -32,20 +32,26 @@ export function buildAblationVariants() {
     recheckGrace: null
   };
   const m15Raw = deriveMethodology(m15, { eligibility: signalOnly }, "1.5-signal");
-  const m15Compat = deriveMethodology(m15, {
-    eligibility: { ...signalOnly, upstreamHealth: true, requireHealthPassed: true, omarchyCompat: true, allowManualRoot: true }
+  // Factor 1a: pure compatibility & health gate only (does NOT add manual-root listings).
+  const m15CompatOnly = deriveMethodology(m15, {
+    eligibility: { ...signalOnly, upstreamHealth: true, requireHealthPassed: true, omarchyCompat: true, allowManualRoot: false }
   }, "1.5-compat");
+  // Factor 1b: add manual-root structural eligibility on top of the compat/health gate.
+  const m15CompatManual = deriveMethodology(m15, {
+    eligibility: { ...signalOnly, upstreamHealth: true, requireHealthPassed: true, omarchyCompat: true, allowManualRoot: true }
+  }, "1.5-compat-manual");
 
   const v2Base = deriveMethodology(EXPERIMENTAL_2_0_0_BASELINE, { eligibility: signalOnly }, "v2-full");
 
-  // Factor 2: global p99 anchor + zero-preserving damping, keeping 1.5.0-like weights (without views) & 180d push-only freshness.
+  // Factor 2: global p99 anchor + zero-preserving damping + manual engagement prior + dropping raw views
+  // (redistributing 1.5.0's 8% raw-view weight across the remaining 1.5.0 signals) while keeping 180d push-only freshness.
   const fGlobalAnchor = deriveMethodology(v2Base, {
     freshness: { halfLifeDays: 180, shippingShare: 0, shippingBonus: null },
     scoring: { ...v2Base.scoring, secondaryFocusFactor: 1.0 },
     weights: { copies: 0.37, hearts: 0.21, stars: 0.19, freshness: 0.13, verified: 0.05, installRateLowerBound: 0.05 }
   }, "f2-global-anchor");
 
-  // Factor 3: weight rebalance (hearts-led, drop raw views), still 180d push-only freshness.
+  // Factor 3: pure weight rebalance (hearts 32%, freshness 22%, copies 18%, stars 13%, verified 8%, Wilson 7%), keeping 180d push-only freshness.
   const fWeights = deriveMethodology(fGlobalAnchor, {
     weights: { hearts: 0.32, freshness: 0.22, copies: 0.18, stars: 0.13, verified: 0.08, installRateLowerBound: 0.07 }
   }, "f3-weights");
@@ -78,12 +84,13 @@ export function buildAblationVariants() {
   return {
     variants: [
       { id: "1.5-raw", label: "1.5.0 scoring without omarchyCompat gate", methodology: m15Raw, baseline: null },
-      { id: "1.5-compat", label: "Factor 1: + omarchyCompat:ready & passed health gate", methodology: m15Compat, baseline: "1.5-raw" },
-      { id: "f2-global-anchor", label: "Factor 2: + global p99 anchor & zero-preserving damping", methodology: fGlobalAnchor, baseline: "1.5-compat" },
-      { id: "f3-weights", label: "Factor 3: + quality-led weights (hearts 32%, freshness 22%, drop views)", methodology: fWeights, baseline: "f2-global-anchor" },
+      { id: "1.5-compat", label: "Factor 1a: + omarchyCompat:ready & passed health gate only", methodology: m15CompatOnly, baseline: "1.5-raw" },
+      { id: "1.5-compat-manual", label: "Factor 1b: + manual-root structural eligibility", methodology: m15CompatManual, baseline: "1.5-compat" },
+      { id: "f2-global-anchor", label: "Factor 2: + global p99 anchor, zero-preserving damping & drop raw views", methodology: fGlobalAnchor, baseline: "1.5-compat-manual" },
+      { id: "f3-weights", label: "Factor 3: + quality-led weight rebalance (hearts 32%, freshness 22%)", methodology: fWeights, baseline: "f2-global-anchor" },
       { id: "f4-freshness-90d", label: "Factor 4: + 90-day push+ship freshness (80/20)", methodology: fFreshness, baseline: "f3-weights" },
       { id: "f5-unrated-zero", label: "Factor 5 control: unrated Wilson prior = 0 vs 0.25*median", methodology: fUnratedZero, baseline: "v2-full" },
-      { id: "v2-full", label: "Combined 2.0.0 baseline (k_manual=5)", methodology: v2Base, baseline: "1.5-compat" },
+      { id: "v2-full", label: "Combined 2.0.0 scoring (k_manual=5) on identical eligible cohort", methodology: v2Base, baseline: "1.5-compat-manual" },
       { id: "f7-kmanual-3", label: "Factor 7 sensitivity: k_manual = 3", methodology: fManualK3, baseline: "v2-full" },
       { id: "f7-kmanual-8", label: "Factor 7 sensitivity: k_manual = 8", methodology: fManualK8, baseline: "v2-full" }
     ],
@@ -332,7 +339,8 @@ export function runAblation({ catalog, stats, taxonomy, taskReviews, pluginProfi
       secondaryCompeting,
       ...comparePair(run100, run095)
     };
-    comparisons.splice(5, 0, reviewedFocusComparison);
+    const f5Idx = comparisons.findIndex((c) => c.candidate === "f5-unrated-zero");
+    comparisons.splice(f5Idx >= 0 ? f5Idx + 1 : comparisons.length, 0, reviewedFocusComparison);
   }
 
   const modeSwitch = evaluateModeSwitchStability(catalog, stats, now, [3, 5, 8]);

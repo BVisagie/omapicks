@@ -18,7 +18,7 @@ A listing must pass all of these gates before competing in a category:
 - **Marketplace health (`upstreamCheckStatus === "passed"`):** Absent, `failed`, and `unreachable` check states do not qualify.
 - **Tri-state Omarchy compatibility (`omarchyCompat.status === "ready"`):** Upstream static QML scan results are modeled explicitly as `ready`, `needs-fixes`, or `unchecked`. Both `needs-fixes` and `unchecked` (omitted/oversized/missing) listings are excluded from recommendations.
 - **Structural installation layout:** Built-in Omarchy modules (`sourceType === "builtin"`) and multi-plugin shell suites (`repositoryLayout === "suite"`) are excluded. Standard command-install plugins (`installAvailable === true` with a non-empty `installCommand`) and valid `root-plugin` manual-setup candidates (`repositoryLayout === "root-plugin"`, `installAvailable === false`, root `manifest.json`) are structurally eligible for classification and research.
-- **Reviewed installation evidence for manual-root recommendations:** A manual-setup `root-plugin` can only enter published recommendations when its `data/plugin-profiles.json` entry includes a pinned, SHA-256-verified `installationSource` citation at the same commit and repository as its task and requirements reviews, and its installation mode has not switched (`command` ↔ `manual`) since review.
+- **Reviewed installation evidence for manual-root recommendations:** A manual-setup `root-plugin` can only enter published recommendations when its `data/plugin-profiles.json` entry includes a pinned `installationSource` citation with a 64-character hex `sha256` digest string at the same commit and repository as its task and requirements reviews, bound verbatim to `installation.instructionsUrl` (raw-byte content hash verification against the pinned commit runs in `scripts/capture-review-evidence.mjs`), and its installation mode has not switched (`command` ↔ `manual`) since review.
 - **Stage 4 repository migration validation:** Migrated repositories recorded in `registry.json` (`repositoryMigrations` and `sources[].repositoryIdentity`) are verified offline in daily availability (held as `unknown` / `repository-migrated-review`) and verified against GitHub REST metadata and commit reachability with redirect rejection during weekly evidence capture. Migrations never auto-qualify: same-owner renames require editorial repinning, and cross-owner transfers require an explicit trust and requirements review.
 
 ## Source evidence v2 and hardened cumulative grace
@@ -64,17 +64,18 @@ Evaluated offline via `scripts/compare-ablation.mjs` against fixed live feeds ca
 
 | Candidate | Baseline | #1 Changes | #2 Changes | Top-3 Changes | Rank Moves | Mean \|Δscore\| | Max \|Δscore\| |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Factor 1: + `omarchyCompat:ready` & passed health gate | `1.5-raw` | 26 | 48 | 61 | 1466/1570 | 0.0339 | 0.1924 |
-| Factor 2: + global p99 anchor & zero-preserving damping | `1.5-compat` | 7 | 17 | 26 | 1519/1967 | 0.2155 | 0.4376 |
-| Factor 3: + quality-led weights (hearts 32%, freshness 22%, drop views) | `f2-global-anchor` | 4 | 12 | 27 | 1390/1967 | 0.0651 | 0.1522 |
+| Factor 1a: + `omarchyCompat:ready` & passed health gate only | `1.5-raw` | 26 | 48 | 62 | 1478/1570 | 0.0178 | 0.2694 |
+| Factor 1b: + manual-root structural eligibility *(+397 assignments)* | `1.5-compat` | 6 | 11 | 17 | 825/1570 | 0.0222 | 0.2782 |
+| Factor 2: + global p99 anchor, zero-preserving damping & drop raw views | `1.5-compat-manual` | 7 | 17 | 26 | 1519/1967 | 0.2155 | 0.4376 |
+| Factor 3: + quality-led weight rebalance (hearts 32%, freshness 22%) | `f2-global-anchor` | 4 | 12 | 27 | 1390/1967 | 0.0651 | 0.1522 |
 | Factor 4: + 90-day push+ship freshness (80/20) | `f3-weights` | 7 | 11 | 27 | 1405/1967 | 0.0311 | 0.0688 |
 | Factor 5 control: unrated Wilson prior `0` vs `0.25*median` | `v2-full` | 0 | 0 | 0 | 27/1967 | 0.0001 | 0.0051 |
 | Factor 6 (reviewed assignments): secondary focus `0.95` vs `1.00` *(11 competing secondary)* | `f6-focus-1.0` | 0 | 0 | 0 | 0/122 | 0.0035 | 0.0483 |
-| Combined 2.0.0 baseline (`k_manual = 5`) | `1.5-compat` | 12 | 27 | 44 | 1629/1967 | 0.1842 | 0.4133 |
+| Combined 2.0.0 scoring (`k_manual = 5`) on identical eligible cohort | `1.5-compat-manual` | 12 | 27 | 44 | 1629/1967 | 0.1842 | 0.4133 |
 | Factor 7 sensitivity: `k_manual = 3` | `v2-full` | 0 | 0 | 2 | 342/1967 | 0.0012 | 0.0107 |
 | Factor 7 sensitivity: `k_manual = 8` | `v2-full` | 0 | 2 | 2 | 320/1967 | 0.0009 | 0.0098 |
 
-*Top-3 Changes compares ordered slots 1–3 from every scored cohort across all 73 categories. Evaluating Factor 6 under full repository-evidenced 2.0.0 staging (`115` competing reviewed assignments, `10` `substantial-secondary`) produces the same zero-displacement result (`0/115` rank moves, mean `|Δscore| = 0.0035`, max `|Δscore| = 0.0482`).*
+*Factor 1a isolates the compatibility and health gate without changing installation-layout eligibility; Factor 1b isolates adding manual-root candidates. Factor 2 transitions from 1.5.0 cohort-local scoring to 2.0.0 global p99 anchoring, zero-preserving damping, the manual engagement prior, and dropping raw views (redistributing the 8% view weight across the remaining 1.5.0 signals); Factor 3 then isolates the quality-led weight rebalance. Top-3 Changes compares ordered slots 1–3 from every scored cohort across all 73 categories. Evaluating Factor 6 under full repository-evidenced 2.0.0 staging (`115` competing reviewed assignments, `10` `substantial-secondary`) produces the same zero-displacement result (`0/115` rank moves, mean `|Δscore| = 0.0035`, max `|Δscore| = 0.0482`).*
 
 ### Counterfactual mode-switch stability (`command → manual` across all 2,354 `Ref_cmd` plugins)
 

@@ -129,7 +129,7 @@ export function canShowInstallControl(candidate, method = null) {
   if (!observation) return false;
   if (observation.status !== "available") return false;
   if (observation.compatibility?.status !== "ready") return false;
-  if (observation.installationMode && observation.installationMode !== mode) return false;
+  if (observation.installationMode !== mode) return false;
 
   const acceptedRevision = shaOrNull(candidate.upstreamObservedCommit)
     ?? shaOrNull(candidate.taskFit?.evidenceObservation?.currentRevision)

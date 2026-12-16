@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { CURRENT_METHODOLOGY_VERSION, methodologyFor, snapshotMethodology } from "./methodology.mjs";
 import { isManualRootCandidate, isSuiteListing, normalizeCompatibility, normalizeInstallation } from "./compatibility.mjs";
-import { explainTaskFit, prepareTaskReviews, preserveTaskReviewHistory, taskMetadataHash, validateTaskContracts } from "./task-fit.mjs";
+import { displayedPicksForSnapshot, explainTaskFit, prepareTaskReviews, preserveTaskReviewHistory, taskMetadataHash, validateTaskContracts } from "./task-fit.mjs";
 import { taskDefinitionChanged } from "./category-migrations.mjs";
 
 export { methodologyFor, snapshotMethodology } from "./methodology.mjs";
@@ -838,6 +838,10 @@ export function rankPlugins({ catalog, stats, taxonomy, taskReviews = { schemaVe
 
   const scoringReference = methodology.scoring?.model === "v2" ? buildScoringReference(catalog, stats, methodology) : null;
   const previousByType = new Map((previous?.types ?? []).map((type) => [type.id, type]));
+  const currentDisplayedPicks = methodology?.selection?.displayedPicks ?? 2;
+  const previousDisplayedPicks = displayedPicksForSnapshot(previous, currentDisplayedPicks);
+  const displayedIdsFor = (type, slots) => [type?.winner?.id, type?.runnerUp?.id, ...(slots > 2 ? (type?.alternatives ?? []).slice(0, slots - 2).map((p) => p.id) : [])].filter(Boolean);
+  const displayedPicksFor = (type, slots) => [type?.winner, type?.runnerUp, ...(slots > 2 ? (type?.alternatives ?? []).slice(0, slots - 2) : [])].filter(Boolean);
   const decisions = [];
   const builtInWarnings = [];
   const scoredCohorts = {};
@@ -851,8 +855,6 @@ export function rankPlugins({ catalog, stats, taxonomy, taskReviews = { schemaVe
     }) : members;
     const rolesById = reviewed ? new Map(members.map((plugin) => [plugin.id, fits.get(`${plugin.id}/${type.id}`)?.role ?? null])) : null;
     const candidates = scoreCohort(qualified, stats, now, methodology, scoringReference, rolesById);
-    const displayedPicks = methodology?.selection?.displayedPicks ?? 2;
-    const priorDisplayedIds = (priorType) => [priorType?.winner?.id, priorType?.runnerUp?.id, ...(displayedPicks > 2 ? (priorType?.alternatives ?? []).slice(0, displayedPicks - 2).map((p) => p.id) : [])].filter(Boolean);
     if (reviewed) {
       for (const candidate of candidates) {
         candidate.taskFit = fits.get(`${candidate.id}/${type.id}`);
@@ -870,7 +872,7 @@ export function rankPlugins({ catalog, stats, taxonomy, taskReviews = { schemaVe
       // the shortlist. A candidate would enter the podium only if it places in the top slots
       // when scored alongside the options that already qualify.
       const entersPodium = (id) => scoreCohort([...qualified.filter((p) => p.id !== id), members.find((p) => p.id === id)], stats, now, methodology, scoringReference, rolesById)
-        .slice(0, displayedPicks).some((p) => p.id === id);
+        .slice(0, currentDisplayedPicks).some((p) => p.id === id);
       for (const candidate of research) {
         const fit = fits.get(`${candidate.id}/${type.id}`);
         if ((fit.status === "qualified" && !["metadata-reconciliation", "recheck-pending"].includes(fit.evidenceStatus) && !fit.auditDue) || fit.status === "rejected" || fit.status === "related") continue;
@@ -878,7 +880,7 @@ export function rankPlugins({ catalog, stats, taxonomy, taskReviews = { schemaVe
         reviewQueue.push({ pluginId: candidate.id, name: candidate.name, repository: candidate.repository, description: candidate.description,
           typeId: type.id, typeName: type.name, status: fit.evidenceStatus === "recheck-pending" ? "stale-source" : fit.evidenceStatus === "metadata-reconciliation" ? "metadata-reconciliation" : fit.auditDue ? "audit-due" : fit.status, reason: fit.evidenceStatus === "recheck-pending" ? "Relevant source changed after review. The cited passages still appear, so it keeps its place for a limited time while it is re-checked." : fit.evidenceStatus === "metadata-reconciliation" ? "Listing metadata changed; reviewed repository evidence remains unchanged. Reconcile the description without inferring a lost capability." : fit.auditDue ? "Non-material auto-revalidation reached its 60-day audit reminder; re-review at the current commit before the 90-day ceiling." : fit.reason, prospectiveScore: candidate.score,
           contractVersion: type.contract.version, metadataHash: taskMetadataHash(members.find((p) => p.id === candidate.id)),
-          previousPick: priorDisplayedIds(prior).includes(candidate.id),
+          previousPick: displayedIdsFor(prior, previousDisplayedPicks).includes(candidate.id),
           wouldEnterPodium: entersPodium(candidate.id),
           evidence: explainClassification(members.find((p) => p.id === candidate.id), prepared, classificationVersion, reviews).find((e) => e.typeId === type.id) });
       }
@@ -935,7 +937,7 @@ export function rankPlugins({ catalog, stats, taxonomy, taskReviews = { schemaVe
           typeId: type.id, typeName: type.name, status: held ? "held" : fit.status,
           reason: held ? prepared.overrides.reasons[plugin.id]?.[type.id] ?? "Assignment held for editorial review." : fit.reason,
           prospectiveScore: null, contractVersion: type.contract.version, metadataHash: taskMetadataHash(plugin),
-          previousPick: [prior?.winner?.id, prior?.runnerUp?.id].includes(plugin.id), wouldEnterPodium: false,
+          previousPick: displayedIdsFor(prior, previousDisplayedPicks).includes(plugin.id), wouldEnterPodium: false,
           evidence: explainClassification(plugin, prepared, classificationVersion, reviews).find((e) => e.typeId === type.id) });
       }
     }
@@ -944,12 +946,10 @@ export function rankPlugins({ catalog, stats, taxonomy, taskReviews = { schemaVe
   // 1.5.0: previous picks that left because their repository changed and still await a re-check.
   // Read after the fallback pass, which covers picks that no longer match the category's rules.
   if (methodology.eligibility.recheckGrace) {
-    const displayedPicks = methodology?.selection?.displayedPicks ?? 2;
-    const extraSlots = Math.max(0, displayedPicks - 2);
     for (const type of types) {
       const prior = previousByType.get(type.id);
-      const priorDisplayed = [prior?.winner, prior?.runnerUp, ...(extraSlots > 0 ? (prior?.alternatives ?? []).slice(0, extraSlots) : [])].filter(Boolean);
-      const currentDisplayedIds = [type.winner?.id, type.runnerUp?.id, ...(extraSlots > 0 ? (type.alternatives ?? []).slice(0, extraSlots).map((p) => p.id) : [])].filter(Boolean);
+      const priorDisplayed = displayedPicksFor(prior, previousDisplayedPicks);
+      const currentDisplayedIds = displayedIdsFor(type, currentDisplayedPicks);
       type.recheckPending = priorDisplayed.filter((pick) => pick && !currentDisplayedIds.includes(pick.id) &&
         (fits.get(`${pick.id}/${type.id}`)?.status ?? fallbackStatus.get(`${pick.id}/${type.id}`)) === "stale-source").map((pick) => ({ id: pick.id, name: pick.name }));
     }
