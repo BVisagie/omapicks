@@ -337,14 +337,29 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
       reviewMs > nextPub.getTime() || profileMs > nextPub.getTime();
   };
 
+  const isFutureDatedSameRepo = (plugin, review, profile, observation) => {
+    if (!plugin || !review || !profile || !observation) return false;
+    if (!["current", "changed", "revalidated-non-material"].includes(observation.status)) return false;
+    if (observation.migration != null && observation.migration.verified !== true) return false;
+    if (review.decision !== "qualified" || review.provenance !== "repository-evidence") return false;
+    if (profile.requirementsStatus !== "reviewed") return false;
+    const aSources = reviewSources(review);
+    const pSources = profile.sources ?? [];
+    if (!aSources.length || !aSources.every((s) => pinnedSource(s, plugin.repo))) return false;
+    if (!pSources.length || !pSources.every((s) => pinnedSource(s, plugin.repo))) return false;
+    if (profile.installationSource && !pinnedSource(profile.installationSource, plugin.repo)) return false;
+    return hasFutureOrInvalidDate(review, profile);
+  };
+
   const candidateEntries = [];
   const seenKeys = new Set();
   for (const entry of queue?.assignments ?? []) {
+    const plugin = byId.get(entry.pluginId);
     const review = reviewFor(entry);
     const profile = pluginProfiles?.plugins?.[entry.pluginId];
+    const observation = evidenceObservations?.plugins?.[entry.pluginId];
     const isFutureDatedPending = entry.status === "pending-source" &&
-      review?.decision === "qualified" && review?.provenance === "repository-evidence" &&
-      profile?.requirementsStatus === "reviewed" && hasFutureOrInvalidDate(review, profile);
+      isFutureDatedSameRepo(plugin, review, profile, observation);
     const eligibleStatus = entry.status === "stale-source" || isFutureDatedPending || (recover && ["source-unavailable", "audit-due"].includes(entry.status));
     if (!eligibleStatus) continue;
     if (!recover && !(entry.previousPick || entry.wouldEnterPodium)) continue;
@@ -368,10 +383,12 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
     if (review.decision !== "qualified" || review.provenance !== "repository-evidence") continue;
     const key = `${review.pluginId}/${review.typeId}`;
     if (seenKeys.has(key)) continue;
+    const plugin = byId.get(review.pluginId);
     const obs = evidenceObservations?.plugins?.[review.pluginId];
     const profile = pluginProfiles?.plugins?.[review.pluginId];
-    const futureDated = profile?.requirementsStatus === "reviewed" && hasFutureOrInvalidDate(review, profile);
-    if (!obs || (obs.status === "current" && !futureDated)) continue;
+    if (!obs || obs.status === "unavailable" || (obs.migration != null && obs.migration.verified !== true)) continue;
+    const futureDated = isFutureDatedSameRepo(plugin, review, profile, obs);
+    if (obs.status === "current" && !futureDated) continue;
     const assignmentChanged = obs.schemaVersion === 2 && obs.assignments?.[review.typeId]?.unchanged === false;
     const assignmentNonMaterial = isAssignmentNonMaterialV2(obs, review.typeId);
     const editorialAgeDays = Number.isFinite(nowMs)
@@ -388,7 +405,6 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
       // picks whose non-material auto-revalidation expired past its 90-day ceiling or whose
       // review/profile date is later than the next scheduled Monday publication.
       if (!isPreviousPick || (!isExpiredNonMaterial && !futureDated)) continue;
-      const plugin = byId.get(review.pluginId);
       if (!plugin) continue;
       seenKeys.add(key);
       candidateEntries.push({
@@ -402,9 +418,8 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
       continue;
     }
     const isDueAudit = isNonMaterial && Number.isFinite(editorialAgeDays) && editorialAgeDays >= 60;
-    const assignmentNeedsRecheck = obs.status === "migration-pending" || assignmentChanged || (obs.status === "changed" && !assignmentNonMaterial);
+    const assignmentNeedsRecheck = (obs.status === "migration-pending" && obs.migration?.verified === true) || assignmentChanged || (obs.status === "changed" && !assignmentNonMaterial);
     if (!assignmentNeedsRecheck && !isDueAudit && !futureDated) continue;
-    const plugin = byId.get(review.pluginId);
     if (!isRecoverReadyPlugin(plugin)) continue;
     seenKeys.add(key);
     candidateEntries.push({
@@ -443,8 +458,8 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
     const observation = evidenceObservations?.plugins?.[entry.pluginId];
     const profile = pluginProfiles?.plugins?.[entry.pluginId];
     const review = reviewFor(entry);
-    const isFutureDated = review?.decision === "qualified" && review?.provenance === "repository-evidence" &&
-      profile?.requirementsStatus === "reviewed" && hasFutureOrInvalidDate(review, profile);
+    if (!observation || observation.status === "unavailable" || (observation.migration != null && observation.migration.verified !== true)) continue;
+    const isFutureDated = isFutureDatedSameRepo(plugin, review, profile, observation);
     const isMigration = observation?.status === "migration-pending" && observation?.migration?.verified === true;
     const isChanged = observation?.status === "changed";
     const isAssignmentChanged = observation?.schemaVersion === 2 && observation?.assignments?.[entry.typeId]?.unchanged === false;
@@ -482,10 +497,19 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
 
 export async function prepareRecheck(group, { token, fetchText = rawFile, compare = compareFiles, compareCache = null } = {}) {
   const { plugin, observation, profile, reviews } = group;
+  if (observation?.status === "unavailable" || (observation?.migration != null && observation.migration.verified !== true)) {
+    throw new Error(`${plugin.id}: cannot prepare re-check for unavailable or unverified repository migration`);
+  }
+  const installSources = profile.installationSource ? [profile.installationSource] : [];
+  const allExistingSources = [...reviews.flatMap(reviewSources), ...(profile.sources ?? []), ...installSources];
+  const anyRepoMismatch = allExistingSources.some((source) => !pinnedSource(source, plugin.repo)) ||
+    (profile.repository && repositoryKey(profile.repository) !== repositoryKey(plugin.repo));
+  if (anyRepoMismatch && observation?.migration?.verified !== true) {
+    throw new Error(`${plugin.id}: cannot prepare re-check across unverified repository change`);
+  }
   const [from, to] = [observation.reviewRevision, observation.currentRevision];
   const manifestPath = canonicalManifestPath(plugin);
-  const installSources = profile.installationSource ? [profile.installationSource] : [];
-  const cited = [...new Set([...reviews.flatMap(reviewSources), ...profile.sources, ...installSources].map((s) => s.path))].sort();
+  const cited = [...new Set(allExistingSources.map((s) => s.path))].sort();
   const bodies = new Map();
   for (const file of cited) bodies.set(file, await fetchText(plugin.repo, to, file));
   const [before, after] = await Promise.all([fetchText(plugin.repo, from, manifestPath), fetchText(plugin.repo, to, manifestPath)]);
@@ -600,11 +624,31 @@ export function applyRecheck(proposal, accept, reviews, profiles, reviewedAt, { 
   const unknown = [...wanted].filter((id) => !items.some((item) => item.pluginId === id));
   if (unknown.length) throw new Error(`Not in this proposal: ${unknown.join(", ")}`);
   for (const item of items) {
-    if (item.migration?.ownerChanged && !allowTransfer) {
+    const profile = profiles.plugins[item.pluginId];
+    const sourceRepo = (() => {
+      try {
+        const u = profile?.sources?.[0]?.url;
+        if (!u) return null;
+        const parts = new URL(u).pathname.split("/").filter(Boolean);
+        return parts.length >= 2 ? `https://github.com/${parts[0]}/${parts[1]}` : null;
+      } catch { return null; }
+    })();
+    const existingRepo = profile?.repository ?? sourceRepo;
+    const repoChanged = Boolean(existingRepo && item.repository && repositoryKey(existingRepo) !== repositoryKey(item.repository));
+    const existingOwner = existingRepo ? repoParts(existingRepo)[0]?.toLowerCase() : null;
+    const nextOwner = item.repository ? repoParts(item.repository)[0]?.toLowerCase() : null;
+    const ownerChanged = Boolean(item.migration?.ownerChanged || (repoChanged && existingOwner && nextOwner && existingOwner !== nextOwner));
+    if (repoChanged) {
+      if (item.migration?.verified !== true ||
+          repositoryKey(item.migration.fromRepository) !== repositoryKey(existingRepo) ||
+          repositoryKey(item.migration.toRepository) !== repositoryKey(item.repository)) {
+        throw new Error(`${item.pluginId}: repository repin requires a verified Stage 4 migration record`);
+      }
+    }
+    if (ownerChanged && !allowTransfer) {
       throw new Error(`${item.pluginId}: cross-owner repository transfer requires explicit trust review (--allow-transfer)`);
     }
     if (item.mechanicalStatus !== "passages-unchanged") throw new Error(`${item.pluginId}: cited passages changed; write a new review instead`);
-    const profile = profiles.plugins[item.pluginId];
     if (evidenceHash(profile) !== item.profile.originalHash) throw new Error(`${item.pluginId}: requirements changed since the proposal`);
     profiles.plugins[item.pluginId] = {
       ...profile,

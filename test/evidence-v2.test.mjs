@@ -9,6 +9,7 @@ import {
   checkPassages,
   diffTrees,
   evaluateSourceObservation,
+  evidenceHash,
   isSensitiveEntry,
   isSensitivePath,
   isValidManifestPath,
@@ -850,6 +851,7 @@ test("grace eligibility honours the previous snapshot's displayed slot count, fa
     reviewRevision: REV1,
     currentRevision: REV2,
     checkedAt: "2026-12-16T12:00:00Z",
+    manifestPath: "manifest.json",
     installMode: "command",
     baselineImplementationFingerprint: "a".repeat(64),
     currentImplementationFingerprint: "a".repeat(64),
@@ -865,7 +867,7 @@ test("grace eligibility honours the previous snapshot's displayed slot count, fa
       capture: { paths: ["README.md"], unchanged: true, passagesPresent: null, uniqueMatch: null },
       record: { paths: ["docs/b.md"], unchanged: false, passagesPresent: false, uniqueMatch: false }
     },
-    recheck: { status: "checked", manifestChanges: [] }
+    recheck: { status: "checked", manifestPath: "manifest.json", manifestChanges: [] }
   };
   const prevPublished = {
     methodologyVersion: "2.0.0",
@@ -1628,4 +1630,146 @@ test("build* source basenames, canonical manifestPath validation, and generated-
       }
     }
   }
+});
+
+test("future-dated unverified transfers stay blocked across selection/prepare/apply and missing manifestPath fails closed", async () => {
+  const m200 = methodologyFor("2.0.0");
+  const prevPublished = {
+    methodologyVersion: "2.0.0",
+    generatedAt: "2026-12-14T06:17:00Z",
+    types: [
+      { id: "capture", name: "Capture", winner: { id: basePlugin.id, name: basePlugin.name, taskFit: { evidenceStatus: "current", reviewedAt: "2026-10-10", profileReviewedAt: "2026-10-10" } }, runnerUp: null, alternatives: [] }
+    ]
+  };
+
+  // 1. Unverified cross-owner transfer with a future-dated review (Dec 22) MUST NOT be selected, prepared, or applied.
+  const transferredRepo = "https://github.com/newowner/multi";
+  const transferredPlugin = { ...basePlugin, repo: transferredRepo };
+  const futureRev = reviewA(basePlugin, "2026-12-22");
+  const futureProf = { ...makeProfile(basePlugin), reviewedAt: "2026-12-22" };
+  const registry = {
+    status: "available",
+    retiredPluginIds: [],
+    repositoryMigrations: [{
+      pluginIds: [basePlugin.id],
+      fromRepository: "example/multi",
+      toRepository: "newowner/multi",
+      nodeId: "R_kgDOMulti1",
+      databaseId: 101,
+      observedAt: "2026-12-15T00:00:00Z"
+    }],
+    sourceIdentities: {
+      [basePlugin.id]: {
+        repo: transferredRepo,
+        repositoryIdentity: { schemaVersion: 1, nodeId: "R_kgDOMulti1", databaseId: 101, previousRepositories: ["example/multi"] }
+      }
+    }
+  };
+  const failedTransferObs = await captureEvidence({
+    catalog: [transferredPlugin],
+    taskReviews: { schemaVersion: 2, assignments: [futureRev] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: futureProf } },
+    taxonomy, registry, now: NOW, version: 2, recheck: m200.eligibility.recheckGrace,
+    fetchImpl: async (url) => {
+      // Simulate GitHub repository identity mismatch -> verified: false, reason: "github-identity-mismatch".
+      if (url.includes("/repos/newowner/multi")) return new Response(JSON.stringify({ id: 999, node_id: "R_kgDOMismatch", full_name: "newowner/multi" }));
+      return new Response("", { status: 404 });
+    }
+  });
+  assert.equal(failedTransferObs.plugins[basePlugin.id].status, "unavailable");
+  assert.equal(failedTransferObs.plugins[basePlugin.id].migration.verified, false);
+  assert.equal(failedTransferObs.plugins[basePlugin.id].migration.reason, "github-identity-mismatch");
+  assert.equal(failedTransferObs.plugins[basePlugin.id].migration.ownerChanged, true);
+
+  const transferAudit = auditClassifications({
+    catalog: [transferredPlugin],
+    stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy,
+    taskReviews: { schemaVersion: 2, assignments: [futureRev] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: futureProf } },
+    evidenceObservations: failedTransferObs,
+    previous: prevPublished, now: NOW, methodology: m200
+  });
+  const transferQueue = updateTaskReviewQueue(transferAudit.reviewQueue, null, NOW.toISOString());
+  for (const queueArg of [transferQueue, undefined, { assignments: [] }]) {
+    for (const recover of [false, true]) {
+      const selected = selectRechecks({
+        catalog: [transferredPlugin],
+        taskReviews: { assignments: [futureRev] },
+        pluginProfiles: { plugins: { [basePlugin.id]: futureProf } },
+        evidenceObservations: failedTransferObs,
+        queue: queueArg,
+        limit: 10, previous: prevPublished, grace: m200.eligibility.recheckGrace, now: NOW.toISOString(), recover
+      });
+      assert.deepEqual(selected, [], `unverified transfer must stay excluded even with future date (recover=${recover})`);
+    }
+  }
+  await assert.rejects(() => prepareRecheck({
+    plugin: transferredPlugin,
+    observation: failedTransferObs.plugins[basePlugin.id],
+    profile: futureProf,
+    reviews: [futureRev],
+    queued: [{ typeId: "capture", previousPick: true, published: true, leavesNext: true }]
+  }, {
+    fetchText: async () => Buffer.from(README),
+    compare: async () => ({ commits: 0, truncated: false, files: [] })
+  }), /unverified repository migration/);
+
+  // applyRecheck also blocks cross-repository repin without a verified migration record or without allowTransfer.
+  const bogusProposal = {
+    plugins: [{
+      pluginId: basePlugin.id,
+      repository: transferredRepo,
+      mechanicalStatus: "passages-unchanged",
+      profile: { ok: true, originalHash: evidenceHash(futureProf), sources: futureProf.sources },
+      reviews: [{ typeId: "capture", originalHash: evidenceHash(futureRev), review: futureRev }]
+    }]
+  };
+  assert.throws(() => applyRecheck(bogusProposal, [basePlugin.id], { assignments: [structuredClone(futureRev)] }, { plugins: { [basePlugin.id]: structuredClone(futureProf) } }, "2026-12-16"), /verified Stage 4 migration/);
+
+  // 2. Removing observation.manifestPath and observation.recheck.manifestPath from a nested-manifest observation
+  //    MUST fail closed against a root-manifest plugin in both rankPlugins and assertTaskQualifiedSnapshot.
+  const dualTreeBefore = {
+    truncated: false,
+    tree: [...baseTree.tree, { path: "nested/manifest.json", type: "blob", mode: "100644", sha: "5".repeat(40) }]
+  };
+  const dualTreeAfter = {
+    truncated: false,
+    tree: [...baseTree.tree, { path: "nested/manifest.json", type: "blob", mode: "100644", sha: "6".repeat(40) }]
+  };
+  const nestedPlugin = { ...basePlugin, manifestPath: "nested/manifest.json" };
+  const obsNestedDual = await captureEvidence({
+    catalog: [nestedPlugin],
+    taskReviews: { schemaVersion: 2, assignments: [reviewA(nestedPlugin)] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile(nestedPlugin) } },
+    taxonomy, now: NOW, version: 2, recheck: m200.eligibility.recheckGrace,
+    fetchImpl: async (url) => {
+      if (url.includes("/git/trees/")) return new Response(JSON.stringify(url.includes(REV1) ? dualTreeBefore : dualTreeAfter));
+      if (url.endsWith(`/${REV1}/nested/manifest.json`)) return new Response(JSON.stringify({ version: "1.0.0", entryPoints: { barWidget: "Main.qml" } }));
+      if (url.endsWith(`/${REV2}/nested/manifest.json`)) return new Response(JSON.stringify({ version: "1.0.1", entryPoints: { barWidget: "Main.qml" } }));
+      return new Response("", { status: 404 });
+    }
+  });
+  const strippedManifestPaths = structuredClone(obsNestedDual);
+  delete strippedManifestPaths.plugins[basePlugin.id].manifestPath;
+  delete strippedManifestPaths.plugins[basePlugin.id].recheck.manifestPath;
+
+  const rankedStrippedPaths = rankPlugins({
+    catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: strippedManifestPaths, previous: prevPublished, now: NOW, methodology: m200
+  });
+  assert.equal(rankedStrippedPaths.rankings.types[0].winner, null, "missing manifestPath must fail closed in rankPlugins");
+
+  const validRootSnap = rankPlugins({
+    catalog: [nestedPlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA(nestedPlugin)] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile(nestedPlugin) } },
+    evidenceObservations: obsNestedDual, previous: prevPublished, now: NOW, methodology: m200
+  }).rankings;
+  const forgedRootSnap = structuredClone(validRootSnap);
+  forgedRootSnap.types[0].winner.manifestPath = "manifest.json";
+  forgedRootSnap.types[0].winner.taskFit.evidenceObservation = strippedManifestPaths.plugins[basePlugin.id];
+  assert.throws(() => assertTaskQualifiedSnapshot(forgedRootSnap, m200), /Invalid recommendation observation/);
 });

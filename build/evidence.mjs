@@ -483,13 +483,15 @@ export function evaluateSourceObservation({
     return { eligible: false, status: "source-unavailable", reason: "Incomplete source evidence diff fields." };
   }
   const expectedManifestPath = canonicalManifestPath(plugin);
-  if (observation.manifestPath != null) {
-    if (!isValidManifestPath(observation.manifestPath) || observation.manifestPath !== expectedManifestPath) {
-      return { eligible: false, status: "source-unavailable", reason: "Observation manifestPath is invalid or disagrees with plugin canonical manifest path." };
-    }
+  if (!isValidManifestPath(observation.manifestPath) || observation.manifestPath !== expectedManifestPath) {
+    return { eligible: false, status: "source-unavailable", reason: "Observation manifestPath is missing, invalid, or disagrees with plugin canonical manifest path." };
   }
   const manifestPathName = expectedManifestPath;
-  if (observation.recheck?.manifestPath != null && observation.recheck.manifestPath !== manifestPathName) {
+  if (observation.recheck?.status === "checked") {
+    if (!isValidManifestPath(observation.recheck.manifestPath) || observation.recheck.manifestPath !== manifestPathName) {
+      return { eligible: false, status: "source-unavailable", reason: "Checked recheck manifestPath is missing, invalid, or disagrees with plugin canonical manifest path." };
+    }
+  } else if (observation.recheck?.manifestPath != null && observation.recheck.manifestPath !== manifestPathName) {
     return { eligible: false, status: "source-unavailable", reason: "Recheck manifestPath disagrees with plugin canonical manifest path." };
   }
   const installMode = plugin?.installation?.mode ?? normalizeInstallation(plugin)?.mode ?? null;
