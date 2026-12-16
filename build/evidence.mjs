@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { resolveRegistryMigration, verifyMigrationWithGitHub } from "./migrations.mjs";
 
 export const evidenceHash = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 export const repositoryKey = (value) => String(value ?? "").toLowerCase().replace(/\.git\/?$/, "").replace(/\/+$/, "");
@@ -136,7 +137,7 @@ async function githubTree(repository, revision, fetchImpl, token) {
 // replay inputs. Only the final weekly publication persists a ranking decision.
 // `recheck` (methodology 1.5.0's recheckGrace) adds passage and manifest evidence for
 // changed repositories; without it the observation is exactly as before.
-export async function captureEvidence({ catalog, taskReviews, pluginProfiles, taxonomy = null, now = new Date(), fetchImpl = fetch, token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN, concurrency = 6, recheck = null }) {
+export async function captureEvidence({ catalog, taskReviews, pluginProfiles, taxonomy = null, registry = null, now = new Date(), fetchImpl = fetch, token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN, concurrency = 6, recheck = null }) {
   validateProfiles(pluginProfiles);
   const byId = new Map(catalog.map((p) => [p.id, p]));
   const groups = new Map();
@@ -167,7 +168,29 @@ export async function captureEvidence({ catalog, taskReviews, pluginProfiles, ta
       const base = { repository: plugin?.repo ?? null, reviewRevision: sources[0]?.revision ?? null, currentRevision: plugin?.upstreamObservedCommit ?? null, checkedAt: now.toISOString(), evidencePaths: [...new Set(sources.map((s) => s.path))].sort() };
       if (plugin) attempted += 1;
       try {
-        if (!plugin || profile?.requirementsStatus !== "reviewed" || !sources.length || !sources.every((s) => pinnedSource(s, plugin.repo) && s.revision === base.reviewRevision)) throw new Error("Missing or inconsistent review and requirement sources");
+        if (!plugin || profile?.requirementsStatus !== "reviewed" || !sources.length) throw new Error("Missing or inconsistent review and requirement sources");
+        const sameRev = sources.every((s) => s.revision === base.reviewRevision);
+        const allPinnedOnCurrentRepo = sameRev && sources.every((s) => pinnedSource(s, plugin.repo));
+        if (!allPinnedOnCurrentRepo) {
+          // Check whether citations point to a Stage 4 migrated repository for this pluginId.
+          const citedRepo = (() => {
+            try {
+              const parts = new URL(sources[0].url).pathname.split("/").filter(Boolean);
+              return parts.length >= 2 ? `https://github.com/${parts[0]}/${parts[1]}` : null;
+            } catch { return null; }
+          })();
+          if (sameRev && citedRepo && sources.every((s) => pinnedSource(s, citedRepo)) && repositoryKey(citedRepo) !== repositoryKey(plugin.repo)) {
+            const ledger = resolveRegistryMigration({ pluginId: id, fromRepository: citedRepo, toRepository: plugin.repo, registry });
+            const verified = ledger.status === "verified-ledger"
+              ? await verifyMigrationWithGitHub(ledger, { reviewRevision: base.reviewRevision, currentRevision: base.currentRevision, now, fetchImpl, token })
+              : { verified: false, reason: ledger.reason, checkedAt: now.toISOString() };
+            // Migrated repos require explicit editorial repinning (and full trust review on transfers).
+            plugins[id] = { ...base, status: verified.verified ? "migration-pending" : "unavailable", reason: verified.verified ? (verified.ownerChanged ? "Cross-owner repository transfer verified; trust and requirements review required." : "Same-owner repository rename verified; editorial citation repin required.") : `Repository migration check failed (${verified.reason})`, migration: verified };
+            if (verified.verified) completed += 1;
+            continue;
+          }
+          throw new Error("Missing or inconsistent review and requirement sources");
+        }
         const [before, after] = await Promise.all([tree(plugin.repo, base.reviewRevision), tree(plugin.repo, base.currentRevision)]);
         const baselineFingerprint = relevantTreeFingerprint(before, base.evidencePaths);
         const currentFingerprint = relevantTreeFingerprint(after, base.evidencePaths);

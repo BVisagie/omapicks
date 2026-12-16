@@ -582,7 +582,7 @@ export async function refresh({
   const feedValidation = validateFeeds(catalogResult.body, statsResult.body, minimumCatalogSize, previous, { previousState, registry });
 
   const evidenceObservations = methodology.eligibility.repositoryEvidence
-    ? await captureEvidence({ catalog: catalogResult.body.plugins, taskReviews, pluginProfiles, taxonomy, now, fetchImpl, recheck: methodology.eligibility.recheckGrace ?? null })
+    ? await captureEvidence({ catalog: catalogResult.body.plugins, taskReviews, pluginProfiles, taxonomy, registry, now, fetchImpl, recheck: methodology.eligibility.recheckGrace ?? null })
     : { schemaVersion: 1, plugins: {} };
   const source = {
     catalog: {

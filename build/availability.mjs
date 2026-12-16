@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { boundedFetch, fetchJson, fetchRetirements } from "./refresh.mjs";
 import { validateCatalogFeed } from "./feeds.mjs";
 import { candidateInstallMode, isManualRootCandidate, isSuiteListing, normalizeCompatibility } from "./compatibility.mjs";
+import { resolveRegistryMigration } from "./migrations.mjs";
 import { eligibilityReason, verificationCoverage } from "./rank.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -34,12 +35,22 @@ export function availabilityFor(rankings, catalog, { now = new Date(), minimumCa
       : "unavailable";
     let reason = null;
     let status = "available";
+    let migration = null;
     if (!plugin) {
       status = "unavailable";
       reason = "missing-from-catalog";
     } else if (repository(plugin.repo) !== repository(pick.repository)) {
-      status = "unavailable";
-      reason = "repository-changed";
+      const migrated = resolveRegistryMigration({ pluginId: id, fromRepository: pick.repository, toRepository: plugin.repo, registry });
+      if (migrated.status === "verified-ledger") {
+        // Daily availability never uses GitHub REST; hold migrated repos as unknown until
+        // authenticated weekly evidence capture and explicit editorial repin accept them.
+        status = "unknown";
+        reason = "repository-migrated-review";
+        migration = { kind: migrated.kind, fromRepository: migrated.fromRepository, toRepository: migrated.toRepository, nodeId: migrated.nodeId, databaseId: migrated.databaseId, ownerChanged: migrated.ownerChanged };
+      } else {
+        status = "unavailable";
+        reason = "repository-changed";
+      }
     } else if (plugin.sourceType === "builtin" || plugin.builtIn === true) {
       status = "unavailable";
       reason = "built-in";
@@ -83,6 +94,7 @@ export function availabilityFor(rankings, catalog, { now = new Date(), minimumCa
       checkedAt,
       verificationCoverage: plugin ? verificationCoverage(plugin) : "unverified",
       compatibility,
+      ...(migration ? { migration } : {}),
       observedCommit: plugin?.upstreamObservedCommit ?? null,
       installationMode: observedMode
     }];
