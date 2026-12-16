@@ -160,7 +160,9 @@ export function recheckUrgency(entry, { previous, observation, grace, plugin = n
   const listingChanged = Boolean(plugin && review?.metadataHash) && taskMetadataHash(plugin) !== review.metadataHash;
   const v2Sensitive = Array.isArray(observation?.sensitiveChanges) && observation.sensitiveChanges.length > 0;
   const v2Passages = observation?.schemaVersion === 2
-    ? observation.profileCitations?.passagesPresent === true && observation.assignments?.[entry.typeId]?.passagesPresent === true
+    ? observation.profileCitations?.passagesPresent === true && observation.profileCitations?.uniqueMatch === true &&
+      (!observation.installationCitation || (observation.installationCitation.passagesPresent === true && observation.installationCitation.uniqueMatch === true)) &&
+      observation.assignments?.[entry.typeId]?.passagesPresent === true && observation.assignments?.[entry.typeId]?.uniqueMatch === true
     : observation?.recheck?.passagesPresent === true;
   const graceable = Boolean(grace) && !listingChanged && !v2Sensitive && observation?.recheck?.status === "checked" && v2Passages &&
     Array.isArray(observation.recheck.manifestChanges) && observation.recheck.manifestChanges.length === 0;
@@ -190,12 +192,24 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
     candidateEntries.push(entry);
   }
   if (recover) {
+    const nowMs = now ? Date.parse(now) : Number.NaN;
+    const DAY_MS = 86_400_000;
     for (const review of taskReviews.assignments ?? []) {
       if (review.decision !== "qualified" || review.provenance !== "repository-evidence") continue;
       const key = `${review.pluginId}/${review.typeId}`;
       if (seenKeys.has(key)) continue;
       const obs = evidenceObservations?.plugins?.[review.pluginId];
-      if (!obs || !["changed", "migration-pending"].includes(obs.status)) continue;
+      if (!obs) continue;
+      const profile = pluginProfiles?.plugins?.[review.pluginId];
+      const assignmentChanged = obs.schemaVersion === 2 && obs.assignments?.[review.typeId]?.unchanged === false;
+      const editorialAgeDays = Number.isFinite(nowMs)
+        ? Math.max(
+          (nowMs - Date.parse(review.reviewedAt)) / DAY_MS,
+          (nowMs - Date.parse(profile?.reviewedAt ?? review.reviewedAt)) / DAY_MS
+        )
+        : Number.NaN;
+      const isDueAudit = obs.status === "revalidated-non-material" && Number.isFinite(editorialAgeDays) && editorialAgeDays >= 60;
+      if (!["changed", "migration-pending"].includes(obs.status) && !assignmentChanged && !isDueAudit) continue;
       const plugin = byId.get(review.pluginId);
       if (!plugin) continue;
       const compat = normalizeCompatibility(plugin);
@@ -205,7 +219,7 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
       candidateEntries.push({
         pluginId: review.pluginId,
         typeId: review.typeId,
-        status: obs.status === "migration-pending" ? "migration-pending" : "stale-source",
+        status: obs.status === "migration-pending" ? "migration-pending" : isDueAudit && !assignmentChanged ? "audit-due" : "stale-source",
         previousPick: false,
         wouldEnterPodium: false,
         prospectiveScore: null
@@ -238,7 +252,9 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
     const profile = pluginProfiles?.plugins?.[entry.pluginId];
     const isMigration = observation?.status === "migration-pending" && observation?.migration?.verified === true;
     const isChanged = observation?.status === "changed";
-    if (!plugin || (!isChanged && !(recover && isMigration)) || !SHA.test(observation.currentRevision ?? "") || profile?.requirementsStatus !== "reviewed") continue;
+    const isAssignmentChanged = observation?.schemaVersion === 2 && observation?.assignments?.[entry.typeId]?.unchanged === false;
+    const isAuditDue = entry.status === "audit-due" && observation?.status === "revalidated-non-material";
+    if (!plugin || (!isChanged && !isAssignmentChanged && !isAuditDue && !(recover && isMigration)) || !SHA.test(observation?.currentRevision ?? "") || profile?.requirementsStatus !== "reviewed") continue;
     if (recover && plugin.omarchyCompat && normalizeCompatibility(plugin).status !== "ready") continue;
     if (!plugins.has(entry.pluginId)) {
       if (plugins.size >= limit && !published) continue;

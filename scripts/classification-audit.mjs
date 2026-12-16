@@ -37,12 +37,12 @@ export async function runAudit({ root = ROOT, inputFile, baselineFile, baselineV
     ]);
     const pluginProfiles = await json(path.join(root, "data", "plugin-profiles.json"), { schemaVersion: 1, plugins: {} });
     const now = new Date();
-    const evidenceObservations = await captureEvidence({ catalog: catalog.body.plugins, taskReviews, pluginProfiles, taxonomy, now, fetchImpl, recheck: METHODOLOGY.eligibility.recheckGrace ?? null });
+    const evidenceObservations = await captureEvidence({ catalog: catalog.body.plugins, taskReviews, pluginProfiles, taxonomy, registry, now, fetchImpl, recheck: METHODOLOGY.eligibility.recheckGrace ?? null, version: METHODOLOGY.eligibility.evidenceV2 ? 2 : 1 });
     inputs = { pluginProfiles, evidenceObservations, schemaVersion: 1, classificationVersion: CLASSIFICATION_VERSION, methodologyVersion: METHODOLOGY.version, codeRevision: codeRevision(root), now: now.toISOString(), catalog, stats, registry, taxonomy, taskReviews, previous, previousState, previousReviewQueue,
       baselineTaxonomy: baselineFile ? await json(baselineFile) : null, baselineVersion };
   }
-  validateFeeds(inputs.catalog.body, inputs.stats.body, 1000, inputs.previous, { previousState: inputs.previousState ?? null, registry: inputs.registry ?? null });
   const methodology = methodologyFor(inputs.methodologyVersion ?? LEGACY_METHODOLOGY_VERSION);
+  validateFeeds(inputs.catalog.body, inputs.stats.body, 1000, inputs.previous, { previousState: inputs.previousState ?? null, registry: inputs.registry ?? null, requireCompatCoverage: Boolean(methodology?.eligibility?.omarchyCompat) });
   const report = auditClassifications({ ...inputs, catalog: inputs.catalog.body.plugins, stats: inputs.stats.body.plugins, now: new Date(inputs.now), methodology });
   report.inputsHash = checksum(inputs);
   await mkdir(output, { recursive: true });

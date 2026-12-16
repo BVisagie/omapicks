@@ -163,6 +163,7 @@ export function compareMethodologies(inputs, { variants = defaultVariants({ task
     evidenceObservations: inputs.evidenceObservations,
     classificationVersion: inputs.classificationVersion ?? 2,
     previous: inputs.previous,
+    previousReviewQueue: inputs.previousReviewQueue ?? null,
     now,
     methodology: variant.methodology,
     detail: true

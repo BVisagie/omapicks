@@ -60,10 +60,16 @@ export function buildAblationVariants() {
     scoring: { ...v2Base.scoring, unratedRatePriorFactor: 0 }
   }, "f5-unrated-zero");
 
-  // Factor 6: focus multiplier (1.00 vs 0.95 on substantial-secondary — measured on reviewed assignments separately).
-  const fNoFocusPenalty = deriveMethodology(v2Base, {
-    scoring: { ...v2Base.scoring, secondaryFocusFactor: 1.0 }
-  }, "f6-focus-1.0");
+  // Factor 6: focus multiplier (0.95 vs 1.00 on substantial-secondary — evaluated on reviewed assignments).
+  const reviewedCompatBase = deriveMethodology(EXPERIMENTAL_2_0_0_BASELINE, {
+    eligibility: { repositoryEvidence: false, evidenceV2: false, recheckGrace: null }
+  }, "f6-reviewed-0.95");
+  const reviewedCompatNoFocus = deriveMethodology(reviewedCompatBase, {
+    scoring: { ...reviewedCompatBase.scoring, secondaryFocusFactor: 1.0 }
+  }, "f6-reviewed-1.0");
+  const fullEvidenceNoFocus = deriveMethodology(EXPERIMENTAL_2_0_0_BASELINE, {
+    scoring: { ...EXPERIMENTAL_2_0_0_BASELINE.scoring, secondaryFocusFactor: 1.0 }
+  }, "f6-full-1.0");
 
   // Factor 7: k_manual variants (3, 5, 8).
   const fManualK3 = deriveMethodology(v2Base, { scoring: { ...v2Base.scoring, manualPriorK: 3 } }, "f7-kmanual-3");
@@ -77,13 +83,37 @@ export function buildAblationVariants() {
       { id: "f3-weights", label: "Factor 3: + quality-led weights (hearts 32%, freshness 22%, drop views)", methodology: fWeights, baseline: "f2-global-anchor" },
       { id: "f4-freshness-90d", label: "Factor 4: + 90-day push+ship freshness (80/20)", methodology: fFreshness, baseline: "f3-weights" },
       { id: "f5-unrated-zero", label: "Factor 5 control: unrated Wilson prior = 0 vs 0.25*median", methodology: fUnratedZero, baseline: "v2-full" },
-      { id: "v2-full", label: "Experimental 2.0.0 baseline (k_manual=5)", methodology: v2Base, baseline: "1.5-compat" },
+      { id: "v2-full", label: "Combined 2.0.0 baseline (k_manual=5)", methodology: v2Base, baseline: "1.5-compat" },
       { id: "f7-kmanual-3", label: "Factor 7 sensitivity: k_manual = 3", methodology: fManualK3, baseline: "v2-full" },
       { id: "f7-kmanual-8", label: "Factor 7 sensitivity: k_manual = 8", methodology: fManualK8, baseline: "v2-full" }
     ],
     v2Base,
-    fNoFocusPenalty
+    factor6: {
+      reviewedCompatBase,
+      reviewedCompatNoFocus,
+      fullEvidenceBase: EXPERIMENTAL_2_0_0_BASELINE,
+      fullEvidenceNoFocus
+    }
   };
+}
+
+function orderedTop3(run, type) {
+  if (!type) return "";
+  const ids = [];
+  if (type.winner?.id) ids.push(type.winner.id);
+  if (type.runnerUp?.id && !ids.includes(type.runnerUp.id)) ids.push(type.runnerUp.id);
+  const thirdFromAlts = type.alternatives?.find((c) => !ids.includes(c.id))?.id;
+  if (thirdFromAlts) {
+    ids.push(thirdFromAlts);
+  } else {
+    for (const c of run.cohorts[type.id] ?? []) {
+      if (!ids.includes(c.id)) {
+        ids.push(c.id);
+        if (ids.length === 3) break;
+      }
+    }
+  }
+  return ids.join(",");
 }
 
 function comparePair(before, after) {
@@ -98,9 +128,7 @@ function comparePair(before, after) {
     const prev = beforeMap.get(type.id);
     if ((prev?.winner?.id ?? null) !== (type.winner?.id ?? null)) winnerChanges += 1;
     if ((prev?.runnerUp?.id ?? null) !== (type.runnerUp?.id ?? null)) runnerUpChanges += 1;
-    const prevTop3 = [prev?.winner?.id, prev?.runnerUp?.id, prev?.alternatives?.[0]?.id].filter(Boolean).join(",");
-    const nextTop3 = [type.winner?.id, type.runnerUp?.id, type.alternatives?.[0]?.id].filter(Boolean).join(",");
-    if (prevTop3 !== nextTop3) top3SetChanges += 1;
+    if (orderedTop3(before, prev) !== orderedTop3(after, type)) top3SetChanges += 1;
 
     const beforeCohort = new Map((before.cohorts[type.id] ?? []).map((c, idx) => [c.id, { score: c.score, rank: idx + 1 }]));
     const afterCohort = after.cohorts[type.id] ?? [];
@@ -153,7 +181,7 @@ export function evaluateModeSwitchStability(catalog, stats, now, kValues = [3, 5
 
   const results = {};
   for (const k of kValues) {
-    const deltas = [];
+    const rows = [];
     for (const c of cmdCandidates) {
       const cmdE = c.normalized.engagement;
       const hearts = c.metrics.hearts;
@@ -161,13 +189,15 @@ export function evaluateModeSwitchStability(catalog, stats, now, kValues = [3, 5
         ? ref.medianCmdE * (hearts / (hearts + k))
         : 0;
       const scoreDelta = engSum * (manualP - cmdE);
-      deltas.push(scoreDelta);
+      rows.push({ id: c.id, delta: scoreDelta, hearts, copies: c.metrics.copies });
     }
-    deltas.sort((a, b) => a - b);
+    rows.sort((a, b) => a.delta - b.delta || a.id.localeCompare(b.id));
+    const deltas = rows.map((r) => r.delta);
     const mean = deltas.length ? deltas.reduce((s, x) => s + x, 0) / deltas.length : 0;
-    const within005 = deltas.filter((d) => Math.abs(d) <= 0.05).length;
-    const gainAbove005 = deltas.filter((d) => d > 0.05).length;
-    const lossBelow005 = deltas.filter((d) => d < -0.05).length;
+    const within005Count = deltas.filter((d) => Math.abs(d) <= 0.05).length;
+    const gainAbove005Rows = rows.filter((r) => r.delta > 0.05).sort((a, b) => b.delta - a.delta || a.id.localeCompare(b.id));
+    const gainAbove005Count = gainAbove005Rows.length;
+    const lossBelow005Count = deltas.filter((d) => d < -0.05).length;
     results[`k=${k}`] = {
       count: deltas.length,
       medianCmdE: round(ref.medianCmdE, 6),
@@ -176,10 +206,14 @@ export function evaluateModeSwitchStability(catalog, stats, now, kValues = [3, 5
       median: round(quantile(deltas, 0.5), 4),
       mean: round(mean, 4),
       p90: round(quantile(deltas, 0.9), 4),
-      max: round(deltas.at(-1), 4),
-      pctWithin005: deltas.length ? round((within005 / deltas.length) * 100, 1) : 0,
-      pctGainAbove005: deltas.length ? round((gainAbove005 / deltas.length) * 100, 1) : 0,
-      pctLossBelow005: deltas.length ? round((lossBelow005 / deltas.length) * 100, 1) : 0
+      max: round(deltas.at(-1), 6),
+      within005Count,
+      gainAbove005Count,
+      lossBelow005Count,
+      pctWithin005: deltas.length ? round((within005Count / deltas.length) * 100, 1) : 0,
+      pctGainAbove005: deltas.length ? round((gainAbove005Count / deltas.length) * 100, 3) : 0,
+      pctLossBelow005: deltas.length ? round((lossBelow005Count / deltas.length) * 100, 1) : 0,
+      gainAbove005Plugins: gainAbove005Rows.map((r) => ({ id: r.id, delta: round(r.delta, 6), hearts: r.hearts, copies: r.copies }))
     };
   }
   return { refSummary: { refAllCount: ref.refAllCount, refCmdCount: ref.refCmdCount, p99Hearts: ref.p99Hearts, p99Stars: ref.p99Stars, p99Copies: ref.p99Copies, p99Rate: round(ref.p99Rate, 6), medianRate: round(ref.medianRate, 6), medianCmdE: round(ref.medianCmdE, 6), weightsBaseSum: round(wH + wF + wS + wV, 4), weightsEngSum: round(engSum, 4) }, byK: results };
@@ -238,8 +272,8 @@ export function evaluateSensitivityChecks(catalog, stats, taxonomy, taskReviews,
   };
 }
 
-export function runAblation({ catalog, stats, taxonomy, taskReviews, now }) {
-  const { variants } = buildAblationVariants();
+export function runAblation({ catalog, stats, taxonomy, taskReviews, pluginProfiles = null, evidenceObservations = null, previous = null, previousReviewQueue = null, now }) {
+  const { variants, factor6 } = buildAblationVariants();
   const runs = new Map();
   for (const variant of variants) {
     runs.set(variant.id, rankPlugins({ catalog, stats, taxonomy, now, methodology: variant.methodology, detail: true }));
@@ -249,7 +283,7 @@ export function runAblation({ catalog, stats, taxonomy, taskReviews, now }) {
     const run = runs.get(v.id);
     const withWinner = run.rankings.types.filter((t) => t.winner).length;
     const withRunnerUp = run.rankings.types.filter((t) => t.runnerUp).length;
-    const withThird = run.rankings.types.filter((t) => t.alternatives?.length > 0).length;
+    const withThird = run.rankings.types.filter((t) => (run.cohorts[t.id]?.length ?? 0) >= 3).length;
     const uniqueClassified = run.report.eligibleClassifiedCount;
     return {
       id: v.id,
@@ -270,11 +304,42 @@ export function runAblation({ catalog, stats, taxonomy, taskReviews, now }) {
     ...comparePair(runs.get(v.baseline), runs.get(v.id))
   }));
 
+  // Factor 6: evaluate secondary-role focus factor (0.95 vs 1.00) on reviewed assignments.
+  let reviewedFocusComparison = null;
+  if (taskReviews?.assignments?.length) {
+    const useFullEvidence = Boolean(pluginProfiles && evidenceObservations);
+    const method095 = useFullEvidence ? factor6.fullEvidenceBase : factor6.reviewedCompatBase;
+    const method100 = useFullEvidence ? factor6.fullEvidenceNoFocus : factor6.reviewedCompatNoFocus;
+    const sharedReviewed = {
+      catalog,
+      stats,
+      taxonomy,
+      taskReviews,
+      ...(useFullEvidence ? { pluginProfiles, evidenceObservations, previous, previousReviewQueue } : {}),
+      now,
+      detail: true
+    };
+    const run100 = rankPlugins({ ...sharedReviewed, methodology: method100 });
+    const run095 = rankPlugins({ ...sharedReviewed, methodology: method095 });
+    const secondaryCompeting = Object.values(run095.cohorts).flat().filter((c) => c.taskFit?.role === "substantial-secondary").length;
+    reviewedFocusComparison = {
+      candidate: "f6-focus-0.95",
+      label: useFullEvidence
+        ? "Factor 6 (reviewed + repo evidence): secondary focus 0.95 vs 1.00"
+        : "Factor 6 (reviewed assignments): secondary focus 0.95 vs 1.00",
+      baseline: "f6-focus-1.0",
+      mode: useFullEvidence ? "full-repository-evidence" : "reviewed-compat-gated",
+      secondaryCompeting,
+      ...comparePair(run100, run095)
+    };
+    comparisons.splice(5, 0, reviewedFocusComparison);
+  }
+
   const modeSwitch = evaluateModeSwitchStability(catalog, stats, now, [3, 5, 8]);
   const sensitivity = evaluateSensitivityChecks(catalog, stats, taxonomy, taskReviews, now);
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     generatedAt: now.toISOString(),
     inputs: {
       catalogCount: catalog.length,
@@ -286,6 +351,7 @@ export function runAblation({ catalog, stats, taxonomy, taskReviews, now }) {
     },
     variants: variantSummaries,
     comparisons,
+    reviewedFocusComparison,
     modeSwitch,
     sensitivity
   };
@@ -315,13 +381,17 @@ export function renderAblationMarkdown(report) {
     "",
     "| `k_manual` | N | Min Δ | p10 Δ | Median Δ | Mean Δ | p90 Δ | Max Δ | Within ±0.05 | Gain > +0.05 | Loss < -0.05 |",
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ...Object.entries(report.modeSwitch.byK).map(([k, s]) => `| \`${k}\` | ${s.count} | ${s.min} | ${s.p10} | ${s.median} | ${s.mean} | ${s.p90} | ${s.max} | ${s.pctWithin005}% | ${s.pctGainAbove005}% | ${s.pctLossBelow005}% |`),
+    ...Object.entries(report.modeSwitch.byK).map(([k, s]) => `| \`${k}\` | ${s.count} | ${s.min} | ${s.p10} | ${s.median} | ${s.mean} | ${s.p90} | ${s.max} | ${s.within005Count} (${s.pctWithin005}%) | ${s.gainAbove005Count} (${s.pctGainAbove005}%) | ${s.lossBelow005Count} (${s.pctLossBelow005}%) |`),
+    "",
+    ...Object.entries(report.modeSwitch.byK)
+      .filter(([, s]) => s.gainAbove005Plugins?.length)
+      .map(([k, s]) => `- Outliers gaining > +0.05 at \`${k}\`: ${s.gainAbove005Plugins.map((p) => `\`${p.id}\` (+${p.delta}, ${p.hearts} hearts, ${p.copies} copies)`).join(", ")}.`),
     "",
     "## Sensitivity Stress Tests",
     "",
     `- **Tiny-cohort zero-plugin perturbation** (\`${report.sensitivity.tinyCohortZeroPerturbation.samplePlugin}\`): 1.5.0 score shift = \`${report.sensitivity.tinyCohortZeroPerturbation.m15ScoreShift}\`; 2.0.0 score shift = \`${report.sensitivity.tinyCohortZeroPerturbation.v2ScoreShift}\`.`,
     `- **Engagement-spike resistance** (500 views / 50 copies / 0 hearts / 0 stars / unverified vs 5 hearts / 10 stars / 15 copies / verified): 1.5.0 winner = \`${report.sensitivity.engagementSpikeTest.m15Winner}\` (${JSON.stringify(report.sensitivity.engagementSpikeTest.m15Scores)}); 2.0.0 winner = \`${report.sensitivity.engagementSpikeTest.v2Winner}\` (${JSON.stringify(report.sensitivity.engagementSpikeTest.v2Scores)}).`,
-    `- **Qualified substantial-secondary reviews** in current editorial data: ${report.sensitivity.secondaryRoleQualifiedReviews}.`,
+    `- **Qualified substantial-secondary reviews** in current editorial data: ${report.sensitivity.secondaryRoleQualifiedReviews}${report.reviewedFocusComparison ? ` (${report.reviewedFocusComparison.secondaryCompeting} competing in Factor 6 \`${report.reviewedFocusComparison.mode}\` evaluation)` : ""}.`,
     ""
   ];
   return lines.join("\n");
@@ -334,6 +404,9 @@ async function main() {
     stats: path.join(ROOT, "tmp", "baseline-2026-12-16", "stats.json"),
     taxonomy: path.join(ROOT, "data", "app-types.json"),
     reviews: path.join(ROOT, "data", "task-reviews.json"),
+    profiles: null,
+    observations: null,
+    inputs: null,
     now: "2026-12-16T12:41:38.314Z",
     output: path.join(ROOT, "tmp", "ablation-2.0.0")
   };
@@ -344,17 +417,39 @@ async function main() {
     else if (flag === "--stats") opts.stats = path.resolve(val);
     else if (flag === "--taxonomy") opts.taxonomy = path.resolve(val);
     else if (flag === "--reviews") opts.reviews = path.resolve(val);
+    else if (flag === "--profiles") opts.profiles = path.resolve(val);
+    else if (flag === "--observations") opts.observations = path.resolve(val);
+    else if (flag === "--inputs") opts.inputs = path.resolve(val);
     else if (flag === "--now") opts.now = val;
     else if (flag === "--output") opts.output = path.resolve(val);
     else throw new Error(`Unknown option: ${flag}`);
   }
   const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
-  const [catDoc, statsDoc, taxonomy, taskReviews] = await Promise.all([
-    readJson(opts.catalog), readJson(opts.stats), readJson(opts.taxonomy), readJson(opts.reviews)
-  ]);
-  const catalog = catDoc.plugins ?? catDoc;
-  const stats = statsDoc.plugins ?? statsDoc;
-  const report = runAblation({ catalog, stats, taxonomy, taskReviews, now: new Date(opts.now) });
+  let catalog, stats, taxonomy, taskReviews, pluginProfiles = null, evidenceObservations = null, previous = null, previousReviewQueue = null, now;
+  if (opts.inputs) {
+    const captured = await readJson(opts.inputs);
+    catalog = captured.catalog?.body?.plugins ?? captured.catalog?.plugins ?? captured.catalog;
+    stats = captured.stats?.body?.plugins ?? captured.stats?.plugins ?? captured.stats;
+    taxonomy = captured.taxonomy;
+    taskReviews = captured.taskReviews;
+    pluginProfiles = captured.pluginProfiles ?? null;
+    evidenceObservations = captured.evidenceObservations ?? null;
+    previous = captured.previous ?? null;
+    previousReviewQueue = captured.previousReviewQueue ?? null;
+    now = new Date(captured.now ?? opts.now);
+  } else {
+    const [catDoc, statsDoc, taxDoc, revDoc] = await Promise.all([
+      readJson(opts.catalog), readJson(opts.stats), readJson(opts.taxonomy), readJson(opts.reviews)
+    ]);
+    catalog = catDoc.plugins ?? catDoc;
+    stats = statsDoc.plugins ?? statsDoc;
+    taxonomy = taxDoc;
+    taskReviews = revDoc;
+    if (opts.profiles) pluginProfiles = await readJson(opts.profiles);
+    if (opts.observations) evidenceObservations = await readJson(opts.observations);
+    now = new Date(opts.now);
+  }
+  const report = runAblation({ catalog, stats, taxonomy, taskReviews, pluginProfiles, evidenceObservations, previous, previousReviewQueue, now });
   await mkdir(opts.output, { recursive: true });
   await writeFile(path.join(opts.output, "ablation.json"), `${JSON.stringify(report, null, 2)}\n`);
   const md = renderAblationMarkdown(report);

@@ -7,7 +7,7 @@ import { checksum } from "../build/classification-audit.mjs";
 import { categoryChangesBetween } from "../build/category-migrations.mjs";
 
 export function compareTaskFit(inputs, taxonomy, taskReviews, { pluginProfiles = inputs.pluginProfiles, evidenceObservations = inputs.evidenceObservations, methodology = METHODOLOGY } = {}) {
-  const shared = { catalog: inputs.catalog.body.plugins, stats: inputs.stats.body.plugins, now: new Date(inputs.now), previous: inputs.previous };
+  const shared = { catalog: inputs.catalog.body.plugins, stats: inputs.stats.body.plugins, now: new Date(inputs.now), previous: inputs.previous, previousReviewQueue: inputs.previousReviewQueue ?? null };
   const before = rankPlugins({ ...shared, taxonomy: inputs.taxonomy, taskReviews: inputs.taskReviews, pluginProfiles: inputs.pluginProfiles, evidenceObservations: inputs.evidenceObservations,
     classificationVersion: inputs.classificationVersion ?? 2, methodology: methodologyFor(inputs.methodologyVersion ?? "1.0.0") }).rankings;
   // Re-check grace depends on the published picks, which the recomputed baseline may already have dropped.

@@ -64,24 +64,27 @@ Evaluated offline via `scripts/compare-ablation.mjs` against fixed live feeds ca
 
 | Candidate | Baseline | #1 Changes | #2 Changes | Top-3 Changes | Rank Moves | Mean \|Δscore\| | Max \|Δscore\| |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Factor 1: + `omarchyCompat:ready` & passed health gate | `1.5-raw` | 26 | 48 | 48 | 1466/1570 | 0.0339 | 0.1924 |
-| Factor 2: + global p99 anchor & zero-preserving damping | `1.5-compat` | 7 | 17 | 17 | 1519/1967 | 0.2155 | 0.4376 |
-| Factor 3: + quality-led weights (hearts 32%, freshness 22%, drop views) | `f2-global-anchor` | 4 | 12 | 12 | 1390/1967 | 0.0651 | 0.1522 |
-| Factor 4: + 90-day push+ship freshness (80/20) | `f3-weights` | 7 | 11 | 11 | 1405/1967 | 0.0311 | 0.0688 |
+| Factor 1: + `omarchyCompat:ready` & passed health gate | `1.5-raw` | 26 | 48 | 61 | 1466/1570 | 0.0339 | 0.1924 |
+| Factor 2: + global p99 anchor & zero-preserving damping | `1.5-compat` | 7 | 17 | 26 | 1519/1967 | 0.2155 | 0.4376 |
+| Factor 3: + quality-led weights (hearts 32%, freshness 22%, drop views) | `f2-global-anchor` | 4 | 12 | 27 | 1390/1967 | 0.0651 | 0.1522 |
+| Factor 4: + 90-day push+ship freshness (80/20) | `f3-weights` | 7 | 11 | 27 | 1405/1967 | 0.0311 | 0.0688 |
 | Factor 5 control: unrated Wilson prior `0` vs `0.25*median` | `v2-full` | 0 | 0 | 0 | 27/1967 | 0.0001 | 0.0051 |
-| Combined 2.0.0 baseline (`k_manual = 5`) | `1.5-compat` | 12 | 27 | 27 | 1629/1967 | 0.1842 | 0.4133 |
-| Factor 7 sensitivity: `k_manual = 3` | `v2-full` | 0 | 0 | 0 | 342/1967 | 0.0012 | 0.0107 |
+| Factor 6 (reviewed assignments): secondary focus `0.95` vs `1.00` *(11 competing secondary)* | `f6-focus-1.0` | 0 | 0 | 0 | 0/122 | 0.0035 | 0.0483 |
+| Combined 2.0.0 baseline (`k_manual = 5`) | `1.5-compat` | 12 | 27 | 44 | 1629/1967 | 0.1842 | 0.4133 |
+| Factor 7 sensitivity: `k_manual = 3` | `v2-full` | 0 | 0 | 2 | 342/1967 | 0.0012 | 0.0107 |
 | Factor 7 sensitivity: `k_manual = 8` | `v2-full` | 0 | 2 | 2 | 320/1967 | 0.0009 | 0.0098 |
+
+*Top-3 Changes compares ordered slots 1–3 from every scored cohort across all 73 categories. Evaluating Factor 6 under full repository-evidenced 2.0.0 staging (`115` competing reviewed assignments, `10` `substantial-secondary`) produces the same zero-displacement result (`0/115` rank moves, mean `|Δscore| = 0.0035`, max `|Δscore| = 0.0482`).*
 
 ### Counterfactual mode-switch stability (`command → manual` across all 2,354 `Ref_cmd` plugins)
 
 | `k_manual` | N | Min Δ | p10 Δ | Median Δ | Mean Δ | p90 Δ | Max Δ | Within ±0.05 | Gain > +0.05 | Loss < -0.05 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `k = 3` | 2354 | -0.1840 | -0.1331 | -0.0619 | -0.0637 | 0.0000 | 0.0727 | 43.0% | 0% | 56.9% |
-| `k = 5` | 2354 | -0.1922 | -0.1404 | -0.0685 | -0.0701 | -0.0040 | 0.0681 | 39.0% | 0% | 61.0% |
-| `k = 8` | 2354 | -0.1994 | -0.1476 | -0.0736 | -0.0754 | -0.0070 | 0.0621 | 35.5% | 0% | 64.4% |
+| `k = 3` | 2354 | -0.1840 | -0.1331 | -0.0619 | -0.0637 | 0.0000 | 0.072681 | 1013 (43.0%) | 1 (0.042%) | 1340 (56.9%) |
+| `k = 5` | 2354 | -0.1922 | -0.1404 | -0.0685 | -0.0701 | -0.0040 | 0.068078 | 918 (39.0%) | 1 (0.042%) | 1435 (61.0%) |
+| `k = 8` | 2354 | -0.1994 | -0.1476 | -0.0736 | -0.0754 | -0.0070 | 0.062131 | 836 (35.5%) | 1 (0.042%) | 1517 (64.4%) |
 
-Choosing `k_manual = 5` keeps `0%` of command plugins gaining more than `+0.05` from dropping an install command (`p90 = -0.0040`), removing any incentive to omit standard command installation while letting strongly hearted manual-setup root plugins compete fairly on base quality.
+Choosing `k_manual = 5` keeps `99.958%` of command plugins at or below `+0.05` when dropping an install command (`p90 = -0.0040`, median `-0.0685`); exactly one outlier (`anavarre.jira-search`, `28` hearts with only `1` recorded copy) gains `+0.068078` (`1 / 2,354 = 0.042%`). This preserves a strong structural disincentive against dropping standard command installation while letting strongly hearted manual-setup root plugins compete fairly on base quality.
 
 ### Sensitivity checks and editorial recovery impact
 
