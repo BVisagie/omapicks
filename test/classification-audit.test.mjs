@@ -243,12 +243,20 @@ test("live classification audit captures schemaVersion 2 evidence observations w
     if (url.includes("/stats")) return new Response(JSON.stringify({ schemaVersion: 1, plugins: stats }));
     if (url.includes("registry.json")) return new Response(JSON.stringify({ schemaVersion: 1, retiredPluginIds: [], repositoryMigrations: [], sources: [] }));
     if (url.includes("/git/trees/")) return new Response(JSON.stringify(tree));
-    return new Response(JSON.stringify({ stateSchemaVersion: 2, generatedAt: new Date().toISOString(), plugins: feed }));
+    return new Response(JSON.stringify({ stateSchemaVersion: 2, generatedAt: now.toISOString(), plugins: feed }));
   };
   const out = path.join(root, "out");
-  await runAudit({ root, output: out, fetchImpl });
+  await runAudit({ root, output: out, fetchImpl, now });
   const inputs = JSON.parse(await readFile(path.join(out, "inputs.json"), "utf8"));
+  assert.equal(inputs.now, now.toISOString());
+  assert.equal(inputs.evidenceObservations.generatedAt, now.toISOString());
   assert.equal(inputs.evidenceObservations.schemaVersion, 2);
   assert.equal(inputs.evidenceObservations.plugins[plug.id].schemaVersion, 2);
   assert.equal(inputs.evidenceObservations.plugins[plug.id].status, "current");
+
+  // Running again with the same fixed `now` produces an identical inputsHash regardless of wall clock.
+  const out2 = path.join(root, "out2");
+  const report1 = JSON.parse(await readFile(path.join(out, "report.json"), "utf8"));
+  const report2 = await runAudit({ root, output: out2, fetchImpl, now });
+  assert.equal(report2.inputsHash, report1.inputsHash);
 });

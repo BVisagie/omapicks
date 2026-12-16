@@ -14,7 +14,7 @@ async function json(file, fallback) {
   catch (e) { if (e.code === "ENOENT" && fallback !== undefined) return fallback; throw e; }
 }
 
-export async function runAudit({ root = ROOT, inputFile, baselineFile, baselineVersion = CLASSIFICATION_VERSION, output = path.join(root, "tmp", "classification-audit"), fetchImpl = fetch } = {}) {
+export async function runAudit({ root = ROOT, inputFile, baselineFile, baselineVersion = CLASSIFICATION_VERSION, output = path.join(root, "tmp", "classification-audit"), fetchImpl = fetch, now = new Date() } = {}) {
   let inputs;
   if (inputFile) {
     inputs = await json(inputFile);
@@ -36,7 +36,6 @@ export async function runAudit({ root = ROOT, inputFile, baselineFile, baselineV
       json(path.join(root, "data", "task-review-queue.json"), null)
     ]);
     const pluginProfiles = await json(path.join(root, "data", "plugin-profiles.json"), { schemaVersion: 1, plugins: {} });
-    const now = new Date();
     const evidenceObservations = await captureEvidence({ catalog: catalog.body.plugins, taskReviews, pluginProfiles, taxonomy, registry, now, fetchImpl, recheck: METHODOLOGY.eligibility.recheckGrace ?? null, version: METHODOLOGY.eligibility.evidenceV2 ? 2 : 1 });
     inputs = { pluginProfiles, evidenceObservations, schemaVersion: 1, classificationVersion: CLASSIFICATION_VERSION, methodologyVersion: METHODOLOGY.version, codeRevision: codeRevision(root), now: now.toISOString(), catalog, stats, registry, taxonomy, taskReviews, previous, previousState, previousReviewQueue,
       baselineTaxonomy: baselineFile ? await json(baselineFile) : null, baselineVersion };

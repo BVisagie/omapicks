@@ -107,13 +107,17 @@ export function observationGraceable(observation, plugin, sources, now, maxAgeDa
 const SAFE_ROOT_EXTENSIONLESS = new Set(["LICENSE", "COPYING", "NOTICE", "AUTHORS", "CREDITS", "CHANGELOG", "HISTORY", "README"]);
 const SAFE_DOTFILES = new Set([".gitignore", ".gitkeep", ".editorconfig", ".nomedia"]);
 const SAFE_DOC_MEDIA_EXT = /\.(?:md|mdx|rst|png|jpe?g|gif|webp|svg|ico|mp4|webm|woff2?|ttf|otf)$/i;
-const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:hooks|scripts|bin|sbin|systemd|udev|polkit|sudoers|init\.d|rc\.d|pam\.d|modprobe\.d|sysctl\.d|tmpfiles\.d|modules-load\.d|cron\.[a-z]+|workflows|actions|packaging|debian|rpm|aur|installer|installers)(?:\/|$)/i;
-const SENSITIVE_BASENAMES = /^(?:package\.json|package-lock\.json|pnpm-lock\.yaml|pnpmfile\.cjs|yarn\.lock|bun\.lockb?|deno\.jsonc?|deno\.lock|cargo\.toml|cargo\.lock|build\.rs|rust-toolchain(?:\.toml)?|pyproject\.toml|poetry\.lock|uv\.lock|hatch\.toml|requirements[^/]*\.txt|pipfile(?:\.lock)?|go\.mod|go\.sum|gemfile(?:\.lock)?|composer\.(?:json|lock)|mix\.(?:exs|lock)|build(?:\.(?:gn|gni|gradle(?:\.kts)?|xml|zig(?:\.zon)?|sbt|bazel|ninja|props|targets))?|directory\.build\.(?:props|targets)|settings\.gradle(?:\.kts)?|pom\.xml|stack\.yaml|cabal\.project|rebar\.config|podfile(?:\.lock)?|cartfile(?:\.resolved)?|brewfile|vagrantfile|procfile|earthfile|tiltfile|skaffold\.ya?ml|conanfile[^/]*|vcpkg\.json|sconstruct|sconscript|wscript|(?:gnu)?makefile(?:\.[^/]+)?|cmakelists\.txt|meson\.build|meson_options\.txt|justfile|rakefile|jakefile[^/]*|gruntfile[^/]*|gulpfile[^/]*|taskfile[^/]*|dockerfile[^/]*|containerfile[^/]*|docker-compose[^/]*|compose\.ya?ml|helmfile\.ya?ml|kustomization\.ya?ml|pkgbuild|flake\.(?:nix|lock)|(?:shell|default)\.nix|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|autogen[^/]*|aclocal\.m4|sudoers[^/]*|jenkinsfile[^/]*|azure-pipelines\.ya?ml|appveyor\.ya?ml|bitbucket-pipelines\.ya?ml|cloudbuild\.ya?ml|mise\.toml|workspace(?:\.bazel)?|module\.bazel)$/i;
-const SENSITIVE_EXTENSIONS = /\.(?:sh|bash|zsh|fish|csh|tcsh|ksh|dash|nu|py|pyw|pl|pm|rb|js|mjs|cjs|ts|mts|cts|lua|tcl|tk|raku|groovy|exs|ps1|psm1|psd1|bat|cmd|vbs|vbe|wsf|wsh|hta|awk|sed|php|expect|lock|lockb|install|gradle|kts|sbt|bazel|bzl|gn|gni|ninja|pro|pri|qbs|gyp|gypi|props|targets|proj|csproj|fsproj|vbproj|vcxproj|sln|am|ac|in|spec|ebuild|podspec|gemspec|rockspec|cabal|plist|reg|inf|msi|msp|pkg|dmg|snap|flatpak|flatpakref|apk|ipa|run|command|dockerfile|so|dll|dylib|bin|exe|com|scr|pif|appimage|wasm|jar|war|ear|deb|rpm|tar|gz|tgz|zip|xz|bz2|zst|7z|service|socket|timer|target|mount|automount|swap|path|slice|scope|device|link|netdev|network|dnssd|nspawn|desktop|rules|policy|nix|cmake|mk|m4|patch|diff)$/i;
+// Fail-closed allowlist for non-sensitive plugin source/UI files outside sensitive paths.
+// Build manifests, lockfiles, scripts, shell configs, dotfiles, CI configs, and unknown formats
+// default to sensitive so they can never slip through grace regardless of ecosystem or directory.
+const SAFE_IMPL_SOURCE_EXT = /\.(?:qml|qss|css|scss|sass|less|c|h|cc|cpp|cxx|hh|hpp|hxx|m|mm|rs|go|zig|vala|vapi|glsl|vert|frag|comp|wgsl|hlsl|po|pot|qm|ftl)$/i;
+const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:hooks|scripts|bin|sbin|systemd|udev|polkit|sudoers|init\.d|rc\.d|pam\.d|modprobe\.d|sysctl\.d|tmpfiles\.d|modules-load\.d|cron\.[a-z]+|workflows|actions|packaging|debian|rpm|aur|installer|installers|gradle|wrapper|cmake|autotools|nix|ci)(?:\/|$)/i;
+const SENSITIVE_SOURCE_BASENAMES = /^(?:build\.(?:rs|zig|go|c|cc|cpp|cxx)|magefile\.go|nob(?:uild)?\.c|package\.swift|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|autogen[^/]*)$/i;
 
-// Checked BEFORE documentation/media exclusions so executables, symlinks, submodules,
-// dotfiles/dot-directories, scripts, CI workflows, build/install/privilege files and
-// extensionless binaries can never hide under docs/ or assets/.
+// Fail-closed sensitive-file classifier run BEFORE documentation/media exclusions.
+// Only regular 100644 blobs outside dot-directories and sensitive directories that match
+// the canonical manifestPath, safe docs/media/legal files, harmless dotfiles, or explicit
+// non-build UI/compiled source extensions are non-sensitive. Everything else is sensitive.
 export function isSensitiveEntry(entry, manifestPath = "manifest.json") {
   if (!entry || typeof entry.path !== "string" || !entry.path) return true;
   if (entry.type !== "blob") return true;
@@ -121,18 +125,16 @@ export function isSensitiveEntry(entry, manifestPath = "manifest.json") {
   const filePath = entry.path;
   const segments = filePath.split("/");
   const base = segments.at(-1);
-  // Any dot-directory (.github, .gitea, .forgejo, .cargo, .vscode, ...) or dotfile
-  // (.bashrc, .bash_aliases, .envrc, .gitlab-ci.yml, ...) is sensitive except a tiny harmless allowlist.
   if (segments.slice(0, -1).some((segment) => segment.startsWith("."))) return true;
-  if (base.startsWith(".") && !SAFE_DOTFILES.has(base.toLowerCase())) return true;
+  if (base.startsWith(".")) return !SAFE_DOTFILES.has(base.toLowerCase());
   if (SENSITIVE_PATH_SEGMENTS.test(filePath)) return true;
-  if (/(?:^|\/)manifest\.json$/i.test(filePath) && filePath !== manifestPath) return true;
-  if (SENSITIVE_BASENAMES.test(base)) return true;
-  if (SENSITIVE_EXTENSIONS.test(base)) return true;
-  if (!base.includes(".")) {
-    if (segments.length > 1 || !SAFE_ROOT_EXTENSIONLESS.has(base.toUpperCase())) return true;
-  }
-  return false;
+  if (filePath === manifestPath) return false;
+  if (/(?:^|\/)manifest\.json$/i.test(filePath)) return true;
+  if (SENSITIVE_SOURCE_BASENAMES.test(base)) return true;
+  if (SAFE_DOC_MEDIA_EXT.test(base)) return false;
+  if (segments.length === 1 && !base.includes(".") && SAFE_ROOT_EXTENSIONLESS.has(base.toUpperCase())) return false;
+  if (SAFE_IMPL_SOURCE_EXT.test(base)) return false;
+  return true;
 }
 
 // Conservative allowlist for files that can change without touching implementation or
@@ -452,13 +454,18 @@ export function evaluateSourceObservation({
   if (!validFingerprints) {
     return { eligible: false, status: "source-unavailable", reason: "Source evidence observation is missing valid implementation fingerprints." };
   }
-  const nonManifestImplChanges = Array.isArray(observation.nonManifestImplementationChanges) ? observation.nonManifestImplementationChanges : null;
-  const manifestNonVersionKeys = Array.isArray(observation.manifestNonVersionKeys) ? observation.manifestNonVersionKeys : null;
-  if (!nonManifestImplChanges || !manifestNonVersionKeys ||
+  const isStringList = (list) => Array.isArray(list) && list.every((item) => typeof item === "string" && item.length > 0);
+  const nonManifestImplChanges = isStringList(observation.nonManifestImplementationChanges) ? observation.nonManifestImplementationChanges : null;
+  const manifestNonVersionKeys = isStringList(observation.manifestNonVersionKeys) ? observation.manifestNonVersionKeys : null;
+  if (!isStringList(sensitiveChanges) || !nonManifestImplChanges || !manifestNonVersionKeys ||
       typeof observation.implementationChanged !== "boolean" ||
       typeof observation.manifestChanged !== "boolean" ||
       typeof observation.manifestVersionOnly !== "boolean") {
     return { eligible: false, status: "source-unavailable", reason: "Incomplete source evidence diff fields." };
+  }
+  const installMode = plugin?.installation?.mode ?? normalizeInstallation(plugin)?.mode ?? null;
+  if (observation.installMode != null && (!installMode || observation.installMode !== installMode)) {
+    return { eligible: false, status: "stale-source", reason: "Plugin installation mode changed after evidence capture." };
   }
   const fingerprintsMatch = observation.baselineImplementationFingerprint === observation.currentImplementationFingerprint;
   const implActuallyChanged = sensitiveChanges.length > 0 || observation.manifestChanged || nonManifestImplChanges.length > 0;
@@ -474,6 +481,33 @@ export function evaluateSourceObservation({
   if (observation.manifestVersionOnly &&
       (!observation.manifestChanged || sensitiveChanges.length > 0 || nonManifestImplChanges.length > 0 || manifestNonVersionKeys.length > 0)) {
     return { eligible: false, status: "source-unavailable", reason: "Contradictory manifestVersionOnly record in source observation." };
+  }
+  if (!observation.manifestChanged && manifestNonVersionKeys.length > 0) {
+    return { eligible: false, status: "source-unavailable", reason: "Contradictory manifestNonVersionKeys despite unchanged manifest." };
+  }
+  if (observation.manifestChanged && !observation.manifestVersionOnly &&
+      sensitiveChanges.length === 0 && nonManifestImplChanges.length === 0 &&
+      manifestNonVersionKeys.length === 0 && observation.recheck?.status === "checked") {
+    return { eligible: false, status: "source-unavailable", reason: "Contradictory manifest diff: manifest changed without non-version keys or version-only proof." };
+  }
+  const recheckNonVersionKeys = observation.recheck?.nonVersionKeys;
+  if (recheckNonVersionKeys != null && (!isStringList(recheckNonVersionKeys) || !canonicalJsonEqual(recheckNonVersionKeys, manifestNonVersionKeys))) {
+    return { eligible: false, status: "source-unavailable", reason: "Contradictory manifest nonVersionKeys between observation and recheck." };
+  }
+  const graceKeys = policy.recheckGrace?.manifestKeys ?? ["entryPoints", "kinds"];
+  const manifestPathName = typeof observation.manifestPath === "string" && observation.manifestPath ? observation.manifestPath : "manifest.json";
+  const manifestInvalid = manifestNonVersionKeys.includes("manifest.json") || manifestNonVersionKeys.includes(manifestPathName);
+  const graceKeysTouchedInManifest = manifestInvalid || graceKeys.some((key) => manifestNonVersionKeys.includes(key));
+  if (observation.recheck?.status === "checked") {
+    if (!isStringList(observation.recheck.manifestChanges)) {
+      return { eligible: false, status: "source-unavailable", reason: "Malformed manifestChanges list in source recheck." };
+    }
+    const missingFromRecheck = graceKeys.filter((key) => manifestNonVersionKeys.includes(key) && !observation.recheck.manifestChanges.includes(key));
+    const missingInvalidMarker = manifestInvalid && !observation.recheck.manifestChanges.includes("manifest.json") && !observation.recheck.manifestChanges.includes(manifestPathName);
+    const unexpectedGraceKey = !manifestInvalid && observation.recheck.manifestChanges.some((key) => graceKeys.includes(key) && !manifestNonVersionKeys.includes(key));
+    if (missingFromRecheck.length > 0 || missingInvalidMarker || unexpectedGraceKey) {
+      return { eligible: false, status: "source-unavailable", reason: "Contradictory manifest recheck record disagrees with manifestNonVersionKeys." };
+    }
   }
 
   // Exact reviewed commit with zero relevant, sensitive, or cited changes.
@@ -520,9 +554,9 @@ export function evaluateSourceObservation({
     (!installationSource || (installCitation.passagesPresent === true && installCitation.uniqueMatch === true)) &&
     assignmentCitation.passagesPresent === true && assignmentCitation.uniqueMatch === true;
 
-  const installMode = plugin?.installation?.mode ?? normalizeInstallation(plugin)?.mode ?? null;
   const manifestGraceOk = observation.recheck?.status === "checked" &&
-    Array.isArray(observation.recheck.manifestChanges) && observation.recheck.manifestChanges.length === 0;
+    Array.isArray(observation.recheck.manifestChanges) && observation.recheck.manifestChanges.length === 0 &&
+    !graceKeysTouchedInManifest;
   const graceAllowed = Boolean(policy.recheckGrace) &&
     previousPick &&
     !metadataChanged &&

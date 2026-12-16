@@ -8,8 +8,9 @@ import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeCompatibility, normalizeInstallation } from "../build/compatibility.mjs";
-import { canonicalManifestPath, compareManifestObjects, evaluateSourceObservation, evidenceHash, isPlainUncitedSafeAsset, isSensitivePath, repositoryKey, reviewSources } from "../build/evidence.mjs";
+import { canonicalManifestPath, compareManifestObjects, evaluateSourceObservation, evidenceHash, isPlainUncitedSafeAsset, isSensitivePath, pinnedSource, repositoryKey, reviewSources } from "../build/evidence.mjs";
 import { methodologyFor } from "../build/methodology.mjs";
+import { eligibilityReason } from "../build/rank.mjs";
 import { displayedPicksForSnapshot, graceHistoryKey, publicationWeeksSince, taskMetadataHash } from "../build/task-fit.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -159,6 +160,9 @@ function isRecoverReadyPlugin(plugin) {
   return true;
 }
 
+const HEX_64 = /^[a-f0-9]{64}$/;
+const isHex64 = (value) => typeof value === "string" && HEX_64.test(value);
+
 function isAssignmentNonMaterialV2(observation, typeId) {
   if (observation?.schemaVersion !== 2) return false;
   if (!observation.reviewRevision || !observation.currentRevision || observation.reviewRevision === observation.currentRevision) return false;
@@ -209,14 +213,35 @@ export function recheckUrgency(entry, { previous, observation, grace, plugin = n
     : (persistedSince ?? pickSince);
 
   if (observation?.schemaVersion === 2) {
-    // When full v2 evidence fields are present, delegate directly to the shared pure evaluator
-    // at the next scheduled Monday publication so urgency and ranking cannot diverge.
-    if (nextPub && plugin && review && profile && typeof observation.baselineImplementationFingerprint === "string" &&
-        typeof observation.currentImplementationFingerprint === "string" &&
-        Array.isArray(observation.nonManifestImplementationChanges) &&
-        Array.isArray(observation.manifestNonVersionKeys)) {
+    const m200 = methodologyFor("2.0.0");
+    if (plugin && eligibilityReason(plugin, m200) !== null) {
+      return { published: true, leavesNext: true };
+    }
+    if (plugin && observation.installMode != null) {
+      const currentMode = plugin.installation?.mode ?? normalizeInstallation(plugin)?.mode ?? null;
+      if (!currentMode || observation.installMode !== currentMode) {
+        return { published: true, leavesNext: true };
+      }
+    }
+    if (plugin && profile) {
+      const currentMode = plugin.installation?.mode ?? normalizeInstallation(plugin)?.mode ?? null;
+      const expectedMode = profile.installationMode ?? (profile.installationSource ? "manual" : "command");
+      if (!currentMode || currentMode !== expectedMode) {
+        return { published: true, leavesNext: true };
+      }
+      if (currentMode === "manual") {
+        const rev = profile.sources?.[0]?.revision;
+        if (!profile.installationSource || !pinnedSource(profile.installationSource, plugin.repo) || !isHex64(profile.installationSource.sha256) || profile.installationSource.revision !== rev) {
+          return { published: true, leavesNext: true };
+        }
+      }
+    }
+    // Delegate unconditionally to the shared pure evaluator at the next scheduled Monday
+    // publication whenever plugin/review/profile are available, so missing fingerprints or
+    // contradictory observation fields fail closed identically to ranking.
+    if (nextPub && plugin && review && profile) {
       const policy = {
-        ...methodologyFor("2.0.0").eligibility,
+        ...m200.eligibility,
         nonMaterialAuditMaxDays: maxAuditDays,
         recheckGrace: grace ?? null
       };
@@ -238,6 +263,9 @@ export function recheckUrgency(entry, { previous, observation, grace, plugin = n
       return { published: true, leavesNext: !evalNext.eligible };
     }
     if (isAssignmentNonMaterialV2(observation, entry.typeId)) {
+      if (!isHex64(observation.baselineImplementationFingerprint) || !isHex64(observation.currentImplementationFingerprint)) {
+        return { published: true, leavesNext: true };
+      }
       const DAY_MS = 86_400_000;
       const reviewDate = Date.parse(review?.reviewedAt ?? pick.taskFit?.reviewedAt ?? "");
       const profileDate = Date.parse(profile?.reviewedAt ?? pick.taskFit?.profileReviewedAt ?? review?.reviewedAt ?? pick.taskFit?.reviewedAt ?? "");
@@ -259,6 +287,7 @@ export function recheckUrgency(entry, { previous, observation, grace, plugin = n
       (observation.installMode == null || observation.installMode === currentInstallMode)
     );
     const graceable = Boolean(grace) && !listingChanged && !v2Sensitive && v2PluginReady &&
+      isHex64(observation.baselineImplementationFingerprint) && isHex64(observation.currentImplementationFingerprint) &&
       observation.recheck?.status === "checked" && v2Passages &&
       Array.isArray(observation.recheck.manifestChanges) && observation.recheck.manifestChanges.length === 0;
     const exhausted = graceable && since != null && nextPub != null &&
@@ -292,41 +321,67 @@ export function selectRechecks({ catalog, taskReviews, pluginProfiles, evidenceO
     seenKeys.add(key);
     candidateEntries.push(entry);
   }
-  if (recover) {
-    const nowMs = now ? Date.parse(now) : Number.NaN;
-    const DAY_MS = 86_400_000;
-    for (const review of taskReviews.assignments ?? []) {
-      if (review.decision !== "qualified" || review.provenance !== "repository-evidence") continue;
-      const key = `${review.pluginId}/${review.typeId}`;
-      if (seenKeys.has(key)) continue;
-      const obs = evidenceObservations?.plugins?.[review.pluginId];
-      if (!obs || obs.status === "current") continue;
-      const profile = pluginProfiles?.plugins?.[review.pluginId];
-      const assignmentChanged = obs.schemaVersion === 2 && obs.assignments?.[review.typeId]?.unchanged === false;
-      const assignmentNonMaterial = isAssignmentNonMaterialV2(obs, review.typeId);
-      const editorialAgeDays = Number.isFinite(nowMs)
-        ? Math.max(
-          (nowMs - Date.parse(review.reviewedAt)) / DAY_MS,
-          (nowMs - Date.parse(profile?.reviewedAt ?? review.reviewedAt)) / DAY_MS
-        )
-        : Number.NaN;
-      const isDueAudit = (obs.status === "revalidated-non-material" || assignmentNonMaterial) &&
-        obs.reviewRevision !== obs.currentRevision &&
-        Number.isFinite(editorialAgeDays) && editorialAgeDays >= 60;
-      const assignmentNeedsRecheck = obs.status === "migration-pending" || assignmentChanged || (obs.status === "changed" && !assignmentNonMaterial);
-      if (!assignmentNeedsRecheck && !isDueAudit) continue;
+  const prevSlots = displayedPicksForSnapshot(previous, 2);
+  const prevExtra = Math.max(0, prevSlots - 2);
+  const previousPickKeys = new Set();
+  for (const type of previous?.types ?? []) {
+    for (const pick of [type.winner, type.runnerUp, ...(prevExtra > 0 ? (type.alternatives ?? []).slice(0, prevExtra) : [])].filter(Boolean)) {
+      previousPickKeys.add(`${pick.id}/${type.id}`);
+    }
+  }
+  const nowMs = [now, previous?.generatedAt, evidenceObservations?.generatedAt]
+    .map((date) => Date.parse(date))
+    .find(Number.isFinite) ?? Number.NaN;
+  const DAY_MS = 86_400_000;
+  for (const review of taskReviews.assignments ?? []) {
+    if (review.decision !== "qualified" || review.provenance !== "repository-evidence") continue;
+    const key = `${review.pluginId}/${review.typeId}`;
+    if (seenKeys.has(key)) continue;
+    const obs = evidenceObservations?.plugins?.[review.pluginId];
+    if (!obs || obs.status === "current") continue;
+    const profile = pluginProfiles?.plugins?.[review.pluginId];
+    const assignmentChanged = obs.schemaVersion === 2 && obs.assignments?.[review.typeId]?.unchanged === false;
+    const assignmentNonMaterial = isAssignmentNonMaterialV2(obs, review.typeId);
+    const editorialAgeDays = Number.isFinite(nowMs)
+      ? Math.max(
+        (nowMs - Date.parse(review.reviewedAt)) / DAY_MS,
+        (nowMs - Date.parse(profile?.reviewedAt ?? review.reviewedAt)) / DAY_MS
+      )
+      : Number.NaN;
+    const isPreviousPick = previousPickKeys.has(key);
+    const isNonMaterial = (obs.status === "revalidated-non-material" || assignmentNonMaterial) && obs.reviewRevision !== obs.currentRevision;
+    const isExpiredNonMaterial = isNonMaterial && Number.isFinite(editorialAgeDays) && editorialAgeDays >= 90;
+    if (!recover) {
+      // Even without a precomputed queue, standard selection catches previously displayed
+      // picks whose non-material auto-revalidation expired past its 90-day ceiling.
+      if (!isPreviousPick || !isExpiredNonMaterial) continue;
       const plugin = byId.get(review.pluginId);
-      if (!isRecoverReadyPlugin(plugin)) continue;
+      if (!plugin) continue;
       seenKeys.add(key);
       candidateEntries.push({
         pluginId: review.pluginId,
         typeId: review.typeId,
-        status: obs.status === "migration-pending" ? "migration-pending" : isDueAudit && !assignmentNeedsRecheck ? (editorialAgeDays >= 90 ? "stale-source" : "audit-due") : "stale-source",
-        previousPick: false,
+        status: "stale-source",
+        previousPick: true,
         wouldEnterPodium: false,
         prospectiveScore: null
       });
+      continue;
     }
+    const isDueAudit = isNonMaterial && Number.isFinite(editorialAgeDays) && editorialAgeDays >= 60;
+    const assignmentNeedsRecheck = obs.status === "migration-pending" || assignmentChanged || (obs.status === "changed" && !assignmentNonMaterial);
+    if (!assignmentNeedsRecheck && !isDueAudit) continue;
+    const plugin = byId.get(review.pluginId);
+    if (!isRecoverReadyPlugin(plugin)) continue;
+    seenKeys.add(key);
+    candidateEntries.push({
+      pluginId: review.pluginId,
+      typeId: review.typeId,
+      status: obs.status === "migration-pending" ? "migration-pending" : isDueAudit && !assignmentNeedsRecheck ? (editorialAgeDays >= 90 ? "stale-source" : "audit-due") : "stale-source",
+      previousPick: isPreviousPick,
+      wouldEnterPodium: false,
+      prospectiveScore: null
+    });
   }
 
   const priority = candidateEntries
