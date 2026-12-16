@@ -157,7 +157,13 @@ test("sensitive-file policy runs before doc/media exclusions and catches modes, 
     { path: "docs/meson.options", mode: "100644", type: "blob" },
     { path: "docs/Package.resolved", mode: "100644", type: "blob" },
     { path: "docs/build.zig", mode: "100644", type: "blob" },
-    { path: "docs/magefile.go", mode: "100644", type: "blob" }
+    { path: "docs/magefile.go", mode: "100644", type: "blob" },
+    { path: "scripts/.gitignore", mode: "100644", type: "blob" },
+    { path: "hooks/.gitignore", mode: "100644", type: "blob" },
+    { path: "ci/.gitkeep", mode: "100644", type: "blob" },
+    { path: "systemd/.nomedia", mode: "100644", type: "blob" },
+    { path: "magefiles/generate.go", mode: "100644", type: "blob" },
+    { path: "xtask/src/main.rs", mode: "100644", type: "blob" }
   ]) {
     assert.equal(isSensitiveEntry(entry, "manifest.json"), true, `${entry.path} (${entry.mode}/${entry.type}) must be sensitive`);
     assert.equal(isSensitivePath(entry.path, { mode: entry.mode, type: entry.type, manifestPath: "manifest.json" }), true);
@@ -850,6 +856,7 @@ test("grace eligibility honours the previous snapshot's displayed slot count, fa
     manifestVersionOnly: false,
     manifestNonVersionKeys: [],
     nonManifestImplementationChanges: [],
+    docMediaChanges: ["docs/notes.md"],
     sensitiveChanges: [],
     profileCitations: { paths: ["README.md"], unchanged: true, passagesPresent: null, uniqueMatch: null },
     assignments: {
@@ -1229,4 +1236,202 @@ test("fail-closed allowlist blocks ecosystem build files, contradictory manifest
     plugin: switchedPlugin, review: reviewA(switchedPlugin, "2026-12-01"), profile: manualProfile, now: NOW.toISOString()
   });
   assert.deepEqual(modeSwitchUrgency, { published: true, leavesNext: true }, "manual-to-command switch must report leavesNext: true");
+});
+
+test("sensitive directories beat harmless dotfiles, mixed manifest+code changes and forged file lists fail closed, and future-dated reviews report leavesNext", async () => {
+  const m200 = methodologyFor("2.0.0");
+  const prevPublished = {
+    methodologyVersion: "2.0.0",
+    generatedAt: "2026-12-14T06:17:00Z",
+    types: [
+      { id: "capture", name: "Capture", winner: { id: basePlugin.id, name: basePlugin.name, taskFit: { evidenceStatus: "current", reviewedAt: "2026-10-10", profileReviewedAt: "2026-10-10" } }, runnerUp: null, alternatives: [] }
+    ]
+  };
+  const validCodeTree = { truncated: false, tree: baseTree.tree.map((e) => e.path === "Main.qml" ? { ...e, sha: "7".repeat(40) } : e) };
+  const validGraceObs = await captureEvidence({
+    catalog: [basePlugin],
+    taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    taxonomy, now: NOW, version: 2, recheck: m200.eligibility.recheckGrace,
+    fetchImpl: async (url) => {
+      if (url.includes("/git/trees/")) return new Response(JSON.stringify(url.includes(REV1) ? baseTree : validCodeTree));
+      if (url.endsWith("/README.md")) return new Response(README);
+      return new Response("", { status: 404 });
+    }
+  });
+  const validGraceSnapshot = rankPlugins({
+    catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: validGraceObs, previous: prevPublished, now: NOW, methodology: m200
+  }).rankings;
+  assert.equal(validGraceSnapshot.types[0].winner?.taskFit?.evidenceStatus, "recheck-pending");
+
+  // 1. Harmless dotfiles inside sensitive directories and ecosystem build dirs (magefiles/, xtask/) block grace.
+  for (const sensitivePath of [
+    "scripts/.gitignore",
+    "hooks/.gitignore",
+    "ci/.gitkeep",
+    "systemd/.nomedia",
+    "magefiles/generate.go",
+    "xtask/src/main.rs"
+  ]) {
+    const afterTree = { truncated: false, tree: [...baseTree.tree, { path: sensitivePath, type: "blob", mode: "100644", sha: "9".repeat(40) }] };
+    const obs = await captureEvidence({
+      catalog: [basePlugin],
+      taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+      pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+      taxonomy, now: NOW, version: 2, recheck: m200.eligibility.recheckGrace,
+      fetchImpl: async (url) => {
+        if (url.includes("/git/trees/")) return new Response(JSON.stringify(url.includes(REV1) ? baseTree : afterTree));
+        if (url.endsWith("/README.md")) return new Response(README);
+        return new Response("", { status: 404 });
+      }
+    });
+    assert.deepEqual(obs.plugins[basePlugin.id].sensitiveChanges, [sensitivePath], `${sensitivePath} must be sensitive`);
+    const ranked = rankPlugins({
+      catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+      taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+      pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+      evidenceObservations: obs, previous: prevPublished, now: NOW, methodology: m200
+    });
+    assert.equal(ranked.rankings.types[0].winner, null, `${sensitivePath} must block grace`);
+    const forged = structuredClone(validGraceSnapshot);
+    forged.types[0].winner.taskFit.evidenceObservation = obs.plugins[basePlugin.id];
+    assert.throws(() => assertTaskQualifiedSnapshot(forged, m200), /Invalid recommendation observation/);
+  }
+
+  // 2. Mixed manifest (entryPoints changed) + Main.qml change: clearing all 3 key arrays still fails closed via recheck.versionOnly.
+  const mixedTree = {
+    truncated: false,
+    tree: baseTree.tree.map((e) => e.path === "manifest.json" ? { ...e, sha: "8".repeat(40) } : e.path === "Main.qml" ? { ...e, sha: "7".repeat(40) } : e)
+  };
+  const manifestBefore = JSON.stringify({ version: "1.0.0", entryPoints: { barWidget: "Main.qml" }, kinds: ["bar-widget"] });
+  const manifestEntryChanged = JSON.stringify({ version: "1.0.1", entryPoints: { barWidget: "Other.qml" }, kinds: ["bar-widget"] });
+  const manifestVersionOnlyAfter = JSON.stringify({ version: "1.0.1", entryPoints: { barWidget: "Main.qml" }, kinds: ["bar-widget"] });
+  const obsMixedEntry = await captureEvidence({
+    catalog: [basePlugin],
+    taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    taxonomy, now: NOW, version: 2, recheck: m200.eligibility.recheckGrace,
+    fetchImpl: async (url) => {
+      if (url.includes("/git/trees/")) return new Response(JSON.stringify(url.includes(REV1) ? baseTree : mixedTree));
+      if (url.endsWith(`/${REV1}/manifest.json`)) return new Response(manifestBefore);
+      if (url.endsWith(`/${REV2}/manifest.json`)) return new Response(manifestEntryChanged);
+      if (url.endsWith("/README.md")) return new Response(README);
+      return new Response("", { status: 404 });
+    }
+  });
+  assert.equal(obsMixedEntry.plugins[basePlugin.id].recheck.versionOnly, false);
+  const tamperedMixed = structuredClone(obsMixedEntry);
+  tamperedMixed.plugins[basePlugin.id].manifestNonVersionKeys = [];
+  tamperedMixed.plugins[basePlugin.id].recheck.nonVersionKeys = [];
+  tamperedMixed.plugins[basePlugin.id].recheck.manifestChanges = [];
+  const rankedMixedTampered = rankPlugins({
+    catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: tamperedMixed, previous: prevPublished, now: NOW, methodology: m200
+  });
+  assert.equal(rankedMixedTampered.rankings.types[0].winner, null, "clearing manifest key arrays on mixed entryPoints+QML change must fail closed");
+  const forgedMixed = structuredClone(validGraceSnapshot);
+  forgedMixed.types[0].winner.taskFit.evidenceObservation = tamperedMixed.plugins[basePlugin.id];
+  assert.throws(() => assertTaskQualifiedSnapshot(forgedMixed, m200), /Invalid recommendation observation/);
+
+  // Control: genuine version-only manifest bump + Main.qml change records recheck.versionOnly === true and receives grace.
+  const obsMixedVersionOnly = await captureEvidence({
+    catalog: [basePlugin],
+    taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    taxonomy, now: NOW, version: 2, recheck: m200.eligibility.recheckGrace,
+    fetchImpl: async (url) => {
+      if (url.includes("/git/trees/")) return new Response(JSON.stringify(url.includes(REV1) ? baseTree : mixedTree));
+      if (url.endsWith(`/${REV1}/manifest.json`)) return new Response(manifestBefore);
+      if (url.endsWith(`/${REV2}/manifest.json`)) return new Response(manifestVersionOnlyAfter);
+      if (url.endsWith("/README.md")) return new Response(README);
+      return new Response("", { status: 404 });
+    }
+  });
+  assert.equal(obsMixedVersionOnly.plugins[basePlugin.id].recheck.versionOnly, true);
+  assert.equal(obsMixedVersionOnly.plugins[basePlugin.id].manifestVersionOnly, false);
+  const rankedMixedLegit = rankPlugins({
+    catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: obsMixedVersionOnly, previous: prevPublished, now: NOW, methodology: m200
+  });
+  assert.equal(rankedMixedLegit.rankings.types[0].winner?.taskFit?.evidenceStatus, "recheck-pending");
+  assertTaskQualifiedSnapshot(rankedMixedLegit.rankings, m200);
+
+  // 3. Contradictory file classifications (sensitive path inside nonManifestImplementationChanges or docMediaChanges) fail closed.
+  const forgedQmlObs = structuredClone(validGraceObs);
+  forgedQmlObs.plugins[basePlugin.id].nonManifestImplementationChanges = ["docs/Package.swift"];
+  const rankedForgedQml = rankPlugins({
+    catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: forgedQmlObs, previous: prevPublished, now: NOW, methodology: m200
+  });
+  assert.equal(rankedForgedQml.rankings.types[0].winner, null, "sensitive path disguised in nonManifestImplementationChanges must fail closed");
+  const forgedQmlSnap = structuredClone(validGraceSnapshot);
+  forgedQmlSnap.types[0].winner.taskFit.evidenceObservation = forgedQmlObs.plugins[basePlugin.id];
+  assert.throws(() => assertTaskQualifiedSnapshot(forgedQmlSnap, m200), /Invalid recommendation observation/);
+
+  const docOnlyTree = { truncated: false, tree: [...baseTree.tree, { path: "docs/notes.md", type: "blob", mode: "100644", sha: "9".repeat(40) }] };
+  const obsDocOnly = await captureEvidence({
+    catalog: [basePlugin],
+    taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    taxonomy, now: NOW, version: 2, recheck: m200.eligibility.recheckGrace,
+    fetchImpl: async (url) => new Response(JSON.stringify(url.includes(REV1) ? baseTree : docOnlyTree))
+  });
+  const validNonMatSnap = rankPlugins({
+    catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: obsDocOnly, previous: prevPublished, now: NOW, methodology: m200
+  }).rankings;
+  assert.equal(validNonMatSnap.types[0].winner?.taskFit?.evidenceStatus, "revalidated-non-material");
+
+  const forgedDocObs = structuredClone(obsDocOnly);
+  forgedDocObs.plugins[basePlugin.id].docMediaChanges = ["docs/Package.swift"];
+  const rankedForgedDoc = rankPlugins({
+    catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: forgedDocObs, previous: prevPublished, now: NOW, methodology: m200
+  });
+  assert.equal(rankedForgedDoc.rankings.types[0].winner, null, "sensitive path disguised in docMediaChanges must fail closed");
+  const forgedDocSnap = structuredClone(validNonMatSnap);
+  forgedDocSnap.types[0].winner.taskFit.evidenceObservation = forgedDocObs.plugins[basePlugin.id];
+  assert.throws(() => assertTaskQualifiedSnapshot(forgedDocSnap, m200), /Invalid recommendation observation/);
+
+  // 4. Future-dated review or profile (Dec 22 vs Monday Dec 21 publication) reports leavesNext: true and matches Monday ranking.
+  const futureReview = reviewA(basePlugin, "2026-12-22");
+  const futureProfile = { ...makeProfile(basePlugin), reviewedAt: "2026-12-22" };
+  const mondayDec21 = new Date("2026-12-21T06:17:00Z");
+  const rankedFutureReview = rankPlugins({
+    catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [futureReview] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: { ...obsDocOnly, plugins: { [basePlugin.id]: { ...obsDocOnly.plugins[basePlugin.id], checkedAt: mondayDec21.toISOString() } } },
+    previous: prevPublished, now: mondayDec21, methodology: m200
+  });
+  assert.equal(rankedFutureReview.rankings.types[0].winner, null);
+  assert.deepEqual(
+    recheckUrgency({ pluginId: basePlugin.id, typeId: "capture", status: "stale-source" }, {
+      previous: prevPublished, observation: obsDocOnly.plugins[basePlugin.id], grace: m200.eligibility.recheckGrace,
+      plugin: basePlugin, review: futureReview, profile: makeProfile(), now: NOW.toISOString()
+    }),
+    { published: true, leavesNext: true },
+    "future-dated task review must report leavesNext: true"
+  );
+  assert.deepEqual(
+    recheckUrgency({ pluginId: basePlugin.id, typeId: "capture", status: "stale-source" }, {
+      previous: prevPublished, observation: obsDocOnly.plugins[basePlugin.id], grace: m200.eligibility.recheckGrace,
+      plugin: basePlugin, review: reviewA(), profile: futureProfile, now: NOW.toISOString()
+    }),
+    { published: true, leavesNext: true },
+    "future-dated plugin profile must report leavesNext: true"
+  );
 });

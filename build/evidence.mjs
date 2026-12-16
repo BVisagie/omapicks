@@ -111,8 +111,8 @@ const SAFE_DOC_MEDIA_EXT = /\.(?:md|mdx|rst|png|jpe?g|gif|webp|svg|ico|mp4|webm|
 // Build manifests, lockfiles, scripts, shell configs, dotfiles, CI configs, and unknown formats
 // default to sensitive so they can never slip through grace regardless of ecosystem or directory.
 const SAFE_IMPL_SOURCE_EXT = /\.(?:qml|qss|css|scss|sass|less|c|h|cc|cpp|cxx|hh|hpp|hxx|m|mm|rs|go|zig|vala|vapi|glsl|vert|frag|comp|wgsl|hlsl|po|pot|qm|ftl)$/i;
-const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:hooks|scripts|bin|sbin|systemd|udev|polkit|sudoers|init\.d|rc\.d|pam\.d|modprobe\.d|sysctl\.d|tmpfiles\.d|modules-load\.d|cron\.[a-z]+|workflows|actions|packaging|debian|rpm|aur|installer|installers|gradle|wrapper|cmake|autotools|nix|ci)(?:\/|$)/i;
-const SENSITIVE_SOURCE_BASENAMES = /^(?:build\.(?:rs|zig|go|c|cc|cpp|cxx)|magefile\.go|nob(?:uild)?\.c|package\.swift|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|autogen[^/]*)$/i;
+const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:hooks|scripts|script|bin|sbin|systemd|udev|polkit|sudoers|init\.d|rc\.d|pam\.d|modprobe\.d|sysctl\.d|tmpfiles\.d|modules-load\.d|cron\.[a-z]+|workflows|actions|packaging|debian|rpm|aur|installer|installers|gradle|wrapper|buildsrc|cmake|autotools|build-aux|m4|meson|bazel|nix|ci|magefiles|xtask|xtasks|hack|build|builds)(?:\/|$)/i;
+const SENSITIVE_SOURCE_BASENAMES = /^(?:build(?:[._-][^/]*)?\.(?:rs|zig|go|c|cc|cpp|cxx)|magefile[^/]*\.go|nob(?:uild)?\.c|package\.swift|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|autogen[^/]*)$/i;
 
 // Fail-closed sensitive-file classifier run BEFORE documentation/media exclusions.
 // Only regular 100644 blobs outside dot-directories and sensitive directories that match
@@ -123,11 +123,13 @@ export function isSensitiveEntry(entry, manifestPath = "manifest.json") {
   if (entry.type !== "blob") return true;
   if (entry.mode !== "100644") return true;
   const filePath = entry.path;
+  if (/\\|[\x00-\x1f\x7f]/.test(filePath)) return true;
   const segments = filePath.split("/");
+  if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) return true;
   const base = segments.at(-1);
   if (segments.slice(0, -1).some((segment) => segment.startsWith("."))) return true;
-  if (base.startsWith(".")) return !SAFE_DOTFILES.has(base.toLowerCase());
   if (SENSITIVE_PATH_SEGMENTS.test(filePath)) return true;
+  if (base.startsWith(".")) return !SAFE_DOTFILES.has(base.toLowerCase());
   if (filePath === manifestPath) return false;
   if (/(?:^|\/)manifest\.json$/i.test(filePath)) return true;
   if (SENSITIVE_SOURCE_BASENAMES.test(base)) return true;
@@ -447,6 +449,14 @@ export function evaluateSourceObservation({
     (!installationSource || installCitation.unchanged === true) &&
     assignmentCitation.unchanged === true;
 
+  // Validate review and profile dates against evaluation time so future-dated or invalid
+  // reviews fail closed identically across ranking, snapshot validation, and recovery urgency.
+  const reviewMs = Date.parse(reviewReviewedAt);
+  const profileMs = Date.parse(profileReviewedAt);
+  if (!Number.isFinite(reviewMs) || !Number.isFinite(profileMs) || reviewMs > now.getTime() || profileMs > now.getTime()) {
+    return { eligible: false, status: "source-unavailable", reason: "Review or profile date is missing, invalid, or later than the observation." };
+  }
+
   // Validate observation structural consistency up front before ANY qualifying branch
   // (current, revalidated-non-material, or recheck-pending).
   const validFingerprints = isHex64(observation.baselineImplementationFingerprint) &&
@@ -457,16 +467,65 @@ export function evaluateSourceObservation({
   const isStringList = (list) => Array.isArray(list) && list.every((item) => typeof item === "string" && item.length > 0);
   const nonManifestImplChanges = isStringList(observation.nonManifestImplementationChanges) ? observation.nonManifestImplementationChanges : null;
   const manifestNonVersionKeys = isStringList(observation.manifestNonVersionKeys) ? observation.manifestNonVersionKeys : null;
-  if (!isStringList(sensitiveChanges) || !nonManifestImplChanges || !manifestNonVersionKeys ||
+  const docMediaChanges = isStringList(observation.docMediaChanges) ? observation.docMediaChanges : null;
+  if (!isStringList(sensitiveChanges) || !nonManifestImplChanges || !manifestNonVersionKeys || !docMediaChanges ||
       typeof observation.implementationChanged !== "boolean" ||
       typeof observation.manifestChanged !== "boolean" ||
       typeof observation.manifestVersionOnly !== "boolean") {
     return { eligible: false, status: "source-unavailable", reason: "Incomplete source evidence diff fields." };
   }
+  const pluginHasManifestPath = typeof plugin?.manifestPath === "string" && plugin.manifestPath.trim().length > 0;
+  if (observation.manifestPath != null) {
+    if (typeof observation.manifestPath !== "string" || canonicalManifestPath({ manifestPath: observation.manifestPath }) !== observation.manifestPath) {
+      return { eligible: false, status: "source-unavailable", reason: "Observation manifestPath is not a valid canonical path." };
+    }
+    if (pluginHasManifestPath && observation.manifestPath !== canonicalManifestPath(plugin)) {
+      return { eligible: false, status: "source-unavailable", reason: "Observation manifestPath disagrees with plugin canonical manifest path." };
+    }
+  }
+  const manifestPathName = observation.manifestPath ?? canonicalManifestPath(plugin);
+  if (observation.recheck?.manifestPath != null && observation.recheck.manifestPath !== manifestPathName) {
+    return { eligible: false, status: "source-unavailable", reason: "Recheck manifestPath disagrees with plugin canonical manifest path." };
+  }
   const installMode = plugin?.installation?.mode ?? normalizeInstallation(plugin)?.mode ?? null;
   if (observation.installMode != null && (!installMode || observation.installMode !== installMode)) {
     return { eligible: false, status: "stale-source", reason: "Plugin installation mode changed after evidence capture." };
   }
+
+  // Re-verify recorded file classifications against the evaluator's own allowlist so
+  // sensitive files cannot masquerade inside nonManifestImplementationChanges or docMediaChanges.
+  const sensitiveSet = new Set(sensitiveChanges);
+  const docMediaSet = new Set(docMediaChanges);
+  for (const filePath of nonManifestImplChanges) {
+    if (sensitiveSet.has(filePath) || docMediaSet.has(filePath) || filePath === manifestPathName ||
+        isSensitivePath(filePath, { manifestPath: manifestPathName }) ||
+        isPlainUncitedSafeAsset({ path: filePath, mode: "100644", type: "blob" })) {
+      return { eligible: false, status: "source-unavailable", reason: `Contradictory file classification in nonManifestImplementationChanges (${filePath}).` };
+    }
+  }
+  for (const filePath of docMediaChanges) {
+    if (sensitiveSet.has(filePath) || filePath === manifestPathName ||
+        isSensitivePath(filePath, { manifestPath: manifestPathName }) ||
+        !isPlainUncitedSafeAsset({ path: filePath, mode: "100644", type: "blob" })) {
+      return { eligible: false, status: "source-unavailable", reason: `Contradictory file classification in docMediaChanges (${filePath}).` };
+    }
+  }
+  if (observation.reviewRevision === observation.currentRevision &&
+      (sensitiveChanges.length > 0 || nonManifestImplChanges.length > 0 || docMediaChanges.length > 0 || observation.manifestChanged)) {
+    return { eligible: false, status: "source-unavailable", reason: "Contradictory file diffs recorded for identical review and current revisions." };
+  }
+  const changedPaths = new Set([
+    ...sensitiveChanges,
+    ...nonManifestImplChanges,
+    ...docMediaChanges,
+    ...(observation.manifestChanged ? [manifestPathName] : [])
+  ]);
+  for (const group of [profileCitation, ...(installationSource ? [installCitation] : []), assignmentCitation]) {
+    if (group.unchanged === true && group.paths.some((filePath) => changedPaths.has(filePath))) {
+      return { eligible: false, status: "source-unavailable", reason: "Citation group claims unchanged despite matching a recorded file diff." };
+    }
+  }
+
   const fingerprintsMatch = observation.baselineImplementationFingerprint === observation.currentImplementationFingerprint;
   const implActuallyChanged = sensitiveChanges.length > 0 || observation.manifestChanged || nonManifestImplChanges.length > 0;
   if (observation.implementationChanged !== implActuallyChanged) {
@@ -482,25 +541,34 @@ export function evaluateSourceObservation({
       (!observation.manifestChanged || sensitiveChanges.length > 0 || nonManifestImplChanges.length > 0 || manifestNonVersionKeys.length > 0)) {
     return { eligible: false, status: "source-unavailable", reason: "Contradictory manifestVersionOnly record in source observation." };
   }
-  if (!observation.manifestChanged && manifestNonVersionKeys.length > 0) {
-    return { eligible: false, status: "source-unavailable", reason: "Contradictory manifestNonVersionKeys despite unchanged manifest." };
-  }
-  if (observation.manifestChanged && !observation.manifestVersionOnly &&
-      sensitiveChanges.length === 0 && nonManifestImplChanges.length === 0 &&
-      manifestNonVersionKeys.length === 0 && observation.recheck?.status === "checked") {
-    return { eligible: false, status: "source-unavailable", reason: "Contradictory manifest diff: manifest changed without non-version keys or version-only proof." };
+  if (!observation.manifestChanged) {
+    if (manifestNonVersionKeys.length > 0 || observation.recheck?.versionOnly === true ||
+        (Array.isArray(observation.recheck?.nonVersionKeys) && observation.recheck.nonVersionKeys.length > 0)) {
+      return { eligible: false, status: "source-unavailable", reason: "Contradictory manifest metadata despite unchanged manifest." };
+    }
   }
   const recheckNonVersionKeys = observation.recheck?.nonVersionKeys;
   if (recheckNonVersionKeys != null && (!isStringList(recheckNonVersionKeys) || !canonicalJsonEqual(recheckNonVersionKeys, manifestNonVersionKeys))) {
     return { eligible: false, status: "source-unavailable", reason: "Contradictory manifest nonVersionKeys between observation and recheck." };
   }
   const graceKeys = policy.recheckGrace?.manifestKeys ?? ["entryPoints", "kinds"];
-  const manifestPathName = typeof observation.manifestPath === "string" && observation.manifestPath ? observation.manifestPath : "manifest.json";
   const manifestInvalid = manifestNonVersionKeys.includes("manifest.json") || manifestNonVersionKeys.includes(manifestPathName);
   const graceKeysTouchedInManifest = manifestInvalid || graceKeys.some((key) => manifestNonVersionKeys.includes(key));
   if (observation.recheck?.status === "checked") {
     if (!isStringList(observation.recheck.manifestChanges)) {
       return { eligible: false, status: "source-unavailable", reason: "Malformed manifestChanges list in source recheck." };
+    }
+    if (observation.manifestChanged && !sensitiveSet.has(manifestPathName)) {
+      if (typeof observation.recheck.versionOnly !== "boolean" || !isStringList(observation.recheck.nonVersionKeys)) {
+        return { eligible: false, status: "source-unavailable", reason: "Incomplete manifest diff proof in checked source recheck." };
+      }
+      if (observation.recheck.versionOnly !== (manifestNonVersionKeys.length === 0)) {
+        return { eligible: false, status: "source-unavailable", reason: "Contradictory manifest versionOnly flag versus manifestNonVersionKeys." };
+      }
+      const expectedManifestVersionOnly = observation.recheck.versionOnly && sensitiveChanges.length === 0 && nonManifestImplChanges.length === 0;
+      if (observation.manifestVersionOnly !== expectedManifestVersionOnly) {
+        return { eligible: false, status: "source-unavailable", reason: "Contradictory manifestVersionOnly flag relative to manifest and implementation diffs." };
+      }
     }
     const missingFromRecheck = graceKeys.filter((key) => manifestNonVersionKeys.includes(key) && !observation.recheck.manifestChanges.includes(key));
     const missingInvalidMarker = manifestInvalid && !observation.recheck.manifestChanges.includes("manifest.json") && !observation.recheck.manifestChanges.includes(manifestPathName);
@@ -508,6 +576,8 @@ export function evaluateSourceObservation({
     if (missingFromRecheck.length > 0 || missingInvalidMarker || unexpectedGraceKey) {
       return { eligible: false, status: "source-unavailable", reason: "Contradictory manifest recheck record disagrees with manifestNonVersionKeys." };
     }
+  } else if (observation.manifestVersionOnly) {
+    return { eligible: false, status: "source-unavailable", reason: "Unchecked manifest recheck cannot claim manifestVersionOnly." };
   }
 
   // Exact reviewed commit with zero relevant, sensitive, or cited changes.
@@ -704,7 +774,7 @@ export async function captureEvidence({ catalog, taskReviews, pluginProfiles, ta
             const compared = compareManifestObjects(beforeObj, afterObj, graceKeys);
             manifestNonVersionKeys = compared.nonVersionKeys;
             manifestVersionOnly = compared.versionOnly && diff.sensitiveChanges.length === 0 && diff.nonManifestImplementationChanges.length === 0;
-            recheckManifest = { status: "checked", manifestPath, manifestChanges: compared.graceKeyChanges, nonVersionKeys: compared.nonVersionKeys };
+            recheckManifest = { status: "checked", manifestPath, manifestChanges: compared.graceKeyChanges, nonVersionKeys: compared.nonVersionKeys, versionOnly: compared.versionOnly };
           } catch (error) {
             recheckManifest = { status: "unavailable", manifestPath, reason: error.message };
           }

@@ -237,9 +237,22 @@ export function recheckUrgency(entry, { previous, observation, grace, plugin = n
       }
     }
     // Delegate unconditionally to the shared pure evaluator at the next scheduled Monday
-    // publication whenever plugin/review/profile are available, so missing fingerprints or
-    // contradictory observation fields fail closed identically to ranking.
+    // publication whenever plugin/review/profile are available, mirroring explainTaskFit
+    // prerequisites (repository provenance, pinned sources, non-future review/profile dates)
+    // so missing fingerprints, future dates, or contradictory observation fields fail closed
+    // identically to ranking.
     if (nextPub && plugin && review && profile) {
+      const aSources = reviewSources(review);
+      const pSources = profile.sources ?? [];
+      const reviewMs = Date.parse(review.reviewedAt);
+      const profileMs = Date.parse(profile.reviewedAt);
+      if (review.decision !== "qualified" || review.role === "integration" ||
+          review.provenance !== "repository-evidence" || !aSources.length || !aSources.every((s) => pinnedSource(s, plugin.repo)) ||
+          profile.requirementsStatus !== "reviewed" || !pSources.length || !pSources.every((s) => pinnedSource(s, plugin.repo)) ||
+          !Number.isFinite(reviewMs) || !Number.isFinite(profileMs) ||
+          reviewMs > nextPub.getTime() || profileMs > nextPub.getTime()) {
+        return { published: true, leavesNext: true };
+      }
       const policy = {
         ...m200.eligibility,
         nonMaterialAuditMaxDays: maxAuditDays,
@@ -248,8 +261,8 @@ export function recheckUrgency(entry, { previous, observation, grace, plugin = n
       const evalNext = evaluateSourceObservation({
         observation: { ...observation, checkedAt: nextPub.toISOString() },
         plugin,
-        assignmentSources: reviewSources(review),
-        profileSources: profile.sources ?? [],
+        assignmentSources: aSources,
+        profileSources: pSources,
         installationSource: profile.installationSource ?? null,
         typeId: entry.typeId,
         reviewReviewedAt: review.reviewedAt,
@@ -262,13 +275,16 @@ export function recheckUrgency(entry, { previous, observation, grace, plugin = n
       });
       return { published: true, leavesNext: !evalNext.eligible };
     }
+    const reviewDate = Date.parse(review?.reviewedAt ?? pick.taskFit?.reviewedAt ?? "");
+    const profileDate = Date.parse(profile?.reviewedAt ?? pick.taskFit?.profileReviewedAt ?? review?.reviewedAt ?? pick.taskFit?.reviewedAt ?? "");
+    if (nextPub && ((Number.isFinite(reviewDate) && reviewDate > nextPub.getTime()) || (Number.isFinite(profileDate) && profileDate > nextPub.getTime()))) {
+      return { published: true, leavesNext: true };
+    }
     if (isAssignmentNonMaterialV2(observation, entry.typeId)) {
       if (!isHex64(observation.baselineImplementationFingerprint) || !isHex64(observation.currentImplementationFingerprint)) {
         return { published: true, leavesNext: true };
       }
       const DAY_MS = 86_400_000;
-      const reviewDate = Date.parse(review?.reviewedAt ?? pick.taskFit?.reviewedAt ?? "");
-      const profileDate = Date.parse(profile?.reviewedAt ?? pick.taskFit?.profileReviewedAt ?? review?.reviewedAt ?? pick.taskFit?.reviewedAt ?? "");
       const editorialAgeNextPub = nextPub && Number.isFinite(reviewDate) && Number.isFinite(profileDate)
         ? Math.max((nextPub.getTime() - reviewDate) / DAY_MS, (nextPub.getTime() - profileDate) / DAY_MS)
         : Number.NaN;
