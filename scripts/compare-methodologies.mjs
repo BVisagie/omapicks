@@ -144,7 +144,7 @@ function diagnostics(result, methodology, pluginsById, now) {
 }
 
 export function compareMethodologies(inputs, { variants = defaultVariants({ taskReviews: Boolean(inputs.taskReviews), repositoryEvidence: Boolean(inputs.pluginProfiles && inputs.evidenceObservations) }), revision = null } = {}) {
-  validateFeeds(inputs.catalog.body, inputs.stats.body, 1, inputs.previous);
+  validateFeeds(inputs.catalog.body, inputs.stats.body, 1, inputs.previous, { previousState: inputs.previousState ?? null, registry: inputs.registry ?? null });
   const now = new Date(inputs.now);
   if (!Number.isFinite(now.getTime())) throw new Error("Comparison inputs need a valid analysis time");
   const ids = new Set();

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { auditClassifications, checksum, renderClassificationAudit } from "../build/classification-audit.mjs";
 import { LEGACY_METHODOLOGY_VERSION, methodologyVersions, methodologyFor } from "../build/methodology.mjs";
 import { CLASSIFICATION_VERSION, METHODOLOGY } from "../build/rank.mjs";
-import { boundedFetch, codeRevision, fetchJson, validateFeeds } from "../build/refresh.mjs";
+import { boundedFetch, codeRevision, fetchJson, fetchRetirements, validateFeeds } from "../build/refresh.mjs";
 
 import { captureEvidence } from "../build/evidence.mjs";
 
@@ -25,9 +25,10 @@ export async function runAudit({ root = ROOT, inputFile, baselineFile, baselineV
       throw new Error(`Replay requires methodology ${JSON.stringify(recorded)} recorded in inputs.json, which this revision does not define; check out revision ${inputs.codeRevision ?? "that captured the inputs"}`);
     }
   } else {
-    const [catalog, stats, taxonomy, taskReviews, previous, previousState, previousReviewQueue] = await Promise.all([
+    const [catalog, stats, registry, taxonomy, taskReviews, previous, previousState, previousReviewQueue] = await Promise.all([
       fetchJson("https://plugins.omarchy.org/catalog.json", { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
       fetchJson("https://api.omarchyplugins.com/v1/stats", { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
+      fetchRetirements(fetchImpl),
       json(path.join(root, "data", "app-types.json")),
       json(path.join(root, "data", "task-reviews.json"), { schemaVersion: 1, assignments: [] }),
       json(path.join(root, "data", "rankings.json")),
@@ -37,10 +38,10 @@ export async function runAudit({ root = ROOT, inputFile, baselineFile, baselineV
     const pluginProfiles = await json(path.join(root, "data", "plugin-profiles.json"), { schemaVersion: 1, plugins: {} });
     const now = new Date();
     const evidenceObservations = await captureEvidence({ catalog: catalog.body.plugins, taskReviews, pluginProfiles, taxonomy, now, fetchImpl, recheck: METHODOLOGY.eligibility.recheckGrace ?? null });
-    inputs = { pluginProfiles, evidenceObservations, schemaVersion: 1, classificationVersion: CLASSIFICATION_VERSION, methodologyVersion: METHODOLOGY.version, codeRevision: codeRevision(root), now: now.toISOString(), catalog, stats, taxonomy, taskReviews, previous, previousState, previousReviewQueue,
+    inputs = { pluginProfiles, evidenceObservations, schemaVersion: 1, classificationVersion: CLASSIFICATION_VERSION, methodologyVersion: METHODOLOGY.version, codeRevision: codeRevision(root), now: now.toISOString(), catalog, stats, registry, taxonomy, taskReviews, previous, previousState, previousReviewQueue,
       baselineTaxonomy: baselineFile ? await json(baselineFile) : null, baselineVersion };
   }
-  validateFeeds(inputs.catalog.body, inputs.stats.body, 1000, inputs.previous);
+  validateFeeds(inputs.catalog.body, inputs.stats.body, 1000, inputs.previous, { previousState: inputs.previousState ?? null, registry: inputs.registry ?? null });
   const methodology = methodologyFor(inputs.methodologyVersion ?? LEGACY_METHODOLOGY_VERSION);
   const report = auditClassifications({ ...inputs, catalog: inputs.catalog.body.plugins, stats: inputs.stats.body.plugins, now: new Date(inputs.now), methodology });
   report.inputsHash = checksum(inputs);

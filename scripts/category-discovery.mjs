@@ -6,7 +6,7 @@ import { classifyPlugin, eligibilityReason, explainClassification, isoWeek, prep
 import { captureEvidence } from "../build/evidence.mjs";
 import { METHODOLOGY } from "../build/rank.mjs";
 import { prepareTaskReviews } from "../build/task-fit.mjs";
-import { boundedFetch, fetchJson, validateFeeds } from "../build/refresh.mjs";
+import { boundedFetch, fetchJson, fetchRetirements, validateFeeds } from "../build/refresh.mjs";
 
 export { boundedFetch };
 
@@ -365,16 +365,19 @@ async function captureInputs({ root, previous, now, fetchImpl }) {
   try { taskReviews = await read("data/task-reviews.json"); } catch (error) { if (error.code !== "ENOENT") throw error; }
   let previousReviewQueue = null;
   try { previousReviewQueue = await read("data/task-review-queue.json"); } catch (error) { if (error.code !== "ENOENT") throw error; }
-  const [catalog, stats, explorer] = await Promise.all([
+  let previousState = null;
+  try { previousState = await read("data/classification-state.json"); } catch (error) { if (error.code !== "ENOENT") throw error; }
+  const [catalog, stats, explorer, registry] = await Promise.all([
     fetchJson("https://plugins.omarchy.org/catalog.json", { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
     fetchJson("https://api.omarchyplugins.com/v1/stats", { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
-    fetchExplorer(fetchImpl)
+    fetchExplorer(fetchImpl),
+    fetchRetirements(fetchImpl)
   ]);
   let pluginProfiles = { schemaVersion: 1, plugins: {} };
   try { pluginProfiles = await read("data/plugin-profiles.json"); } catch (error) { if (error.code !== "ENOENT") throw error; }
   const evidenceObservations = taskReviews ? await captureEvidence({ catalog: catalog.body.plugins, taskReviews, pluginProfiles, taxonomy, now, fetchImpl }) : { schemaVersion: 1, plugins: {} };
-  const validation = { minimumCatalogSize: Math.max(1000, Math.ceil(rankings.source.catalog.count * 0.75)), previousStatsCount: rankings.source?.stats?.count ?? null };
-  return { algorithmVersion: ALGORITHM_VERSION, catalog, stats, explorer, taxonomy, config, taskReviews, pluginProfiles, evidenceObservations, previousRankings: rankings, previousReviewQueue, validation, now: now.toISOString(), previous, commit: process.env.GITHUB_SHA ?? null };
+  const validation = { minimumCatalogSize: 1000, previousStatsCount: rankings.source?.stats?.count ?? null };
+  return { algorithmVersion: ALGORITHM_VERSION, catalog, stats, explorer, registry, taxonomy, config, taskReviews, pluginProfiles, evidenceObservations, previousRankings: rankings, previousState, previousReviewQueue, validation, now: now.toISOString(), previous, commit: process.env.GITHUB_SHA ?? null };
 }
 
 // `inputFile` replays a previous run's inputs.json offline: nothing is fetched or read from data/.
@@ -383,7 +386,13 @@ export async function run({ root = ROOT, output = path.join(root, "tmp/category-
   if (inputFile && inputs.algorithmVersion !== ALGORITHM_VERSION) throw new Error(`Replay requires discovery algorithm ${inputs.algorithmVersion ?? 4}; check out capture revision ${inputs.commit ?? "recorded in inputs.json"}`);
   const { catalog, stats } = inputs;
   if (catalog.body.plugins?.length > 20000 || Object.keys(stats.body.plugins ?? {}).length > 30000) throw new Error("Discovery input exceeds the bounded catalog/stats budget");
-  validateFeeds(catalog.body, stats.body, inputs.validation?.minimumCatalogSize ?? 1000, { source: { stats: { count: inputs.validation?.previousStatsCount ?? null } } });
+  validateFeeds(
+    catalog.body,
+    stats.body,
+    inputs.validation?.minimumCatalogSize ?? 1000,
+    inputs.previousRankings ?? { source: { stats: { count: inputs.validation?.previousStatsCount ?? null } } },
+    { previousState: inputs.previousState ?? null, registry: inputs.registry ?? null }
+  );
   const report = analyze({ catalog: catalog.body.plugins, stats: stats.body.plugins, taxonomy: inputs.taxonomy, config: inputs.config, taskReviews: inputs.taskReviews, pluginProfiles: inputs.pluginProfiles, evidenceObservations: inputs.evidenceObservations, previousRankings: inputs.previousRankings, previousReviewQueue: inputs.previousReviewQueue, previous: inputs.previous,
     now: new Date(inputs.now), explorer: inputs.explorer ?? null, catalogGeneratedAt: catalog.body.generatedAt ?? null });
   report.inputsHash = hash(inputs);

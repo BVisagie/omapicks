@@ -1,26 +1,26 @@
 import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { boundedFetch, fetchJson } from "./refresh.mjs";
+import { boundedFetch, fetchJson, fetchRetirements } from "./refresh.mjs";
+import { validateCatalogFeed } from "./feeds.mjs";
 import { eligibilityReason, verificationCoverage } from "./rank.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const CATALOG_URL = "https://plugins.omarchy.org/catalog.json";
-const DAY = 86400000;
 const repository = (value) => String(value ?? "").toLowerCase().replace(/\.git\/?$/, "").replace(/\/+$/, "");
 
-export function availabilityFor(rankings, catalog, { now = new Date(), minimumCatalogSize = 1000 } = {}) {
+export function availabilityFor(rankings, catalog, { now = new Date(), minimumCatalogSize = 1000, previousState = null, registry = null } = {}) {
   if (!Array.isArray(rankings?.types)) throw new Error("Availability requires a ranking snapshot");
-  if (catalog?.stateSchemaVersion !== 2 || !Array.isArray(catalog.plugins)) throw new Error("Unsupported availability catalog");
-  const generated = Date.parse(catalog.generatedAt);
-  if (!Number.isFinite(generated) || generated > now.getTime() + 300000 || generated < now.getTime() - 3 * DAY) throw new Error("Availability catalog timestamp is missing, stale or in the future");
-  const minimum = Math.max(minimumCatalogSize, Math.ceil((rankings.source?.catalog?.count ?? 0) * 0.75));
-  if (catalog.plugins.length < minimum) throw new Error(`Availability catalog has ${catalog.plugins.length} entries; expected at least ${minimum}`);
-  const listings = new Map();
-  for (const plugin of catalog.plugins) {
-    if (!plugin || typeof plugin.id !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(plugin.id) || listings.has(plugin.id)) throw new Error("Availability catalog contains an invalid or duplicate ID");
-    listings.set(plugin.id, plugin);
-  }
+  const validation = validateCatalogFeed(catalog, {
+    minimumCatalogSize,
+    previous: rankings,
+    previousState,
+    registry,
+    now,
+    requireTimestamp: true,
+    requireSchema2: true
+  });
+  const listings = new Map(catalog.plugins.map((plugin) => [plugin.id, plugin]));
   const picks = new Map(rankings.types.flatMap((type) => [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)).map((pick) => [pick.id, pick]));
   const checkedAt = now.toISOString();
   const plugins = Object.fromEntries([...picks].sort(([a], [b]) => a.localeCompare(b)).map(([id, pick]) => {
@@ -35,13 +35,18 @@ export function availabilityFor(rankings, catalog, { now = new Date(), minimumCa
     return [id, { status, reason, checkedAt, verificationCoverage: plugin ? verificationCoverage(plugin) : "unverified" }];
   }));
   return { schemaVersion: 1, generatedAt: checkedAt, catalogGeneratedAt: catalog.generatedAt, rankingsGeneratedAt: rankings.generatedAt,
-    source: CATALOG_URL, plugins };
+    source: CATALOG_URL, validation: { mode: validation.mode, missingCount: validation.missingCount, explainedRetiredCount: validation.explainedRetiredCount, unexplainedMissingCount: validation.unexplainedMissingCount, retentionRate: validation.retentionRate }, plugins };
 }
 
 export async function refreshAvailability({ root = ROOT, now = new Date(), fetchImpl = fetch, minimumCatalogSize = 1000, summaryFile = process.env.GITHUB_STEP_SUMMARY } = {}) {
   const rankings = JSON.parse(await readFile(path.join(root, "data/rankings.json"), "utf8"));
-  const result = await fetchJson(CATALOG_URL, { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) });
-  const current = availabilityFor(rankings, result.body, { now, minimumCatalogSize });
+  let previousState = null;
+  try { previousState = JSON.parse(await readFile(path.join(root, "data/classification-state.json"), "utf8")); } catch (error) { if (error.code !== "ENOENT") throw error; }
+  const [result, registry] = await Promise.all([
+    fetchJson(CATALOG_URL, { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
+    fetchRetirements(fetchImpl)
+  ]);
+  const current = availabilityFor(rankings, result.body, { now, minimumCatalogSize, previousState, registry });
   const file = path.join(root, "data/availability.json");
   let previous;
   try { previous = JSON.parse(await readFile(file, "utf8")); } catch (error) { if (error.code !== "ENOENT") throw error; }

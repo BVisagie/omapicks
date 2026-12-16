@@ -9,8 +9,11 @@ import { auditClassifications, renderClassificationAudit } from "./classificatio
 import { assertTaskQualifiedSnapshot, taskReviewsHash, updateTaskReviewQueue } from "./task-fit.mjs";
 
 import { captureEvidence, evidenceHash } from "./evidence.mjs";
+import { parseRegistrySnapshot, validateFeeds } from "./feeds.mjs";
 import { categoryChangesBetween } from "./category-migrations.mjs";
 import { publicationHistory } from "./publication-history.mjs";
+
+export { validateFeeds };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CATALOG_URL = "https://plugins.omarchy.org/catalog.json";
@@ -83,18 +86,33 @@ export async function boundedFetch(fetchImpl, url, options, maxBytes = MAX_FEED_
   return new Response(Buffer.concat(chunks), { status: response.status, headers });
 }
 
-// Retirement evidence only labels changes; a failed or malformed fetch never blocks a refresh and is
-// recorded as unavailable rather than as an empty list.
+// Registry snapshot supplies retiredPluginIds, repositoryMigrations, and per-plugin repositoryIdentity.
+// A failed or malformed fetch never blocks a refresh and is recorded as unavailable rather than empty.
 export async function fetchRetirements(fetchImpl = fetch) {
   try {
     const result = await fetchJson(REGISTRY_URL, { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) });
-    const ids = result.body?.retiredPluginIds;
-    if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string")) {
-      throw new Error("registry.json retiredPluginIds must be an array of strings");
-    }
-    return { status: "available", url: REGISTRY_URL, etag: result.etag, lastModified: result.lastModified, retiredPluginIds: [...new Set(ids)].sort(), error: null };
+    const parsed = parseRegistrySnapshot(result.body);
+    return {
+      status: "available",
+      url: REGISTRY_URL,
+      etag: result.etag,
+      lastModified: result.lastModified,
+      retiredPluginIds: parsed.retiredPluginIds,
+      repositoryMigrations: parsed.repositoryMigrations,
+      sourceIdentities: parsed.sourceIdentities,
+      error: null
+    };
   } catch (error) {
-    return { status: "unavailable", url: REGISTRY_URL, etag: null, lastModified: null, retiredPluginIds: null, error: error.message };
+    return {
+      status: "unavailable",
+      url: REGISTRY_URL,
+      etag: null,
+      lastModified: null,
+      retiredPluginIds: null,
+      repositoryMigrations: null,
+      sourceIdentities: null,
+      error: error.message
+    };
   }
 }
 
@@ -107,6 +125,10 @@ function registrySource(registry) {
     lastModified: registry?.lastModified ?? null,
     sha256: available ? checksum(registry.retiredPluginIds) : null,
     count: available ? registry.retiredPluginIds.length : null,
+    ...(available && Array.isArray(registry.repositoryMigrations) ? {
+      migrationsSha256: checksum(registry.repositoryMigrations),
+      migrationCount: registry.repositoryMigrations.length
+    } : {}),
     ...(available ? {} : { error: registry?.error ?? "not fetched" })
   };
 }
@@ -159,58 +181,7 @@ export function codeRevision(root = ROOT) {
   }
 }
 
-// Catalog state schema 2 added graded verification and upstream health fields. Older fixtures and
-// feeds carry no version; anything newer must be reviewed before it can silently change eligibility.
-const SUPPORTED_CATALOG_SCHEMAS = new Set([undefined, 2]);
-
-export function validateFeeds(catalogFeed, statsFeed, minimumCatalogSize, previous = null) {
-  if (!catalogFeed || !Array.isArray(catalogFeed.plugins)) throw new Error("Catalog feed is missing plugins[]");
-  if (!SUPPORTED_CATALOG_SCHEMAS.has(catalogFeed.stateSchemaVersion)) {
-    throw new Error(`Unsupported catalog stateSchemaVersion: ${JSON.stringify(catalogFeed.stateSchemaVersion)}`);
-  }
-  if (catalogFeed.warnings !== undefined &&
-      (!Array.isArray(catalogFeed.warnings) || catalogFeed.warnings.some((warning) => typeof warning !== "string"))) {
-    throw new Error("Catalog warnings must be an array of strings");
-  }
-  if (catalogFeed.plugins.length < minimumCatalogSize) {
-    throw new Error(`Catalog contains ${catalogFeed.plugins.length} plugins; expected at least ${minimumCatalogSize}`);
-  }
-  const priorCatalogCount = previous?.source?.catalog?.count;
-  if (Number.isFinite(priorCatalogCount) && catalogFeed.plugins.length < priorCatalogCount * 0.75) {
-    throw new Error(`Catalog contains ${catalogFeed.plugins.length} entries; fewer than 75% of the previous ${priorCatalogCount}`);
-  }
-  const ids = new Set();
-  for (const [index, plugin] of catalogFeed.plugins.entries()) {
-    if (!plugin || typeof plugin.id !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(plugin.id)) {
-      throw new Error(`Catalog plugin ${index} has an unsafe or missing id`);
-    }
-    if (ids.has(plugin.id)) throw new Error(`Catalog contains duplicate id: ${plugin.id}`);
-    ids.add(plugin.id);
-  }
-  if (!statsFeed || statsFeed.schemaVersion !== 1 || !statsFeed.plugins ||
-      typeof statsFeed.plugins !== "object" || Array.isArray(statsFeed.plugins)) {
-    throw new Error("Stats feed does not match schemaVersion 1");
-  }
-  for (const [id, metrics] of Object.entries(statsFeed.plugins)) {
-    if (!metrics || typeof metrics !== "object") throw new Error(`Stats entry ${id} is invalid`);
-    for (const key of ["views", "copies", "hearts"]) {
-      if (!Number.isFinite(Number(metrics[key])) || Number(metrics[key]) < 0) {
-        throw new Error(`Stats entry ${id}.${key} must be a non-negative number`);
-      }
-    }
-  }
-  // A healthy catalog does not imply a healthy, independently fetched stats feed.
-  // Allow new listings without stats, but stop a partial response from resetting scores.
-  const statsCount = Object.keys(statsFeed.plugins).length;
-  const overlapCount = [...ids].filter((id) => Object.hasOwn(statsFeed.plugins, id)).length;
-  if (overlapCount < Math.max(1, Math.ceil(ids.size * 0.5))) {
-    throw new Error(`Stats overlap only ${overlapCount} of ${ids.size} catalog plugins; expected at least 50%`);
-  }
-  const previousCount = previous?.source?.stats?.count;
-  if (Number.isFinite(previousCount) && statsCount < previousCount * 0.75) {
-    throw new Error(`Stats contains ${statsCount} entries; fewer than 75% of the previous ${previousCount}`);
-  }
-}
+// Shared feed validation lives in ./feeds.mjs and is re-exported above.
 
 async function readJson(file, fallback = null) {
   try {
@@ -602,12 +573,13 @@ export async function refresh({
     };
   }
 
+  const previousState = await readJson(path.join(root, "data", "classification-state.json"), null);
   const [catalogResult, statsResult, registry] = await Promise.all([
     fetchJson(CATALOG_URL, { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
     fetchJson(STATS_URL, { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
     fetchRetirements(fetchImpl)
   ]);
-  validateFeeds(catalogResult.body, statsResult.body, minimumCatalogSize, previous);
+  const feedValidation = validateFeeds(catalogResult.body, statsResult.body, minimumCatalogSize, previous, { previousState, registry });
 
   const evidenceObservations = methodology.eligibility.repositoryEvidence
     ? await captureEvidence({ catalog: catalogResult.body.plugins, taskReviews, pluginProfiles, taxonomy, now, fetchImpl, recheck: methodology.eligibility.recheckGrace ?? null })
@@ -623,7 +595,15 @@ export async function refresh({
       stateSchemaVersion: catalogResult.body.stateSchemaVersion ?? null,
       mode: typeof catalogResult.body.mode === "string" ? catalogResult.body.mode : null,
       warningCount: catalogResult.body.warnings?.length ?? 0,
-      builtInCount: catalogResult.body.plugins.filter((plugin) => plugin.sourceType === "builtin").length
+      builtInCount: catalogResult.body.plugins.filter((plugin) => plugin.sourceType === "builtin").length,
+      ...(feedValidation.catalog.compatCoverage != null ? { compatCoverage: feedValidation.catalog.compatCoverage } : {}),
+      validation: {
+        mode: feedValidation.catalog.mode,
+        missingCount: feedValidation.catalog.missingCount,
+        explainedRetiredCount: feedValidation.catalog.explainedRetiredCount,
+        unexplainedMissingCount: feedValidation.catalog.unexplainedMissingCount,
+        retentionRate: feedValidation.catalog.retentionRate
+      }
     },
     stats: {
       url: STATS_URL,
@@ -631,7 +611,8 @@ export async function refresh({
       etag: statsResult.etag,
       lastModified: statsResult.lastModified,
       sha256: checksum(statsResult.body),
-      count: Object.keys(statsResult.body.plugins).length
+      count: Object.keys(statsResult.body.plugins).length,
+      activeCoverage: feedValidation.stats.activeCoverage
     },
     taxonomy: {
       sha256: taxonomySha,
@@ -643,7 +624,6 @@ export async function refresh({
     registry: registrySource(registry)
   };
 
-  const previousState = await readJson(path.join(root, "data", "classification-state.json"), null);
   const previousReviewQueue = await readJson(path.join(root, "data", "task-review-queue.json"), null);
   const auditInputs = { schemaVersion: 1, classificationVersion: CLASSIFICATION_VERSION, methodologyVersion: methodology.version, codeRevision: revision, now: now.toISOString(), catalog: catalogResult, stats: statsResult, registry, taxonomy, ...(methodology.eligibility.reviewedTaskEvidence ? { taskReviews, previousReviewQueue } : {}), ...(methodology.eligibility.repositoryEvidence ? { pluginProfiles, evidenceObservations } : {}), previous, previousState };
   // Retain the evidence even if a malformed contract or review blocks publication.

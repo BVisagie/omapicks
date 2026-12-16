@@ -25,7 +25,7 @@ export async function stageCandidate({ root, output, result }) {
   await save(path.join(output, `data/history/${rankings.week}.json`), { ...rankings, changes: result.changes, runnerUpChanges: result.weeklyRunnerUpChanges });
   await save(path.join(output, "data/changelog.json"), { schemaVersion: 1, week: rankings.week, generatedAt: rankings.generatedAt, changes: result.changes, runnerUpChanges: result.weeklyRunnerUpChanges });
   await save(path.join(output, "data/task-review-queue.json"), result.reviewQueue);
-  await save(path.join(output, "data/availability.json"), availabilityFor(rankings, result.auditInputs.catalog.body, { now: new Date(result.auditInputs.now) }));
+  await save(path.join(output, "data/availability.json"), availabilityFor(rankings, result.auditInputs.catalog.body, { now: new Date(result.auditInputs.now), previousState: result.auditInputs.previousState ?? null, registry: result.auditInputs.registry ?? null }));
   return output;
 }
 
@@ -48,10 +48,10 @@ export async function reviewEvidence({ root = ROOT, now = new Date(), fetchImpl 
       const response = await fetchJson("https://plugins.omarchy.org/explorer-data.json", { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) });
       explorer = { status: "fetched", url: "https://plugins.omarchy.org/explorer-data.json", body: response.body, generatedAt: response.body.generatedAt, method: response.body.method, sha256: createHash("sha256").update(JSON.stringify(response.body)).digest("hex") };
     } catch (error) { explorer = { status: "unavailable", body: null, warning: `Optional explorer unavailable: ${error.message}` }; }
-    const discoveryInputs = { algorithmVersion: ALGORITHM_VERSION, catalog: inputs.catalog, stats: inputs.stats, explorer, taxonomy: inputs.taxonomy,
+    const discoveryInputs = { algorithmVersion: ALGORITHM_VERSION, catalog: inputs.catalog, stats: inputs.stats, explorer, registry: inputs.registry ?? null, taxonomy: inputs.taxonomy,
       config: await json(path.join(root, "data/category-discovery.json")), taskReviews: inputs.taskReviews, pluginProfiles: inputs.pluginProfiles,
-      evidenceObservations: inputs.evidenceObservations, previousRankings: inputs.previous, previousReviewQueue: inputs.previousReviewQueue,
-      validation: { minimumCatalogSize: Math.max(1000, Math.ceil((inputs.previous?.source?.catalog?.count ?? 0) * 0.75)), previousStatsCount: inputs.previous?.source?.stats?.count },
+      evidenceObservations: inputs.evidenceObservations, previousRankings: inputs.previous, previousState: inputs.previousState ?? null, previousReviewQueue: inputs.previousReviewQueue,
+      validation: { minimumCatalogSize: 1000, previousStatsCount: inputs.previous?.source?.stats?.count ?? null },
       now: inputs.now, previous: previousFile ? await json(previousFile) : null, commit: inputs.codeRevision };
     const file = path.join(output, "discovery-inputs.json");
     await save(file, discoveryInputs);
