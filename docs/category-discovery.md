@@ -70,7 +70,7 @@ node scripts/category-discovery.mjs
 DISCOVERY_PREVIOUS=/path/to/state.json node scripts/category-discovery.mjs
 ```
 
-The live command writes only `tmp/category-discovery/`. It uses the existing feed validator plus a 75% catalog preservation check, limits each response to 20 MiB, caps catalog/stats entry counts, and uses bounded retries and request timeouts. The combined workflow has a 30-minute timeout and validates a separately staged candidate site.
+The live command writes only `tmp/category-discovery/`. It uses the shared feed validator in `build/feeds.mjs` (retirement-adjusted 95% catalog retention when the prior baseline and registry are available, falling back to 75% otherwise; a 50% classified `omarchyCompat` floor under Methodology 2.0.0; and 95% active stats coverage / 50% bootstrap fallback), limits each response to 20 MiB, caps catalog/stats entry counts, and uses bounded retries and request timeouts. The combined workflow has a 30-minute timeout and validates a separately staged candidate site.
 
 For an offline replay, check out the workflow commit recorded in `inputs.json`, then run from that checkout (adjust the artifact path):
 

@@ -105,27 +105,32 @@ export function observationGraceable(observation, plugin, sources, now, maxAgeDa
 }
 
 const SAFE_ROOT_EXTENSIONLESS = new Set(["LICENSE", "COPYING", "NOTICE", "AUTHORS", "CREDITS", "CHANGELOG", "HISTORY", "README"]);
+const SAFE_DOTFILES = new Set([".gitignore", ".gitkeep", ".editorconfig", ".nomedia"]);
 const SAFE_DOC_MEDIA_EXT = /\.(?:md|mdx|rst|png|jpe?g|gif|webp|svg|ico|mp4|webm|woff2?|ttf|otf)$/i;
-const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:\.github\/(?:workflows|actions)|\.gitea\/(?:workflows|actions)|\.forgejo\/(?:workflows|actions)|\.woodpecker|\.circleci|\.buildkite|\.gitlab|\.semaphore|\.azure-pipelines|\.cargo|\.githooks|\.husky|\.devcontainer|hooks|scripts|bin|sbin|systemd|udev|polkit|sudoers|init\.d|rc\.d|pam\.d|modprobe\.d|sysctl\.d|tmpfiles\.d|modules-load\.d|cron\.[a-z]+)(?:\/|$)/i;
-const SENSITIVE_BASENAMES = /^(?:package\.json|package-lock\.json|pnpm-lock\.yaml|pnpmfile\.cjs|\.pnpmfile\.cjs|yarn\.lock|bun\.lockb?|deno\.jsonc?|deno\.lock|cargo\.toml|cargo\.lock|build\.rs|rust-toolchain(?:\.toml)?|\.rust-toolchain(?:\.toml)?|pyproject\.toml|poetry\.lock|uv\.lock|hatch\.toml|requirements[^/]*\.txt|pipfile(?:\.lock)?|go\.mod|go\.sum|gemfile(?:\.lock)?|composer\.(?:json|lock)|mix\.(?:exs|lock)|build\.gradle(?:\.kts)?|settings\.gradle(?:\.kts)?|pom\.xml|build\.xml|build\.zig(?:\.zon)?|build\.sbt|stack\.yaml|cabal\.project|podfile(?:\.lock)?|cartfile(?:\.resolved)?|brewfile|vagrantfile|procfile|earthfile|tiltfile|skaffold\.ya?ml|conanfile[^/]*|vcpkg\.json|sconstruct|wscript|(?:gnu)?makefile|cmakelists\.txt|meson\.build|justfile|rakefile|taskfile[^/]*|dockerfile[^/]*|containerfile[^/]*|docker-compose[^/]*|compose\.ya?ml|helmfile\.ya?ml|kustomization\.ya?ml|pkgbuild|\.srcinfo|flake\.(?:nix|lock)|(?:shell|default)\.nix|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|sudoers[^/]*|jenkinsfile[^/]*|\.gitlab-ci\.ya?ml|azure-pipelines\.ya?ml|\.travis\.ya?ml|\.cirrus\.ya?ml|\.woodpecker\.ya?ml|appveyor\.ya?ml|bitbucket-pipelines\.ya?ml|\.drone\.ya?ml|cloudbuild\.ya?ml|\.?mise\.toml|\.tool-versions|\.(?:bashrc|bash_profile|bash_login|bash_logout|profile|zshrc|zprofile|zshenv|zlogin|zlogout|kshrc|cshrc|tcshrc|xinitrc|xprofile|xsession|env(?:rc|\.[^/]+)?|direnvrc|npmrc|yarnrc(?:\.ya?ml)?|pypirc|netrc|gitconfig|gitmodules|gitattributes|pre-commit-config\.ya?ml|pre-commit-hooks\.ya?ml))$/i;
-const SENSITIVE_EXTENSIONS = /\.(?:sh|bash|zsh|fish|csh|tcsh|ksh|dash|nu|py|pl|pm|rb|js|mjs|cjs|ts|mts|cts|lua|tcl|tk|raku|groovy|ps1|psm1|psd1|bat|cmd|vbs|vbe|wsf|wsh|hta|awk|sed|php|expect|lock|lockb|install|gradle|kts|sbt|bazel|bzl|ninja|pro|pri|gyp|gypi|spec|ebuild|plist|reg|inf|msi|msp|pkg|dmg|snap|flatpak|flatpakref|apk|ipa|run|command|dockerfile|so|dll|dylib|bin|exe|com|scr|pif|appimage|wasm|jar|deb|rpm|tar|gz|tgz|zip|xz|bz2|zst|7z|service|socket|timer|target|mount|automount|swap|path|slice|scope|device|link|netdev|network|dnssd|nspawn|desktop|rules|policy|nix|cmake|mk|m4|patch|diff)$/i;
+const SENSITIVE_PATH_SEGMENTS = /(?:^|\/)(?:hooks|scripts|bin|sbin|systemd|udev|polkit|sudoers|init\.d|rc\.d|pam\.d|modprobe\.d|sysctl\.d|tmpfiles\.d|modules-load\.d|cron\.[a-z]+|workflows|actions|packaging|debian|rpm|aur|installer|installers)(?:\/|$)/i;
+const SENSITIVE_BASENAMES = /^(?:package\.json|package-lock\.json|pnpm-lock\.yaml|pnpmfile\.cjs|yarn\.lock|bun\.lockb?|deno\.jsonc?|deno\.lock|cargo\.toml|cargo\.lock|build\.rs|rust-toolchain(?:\.toml)?|pyproject\.toml|poetry\.lock|uv\.lock|hatch\.toml|requirements[^/]*\.txt|pipfile(?:\.lock)?|go\.mod|go\.sum|gemfile(?:\.lock)?|composer\.(?:json|lock)|mix\.(?:exs|lock)|build(?:\.(?:gn|gni|gradle(?:\.kts)?|xml|zig(?:\.zon)?|sbt|bazel|ninja|props|targets))?|directory\.build\.(?:props|targets)|settings\.gradle(?:\.kts)?|pom\.xml|stack\.yaml|cabal\.project|rebar\.config|podfile(?:\.lock)?|cartfile(?:\.resolved)?|brewfile|vagrantfile|procfile|earthfile|tiltfile|skaffold\.ya?ml|conanfile[^/]*|vcpkg\.json|sconstruct|sconscript|wscript|(?:gnu)?makefile(?:\.[^/]+)?|cmakelists\.txt|meson\.build|meson_options\.txt|justfile|rakefile|jakefile[^/]*|gruntfile[^/]*|gulpfile[^/]*|taskfile[^/]*|dockerfile[^/]*|containerfile[^/]*|docker-compose[^/]*|compose\.ya?ml|helmfile\.ya?ml|kustomization\.ya?ml|pkgbuild|flake\.(?:nix|lock)|(?:shell|default)\.nix|(?:un)?install[^/]*|setup[^/]*|configure[^/]*|autogen[^/]*|aclocal\.m4|sudoers[^/]*|jenkinsfile[^/]*|azure-pipelines\.ya?ml|appveyor\.ya?ml|bitbucket-pipelines\.ya?ml|cloudbuild\.ya?ml|mise\.toml|workspace(?:\.bazel)?|module\.bazel)$/i;
+const SENSITIVE_EXTENSIONS = /\.(?:sh|bash|zsh|fish|csh|tcsh|ksh|dash|nu|py|pyw|pl|pm|rb|js|mjs|cjs|ts|mts|cts|lua|tcl|tk|raku|groovy|exs|ps1|psm1|psd1|bat|cmd|vbs|vbe|wsf|wsh|hta|awk|sed|php|expect|lock|lockb|install|gradle|kts|sbt|bazel|bzl|gn|gni|ninja|pro|pri|qbs|gyp|gypi|props|targets|proj|csproj|fsproj|vbproj|vcxproj|sln|am|ac|in|spec|ebuild|podspec|gemspec|rockspec|cabal|plist|reg|inf|msi|msp|pkg|dmg|snap|flatpak|flatpakref|apk|ipa|run|command|dockerfile|so|dll|dylib|bin|exe|com|scr|pif|appimage|wasm|jar|war|ear|deb|rpm|tar|gz|tgz|zip|xz|bz2|zst|7z|service|socket|timer|target|mount|automount|swap|path|slice|scope|device|link|netdev|network|dnssd|nspawn|desktop|rules|policy|nix|cmake|mk|m4|patch|diff)$/i;
 
 // Checked BEFORE documentation/media exclusions so executables, symlinks, submodules,
-// scripts, CI workflows, build/install/privilege files and extensionless binaries can
-// never hide under docs/ or assets/.
+// dotfiles/dot-directories, scripts, CI workflows, build/install/privilege files and
+// extensionless binaries can never hide under docs/ or assets/.
 export function isSensitiveEntry(entry, manifestPath = "manifest.json") {
   if (!entry || typeof entry.path !== "string" || !entry.path) return true;
   if (entry.type !== "blob") return true;
   if (entry.mode !== "100644") return true;
   const filePath = entry.path;
+  const segments = filePath.split("/");
+  const base = segments.at(-1);
+  // Any dot-directory (.github, .gitea, .forgejo, .cargo, .vscode, ...) or dotfile
+  // (.bashrc, .bash_aliases, .envrc, .gitlab-ci.yml, ...) is sensitive except a tiny harmless allowlist.
+  if (segments.slice(0, -1).some((segment) => segment.startsWith("."))) return true;
+  if (base.startsWith(".") && !SAFE_DOTFILES.has(base.toLowerCase())) return true;
   if (SENSITIVE_PATH_SEGMENTS.test(filePath)) return true;
-  const slash = filePath.lastIndexOf("/");
-  const base = slash >= 0 ? filePath.slice(slash + 1) : filePath;
   if (/(?:^|\/)manifest\.json$/i.test(filePath) && filePath !== manifestPath) return true;
   if (SENSITIVE_BASENAMES.test(base)) return true;
   if (SENSITIVE_EXTENSIONS.test(base)) return true;
   if (!base.includes(".")) {
-    if (slash >= 0 || !SAFE_ROOT_EXTENSIONLESS.has(base.toUpperCase())) return true;
+    if (segments.length > 1 || !SAFE_ROOT_EXTENSIONLESS.has(base.toUpperCase())) return true;
   }
   return false;
 }
@@ -440,10 +445,36 @@ export function evaluateSourceObservation({
     (!installationSource || installCitation.unchanged === true) &&
     assignmentCitation.unchanged === true;
 
+  // Validate observation structural consistency up front before ANY qualifying branch
+  // (current, revalidated-non-material, or recheck-pending).
   const validFingerprints = isHex64(observation.baselineImplementationFingerprint) &&
     isHex64(observation.currentImplementationFingerprint);
-  const fingerprintsMatch = validFingerprints &&
-    observation.baselineImplementationFingerprint === observation.currentImplementationFingerprint;
+  if (!validFingerprints) {
+    return { eligible: false, status: "source-unavailable", reason: "Source evidence observation is missing valid implementation fingerprints." };
+  }
+  const nonManifestImplChanges = Array.isArray(observation.nonManifestImplementationChanges) ? observation.nonManifestImplementationChanges : null;
+  const manifestNonVersionKeys = Array.isArray(observation.manifestNonVersionKeys) ? observation.manifestNonVersionKeys : null;
+  if (!nonManifestImplChanges || !manifestNonVersionKeys ||
+      typeof observation.implementationChanged !== "boolean" ||
+      typeof observation.manifestChanged !== "boolean" ||
+      typeof observation.manifestVersionOnly !== "boolean") {
+    return { eligible: false, status: "source-unavailable", reason: "Incomplete source evidence diff fields." };
+  }
+  const fingerprintsMatch = observation.baselineImplementationFingerprint === observation.currentImplementationFingerprint;
+  const implActuallyChanged = sensitiveChanges.length > 0 || observation.manifestChanged || nonManifestImplChanges.length > 0;
+  if (observation.implementationChanged !== implActuallyChanged) {
+    return { eligible: false, status: "source-unavailable", reason: "Contradictory implementation change record in source observation." };
+  }
+  if (!observation.implementationChanged && !fingerprintsMatch) {
+    return { eligible: false, status: "source-unavailable", reason: "Implementation fingerprints disagree despite no recorded implementation changes." };
+  }
+  if (observation.implementationChanged && fingerprintsMatch) {
+    return { eligible: false, status: "source-unavailable", reason: "Implementation fingerprints match despite recorded implementation changes." };
+  }
+  if (observation.manifestVersionOnly &&
+      (!observation.manifestChanged || sensitiveChanges.length > 0 || nonManifestImplChanges.length > 0 || manifestNonVersionKeys.length > 0)) {
+    return { eligible: false, status: "source-unavailable", reason: "Contradictory manifestVersionOnly record in source observation." };
+  }
 
   // Exact reviewed commit with zero relevant, sensitive, or cited changes.
   if (observation.reviewRevision === observation.currentRevision &&
@@ -459,12 +490,11 @@ export function evaluateSourceObservation({
   // (b) canonical manifestPath version-only patch with verified empty non-version/non-manifest implementation diffs.
   const manifestVersionOnlyVerified = observation.manifestVersionOnly === true &&
     observation.manifestChanged === true &&
-    Array.isArray(observation.manifestNonVersionKeys) && observation.manifestNonVersionKeys.length === 0 &&
-    Array.isArray(observation.nonManifestImplementationChanges) && observation.nonManifestImplementationChanges.length === 0 &&
+    manifestNonVersionKeys.length === 0 &&
+    nonManifestImplChanges.length === 0 &&
     observation.recheck?.status === "checked" &&
     Array.isArray(observation.recheck?.manifestChanges) && observation.recheck.manifestChanges.length === 0;
   const nonMaterial = observation.reviewRevision !== observation.currentRevision &&
-    validFingerprints &&
     sensitiveChanges.length === 0 &&
     allCitationsUnchanged &&
     ((observation.implementationChanged === false && fingerprintsMatch) || manifestVersionOnlyVerified);

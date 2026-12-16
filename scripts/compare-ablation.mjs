@@ -44,7 +44,8 @@ export function buildAblationVariants() {
   const v2Base = deriveMethodology(EXPERIMENTAL_2_0_0_BASELINE, { eligibility: signalOnly }, "v2-full");
 
   // Factor 2: global p99 anchor + zero-preserving damping + manual engagement prior + dropping raw views
-  // (redistributing 1.5.0's 8% raw-view weight across the remaining 1.5.0 signals) while keeping 180d push-only freshness.
+  // (redistributing 1.5.0's 3% raw-view weight as +1pp each to copies, hearts, and stars while keeping Wilson at 5%)
+  // and keeping 180d push-only freshness.
   const fGlobalAnchor = deriveMethodology(v2Base, {
     freshness: { halfLifeDays: 180, shippingShare: 0, shippingBonus: null },
     scoring: { ...v2Base.scoring, secondaryFocusFactor: 1.0 },
