@@ -100,14 +100,37 @@ test("copy link, install command, email and native sharing use the correct paylo
   await page.getByRole("button", { name: "Copy link", exact: true }).click();
   await expect(page.locator("[data-share-status]")).toHaveText("Link copied.");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
-  const command = await page.locator('.command-row code').first().textContent();
-  await page.locator('[data-copy-command]').first().click();
-  await expect(page.locator('.command-row .copy-status').first()).toHaveText("Copied");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+  // On live pages, copy the specifically named plugin install control when affirmatively available;
+  // during pre-compatibility transition snapshots, verify the command is withheld honestly.
+  const installCopy = page.locator("[data-install-copy]").first();
+  if (await installCopy.count()) {
+    const row = installCopy.locator("xpath=ancestor::div[contains(@class,'command-row')]");
+    const command = await row.locator("code").textContent();
+    await installCopy.click();
+    await expect(row.locator(".copy-status")).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+  } else {
+    await expect(page.locator(".pick-card.champion .install-unavailable")).toBeVisible();
+  }
   const email = new URL(await page.getByRole("link", { name: "Email", exact: true }).getAttribute("href"));
   expect(email.searchParams.get("body")).toContain(url);
   await page.getByRole("button", { name: "Share…", exact: true }).click();
   expect((await page.evaluate(() => window.shared)).url).toBe(url);
+
+  // Deterministic affirmative availability fixture: verifies exact plugin install copy, manual setup, and compat suppression.
+  const { rankings, winner } = weatherFixture();
+  const readyObs = availabilityFor(rankings, {
+    stateSchemaVersion: 2,
+    generatedAt: "2026-10-28T05:00:00Z",
+    plugins: [{ id: winner.id, repo: winner.repository, installAvailable: true, installCommand: winner.installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } }]
+  }, { now: new Date("2026-10-28T06:00:00Z"), minimumCatalogSize: 0 });
+  const projected = withAvailability(rankings, readyObs);
+  await page.route("**/affirmative-install-fixture/", (route) => route.fulfill({ contentType: "text/html", body: renderFixtureType(projected.types[0], projected) }));
+  await page.goto("/affirmative-install-fixture/");
+  const fixtureCopy = page.locator("[data-install-copy]").first();
+  await expect(fixtureCopy).toBeVisible();
+  await fixtureCopy.click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(winner.installCommand);
 });
 
 test("failed clipboard access and cancelled sharing give useful feedback", async ({ page }) => {

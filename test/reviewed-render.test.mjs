@@ -104,7 +104,8 @@ test("current availability suppresses only unavailable installs, without changin
   const badge = renderFixtureBadge(rankings.types[0], rankings);
   const catalog = { stateSchemaVersion: 2, generatedAt: "2026-10-29T05:00:00Z", plugins: ["forecast", "rain"].map((id) => ({
     id, repo: candidate(id).repository, installAvailable: true, installCommand: candidate(id).installCommand,
-    upstreamCheckStatus: id === "forecast" ? "unreachable" : "passed", verificationCoverage: "update-unverified"
+    upstreamCheckStatus: id === "forecast" ? "unreachable" : "passed", verificationCoverage: "update-unverified",
+    omarchyCompat: { status: "ready" }
   })) };
   const current = withAvailability(rankings, availabilityFor(rankings, catalog, { now: new Date("2026-10-29T06:00:00Z"), minimumCatalogSize: 0 }));
   assert.deepEqual(rankings, before);
@@ -125,12 +126,14 @@ test("current availability suppresses only unavailable installs, without changin
 
 test("availability producer reason codes render as readable explanations", () => {
   const rankings = snapshot();
-  const plugin = { id: "forecast", repo: candidate().repository, installAvailable: true, installCommand: candidate().installCommand, upstreamCheckStatus: "passed" };
+  const plugin = { id: "forecast", repo: candidate().repository, installAvailable: true, installCommand: candidate().installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } };
   for (const [patch, expected] of [
     [null, "This plugin is no longer listed in the marketplace"],
     [{ repo: "https://github.com/other/weather" }, "The listing now points to a different repository"],
     [{ upstreamCheckStatus: "failed" }, "The latest marketplace compatibility check failed"],
     [{ upstreamCheckStatus: "unreachable" }, "The marketplace could not reach the repository"],
+    [{ omarchyCompat: { status: "needs-fixes", issues: ["qt612-unqualified-color"] } }, "Static QML check reported Omarchy 4.5 / 4.6+ compatibility issues"],
+    [{ omarchyCompat: undefined }, "Static Omarchy compatibility check is unavailable for this listing"],
     [{ status: "retired" }, "The marketplace has retired this plugin"],
     [{ installAvailable: false }, "The marketplace no longer provides an install command"],
     [{ sourceType: "builtin" }, "This plugin is now included with Omarchy"],

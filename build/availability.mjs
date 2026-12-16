@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { boundedFetch, fetchJson, fetchRetirements } from "./refresh.mjs";
 import { validateCatalogFeed } from "./feeds.mjs";
+import { candidateInstallMode, isManualRootCandidate, isSuiteListing, normalizeCompatibility } from "./compatibility.mjs";
 import { eligibilityReason, verificationCoverage } from "./rank.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -25,16 +26,68 @@ export function availabilityFor(rankings, catalog, { now = new Date(), minimumCa
   const checkedAt = now.toISOString();
   const plugins = Object.fromEntries([...picks].sort(([a], [b]) => a.localeCompare(b)).map(([id, pick]) => {
     const plugin = listings.get(id);
+    const compatibility = plugin ? normalizeCompatibility(plugin, { observedAt: catalog.generatedAt }) : null;
+    const expectedMode = candidateInstallMode(pick);
+    const observedMode = !plugin ? null
+      : plugin.installAvailable === true && typeof plugin.installCommand === "string" && plugin.installCommand.trim() ? "command"
+      : isManualRootCandidate(plugin) ? "manual"
+      : "unavailable";
     let reason = null;
     let status = "available";
-    if (!plugin) reason = "missing-from-catalog";
-    else if (repository(plugin.repo) !== repository(pick.repository)) reason = "repository-changed";
-    else if (eligibilityReason(plugin)) reason = eligibilityReason(plugin);
-    else if (plugin.upstreamCheckStatus !== "passed") { status = "unknown"; reason = "check-unavailable"; }
-    if (reason && status !== "unknown") status = "unavailable";
-    return [id, { status, reason, checkedAt, verificationCoverage: plugin ? verificationCoverage(plugin) : "unverified" }];
+    if (!plugin) {
+      status = "unavailable";
+      reason = "missing-from-catalog";
+    } else if (repository(plugin.repo) !== repository(pick.repository)) {
+      status = "unavailable";
+      reason = "repository-changed";
+    } else if (plugin.sourceType === "builtin" || plugin.builtIn === true) {
+      status = "unavailable";
+      reason = "built-in";
+    } else if (isSuiteListing(plugin)) {
+      status = "unavailable";
+      reason = "suite";
+    } else if (["retired", "delisted"].includes(String(plugin.status).toLowerCase())) {
+      status = "unavailable";
+      reason = "retired";
+    } else if (plugin.upstreamCheckStatus === "failed") {
+      status = "unavailable";
+      reason = "compatibility-failed";
+    } else if (plugin.upstreamCheckStatus === "unreachable") {
+      status = "unavailable";
+      reason = "repository-unreachable";
+    } else if (typeof plugin.repo !== "string" || !plugin.repo.startsWith("https://")) {
+      status = "unavailable";
+      reason = "invalid-repository";
+    } else if (plugin.upstreamCheckStatus !== "passed") {
+      status = "unknown";
+      reason = "check-unavailable";
+    } else if (compatibility.status === "needs-fixes") {
+      status = "unavailable";
+      reason = "omarchy-incompatible";
+    } else if (compatibility.status === "unchecked") {
+      status = "unknown";
+      reason = "compatibility-unchecked";
+    } else if (expectedMode === "command" && observedMode !== "command") {
+      status = "unavailable";
+      reason = observedMode === "manual" ? "install-mode-changed" : "not-installable";
+    } else if (expectedMode === "manual" && observedMode !== "manual") {
+      status = "unavailable";
+      reason = "install-mode-changed";
+    } else if (expectedMode === "command" && eligibilityReason(plugin)) {
+      status = "unavailable";
+      reason = eligibilityReason(plugin);
+    }
+    return [id, {
+      status,
+      reason,
+      checkedAt,
+      verificationCoverage: plugin ? verificationCoverage(plugin) : "unverified",
+      compatibility,
+      observedCommit: plugin?.upstreamObservedCommit ?? null,
+      installationMode: observedMode
+    }];
   }));
-  return { schemaVersion: 1, generatedAt: checkedAt, catalogGeneratedAt: catalog.generatedAt, rankingsGeneratedAt: rankings.generatedAt,
+  return { schemaVersion: 2, generatedAt: checkedAt, catalogGeneratedAt: catalog.generatedAt, rankingsGeneratedAt: rankings.generatedAt,
     source: CATALOG_URL, validation: { mode: validation.mode, missingCount: validation.missingCount, explainedRetiredCount: validation.explainedRetiredCount, unexplainedMissingCount: validation.unexplainedMissingCount, retentionRate: validation.retentionRate }, plugins };
 }
 

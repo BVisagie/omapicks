@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { CURRENT_METHODOLOGY_VERSION, methodologyFor, snapshotMethodology } from "./methodology.mjs";
+import { isManualRootCandidate, isSuiteListing, normalizeCompatibility, normalizeInstallation } from "./compatibility.mjs";
 import { explainTaskFit, prepareTaskReviews, preserveTaskReviewHistory, taskMetadataHash, validateTaskContracts } from "./task-fit.mjs";
 import { taskDefinitionChanged } from "./category-migrations.mjs";
 
@@ -255,13 +256,23 @@ export function classifyPlugin(plugin, preparedTaxonomy, version = CLASSIFICATIO
 export function eligibilityReason(plugin, methodology = METHODOLOGY) {
   if (!plugin || typeof plugin.id !== "string" || !plugin.id) return "invalid-id";
   if (plugin.sourceType === "builtin" || plugin.builtIn === true) return "built-in";
+  if (methodology.eligibility.allowManualRoot && isSuiteListing(plugin)) return "suite";
   if (methodology.eligibility.upstreamHealth) {
-    // A missing check result (older feeds) is not evidence of a problem, nor of a passed check.
+    // A missing check result (older feeds) is not evidence of a problem under <2.0.0;
+    // 2.0.0+ requires an affirmative passed check via requireHealthPassed.
     if (plugin.upstreamCheckStatus === "failed") return "compatibility-failed";
     if (plugin.upstreamCheckStatus === "unreachable") return "repository-unreachable";
+    if (methodology.eligibility.requireHealthPassed && plugin.upstreamCheckStatus !== "passed") return "health-check-missing";
   }
   if (["retired", "delisted"].includes(String(plugin.status).toLowerCase())) return "retired";
-  if (plugin.installAvailable !== true || typeof plugin.installCommand !== "string" || !plugin.installCommand.trim()) {
+  if (methodology.eligibility.omarchyCompat) {
+    const compat = normalizeCompatibility(plugin);
+    if (compat.status === "needs-fixes") return "omarchy-incompatible";
+    if (compat.status === "unchecked") return "compatibility-unchecked";
+  }
+  const hasCommand = plugin.installAvailable === true && typeof plugin.installCommand === "string" && Boolean(plugin.installCommand.trim());
+  const allowsManual = Boolean(methodology.eligibility.allowManualRoot) && isManualRootCandidate(plugin);
+  if (!hasCommand && !allowsManual) {
     return "not-installable";
   }
   if (typeof plugin.repo !== "string" || !plugin.repo.startsWith("https://")) return "invalid-repository";
@@ -354,7 +365,9 @@ function publicCandidate(plugin, metrics, score, normalized, contributions, now,
     repository: plugin.repo,
     upstreamObservedCommit: plugin.upstreamObservedCommit ?? null,
     detailUrl: `https://plugins.omarchy.org/plugin.html?id=${encodeURIComponent(plugin.id)}`,
-    installCommand: plugin.installCommand.trim(),
+    installCommand: typeof plugin.installCommand === "string" && plugin.installCommand.trim() ? plugin.installCommand.trim() : null,
+    ...(methodology.eligibility.allowManualRoot ? { installation: normalizeInstallation(plugin) } : {}),
+    ...(methodology.eligibility.omarchyCompat ? { compatibility: normalizeCompatibility(plugin) } : {}),
     verificationStatus: String(plugin.verificationStatus || "unverified"),
     verificationCoverage: verificationCoverage(plugin),
     verificationMethod: typeof plugin.verificationMethod === "string" ? plugin.verificationMethod : null,
@@ -714,6 +727,12 @@ export const REMOVAL_REASONS = Object.freeze({
   "repository-unreachable": "could not be reached in the latest marketplace check",
   "compatibility-failed": "failed the latest marketplace compatibility check",
   "built-in": "is now listed as an Omarchy built-in",
+  suite: "is listed as a shell suite rather than an installable plugin",
+  "omarchy-incompatible": "failed the latest Omarchy 4.5 / 4.6+ static QML compatibility check",
+  "compatibility-unchecked": "did not have a complete static Omarchy compatibility check",
+  "health-check-missing": "did not report a passed marketplace health check",
+  "install-mode-changed": "changed its marketplace installation mode",
+  "repository-migrated-review": "migrated repositories and awaits identity review",
   "not-installable": "no longer has a marketplace install command",
   "invalid-repository": "no longer has a valid HTTPS repository",
   "invalid-id": "has an invalid catalog ID",

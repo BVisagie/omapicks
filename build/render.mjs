@@ -4,6 +4,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { METHODOLOGY, changesBetween, removalSentence, scoreLeader, snapshotMethodology, verificationCoverage, verificationCredit } from "./rank.mjs";
+import { canShowInstallControl, candidateInstallMode, compatibilityIssueLabel } from "./compatibility.mjs";
 import { assertTaskQualifiedSnapshot } from "./task-fit.mjs";
 import { renderSocialImage } from "./social.mjs";
 import { migrationsForSnapshot } from "./category-migrations.mjs";
@@ -689,13 +690,13 @@ function listingAge(candidate, generatedAt) {
   return `<p class="listing-age">Listed ${age} before this snapshot</p>`;
 }
 
-function copyControl(label) {
-  return `<button type="button" data-copy-command aria-label="Copy ${escapeHtml(label)}" hidden>Copy</button>
+function copyControl(label, { install = false } = {}) {
+  return `<button type="button" data-copy-command${install ? " data-install-copy" : ""} aria-label="Copy ${escapeHtml(label)}" hidden>Copy</button>
     <span class="copy-status" role="status"></span>`;
 }
 
-function commandRow(text, label) {
-  return `<div class="command-row"><code>${escapeHtml(text)}</code>${copyControl(label)}</div>`;
+function commandRow(text, label, options = {}) {
+  return `<div class="command-row"><code>${escapeHtml(text)}</code>${copyControl(label, options)}</div>`;
 }
 
 function builtInNote(type, method) {
@@ -758,6 +759,24 @@ function optionSummary(type, method) {
   ${type.alternatives?.length ? `<p><a href="#task-alternatives-heading">See ${type.alternatives.length} more qualified ${type.alternatives.length === 1 ? "option" : "options"} ↓</a></p>` : ""}`;
 }
 
+function installActionControl(candidate, method) {
+  if (canShowInstallControl(candidate, method)) {
+    if (candidateInstallMode(candidate) === "manual") {
+      return `<div class="manual-setup"><p class="manual-setup-note"><strong>Manual setup required.</strong> Follow the reviewed repository instructions before enabling this plugin.</p>
+        <p>${outboundLink(candidate.installation.instructionsUrl, `Read setup instructions for ${escapeHtml(candidate.name)}`, "pill")}</p></div>`;
+    }
+    return commandRow(candidate.installCommand, `install command for ${candidate.name}`, { install: true });
+  }
+  const observation = candidate.availability;
+  if (observation?.status === "unavailable") {
+    return `<p class="install-unavailable">Installation is unavailable in the latest marketplace check. Recheck the original listing before choosing this option.</p>`;
+  }
+  if (method?.eligibility?.suppressInstallInGrace && candidate.taskFit?.evidenceStatus === "recheck-pending") {
+    return `<p class="install-unavailable">Install action is paused while updated repository code awaits re-review. Inspect the upstream repository directly.</p>`;
+  }
+  return `<p class="install-unavailable">Current Omarchy compatibility has not been confirmed in this observation. Recheck the original listing before installing.</p>`;
+}
+
 function candidateCard(candidate, place, { runnerUp = null, topScorer = null, method = METHODOLOGY, generatedAt = null } = {}) {
   if (!candidate) return `<article class="glass pick-card empty"><p>${method.eligibility.reviewedTaskEvidence ? "No reviewed recommendation for this place yet." : "No eligible plugin this week."}</p></article>`;
   const modern = reviewedPresentation(method);
@@ -781,7 +800,7 @@ function candidateCard(candidate, place, { runnerUp = null, topScorer = null, me
         ${outboundLink(candidate.repository, escapeHtml(safeUrl(candidate.repository, "").replace(/^https:\/\//, "") || "Repository"))}
       </div>
       <p class="install-disclaimer">A ranking is not an endorsement or a safety review. The command installs the repository's current code, not a verified snapshot. Inspect the plugin yourself and install it at your own risk. <a href="/methodology/#safety">Read the full note</a></p>
-      ${candidate.availability?.status === "unavailable" ? `<p class="install-unavailable">Installation is unavailable in the latest marketplace check. Recheck the original listing before choosing this option.</p>` : commandRow(candidate.installCommand, `install command for ${candidate.name}`)}
+      ${installActionControl(candidate, method)}
     </div>
   </article>`;
 }
@@ -804,9 +823,16 @@ function evidenceSourceLink(source, label = "Capability evidence") {
 const AVAILABILITY_REASONS = Object.freeze({
   "missing-from-catalog": "This plugin is no longer listed in the marketplace",
   "repository-changed": "The listing now points to a different repository",
+  "repository-migrated-review": "The repository migrated and awaits identity review",
   "compatibility-failed": "The latest marketplace compatibility check failed",
+  "omarchy-incompatible": "Static QML check reported Omarchy 4.5 / 4.6+ compatibility issues",
+  "compatibility-unchecked": "Static Omarchy compatibility check is unavailable for this listing",
+  "compatibility-unobserved": "This availability observation predates Omarchy compatibility checks",
   "repository-unreachable": "The marketplace could not reach the repository",
   retired: "The marketplace has retired this plugin",
+  suite: "This repository is a shell suite rather than an installable plugin",
+  "health-check-missing": "The marketplace did not report a passed upstream check",
+  "install-mode-changed": "The marketplace installation mode changed after publication",
   "not-installable": "The marketplace no longer provides an install command",
   "built-in": "This plugin is now included with Omarchy",
   "check-unavailable": "The marketplace has not reported a current check",
@@ -818,10 +844,16 @@ const AVAILABILITY_REASONS = Object.freeze({
 function availabilityNote(candidate) {
   const observation = candidate.availability;
   if (!observation) return "";
-  const state = observation.status === "available" ? "Marketplace check passed" : observation.status === "unavailable" ? "Currently unavailable" : "Current availability unknown";
-  const reason = observation.reason ? AVAILABILITY_REASONS[observation.reason] ?? "No additional availability details are available" : null;
+  const compatReady = observation.compatibility?.status === "ready";
+  const state = observation.status === "available"
+    ? (compatReady ? "Marketplace compatibility check passed" : "Marketplace check passed")
+    : observation.status === "unavailable" ? "Currently unavailable" : "Current availability unknown";
+  const baseReason = observation.reason ? AVAILABILITY_REASONS[observation.reason] ?? "No additional availability details are available" : null;
+  const issueList = observation.reason === "omarchy-incompatible" && Array.isArray(observation.compatibility?.issues) && observation.compatibility.issues.length
+    ? ` (${observation.compatibility.issues.map(compatibilityIssueLabel).join("; ")})`
+    : "";
   return `<p class="availability-note" data-availability="${escapeHtml(observation.status)}"><strong>${state}.</strong>
-    ${reason ? `${escapeHtml(reason)}. ` : ""}${observation.checkedAt ? `Checked ${escapeHtml(dateLabel(observation.checkedAt) ?? observation.checkedAt)}.` : "No successful current observation."}
+    ${baseReason ? `${escapeHtml(baseReason + issueList)}. ` : ""}${observation.checkedAt ? `Checked ${escapeHtml(dateLabel(observation.checkedAt) ?? observation.checkedAt)}.` : "No successful current observation."}
     Weekly selection is unchanged.</p>`;
 }
 
@@ -1695,15 +1727,30 @@ async function copyOptionalDirectory(source, destination) {
 export function withAvailability(rankings, availability) {
   const projected = structuredClone(rankings);
   if (!reviewedPresentation(snapshotMethodology(rankings))) return projected;
-  const valid = availability?.schemaVersion === 1 && availability.rankingsGeneratedAt === rankings.generatedAt &&
+  const valid = [1, 2].includes(availability?.schemaVersion) && availability.rankingsGeneratedAt === rankings.generatedAt &&
     Number.isFinite(Date.parse(availability.generatedAt)) && availability.plugins && typeof availability.plugins === "object" && !Array.isArray(availability.plugins);
-  projected.currentAvailability = valid ? { generatedAt: availability.generatedAt, catalogGeneratedAt: availability.catalogGeneratedAt } : null;
+  projected.currentAvailability = valid ? {
+    generatedAt: availability.generatedAt,
+    catalogGeneratedAt: availability.catalogGeneratedAt,
+    schemaVersion: availability.schemaVersion
+  } : null;
   for (const type of projected.types) {
     for (const candidate of [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)) {
       const observation = valid ? availability.plugins[candidate.id] : null;
-      candidate.availability = observation && ["available", "unavailable", "unknown"].includes(observation.status) && Number.isFinite(Date.parse(observation.checkedAt))
-        ? structuredClone(observation)
-        : { status: "unknown", reason: "missing-observation", checkedAt: null };
+      if (observation && ["available", "unavailable", "unknown"].includes(observation.status) && Number.isFinite(Date.parse(observation.checkedAt))) {
+        const cloned = structuredClone(observation);
+        // Transition safety: legacy v1 availability observations lack omarchyCompat checks.
+        // Preserve weekly rankings, mark compatibility unobserved, and withhold install actions.
+        if (cloned.status === "available" && !cloned.compatibility) {
+          cloned.status = "unknown";
+          cloned.reason = "compatibility-unobserved";
+          cloned.legacyAvailable = true;
+          cloned.compatibility = { status: "unchecked", source: "marketplace", revision: null, observedAt: null, issues: [], issueSummaries: [], scanVersion: null };
+        }
+        candidate.availability = cloned;
+      } else {
+        candidate.availability = { status: "unknown", reason: "missing-observation", checkedAt: null };
+      }
     }
   }
   return projected;

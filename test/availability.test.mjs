@@ -8,7 +8,7 @@ import { availabilityFor, refreshAvailability } from "../build/availability.mjs"
 const now = new Date("2026-10-29T12:00:00Z");
 const pick = { id: "example.tool", repository: "https://github.com/example/tool" };
 const rankings = { generatedAt: "2026-10-26T06:00:00Z", source: { catalog: { count: 1 } }, types: [{ winner: pick, runnerUp: null, alternatives: [] }] };
-const plugin = { id: pick.id, repo: pick.repository, installAvailable: true, installCommand: "omarchy plugin add tool", upstreamCheckStatus: "passed", verificationCoverage: "snapshot-verified" };
+const plugin = { id: pick.id, repo: pick.repository, installAvailable: true, installCommand: "omarchy plugin add tool", upstreamCheckStatus: "passed", verificationCoverage: "snapshot-verified", omarchyCompat: { status: "ready" } };
 const catalog = (plugins = [plugin]) => ({ stateSchemaVersion: 2, generatedAt: "2026-10-29T11:00:00Z", plugins });
 const options = { now, minimumCatalogSize: 0 };
 
@@ -31,6 +31,9 @@ test("availability distinguishes failed, missing, changed and unknown checks", (
     [{ status: "retired" }, "unavailable", "retired"],
     [{ status: "delisted" }, "unavailable", "retired"],
     [{ sourceType: "builtin" }, "unavailable", "built-in"],
+    [{ repositoryLayout: "suite", kind: "Suite" }, "unavailable", "suite"],
+    [{ omarchyCompat: { status: "needs-fixes", issues: ["qt612-unqualified-color"] } }, "unavailable", "omarchy-incompatible"],
+    [{ omarchyCompat: undefined }, "unknown", "compatibility-unchecked"],
     [{ repo: "https://github.com/other/repository" }, "unavailable", "repository-changed"],
     [{ upstreamCheckStatus: undefined }, "unknown", "check-unavailable"]
   ]) {
