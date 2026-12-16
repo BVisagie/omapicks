@@ -672,6 +672,7 @@ export async function captureEvidence({ catalog, taskReviews, pluginProfiles, ta
   const byId = new Map(catalog.map((p) => [p.id, p]));
   const groups = new Map();
   const assignmentsByPlugin = new Map();
+  const reviewDatesByPlugin = new Map();
   const expected = new Set();
   const contracts = new Map((taxonomy?.types ?? []).map((type) => [type.id, type.contract?.version]));
   for (const review of taskReviews.assignments) if (review.decision === "qualified" && review.provenance === "repository-evidence") {
@@ -688,6 +689,8 @@ export async function captureEvidence({ catalog, taskReviews, pluginProfiles, ta
       groups.set(review.pluginId, [...(groups.get(review.pluginId) ?? []), ...sources]);
       if (!assignmentsByPlugin.has(review.pluginId)) assignmentsByPlugin.set(review.pluginId, new Map());
       assignmentsByPlugin.get(review.pluginId).set(review.typeId, sources);
+      if (!reviewDatesByPlugin.has(review.pluginId)) reviewDatesByPlugin.set(review.pluginId, []);
+      reviewDatesByPlugin.get(review.pluginId).push(review.reviewedAt);
     }
   }
   const cache = new Map();
@@ -721,8 +724,14 @@ export async function captureEvidence({ catalog, taskReviews, pluginProfiles, ta
         })();
         const allPinnedOnCitedRepo = sameRev && Boolean(citedRepo) && sources.every((s) => pinnedSource(s, citedRepo));
         const allPinnedOnCurrentRepo = sameRev && sources.every((s) => pinnedSource(s, plugin.repo));
+        const reviewDates = [profile.reviewedAt, ...(reviewDatesByPlugin.get(id) ?? [])];
+        const parsedDates = reviewDates.map((d) => Date.parse(d));
+        const anyInvalidOrFutureDate = parsedDates.some((ms) => !Number.isFinite(ms) || ms > now.getTime());
+        const migrationSince = anyInvalidOrFutureDate
+          ? null
+          : new Date(Math.min(...parsedDates)).toISOString();
         const migrationLedger = allPinnedOnCitedRepo
-          ? resolveRegistryMigration({ pluginId: id, fromRepository: citedRepo, toRepository: plugin.repo, registry, since: profile.reviewedAt ?? null })
+          ? resolveRegistryMigration({ pluginId: id, fromRepository: citedRepo, toRepository: plugin.repo, registry, since: migrationSince, now })
           : null;
         if (!allPinnedOnCurrentRepo || (migrationLedger && migrationLedger.status !== "none")) {
           // Check whether citations point to a Stage 4 migrated repository (including exact-name

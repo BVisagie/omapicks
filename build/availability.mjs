@@ -43,8 +43,13 @@ export function availabilityFor(rankings, catalog, { now = new Date(), minimumCa
       ?? shaOrNull(pick.taskFit?.source?.revision)
       ?? shaOrNull(pick.taskFit?.sources?.[0]?.revision);
     const observedCommit = shaOrNull(plugin?.upstreamObservedCommit);
+    const pickReviewDates = [pick.taskFit?.reviewedAt, pick.taskFit?.profileReviewedAt].filter((d) => d != null);
+    const parsedPickDates = pickReviewDates.map((d) => Date.parse(d));
+    const pickMigrationSince = !pickReviewDates.length || parsedPickDates.some((ms) => !Number.isFinite(ms) || ms > now.getTime())
+      ? null
+      : new Date(Math.min(...parsedPickDates)).toISOString();
     const migrationCheck = plugin
-      ? resolveRegistryMigration({ pluginId: id, fromRepository: pick.repository, toRepository: plugin.repo, registry, since: pick.taskFit?.reviewedAt ?? null })
+      ? resolveRegistryMigration({ pluginId: id, fromRepository: pick.repository, toRepository: plugin.repo, registry, since: pickMigrationSince, now })
       : null;
     let reason = null;
     let status = "available";

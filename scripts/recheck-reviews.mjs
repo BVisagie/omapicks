@@ -616,6 +616,16 @@ export function renderMarkdown(proposal) {
   return `${lines.join("\n")}\n`;
 }
 
+function sourceRepoUrl(source) {
+  if (!pinnedSource(source)) return null;
+  try {
+    const parts = new URL(source.url).pathname.split("/").filter(Boolean);
+    return parts.length >= 2 ? `https://github.com/${parts[0]}/${parts[1]}` : null;
+  } catch {
+    return null;
+  }
+}
+
 // Writes accepted re-checks into the editorial files. Rejected or unlisted
 // plugins stay as they are, so they remain queued.
 export function applyRecheck(proposal, accept, reviews, profiles, reviewedAt, { allowTransfer = false } = {}) {
@@ -623,43 +633,94 @@ export function applyRecheck(proposal, accept, reviews, profiles, reviewedAt, { 
   const items = proposal.plugins.filter((item) => wanted.has(item.pluginId));
   const unknown = [...wanted].filter((id) => !items.some((item) => item.pluginId === id));
   if (unknown.length) throw new Error(`Not in this proposal: ${unknown.join(", ")}`);
+  const planned = [];
   for (const item of items) {
+    if (item.mechanicalStatus !== "passages-unchanged") throw new Error(`${item.pluginId}: cited passages changed; write a new review instead`);
     const profile = profiles.plugins[item.pluginId];
-    const sourceRepo = (() => {
-      try {
-        const u = profile?.sources?.[0]?.url;
-        if (!u) return null;
-        const parts = new URL(u).pathname.split("/").filter(Boolean);
-        return parts.length >= 2 ? `https://github.com/${parts[0]}/${parts[1]}` : null;
-      } catch { return null; }
-    })();
-    const existingRepo = profile?.repository ?? sourceRepo;
-    const repoChanged = Boolean(existingRepo && item.repository && repositoryKey(existingRepo) !== repositoryKey(item.repository));
-    const existingOwner = existingRepo ? repoParts(existingRepo)[0]?.toLowerCase() : null;
-    const nextOwner = item.repository ? repoParts(item.repository)[0]?.toLowerCase() : null;
-    const ownerChanged = Boolean(item.migration?.ownerChanged || (repoChanged && existingOwner && nextOwner && existingOwner !== nextOwner));
-    if (repoChanged) {
-      if (item.migration?.verified !== true ||
-          repositoryKey(item.migration.fromRepository) !== repositoryKey(existingRepo) ||
-          repositoryKey(item.migration.toRepository) !== repositoryKey(item.repository)) {
-        throw new Error(`${item.pluginId}: repository repin requires a verified Stage 4 migration record`);
-      }
+    if (!profile || evidenceHash(profile) !== item.profile?.originalHash) throw new Error(`${item.pluginId}: requirements changed since the proposal`);
+
+    const reviewIndexes = [];
+    for (const result of item.reviews ?? []) {
+      const index = reviews.assignments.findIndex((r) => r.pluginId === item.pluginId && r.typeId === result.typeId);
+      if (index < 0 || evidenceHash(reviews.assignments[index]) !== result.originalHash) throw new Error(`${item.pluginId}/${result.typeId}: review changed since the proposal`);
+      reviewIndexes.push({ result, index, existing: reviews.assignments[index] });
     }
-    if (ownerChanged && !allowTransfer) {
+
+    // Derive existing and destination repositories from the actual citation URLs,
+    // never trusting proposal item.repository metadata alone.
+    const existingSources = [
+      ...(profile.sources ?? []),
+      ...(profile.installationSource ? [profile.installationSource] : []),
+      ...reviewIndexes.flatMap(({ existing }) => reviewSources(existing))
+    ];
+    const existingRepoEntries = [
+      ...(profile.repository ? [profile.repository] : []),
+      ...existingSources.map(sourceRepoUrl)
+    ];
+    if (!existingSources.length || existingRepoEntries.some((repo) => !repo)) {
+      throw new Error(`${item.pluginId}: existing citations are missing valid pinned repository URLs`);
+    }
+    const existingRepoKeys = new Map(existingRepoEntries.map((repo) => [repositoryKey(repo), repo]));
+    if (existingRepoKeys.size !== 1) {
+      throw new Error(`${item.pluginId}: existing citations disagree on repository`);
+    }
+    const existingRepo = [...existingRepoKeys.values()][0];
+
+    const proposedProfileSources = item.profile?.sources;
+    if (!Array.isArray(proposedProfileSources) || !proposedProfileSources.length) {
+      throw new Error(`${item.pluginId}: proposal is missing profile citations`);
+    }
+    const proposedSources = [
+      ...proposedProfileSources,
+      ...(item.profile?.installationSource ? [item.profile.installationSource] : []),
+      ...reviewIndexes.flatMap(({ result }) => reviewSources(result.review))
+    ];
+    if (!proposedSources.length || reviewIndexes.some(({ result }) => !result.review || !reviewSources(result.review).length)) {
+      throw new Error(`${item.pluginId}: proposal is missing review citations`);
+    }
+    const proposedRepoUrls = proposedSources.map(sourceRepoUrl);
+    if (proposedRepoUrls.some((repo) => !repo)) {
+      throw new Error(`${item.pluginId}: proposed citations contain invalid or unpinned repository URLs`);
+    }
+    const proposedRepoKeys = new Map(proposedRepoUrls.map((repo) => [repositoryKey(repo), repo]));
+    if (proposedRepoKeys.size !== 1) {
+      throw new Error(`${item.pluginId}: proposed citations disagree on destination repository`);
+    }
+    const targetRepo = [...proposedRepoKeys.values()][0];
+    if (item.repository != null && repositoryKey(item.repository) !== repositoryKey(targetRepo)) {
+      throw new Error(`${item.pluginId}: proposal repository disagrees with proposed citation repository`);
+    }
+
+    const repoChanged = repositoryKey(existingRepo) !== repositoryKey(targetRepo);
+    if (item.migration != null) {
+      if (item.migration.verified !== true ||
+          repositoryKey(item.migration.fromRepository) !== repositoryKey(existingRepo) ||
+          repositoryKey(item.migration.toRepository) !== repositoryKey(targetRepo)) {
+        throw new Error(`${item.pluginId}: repository repin requires a verified Stage 4 migration record matching existing and destination repositories`);
+      }
+    } else if (repoChanged) {
+      throw new Error(`${item.pluginId}: repository repin requires a verified Stage 4 migration record`);
+    }
+
+    const existingOwner = repoParts(existingRepo)[0]?.toLowerCase();
+    const targetOwner = repoParts(targetRepo)[0]?.toLowerCase();
+    const ownerChanged = Boolean(item.migration?.ownerChanged === true || (repoChanged && existingOwner !== targetOwner));
+    if (ownerChanged && allowTransfer !== true) {
       throw new Error(`${item.pluginId}: cross-owner repository transfer requires explicit trust review (--allow-transfer)`);
     }
-    if (item.mechanicalStatus !== "passages-unchanged") throw new Error(`${item.pluginId}: cited passages changed; write a new review instead`);
-    if (evidenceHash(profile) !== item.profile.originalHash) throw new Error(`${item.pluginId}: requirements changed since the proposal`);
+
+    planned.push({ item, profile, targetRepo, reviewIndexes });
+  }
+
+  for (const { item, profile, targetRepo, reviewIndexes } of planned) {
     profiles.plugins[item.pluginId] = {
       ...profile,
-      ...(item.repository && profile.repository ? { repository: item.repository } : {}),
+      ...(profile.repository ? { repository: targetRepo } : {}),
       reviewedAt,
       sources: item.profile.sources,
       ...(item.profile.installationSource ? { installationSource: item.profile.installationSource } : {})
     };
-    for (const result of item.reviews) {
-      const index = reviews.assignments.findIndex((r) => r.pluginId === item.pluginId && r.typeId === result.typeId);
-      if (index < 0 || evidenceHash(reviews.assignments[index]) !== result.originalHash) throw new Error(`${item.pluginId}/${result.typeId}: review changed since the proposal`);
+    for (const { result, index } of reviewIndexes) {
       reviews.assignments[index] = { ...result.review, reviewedAt };
     }
   }

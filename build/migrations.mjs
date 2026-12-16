@@ -33,7 +33,7 @@ export function parseGitHubSlug(value) {
 // Offline 4-point ledger verification against registry.json's repositoryMigrations and active sourceIdentities.
 // Supports multi-hop chains, detects cycles/ambiguities/identity mismatches, and flags ownership changes
 // anywhere along the chain (including round-trips like alice -> bob -> alice).
-export function resolveRegistryMigration({ pluginId, fromRepository, toRepository, registry, since = null }) {
+export function resolveRegistryMigration({ pluginId, fromRepository, toRepository, registry, since = null, now = null }) {
   const from = parseGitHubSlug(fromRepository);
   const to = parseGitHubSlug(toRepository);
   if (!from || !to) return { status: "rejected", reason: "invalid-repository" };
@@ -41,7 +41,12 @@ export function resolveRegistryMigration({ pluginId, fromRepository, toRepositor
   if (!registry || registry.status !== "available" || !Array.isArray(registry.repositoryMigrations)) {
     return sameSlug ? { status: "none" } : { status: "rejected", reason: "registry-unavailable" };
   }
-  const sinceTime = typeof since === "string" ? Date.parse(since) : Number.NaN;
+  const rawSinceTime = typeof since === "string" ? Date.parse(since) : Number.NaN;
+  const nowTime = now instanceof Date ? now.getTime() : typeof now === "string" ? Date.parse(now) : Number.NaN;
+  // A future-dated or invalid review timestamp can never prove an ownership transfer was reviewed.
+  const sinceTime = Number.isFinite(rawSinceTime) && (!Number.isFinite(nowTime) || rawSinceTime <= nowTime)
+    ? rawSinceTime
+    : Number.NaN;
 
   // Filter ledger records belonging to this exact pluginId with valid endpoints and immutable IDs.
   const edges = [];

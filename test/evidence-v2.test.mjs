@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { auditClassifications } from "../build/classification-audit.mjs";
+import { availabilityFor } from "../build/availability.mjs";
 import { canShowInstallControl } from "../build/compatibility.mjs";
 import {
   canonicalManifestPath,
@@ -491,9 +492,11 @@ test("recheck-reviews --recover handles ready backlog, canonical manifestPath, i
 
   const movedRepo = "https://github.com/newowner/multi";
   const movedPlugin = { ...basePlugin, id: "example.moved", repo: movedRepo, upstreamObservedCommit: REV2 };
+  const oldMovedPlugin = { ...movedPlugin, repo: REPO };
   const brokenPlugin = { ...basePlugin, id: "example.broken", omarchyCompat: { status: "needs-fixes", issues: ["qt612-unqualified-color"] } };
-  const installSource = makeSource("INSTALL.md", "3-3", "Copy files into ~/.config/omarchy/plugins/example.multi.", REV1, movedRepo, INSTALL_DOC);
-  const profileMoved = makeProfile(movedPlugin, { installationSource: installSource });
+  const installSource = makeSource("INSTALL.md", "3-3", "Copy files into ~/.config/omarchy/plugins/example.multi.", REV1, REPO, INSTALL_DOC);
+  const profileMoved = makeProfile(oldMovedPlugin, { installationSource: installSource });
+  const reviewMoved = reviewA(oldMovedPlugin);
   const obs = {
     plugins: {
       [movedPlugin.id]: {
@@ -510,7 +513,7 @@ test("recheck-reviews --recover handles ready backlog, canonical manifestPath, i
   // --recover includes ready migration-pending plugin and skips needs-fixes plugin.
   const selected = selectRechecks({
     catalog: [movedPlugin, brokenPlugin],
-    taskReviews: { assignments: [reviewA(movedPlugin), reviewA(brokenPlugin)] },
+    taskReviews: { assignments: [reviewMoved, reviewA(brokenPlugin)] },
     pluginProfiles: { plugins: { [movedPlugin.id]: profileMoved, [brokenPlugin.id]: makeProfile(brokenPlugin) } },
     evidenceObservations: obs,
     queue: { assignments: [] },
@@ -537,7 +540,7 @@ test("recheck-reviews --recover handles ready backlog, canonical manifestPath, i
   assert.equal(item.profile.installationSource.revision, REV2);
 
   const proposal = { generatedAt: NOW.toISOString(), plugins: [item] };
-  const reviewsDoc = { schemaVersion: 2, assignments: [reviewA(movedPlugin)] };
+  const reviewsDoc = { schemaVersion: 2, assignments: [reviewMoved] };
   const profilesDoc = { schemaVersion: 1, plugins: { [movedPlugin.id]: profileMoved } };
 
   // Refuses cross-owner transfer without explicit --allow-transfer.
@@ -1715,7 +1718,7 @@ test("future-dated unverified transfers stay blocked across selection/prepare/ap
     compare: async () => ({ commits: 0, truncated: false, files: [] })
   }), /unverified repository migration/);
 
-  // applyRecheck also blocks cross-repository repin without a verified migration record or without allowTransfer.
+  // applyRecheck rejects inconsistent item.repository, stripped repository/migration metadata, and non-boolean allowTransfer.
   const bogusProposal = {
     plugins: [{
       pluginId: basePlugin.id,
@@ -1725,7 +1728,7 @@ test("future-dated unverified transfers stay blocked across selection/prepare/ap
       reviews: [{ typeId: "capture", originalHash: evidenceHash(futureRev), review: futureRev }]
     }]
   };
-  assert.throws(() => applyRecheck(bogusProposal, [basePlugin.id], { assignments: [structuredClone(futureRev)] }, { plugins: { [basePlugin.id]: structuredClone(futureProf) } }, "2026-12-16"), /verified Stage 4 migration/);
+  assert.throws(() => applyRecheck(bogusProposal, [basePlugin.id], { assignments: [structuredClone(futureRev)] }, { plugins: { [basePlugin.id]: structuredClone(futureProf) } }, "2026-12-16"), /disagrees with proposed citation repository/);
 
   // 2. Removing observation.manifestPath and observation.recheck.manifestPath from a nested-manifest observation
   //    MUST fail closed against a root-manifest plugin in both rankPlugins and assertTaskQualifiedSnapshot.
@@ -1772,4 +1775,137 @@ test("future-dated unverified transfers stay blocked across selection/prepare/ap
   forgedRootSnap.types[0].winner.manifestPath = "manifest.json";
   forgedRootSnap.types[0].winner.taskFit.evidenceObservation = strippedManifestPaths.plugins[basePlugin.id];
   assert.throws(() => assertTaskQualifiedSnapshot(forgedRootSnap, m200), /Invalid recommendation observation/);
+});
+
+test("future-dated profiles never hide exact-name round trips and applyRecheck validates actual citation repositories and boolean allowTransfer", async () => {
+  const m200 = methodologyFor("2.0.0");
+  const prevPublished = {
+    methodologyVersion: "2.0.0",
+    generatedAt: "2026-12-14T06:17:00Z",
+    types: [
+      { id: "capture", name: "Capture", winner: { id: basePlugin.id, name: basePlugin.name, repository: REPO, upstreamObservedCommit: REV1, taskFit: { evidenceStatus: "current", reviewedAt: "2026-12-22", profileReviewedAt: "2026-12-22", source: makeSource("README.md", "3-3", "Captures screenshots cleanly.", REV1, REPO, README) } }, runnerUp: null, alternatives: [] }
+    ]
+  };
+
+  // 1. Exact-name round-trip transfer (example/multi -> other/renamed -> example/multi on Dec 13-14)
+  //    MUST still be detected on Dec 16 even when review/profile is future-dated Dec 22.
+  const roundTripRegistry = {
+    status: "available",
+    retiredPluginIds: [],
+    repositoryMigrations: [
+      { pluginIds: [basePlugin.id], fromRepository: "example/multi", toRepository: "other/renamed", nodeId: "R_kgDORound1", databaseId: 202, observedAt: "2026-12-13T00:00:00Z" },
+      { pluginIds: [basePlugin.id], fromRepository: "other/renamed", toRepository: "example/multi", nodeId: "R_kgDORound1", databaseId: 202, observedAt: "2026-12-14T00:00:00Z" }
+    ],
+    sourceIdentities: {
+      [basePlugin.id]: {
+        repo: REPO,
+        repositoryIdentity: { schemaVersion: 1, nodeId: "R_kgDORound1", databaseId: 202, previousRepositories: ["other/renamed"] }
+      }
+    }
+  };
+  const futureRev = reviewA(basePlugin, "2026-12-22");
+  const futureProf = { ...makeProfile(basePlugin), reviewedAt: "2026-12-22" };
+  const docOnlyTree = { truncated: false, tree: [...baseTree.tree, { path: "docs/notes.md", type: "blob", mode: "100644", sha: "9".repeat(40) }] };
+
+  // Mismatched GitHub identity -> unavailable (NOT revalidated-non-material!), excluded from both selection modes.
+  const roundTripMismatchObs = await captureEvidence({
+    catalog: [basePlugin],
+    taskReviews: { schemaVersion: 2, assignments: [futureRev] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: futureProf } },
+    taxonomy, registry: roundTripRegistry, now: NOW, version: 2, recheck: m200.eligibility.recheckGrace,
+    fetchImpl: async (url) => {
+      if (url.includes("/repos/example/multi") && !url.includes("/git/trees/")) {
+        return new Response(JSON.stringify({ id: 999, node_id: "R_kgDOWrong", full_name: "example/multi" }));
+      }
+      if (url.includes("/git/trees/")) return new Response(JSON.stringify(url.includes(REV1) ? baseTree : docOnlyTree));
+      return new Response("", { status: 404 });
+    }
+  });
+  assert.equal(roundTripMismatchObs.plugins[basePlugin.id].status, "unavailable");
+  assert.equal(roundTripMismatchObs.plugins[basePlugin.id].migration.verified, false);
+  assert.equal(roundTripMismatchObs.plugins[basePlugin.id].migration.reason, "github-identity-mismatch");
+  assert.equal(roundTripMismatchObs.plugins[basePlugin.id].migration.ownerChanged, true);
+  for (const recover of [false, true]) {
+    assert.deepEqual(selectRechecks({
+      catalog: [basePlugin],
+      taskReviews: { assignments: [futureRev] },
+      pluginProfiles: { plugins: { [basePlugin.id]: futureProf } },
+      evidenceObservations: roundTripMismatchObs,
+      queue: { assignments: [] },
+      limit: 10, previous: prevPublished, grace: m200.eligibility.recheckGrace, now: NOW.toISOString(), recover
+    }), [], `future-dated round-trip transfer mismatch must not be selected (recover=${recover})`);
+  }
+
+  // Daily availability also holds future-dated round-trip transfer as unknown (repository-migrated-review).
+  const avail = availabilityFor(
+    prevPublished,
+    { stateSchemaVersion: 2, generatedAt: NOW.toISOString(), plugins: [basePlugin] },
+    { now: NOW, minimumCatalogSize: 1, registry: roundTripRegistry }
+  );
+  assert.equal(avail.plugins[basePlugin.id].status, "unknown");
+  assert.equal(avail.plugins[basePlugin.id].reason, "repository-migrated-review");
+
+  // 2. applyRecheck validates actual proposed citation URLs against existing citations and requires boolean allowTransfer === true.
+  const transferredRepo = "https://github.com/newowner/multi";
+  const movedPlugin = { ...basePlugin, repo: transferredRepo };
+  const origReview = reviewA(basePlugin, "2026-12-01");
+  const origProfile = makeProfile(basePlugin);
+  const transferMigration = {
+    verified: true,
+    kind: "cross-owner-transfer",
+    fromRepository: REPO,
+    toRepository: transferredRepo,
+    ownerChanged: true,
+    nodeId: "R_kgDOMove1",
+    databaseId: 303
+  };
+  const validObs = {
+    schemaVersion: 2,
+    status: "migration-pending",
+    repository: transferredRepo,
+    reviewRevision: REV1,
+    currentRevision: REV2,
+    migration: transferMigration
+  };
+  const preparedItem = await prepareRecheck({
+    plugin: movedPlugin,
+    observation: validObs,
+    profile: origProfile,
+    reviews: [origReview],
+    queued: [{ typeId: "capture", previousPick: true, published: true, leavesNext: true }]
+  }, {
+    fetchText: async (_repo, _rev, file) => file === "manifest.json" ? Buffer.from(JSON.stringify({ version: "1.0.0" })) : Buffer.from(README),
+    compare: async () => ({ commits: 1, truncated: false, files: [] })
+  });
+  assert.equal(preparedItem.mechanicalStatus, "passages-unchanged");
+  assert.equal(preparedItem.migration.ownerChanged, true);
+
+  // Tamper A: remove item.repository and item.migration while keeping destination citations -> MUST reject.
+  const strippedItem = structuredClone(preparedItem);
+  delete strippedItem.repository;
+  delete strippedItem.migration;
+  assert.throws(
+    () => applyRecheck({ plugins: [strippedItem] }, [basePlugin.id], { assignments: [structuredClone(origReview)] }, { plugins: { [basePlugin.id]: structuredClone(origProfile) } }, "2026-12-16"),
+    /verified Stage 4 migration/
+  );
+
+  // Tamper B: falsify item.repository back to original REPO while keeping destination citations -> MUST reject.
+  const spoofedItem = structuredClone(preparedItem);
+  spoofedItem.repository = REPO;
+  delete spoofedItem.migration;
+  assert.throws(
+    () => applyRecheck({ plugins: [spoofedItem] }, [basePlugin.id], { assignments: [structuredClone(origReview)] }, { plugins: { [basePlugin.id]: structuredClone(origProfile) } }, "2026-12-16"),
+    /disagrees with proposed citation repository/
+  );
+
+  // Tamper C: string "false" for allowTransfer MUST NOT count as approval.
+  assert.throws(
+    () => applyRecheck({ plugins: [preparedItem] }, [basePlugin.id], { assignments: [structuredClone(origReview)] }, { plugins: { [basePlugin.id]: structuredClone(origProfile) } }, "2026-12-16", { allowTransfer: "false" }),
+    /cross-owner repository transfer/
+  );
+
+  // Control: boolean allowTransfer: true on genuine verified cross-owner proposal succeeds.
+  const applied = applyRecheck({ plugins: [preparedItem] }, [basePlugin.id], { assignments: [structuredClone(origReview)] }, { plugins: { [basePlugin.id]: structuredClone(origProfile) } }, "2026-12-16", { allowTransfer: true });
+  assert.deepEqual(applied.applied, [basePlugin.id]);
+  assert.equal(applied.profiles.plugins[basePlugin.id].repository, transferredRepo);
 });
