@@ -1,15 +1,12 @@
 const root = document.documentElement;
-const themeButton = document.querySelector("[data-theme-toggle]");
+const qs = (sel, el = document) => el.querySelector(sel);
+const qsa = (sel, el = document) => [...el.querySelectorAll(sel)];
+const themeButton = qs("[data-theme-toggle]");
 const reduceMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 const finePointerQuery = matchMedia("(pointer: fine)");
 
-// Styles that depend on JavaScript (scroll reveals, tilt) key off this class so that without
-// scripts every element simply renders in its final state.
 root.classList.add("js");
 
-// Glass tiles: the cursor position lights the border and spotlight; .tilt tiles lean toward it.
-// Pointer events arrive faster than frames, so the layout read and the style writes are
-// coalesced into one requestAnimationFrame per frame.
 let pointerFrame = 0;
 let pointerTarget = null;
 function applyPointer() {
@@ -27,7 +24,6 @@ function applyPointer() {
     tile.style.setProperty("--ry", `${((x / rect.width - 0.5) * 8).toFixed(2)}deg`);
   }
   if (lean && tile.classList.contains("parallax")) {
-    // The preview drifts a few pixels against the cursor.
     tile.style.setProperty("--px", ((x / rect.width - 0.5) * -2).toFixed(3));
     tile.style.setProperty("--py", ((y / rect.height - 0.5) * -2).toFixed(3));
   }
@@ -43,7 +39,6 @@ document.addEventListener("pointermove", (event) => {
 document.addEventListener("pointerout", (event) => {
   const tile = event.target.closest?.(".glass");
   if (!tile || tile.contains(event.relatedTarget)) return;
-  // A frame queued by the last move inside this tile must not re-apply the tilt after exit.
   if (pointerTarget?.tile === tile) {
     cancelAnimationFrame(pointerFrame);
     pointerFrame = 0;
@@ -52,7 +47,6 @@ document.addEventListener("pointerout", (event) => {
   for (const name of ["--rx", "--ry", "--px", "--py"]) tile.style.removeProperty(name);
 });
 
-// Numbers count up and sections reveal as they scroll into view; reduced motion shows final values.
 function countUp(element) {
   const target = Number.parseFloat(element.dataset.count);
   if (!Number.isFinite(target)) return;
@@ -60,7 +54,6 @@ function countUp(element) {
   const format = (value) => decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString("en-US");
   const final = format(target);
   if (reduceMotionQuery.matches) { element.textContent = final; return; }
-  // Assistive tech reads the final number throughout; only the visible copy animates.
   const live = document.createElement("span");
   live.className = "visually-hidden";
   live.textContent = final;
@@ -81,23 +74,21 @@ function countUp(element) {
   requestAnimationFrame(tick);
 }
 
-// Threshold 0: a tall target (the full catalog panel on a phone) can never reach a 15% ratio,
-// so reveal as soon as its leading edge crosses the lower 6% of the viewport.
 const revealObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
     entry.target.classList.add("is-in");
-    for (const counter of entry.target.querySelectorAll("[data-count]")) countUp(counter);
+    for (const counter of qsa("[data-count]", entry.target)) countUp(counter);
     revealObserver.unobserve(entry.target);
   }
 }, { threshold: 0, rootMargin: "0px 0px -6% 0px" }) : null;
 
-for (const element of document.querySelectorAll(".reveal, [data-animate]")) {
+for (const element of qsa(".reveal, [data-animate]")) {
   if (revealObserver) revealObserver.observe(element);
   else element.classList.add("is-in");
 }
 
-for (const notice of document.querySelectorAll("[data-snapshot-at]")) {
+for (const notice of qsa("[data-snapshot-at]")) {
   const ageDays = Math.floor((Date.now() - Date.parse(notice.dataset.snapshotAt)) / 86_400_000);
   if (Number.isFinite(ageDays) && ageDays > 8) {
     notice.textContent = `This snapshot is ${ageDays} days old. These picks come from the last successful publication.`;
@@ -105,7 +96,7 @@ for (const notice of document.querySelectorAll("[data-snapshot-at]")) {
   }
 }
 
-for (const notice of document.querySelectorAll("[data-availability-at]")) {
+for (const notice of qsa("[data-availability-at]")) {
   const hours = Math.floor((Date.now() - Date.parse(notice.dataset.availabilityAt)) / 3_600_000);
   if (!Number.isFinite(hours) || hours < 0) continue;
   const days = Math.floor(hours / 24);
@@ -148,31 +139,47 @@ themeButton?.addEventListener("click", () => {
   }
 });
 
-const filter = document.querySelector("[data-pick-filter]");
-const catalogRows = [...document.querySelectorAll("[data-catalog-row]")];
-const finderItems = [...document.querySelectorAll("[data-finder-item]")];
-const finderResults = document.querySelector("[data-finder-results]");
-const filterStatus = document.querySelector("[data-filter-status]");
-const filterEmpty = document.querySelector("[data-filter-empty]");
-const finderEmpty = document.querySelector("[data-finder-empty]");
-const catalogHead = document.querySelector("[data-catalog-head]");
+const filter = qs("[data-pick-filter]");
+const catalogRows = qsa("[data-catalog-row]");
+const domainFilterBar = qs("[data-domain-filters]");
+const domainButtons = qsa("[data-domain-filter]");
+const domainSections = qsa("[data-domain-section]");
+const finderItems = qsa("[data-finder-item]");
+const finderResults = qs("[data-finder-results]");
+const filterStatus = qs("[data-filter-status]");
+const filterEmpty = qs("[data-filter-empty]");
+const finderEmpty = qs("[data-finder-empty]");
+const catalogHead = qs("[data-catalog-head]");
 
-const queryLabel = document.querySelector("[data-query]");
-const clearSearch = document.querySelector(".finder-command [data-clear]");
+const queryLabel = qs("[data-query]");
+const clearSearch = qs(".finder-command [data-clear]");
 const fold = value => (value ?? "").toLowerCase().replace(/[\s-]+/g, "");
-// Both lists start in category order. Keep the original pairs when sorting the finder.
+const rowsById = new Map(catalogRows.map(row => [row.dataset.typeId, row]));
 const records = finderItems.map((item, index) => {
   const link = item.querySelector("a");
-  const row = catalogRows[index];
+  const row = rowsById.get(item.dataset.typeId) ?? catalogRows[index];
   const title = link.querySelector("span").textContent;
-  return { item, link, row, title, label: row.ariaLabel, ...JSON.parse(item.dataset.search) };
+  return { item, link, row, domain: row.dataset.domain ?? "", title, label: row.ariaLabel, ...JSON.parse(item.dataset.search) };
 });
+let activeDomain = "";
+let activeDomainLabel = "";
+
+function setActiveDomain(id) {
+  activeDomain = id;
+  activeDomainLabel = "";
+  for (const btn of domainButtons) {
+    const on = btn.dataset.domainFilter === id;
+    btn.setAttribute("aria-pressed", String(on));
+    if (on && id) activeDomainLabel = btn.firstChild.textContent.trim();
+  }
+}
 
 function applyFilter() {
   const text = filter.value.trim();
   const query = fold(text);
   const hits = [];
-  for (const { item, link, row, title, label, aliases, choices, task } of records) {
+  let catalogVisible = 0;
+  for (const { item, link, row, domain, title, label, aliases, choices, task } of records) {
     const name = fold(title);
     const matches = query ? choices.filter(c => fold(c.name).includes(query) || fold(c.author).includes(query)) : [];
     const exact = c => fold(c.name) === query;
@@ -180,17 +187,18 @@ function applyFilter() {
       : aliases.some(alias => fold(alias) === query) ? 3 : aliases.some(alias => fold(alias).includes(query)) ? 4
       : matches.length ? 5
       : name.includes(query) || fold(task).includes(query) ? 6 : null;
-    row.hidden = rank === null;
+    const matchesQuery = rank !== null;
+    row.hidden = !matchesQuery || Boolean(activeDomain && domain !== activeDomain);
+    if (!row.hidden) catalogVisible += 1;
     const extras = matches.filter(c => c.alternative).map(c => c.name + c.status);
     const note = extras.length ? " · Also matches " + extras.join(", ") : "";
     if (row.firstElementChild.textContent !== title + note) {
       row.firstElementChild.textContent = title + note;
       row.ariaLabel = label + note;
     }
-    item.hidden = query ? row.hidden : !item.hasAttribute("data-suggested");
+    item.hidden = query ? !matchesQuery : !item.hasAttribute("data-suggested");
     item.replaceChildren(link);
     if (item.hidden) continue;
-    // Keep an exact category first. Otherwise take people straight to the matching choice.
     if (matches.length) {
       matches.sort((a, b) => Number(exact(b)) - Number(exact(a)));
       const links = matches.map(choice => {
@@ -205,6 +213,12 @@ function applyFilter() {
     }
     hits.push({ item, rank });
   }
+  for (const section of domainSections) {
+    const visible = section.querySelectorAll("[data-catalog-row]:not([hidden])").length;
+    section.hidden = visible === 0;
+    const badge = section.querySelector("[data-domain-count]");
+    if (badge) badge.textContent = String(visible);
+  }
   hits.sort((a, b) => a.rank - b.rank);
   finderResults.prepend(...(query ? hits.map(hit => hit.item) : finderItems));
   finderResults.scrollTop = 0;
@@ -212,11 +226,18 @@ function applyFilter() {
   const total = records.length;
   filterStatus.textContent = `${count}/${total}`;
   filterStatus.setAttribute("aria-label", `${count} of ${total} ${query ? "matching" : "suggested"} categories`);
-  filterEmpty.hidden = finderEmpty.hidden = !query || count > 0;
-  catalogHead.hidden = !filterEmpty.hidden;
+  finderEmpty.hidden = !query || count > 0;
+  filterEmpty.hidden = catalogVisible > 0;
+  catalogHead.hidden = catalogVisible === 0;
   finderResults.setAttribute("aria-label", query ? "Matching categories" : "Suggested categories");
-  queryLabel.textContent = `${count} of ${total} categories match “${text}”`;
-  queryLabel.parentElement.hidden = !query;
+  queryLabel.textContent = query && activeDomain
+    ? `${catalogVisible} of ${total} categories match “${text}” in ${activeDomainLabel}`
+    : query
+      ? `${catalogVisible} of ${total} categories match “${text}”`
+      : activeDomain
+        ? `Showing ${catalogVisible} of ${total} categories in ${activeDomainLabel}`
+        : "";
+  queryLabel.parentElement.hidden = !query && !activeDomain;
   clearSearch.hidden = !filter.value;
 }
 
@@ -224,6 +245,15 @@ const visibleFinderLinks = () => [...finderResults.querySelectorAll("li:not([hid
 
 if (filter) {
   filter.parentElement.hidden = false;
+  if (domainFilterBar) {
+    domainFilterBar.hidden = false;
+    for (const button of domainButtons) {
+      button.addEventListener("click", () => {
+        setActiveDomain(button.dataset.domainFilter);
+        applyFilter();
+      });
+    }
+  }
   applyFilter();
   window.addEventListener("pageshow", () => {
     applyFilter();
@@ -232,6 +262,7 @@ if (filter) {
   for (const button of document.querySelectorAll("[data-clear]")) {
     button.addEventListener("click", () => {
       filter.value = "";
+      if (button !== clearSearch) setActiveDomain("");
       applyFilter();
       (button === clearSearch ? filter : document.querySelector("#catalog button")).focus();
     });
@@ -271,19 +302,15 @@ finderResults?.addEventListener("keydown", (event) => {
   }
 });
 
-// Palette: the hero finder itself moves into a dialog overlay, so there is one input and one
-// list whether it is used inline or as a command palette. Triggers are hidden without scripts.
-const finder = document.querySelector(".hero-finder");
-const palette = document.querySelector("[data-palette]");
-const closeButton = finder?.querySelector("[data-palette-close]");
-const paletteSlot = palette?.querySelector("[data-palette-slot]");
-const finderHint = finder?.querySelector("[data-finder-hint]");
+const finder = qs(".hero-finder");
+const palette = qs("[data-palette]");
+const closeButton = finder && qs("[data-palette-close]", finder);
+const paletteSlot = palette && qs("[data-palette-slot]", palette);
+const finderHint = finder && qs("[data-finder-hint]", finder);
 let finderPlaceholder = null;
 let paletteReturnFocus = null;
 let inertWhilePaletteOpen = [];
 
-// Everything outside the dialog becomes inert while it is open, so aria-modal is backed by the
-// accessibility tree and not only by the Tab loop below.
 function backgroundBranches() {
   const branches = [];
   for (let node = palette; node && node !== document.body; node = node.parentElement) {

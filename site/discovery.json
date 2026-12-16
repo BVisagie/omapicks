@@ -412,6 +412,144 @@
       "snitch"
     ]
   },
+  "domains": [
+    {
+      "id": "desktop-windowing",
+      "title": "Desktop & Windowing",
+      "description": "Workspaces, windows, launchers, docks, clipboard and keyboard tools.",
+      "types": [
+        "workspaces",
+        "window-management",
+        "docks",
+        "launcher",
+        "file-search",
+        "clipboard",
+        "keybinding-managers",
+        "shortcut-guides",
+        "keyboard-layouts"
+      ]
+    },
+    {
+      "id": "appearance-display",
+      "title": "Appearance & Display",
+      "description": "Themes, wallpapers, screensavers, lock screens, monitors and colour.",
+      "types": [
+        "themes-appearance",
+        "wallpaper",
+        "screensavers",
+        "lock-screen",
+        "display-monitors",
+        "brightness",
+        "night-light",
+        "color-picker"
+      ]
+    },
+    {
+      "id": "system-power",
+      "title": "System & Power",
+      "description": "Resource monitors, batteries, updates, plugin management and power controls.",
+      "types": [
+        "system-monitor",
+        "battery",
+        "peripheral-battery",
+        "system-updates",
+        "plugin-manager",
+        "power-menu",
+        "idle-sleep",
+        "keep-awake",
+        "keyboard-lighting"
+      ]
+    },
+    {
+      "id": "network-security",
+      "title": "Network & Security",
+      "description": "Connections, diagnostics, hotspots, VPN, Bluetooth, firewalls and vaults.",
+      "types": [
+        "network",
+        "network-diagnostics",
+        "hotspots",
+        "vpn",
+        "bluetooth",
+        "firewall",
+        "app-network-blocking",
+        "password-manager"
+      ]
+    },
+    {
+      "id": "productivity-time",
+      "title": "Productivity & Time",
+      "description": "Calendars, tasks, notes, focus timers, clocks, mail, alerts and sync.",
+      "types": [
+        "calendar",
+        "tasks",
+        "notes",
+        "focus",
+        "timers-alarms",
+        "desktop-clocks",
+        "world-clocks",
+        "screen-time",
+        "mail",
+        "notifications",
+        "file-sync"
+      ]
+    },
+    {
+      "id": "capture-language",
+      "title": "Capture & Language",
+      "description": "Screenshots, screen recording, OCR, translation, dictionaries and speech.",
+      "types": [
+        "screenshots",
+        "screen-recording",
+        "ocr",
+        "translation",
+        "dictionary",
+        "read-aloud"
+      ]
+    },
+    {
+      "id": "developer-ai",
+      "title": "Developer & AI",
+      "description": "AI agents, usage tracking, GitHub, containers, local ports and uptime.",
+      "types": [
+        "ai-api-usage",
+        "agent-monitoring",
+        "agent-history",
+        "ai-chat",
+        "github",
+        "containers",
+        "dev-ports",
+        "endpoint-monitoring",
+        "service-status"
+      ]
+    },
+    {
+      "id": "media-audio",
+      "title": "Media & Audio",
+      "description": "Audio routing, playback controls, music libraries and internet radio.",
+      "types": [
+        "audio",
+        "music",
+        "music-players",
+        "radio"
+      ]
+    },
+    {
+      "id": "home-life",
+      "title": "Home, Leisure & Life",
+      "description": "Weather, smart home, phones, gaming, feeds, sports and daily schedules.",
+      "types": [
+        "weather",
+        "weather-radar",
+        "smart-home",
+        "phone-integration",
+        "gaming",
+        "mini-games",
+        "feed-readers",
+        "sports-scores",
+        "prayer-times"
+      ]
+    }
+  ],
   "collections": [
     {
       "title": "Get through your day",

@@ -191,7 +191,7 @@ test("card grids never size a column track from its content", () => {
   assert.deepEqual(subjectParts(".podium:not(:where(:has(.scoreboard)))"), [".podium", ":not"]);
   assert.deepEqual(subjectParts(".first-champions div"), ["div"]);
 
-  const cardGrids = [".showdown-pair", ".supporting", ".podium", ".first-champions"];
+  const cardGrids = [".showdown-pair", ".supporting", ".podium", ".first-champions", ".gems-grid"];
   const declared = new Set();
   const checked = [];
   for (const [, prelude, body] of styles.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {

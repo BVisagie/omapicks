@@ -261,10 +261,15 @@ async function downloadImage(candidate, { fetchImpl = fetch, root = ROOT } = {})
   }
 }
 
+function displayedWeeklyPicks(type, methodology = METHODOLOGY) {
+  const limit = methodology?.selection?.displayedPicks ?? 2;
+  return [type.winner, type.runnerUp, ...(limit > 2 ? (type.alternatives ?? []).slice(0, limit - 2) : [])].filter(Boolean);
+}
+
 function previousImagesById(previous) {
   const images = new Map();
   for (const type of previous?.types ?? []) {
-    for (const candidate of [type.winner, type.runnerUp]) {
+    for (const candidate of [type.winner, type.runnerUp, ...(type.alternatives ?? [])]) {
       if (candidate?.id && candidate.localImage) images.set(candidate.id, candidate);
     }
   }
@@ -283,13 +288,12 @@ async function reusableCachedImage(candidate, previousImages, root) {
   }
 }
 
-async function attachImages(rankings, { previous = null, root = ROOT, ...options }) {
+async function attachImages(rankings, { previous = null, root = ROOT, methodology = METHODOLOGY, ...options }) {
   const seen = new Map();
   const previousImages = previousImagesById(previous);
   const warnings = [];
   for (const type of rankings.types) {
-    for (const candidate of [type.winner, type.runnerUp]) {
-      if (!candidate) continue;
+    for (const candidate of displayedWeeklyPicks(type, methodology)) {
       if (seen.has(candidate.id)) {
         candidate.localImage = seen.get(candidate.id);
         continue;
@@ -310,8 +314,9 @@ async function attachImages(rankings, { previous = null, root = ROOT, ...options
 function withoutLocalImages(snapshot) {
   const copy = structuredClone(snapshot);
   for (const type of copy.types) {
-    if (type.winner) type.winner.localImage = null;
-    if (type.runnerUp) type.runnerUp.localImage = null;
+    for (const candidate of [type.winner, type.runnerUp, ...(type.alternatives ?? [])]) {
+      if (candidate) candidate.localImage = null;
+    }
   }
   return copy;
 }
@@ -517,11 +522,11 @@ export function formatRefreshLog(result, { dryRun = false } = {}) {
   return lines;
 }
 
-async function removeStaleImages(rankings, root) {
+async function removeStaleImages(rankings, root, methodology = METHODOLOGY) {
   const directory = path.join(root, "data", "assets", "plugins");
   const current = new Set();
   for (const type of rankings.types) {
-    for (const candidate of [type.winner, type.runnerUp]) {
+    for (const candidate of displayedWeeklyPicks(type, methodology)) {
       if (candidate?.localImage) current.add(path.basename(candidate.localImage));
     }
   }
@@ -701,7 +706,7 @@ export async function refresh({
   await writeJsonAtomic(path.join(output, "review-queue.json"), reviewQueue);
   if (dryRun) return summary;
 
-  const imageWarnings = await attachImages(rankings, { fetchImpl, previous, root });
+  const imageWarnings = await attachImages(rankings, { fetchImpl, previous, root, methodology });
   const history = {
     ...withoutLocalImages(rankings),
     changes,
@@ -721,7 +726,7 @@ export async function refresh({
   await writeJsonAtomic(path.join(root, "data", "classification-state.json"), classificationAudit.state);
   if (methodology.eligibility.reviewedTaskEvidence) await writeJsonAtomic(path.join(root, "data", "task-review-queue.json"), reviewQueue);
   await writeJsonAtomic(rankingsFile, rankings);
-  await removeStaleImages(rankings, root);
+  await removeStaleImages(rankings, root, methodology);
 
   return { ...summary, imageWarnings };
 }

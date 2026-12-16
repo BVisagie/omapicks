@@ -14,6 +14,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
 const ORIGIN = "https://omapicks.com";
 const DISCOVERY = JSON.parse(readFileSync(new URL("../site/discovery.json", import.meta.url), "utf8"));
+const DOMAINS = DISCOVERY.domains ?? [];
+const DOMAIN_BY_TYPE = new Map(DOMAINS.flatMap((domain) => domain.types.map((id) => [id, domain])));
+const OTHER_DOMAIN = Object.freeze({ id: "other", title: "Other categories", description: "", types: [] });
 const SIGNAL_METRICS = ["copies", "hearts", "stars", "views", "copyViewRatio", "freshness"];
 const VERIFICATION_POLICY_URL = "https://github.com/omacom/omarchy-plugin-marketplace/blob/main/VERIFICATION.md";
 const FUNCTION_ROUTES = {
@@ -207,10 +210,49 @@ function reviewedPresentation(method) {
   return method?.eligibility.repositoryEvidence === true;
 }
 
+function domainForType(typeId) {
+  return DOMAIN_BY_TYPE.get(typeId) ?? OTHER_DOMAIN;
+}
+
+function groupCatalogByDomain(catalogTypes) {
+  const buckets = new Map(DOMAINS.map((domain) => [domain.id, { domain, types: [] }]));
+  const other = { domain: OTHER_DOMAIN, types: [] };
+  for (const type of catalogTypes) {
+    const bucket = buckets.get(domainForType(type.id).id) ?? other;
+    bucket.types.push(type);
+  }
+  const groups = [...buckets.values()].filter((group) => group.types.length > 0);
+  if (other.types.length > 0) groups.push(other);
+  return groups;
+}
+
+function displayedOptions(type, method = METHODOLOGY) {
+  const limit = method?.selection?.displayedPicks ?? 2;
+  return [type.winner, type.runnerUp, ...(limit > 2 ? (type.alternatives ?? []).slice(0, limit - 2) : [])].filter(Boolean);
+}
+
+function remainingAlternatives(type, method = METHODOLOGY) {
+  const limit = method?.selection?.displayedPicks ?? 2;
+  const alternatives = type.alternatives ?? [];
+  return limit > 2 ? alternatives.slice(limit - 2) : alternatives;
+}
+
+function ordinalWord(rank) {
+  return ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"][rank - 1] ?? `#${rank}`;
+}
+
 function pickLabels(method) {
   return reviewedPresentation(method)
-    ? { first: "Leading reviewed option", second: "Another reviewed option", compare: "Compare reviewed options" }
-    : { first: "Champion", second: "Runner-up", compare: "Compare champion and runner-up" };
+    ? { first: "Leading reviewed option", second: "Another reviewed option", third: "Third reviewed option", compare: "Compare reviewed options" }
+    : { first: "Champion", second: "Runner-up", third: "Third place", compare: "Compare champion and runner-up" };
+}
+
+function rankLabel(rank, method) {
+  const labels = pickLabels(method);
+  if (rank === 1) return `01 ${labels.first}`;
+  if (rank === 2) return `02 ${labels.second}`;
+  if (rank === 3) return `03 ${labels.third}`;
+  return `${String(rank).padStart(2, "0")} Reviewed option`;
 }
 
 function methodologyCopy(method) {
@@ -396,13 +438,29 @@ function browseLabel(count, { all = false } = {}) {
   return `${all ? "Browse all" : "Browse"} ${count} ${categoryNoun(count)}`;
 }
 
-export function featuredTypes(rankings, count = 6) {
+function hasV2Availability(rankings) {
+  return Number(rankings?.currentAvailability?.schemaVersion ?? 0) >= 2;
+}
+
+function isCandidateAvailable(candidate) {
+  return candidate?.availability?.status === "available";
+}
+
+function selectDiversified(ranked, count, { diversifyDomains = false } = {}) {
   const selected = [];
   const seenWinners = new Set();
-  const ranked = (rankings.types ?? [])
-    .filter((type) => type.winner)
-    .slice()
-    .sort((a, b) => b.eligibleCount - a.eligibleCount || a.id.localeCompare(b.id));
+  if (diversifyDomains) {
+    const seenDomains = new Set();
+    for (const type of ranked) {
+      if (seenWinners.has(type.winner.id)) continue;
+      const domainId = domainForType(type.id).id;
+      if (seenDomains.has(domainId)) continue;
+      seenDomains.add(domainId);
+      seenWinners.add(type.winner.id);
+      selected.push(type);
+      if (selected.length >= count) return selected;
+    }
+  }
   for (const type of ranked) {
     if (seenWinners.has(type.winner.id)) continue;
     seenWinners.add(type.winner.id);
@@ -410,6 +468,119 @@ export function featuredTypes(rankings, count = 6) {
     if (selected.length >= count) break;
   }
   return selected;
+}
+
+export function featuredTypes(rankings, count = 6) {
+  const method = snapshotMethodology(rankings);
+  const modern = reviewedPresentation(method);
+  const types = rankings?.types ?? [];
+  if (modern && rankings?.currentAvailability === null) return [];
+  if (modern && hasV2Availability(rankings)) {
+    const availableCount = (type) => [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(isCandidateAvailable).length;
+    const ranked = types
+      .filter((type) => type.winner && isCandidateAvailable(type.winner) && availableCount(type) >= 2)
+      .slice()
+      .sort((a, b) => availableCount(b) - availableCount(a) || b.eligibleCount - a.eligibleCount || a.id.localeCompare(b.id));
+    return selectDiversified(ranked, count, { diversifyDomains: true });
+  }
+  const ranked = types
+    .filter((type) => type.winner && (!modern || type.winner.availability?.status !== "unavailable"))
+    .slice()
+    .sort((a, b) => b.eligibleCount - a.eligibleCount || a.id.localeCompare(b.id));
+  return selectDiversified(ranked, count, { diversifyDomains: method.scoring?.model === "v2" });
+}
+
+export function suggestedTypes(rankings, featured = [], count = 5) {
+  const selected = [];
+  const seenTypes = new Set();
+  const seenWinners = new Set();
+  for (const type of featured) {
+    if (seenTypes.has(type.id)) continue;
+    seenTypes.add(type.id);
+    if (type.winner) seenWinners.add(type.winner.id);
+    selected.push(type);
+    if (selected.length >= count) return selected;
+  }
+  const ranked = (rankings?.types ?? [])
+    .filter((type) => type.winner)
+    .slice()
+    .sort((a, b) => {
+      const availA = isCandidateAvailable(a.winner) ? 1 : 0;
+      const availB = isCandidateAvailable(b.winner) ? 1 : 0;
+      return availB - availA || b.eligibleCount - a.eligibleCount || a.id.localeCompare(b.id);
+    });
+  for (const type of ranked) {
+    if (seenTypes.has(type.id) || seenWinners.has(type.winner.id)) continue;
+    seenTypes.add(type.id);
+    seenWinners.add(type.winner.id);
+    selected.push(type);
+    if (selected.length >= count) return selected;
+  }
+  if (!selected.length) {
+    for (const type of (rankings?.types ?? []).slice().sort(byCategoryName)) {
+      selected.push(type);
+      if (selected.length >= count) break;
+    }
+  }
+  return selected;
+}
+
+export function hiddenGems(rankings, featured = [], count = 4) {
+  const method = snapshotMethodology(rankings);
+  if (method.scoring?.model !== "v2") return [];
+  if (rankings?.currentAvailability === null) return [];
+  const requireAvailable = hasV2Availability(rankings);
+  const featuredWinnerIds = new Set((featured ?? []).map((type) => type.winner?.id).filter(Boolean));
+  const candidates = [];
+  for (const type of rankings?.types ?? []) {
+    const displayed = displayedOptions(type, method);
+    for (let index = 0; index < displayed.length; index += 1) {
+      const candidate = displayed[index];
+      if (!candidate || featuredWinnerIds.has(candidate.id)) continue;
+      if (requireAvailable) {
+        if (!isCandidateAvailable(candidate)) continue;
+      } else if (candidate.availability?.status === "unavailable" || candidate.availability?.status === "unknown") {
+        continue;
+      }
+      const mode = candidateInstallMode(candidate);
+      const hearts = Number(candidate.metrics?.hearts ?? 0);
+      const copies = Number(candidate.metrics?.copies ?? 0);
+      const freshness = clamp01(candidate.normalized?.freshness);
+      const score = Number(candidate.score ?? 0);
+      const manualGem = mode === "manual" && (hearts >= 1 || freshness >= 0.6);
+      const commandGem = mode === "command" && copies <= 150 && (hearts >= 3 || (hearts >= 2 && freshness >= 0.55));
+      if (!manualGem && !commandGem) continue;
+      if (score < 0.35) continue;
+      const verified = (candidate.availability?.verificationCoverage ?? candidate.verificationCoverage ?? verificationCoverage(candidate)) === "snapshot-verified";
+      const affinity = mode === "manual" ? 0.12 : Math.min(0.25, hearts / Math.max(10, copies));
+      const priority = score + 0.15 * freshness + affinity + (verified ? 0.05 : 0);
+      candidates.push({ type, candidate, rank: index + 1, mode, priority, hearts, score });
+    }
+  }
+  candidates.sort((a, b) =>
+    b.priority - a.priority || b.hearts - a.hearts || b.score - a.score || a.candidate.id.localeCompare(b.candidate.id)
+  );
+  const selected = [];
+  const seenPlugins = new Set();
+  const seenDomains = new Set();
+  for (const entry of candidates) {
+    if (seenPlugins.has(entry.candidate.id)) continue;
+    const domainId = domainForType(entry.type.id).id;
+    if (seenDomains.has(domainId)) continue;
+    seenDomains.add(domainId);
+    seenPlugins.add(entry.candidate.id);
+    selected.push(entry);
+    if (selected.length >= count) break;
+  }
+  if (selected.length < count) {
+    for (const entry of candidates) {
+      if (seenPlugins.has(entry.candidate.id)) continue;
+      seenPlugins.add(entry.candidate.id);
+      selected.push(entry);
+      if (selected.length >= count) break;
+    }
+  }
+  return selected.length >= 2 ? selected : [];
 }
 
 export function featuredDayIndex(count, date = new Date()) {
@@ -584,6 +755,9 @@ function metricValue(candidate, metric, method = METHODOLOGY) {
 }
 
 function metricDisplay(candidate, metric, method = METHODOLOGY) {
+  if (candidateInstallMode(candidate) === "manual" && (metric === "copies" || metric === "copyViewRatio")) {
+    return "Manual setup";
+  }
   if (metric === "copyViewRatio") {
     const views = Number(candidate?.metrics?.views ?? 0);
     if (!(views > 0) || candidate?.metrics?.copyViewRatio == null) return "No detail views";
@@ -612,12 +786,13 @@ function recordedMetric(candidates, metric) {
   return metric !== "copyViewRatio" || candidates.some((candidate) => candidate?.metrics && "copyViewRatio" in candidate.metrics);
 }
 
-function popularityComparison(type, week, signals) {
-  const candidates = [type.winner, type.runnerUp].filter(Boolean);
+function popularityComparison(type, week, signals, method = METHODOLOGY) {
+  const isV2 = method.scoring?.model === "v2";
+  const candidates = displayedOptions(type, method);
   const count = `${type.eligibleCount} qualified ${type.eligibleCount === 1 ? "option" : "options"}`;
   return `<section class="glass popularity-comparison" aria-labelledby="comparison-heading">
-    <p class="kicker">Popularity index · 0–100</p>
-    <h2 id="comparison-heading">Popularity among reviewed ${escapeHtml(type.name)} options</h2>
+    <p class="kicker">${isV2 ? "Score index · 0–100" : "Popularity index · 0–100"}</p>
+    <h2 id="comparison-heading">${isV2 ? "Quality and adoption score" : "Popularity"} among reviewed ${escapeHtml(type.name)} options</h2>
     <p class="popularity-context">${candidates.length > 1 ? `Top ${candidates.length} of ` : ""}${count} · ${escapeHtml(week)}</p>
     <ol class="popularity-list" role="list">
       ${candidates.map((candidate, index) => {
@@ -631,12 +806,12 @@ function popularityComparison(type, week, signals) {
         </li>`;
       }).join("")}
     </ol>
-    <p class="popularity-note">Relative popularity for this category and week; not a quality rating or success percentage.</p>
+    <p class="popularity-note">${isV2 ? "Combined quality and adoption score for this category and week; not a safety audit or installation test." : "Relative popularity for this category and week; not a quality rating or success percentage."}</p>
     <details class="popularity-details">
       <summary>Why this order?</summary>
-      <p>The index is the combined score multiplied by 100 and rounded for display. Ordering uses full scores; exact ties are broken by install-command copies, hearts, GitHub stars, then plugin ID. Equal displayed numbers can hide small score differences.</p>
+      <p>The index is the combined score multiplied by 100 and rounded for display. Ordering uses full scores; exact ties are broken by ${isV2 ? "base quality, hearts, GitHub stars, then plugin ID" : "install-command copies, hearts, GitHub stars, then plugin ID"}. Equal displayed numbers can hide small score differences.</p>
       <p>Stored scores: ${candidates.map((candidate) => `${escapeHtml(candidate.name)} <code>${Number.isFinite(candidate.score) ? candidate.score : "unavailable"}</code>`).join("; ")}.</p>
-      <p>Signals are normalized within this week's qualified category. Scores describe the whole plugin, not measured use of its ${escapeHtml(type.name.toLowerCase())} capability, and should not be compared across categories or weeks.</p>
+      <p>${isV2 ? `Signals are anchored against compatible marketplace listings with zero-preserving damping. Scores describe the whole plugin, not measured use of its ${escapeHtml(type.name.toLowerCase())} capability.` : `Signals are normalized within this week's qualified category. Scores describe the whole plugin, not measured use of its ${escapeHtml(type.name.toLowerCase())} capability, and should not be compared across categories or weeks.`}</p>
       ${signals}
     </details>
   </section>`;
@@ -646,7 +821,8 @@ function scoreComparison(type, method, week) {
   const { winner, runnerUp } = type;
   if (!winner) return "";
   const modern = reviewedPresentation(method);
-  const candidates = [winner, runnerUp].filter(Boolean);
+  const isV2 = method.scoring?.model === "v2";
+  const candidates = displayedOptions(type, method);
   const lead = scoreLead(winner, runnerUp);
   const hidden = hiddenLeader(type);
   const scores = modern ? "" : runnerUp
@@ -655,20 +831,21 @@ function scoreComparison(type, method, week) {
   const hiddenNote = hidden
     ? ` The top score this week was ${escapeHtml(hidden.name)} at ${hidden.score.toFixed(3)}; it is not shown because both places stay with their holders until beaten by more than ${methodologyCopy(method).stability}.`
     : "";
+  const subject = candidates.length > 2 ? `these ${candidates.length} plugins` : candidates.length === 2 ? "these two plugins" : "this plugin";
   const signals = `<div class="comparison-heading">
       <div>
         <p class="kicker">Marketplace counts</p>
         ${modern ? '<h3>Marketplace signals</h3>' : '<h2 id="comparison-heading">How they compare</h2>'}
       </div>
-      <p>These bars are raw public counts for ${runnerUp ? "these two plugins" : "this plugin"}, not the ranking itself.${reviewedPresentation(method) ? " The combined score orders this reviewed shortlist; it is not a quality grade, confidence percentage, or measure of task success." : ""} Install-command copies count most. Freshness is how recently the repository was updated.${recordedMetric(candidates, "copyViewRatio") && methodologyCopy(method).comparison ? ` ${escapeHtml(methodologyCopy(method).comparison)}` : ""} ${scores}${hiddenNote} <a href="/methodology/">How the ranking is calculated</a></p>
+      <p>These bars are raw public counts for ${subject}, not the ranking itself.${reviewedPresentation(method) ? " The combined score orders this reviewed shortlist; it is not a quality grade, confidence percentage, or measure of task success." : ""} ${isV2 ? "Marketplace hearts and recent repository maintenance count most." : "Install-command copies count most."} Freshness is how recently the repository was updated.${recordedMetric(candidates, "copyViewRatio") && methodologyCopy(method).comparison ? ` ${escapeHtml(methodologyCopy(method).comparison)}` : ""} ${scores}${hiddenNote} <a href="/methodology/">How the ranking is calculated</a></p>
     </div>
     <div class="glass compare-panel">
+    <div class="table-scroll" tabindex="0">
     <table class="comparison-table">
       <caption class="visually-hidden">Marketplace signals by plugin</caption>
       <thead><tr class="comparison-head">
         <th scope="col">Signal</th>
-        <th scope="col">${escapeHtml(winner.name)}</th>
-        ${runnerUp ? `<th scope="col">${escapeHtml(runnerUp.name)}</th>` : ""}
+        ${candidates.map((candidate) => `<th scope="col">${escapeHtml(candidate.name)}</th>`).join("")}
       </tr></thead>
       <tbody>
       ${SIGNAL_METRICS.filter((metric) => recordedMetric(candidates, metric)).map((metric) => {
@@ -676,14 +853,14 @@ function scoreComparison(type, method, week) {
         const max = Math.max(...values, ["freshness", "copyViewRatio"].includes(metric) ? 0.01 : 1);
         return `<tr class="comparison-row">
           <th scope="row" class="comparison-metric">${modern && metric === "copies" ? "Install-command copies" : metricLabel(metric)}</th>
-          <td>${comparisonBar(winner, metric, max, method)}</td>
-          ${runnerUp ? `<td>${comparisonBar(runnerUp, metric, max, method)}</td>` : ""}
+          ${candidates.map((candidate) => `<td>${comparisonBar(candidate, metric, max, method)}</td>`).join("")}
         </tr>`;
       }).join("")}
       </tbody>
     </table>
+    </div>
     </div>`;
-  return modern ? popularityComparison(type, week, signals)
+  return modern ? popularityComparison(type, week, signals, method)
     : `<section class="score-comparison" aria-labelledby="comparison-heading" data-animate>${signals}</section>`;
 }
 
@@ -769,18 +946,111 @@ function authorBadge(type, week, method) {
   </details>`;
 }
 
+function fallbackBanner(type) {
+  const fallback = type.projection?.fallback;
+  if (!fallback) return "";
+  const lead = fallback.winnerStatus === "unavailable"
+    ? "This week's first choice is currently unavailable."
+    : "Availability of this week's first choice is currently unconfirmed.";
+  const rankWord = ordinalWord(fallback.availableRank);
+  const checked = fallback.checkedAt ? ` Checked ${escapeHtml(dateLabel(fallback.checkedAt) ?? fallback.checkedAt)}.` : "";
+  return `<aside class="glass fallback-banner" role="note" data-availability-fallback>
+    <p><strong>${lead}</strong> The highest-ranked currently available option is <a href="#${encodeURIComponent(optionId({ id: fallback.availableId }))}">${escapeHtml(fallback.availableName)}</a>, ranked ${escapeHtml(rankWord)} this week.${checked} Weekly ranking positions are unchanged.</p>
+  </aside>`;
+}
+
+function glanceCompatibilityLabel(candidate) {
+  const obs = candidate.availability;
+  if (obs?.status === "available" && obs.compatibility?.status === "ready") return "Omarchy ready";
+  if (obs?.reason === "omarchy-incompatible") return "Needs fixes";
+  if (obs?.status === "unavailable") return "Unavailable";
+  if (obs?.status === "unknown") return "Unconfirmed";
+  if (candidate.omarchyCompat?.status === "ready") return "Omarchy ready";
+  if (candidate.omarchyCompat?.status === "needs-fixes") return "Needs fixes";
+  return "Not checked";
+}
+
+function glanceVerificationLabel(candidate) {
+  const coverage = candidate.availability?.verificationCoverage ?? candidate.verificationCoverage ?? verificationCoverage(candidate);
+  if (coverage === "snapshot-verified") return "Snapshot verified";
+  if (coverage === "update-unverified") return "Update unverified";
+  return "Community";
+}
+
+function glanceUpdatedLabel(candidate, method) {
+  if (Number.isFinite(candidate.freshnessDays)) {
+    const days = Math.max(0, Math.round(candidate.freshnessDays));
+    if (days === 0) return "Today";
+    return days === 1 ? "1 day ago" : `${days} days ago`;
+  }
+  return metricDisplay(candidate, "freshness", method);
+}
+
+function glanceSignalsLabel(candidate) {
+  const hearts = Number(candidate.metrics?.hearts ?? 0);
+  const mode = candidateInstallMode(candidate);
+  if (mode === "manual") return `${hearts.toLocaleString("en-US")} hearts · Manual`;
+  const copies = Number(candidate.metrics?.copies ?? 0);
+  return `${hearts.toLocaleString("en-US")} hearts · ${copies.toLocaleString("en-US")} copies`;
+}
+
+function glanceRequirementsLabel(candidate) {
+  const fit = candidate.taskFit;
+  if (!fit) return "—";
+  const items = [...new Set([...(fit.pluginRequirements ?? []), ...(fit.constraints ?? [])])].filter(Boolean);
+  if (items.length) {
+    const text = items.slice(0, 2).join(" ");
+    return text.length > 120 ? `${text.slice(0, 117)}…` : text;
+  }
+  return fit.requirementsStatus === "reviewed" ? "None noted" : "Pending review";
+}
+
+function atAGlanceTable(type, method) {
+  if (!reviewedPresentation(method)) return "";
+  const candidates = displayedOptions(type, method);
+  if (candidates.length < 2) return "";
+  const rows = [
+    ["Role", (c) => c.taskFit?.role === "substantial-secondary" ? "Substantial secondary" : "Core task"],
+    ["Compatibility", (c) => glanceCompatibilityLabel(c)],
+    ["Verification", (c) => glanceVerificationLabel(c)],
+    ["Install", (c) => candidateInstallMode(c) === "manual" ? "Manual setup" : "CLI command"],
+    ["Updated", (c) => glanceUpdatedLabel(c, method)],
+    ["Signals", (c) => glanceSignalsLabel(c)],
+    ["Requirements", (c) => glanceRequirementsLabel(c)]
+  ];
+  return `<section class="glass glance-section" aria-labelledby="glance-table-heading">
+    <p class="kicker">Side-by-side summary</p>
+    <h2 id="glance-table-heading">At a glance</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="glance-table-heading">
+      <table class="glance-table">
+        <caption class="visually-hidden">At a glance comparison of reviewed ${escapeHtml(type.name)} options</caption>
+        <thead>
+          <tr>
+            <th scope="col">Dimension</th>
+            ${candidates.map((candidate, index) => `<th scope="col" data-option-rank="${index + 1}" data-option-id="${escapeHtml(candidate.id)}"><a href="#details-${encodeURIComponent(optionId(candidate))}">${String(index + 1).padStart(2, "0")} ${escapeHtml(candidate.name)}</a></th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(([label, fn]) => `<tr><th scope="row">${escapeHtml(label)}</th>${candidates.map((candidate) => `<td>${escapeHtml(fn(candidate))}</td>`).join("")}</tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  </section>`;
+}
+
 function optionSummary(type, method) {
   if (!reviewedPresentation(method) || !type.winner) return "";
-  const labels = pickLabels(method);
+  const displayed = displayedOptions(type, method);
+  const more = remainingAlternatives(type, method);
   return `<section class="option-list" aria-label="Reviewed options">
-    ${[type.winner, type.runnerUp].filter(Boolean).map((candidate, index) => `<article class="glass option-summary" id="${optionId(candidate)}">
-      <p class="kicker">${index ? `02 ${labels.second}` : `01 ${labels.first}`}${candidate.availability?.status === "available" ? " · Available" : availabilitySuffix(candidate)}</p>
+    ${displayed.map((candidate, index) => `<article class="glass option-summary" id="${optionId(candidate)}" data-option-rank="${index + 1}" data-option-id="${escapeHtml(candidate.id)}">
+      <p class="kicker">${rankLabel(index + 1, method)}${candidate.availability?.status === "available" ? " · Available" : availabilitySuffix(candidate)}</p>
       <h2>${escapeHtml(candidate.name)}</h2>
       ${candidate.taskFit?.qualified ? taskSummary(candidate.taskFit, true) : ""}
       <a href="#details-${encodeURIComponent(optionId(candidate))}" aria-label="Preview and evidence for ${escapeHtml(candidate.name)}">Preview and evidence ↓</a>
     </article>`).join("")}
   </section>
-  ${type.alternatives?.length ? `<p><a href="#task-alternatives-heading">See ${type.alternatives.length} more qualified ${type.alternatives.length === 1 ? "option" : "options"} ↓</a></p>` : ""}`;
+  ${more.length ? `<p><a href="#task-alternatives-heading">See ${more.length} more qualified ${more.length === 1 ? "option" : "options"} ↓</a></p>` : ""}`;
 }
 
 function installActionControl(candidate, method) {
@@ -804,11 +1074,11 @@ function installActionControl(candidate, method) {
 function candidateCard(candidate, place, { runnerUp = null, topScorer = null, method = METHODOLOGY, generatedAt = null } = {}) {
   if (!candidate) return `<article class="glass pick-card empty"><p>${method.eligibility.reviewedTaskEvidence ? "No reviewed recommendation for this place yet." : "No eligible plugin this week."}</p></article>`;
   const modern = reviewedPresentation(method);
-  const labels = pickLabels(method);
-  const rank = place === "winner" ? `01 ${labels.first}` : `02 ${labels.second}`;
+  const slotNumber = place === "winner" ? 1 : place === "runner-up" ? 2 : 3;
+  const rank = rankLabel(slotNumber, method);
   const extras = [statusPill(candidate), modern ? "" : scoreDial(candidate)];
   const reason = place === "winner" && !modern ? winningReason(candidate, runnerUp, topScorer, method) : "";
-  return `<article class="glass tilt pick-card ${place === "winner" ? "champion" : ""}" id="${modern ? "details-" : ""}${optionId(candidate)}">
+  return `<article class="glass tilt pick-card ${place === "winner" ? "champion" : ""}" id="${modern ? "details-" : ""}${optionId(candidate)}" data-option-rank="${slotNumber}" data-option-id="${escapeHtml(candidate.id)}">
     <div class="card-label"><span>${rank}</span><span class="card-flags">${extras.join("")}</span></div>
     ${previewFrame(candidate)}
     <div class="card-body">
@@ -823,7 +1093,7 @@ function candidateCard(candidate, place, { runnerUp = null, topScorer = null, me
         ${outboundLink(candidate.detailUrl, "Original listing")}
         ${outboundLink(candidate.repository, escapeHtml(safeUrl(candidate.repository, "").replace(/^https:\/\//, "") || "Repository"))}
       </div>
-      <p class="install-disclaimer">A ranking is not an endorsement or a safety review. The command installs the repository's current code, not a verified snapshot. Inspect the plugin yourself and install it at your own risk. <a href="/methodology/#safety">Read the full note</a></p>
+      <p class="install-disclaimer">Inspect repository code before installing. <a href="/methodology/#safety">Safety note</a></p>
       ${installActionControl(candidate, method)}
     </div>
   </article>`;
@@ -888,7 +1158,7 @@ function taskSummary(fit, modern) {
     ${fit.role === "substantial-secondary" ? "<p>Native task controls within a wider plugin.</p>" : ""}
     ${constraints.length ? `<p><strong>Before you choose:</strong> ${constraints.map(escapeHtml).join(" ")}</p>` : ""}
     ${modern && fit.requirementsStatus !== "reviewed" ? "<p>Installation requirements have not been fully reviewed.</p>" : ""}
-    ${fit.evidenceStatus && fit.evidenceStatus !== "current" ? `<p class="evidence-status">${({ changed: "Source evidence changed; re-review is pending.", unavailable: "Current source evidence could not be checked.", "metadata-reconciliation": "Listing metadata changed; reconciliation is pending.", "recheck-pending": "Re-check pending: the repository changed after review. The reviewed passages still appear in the new version." })[fit.evidenceStatus] ?? "Evidence requires review."}</p>` : ""}`;
+    ${fit.evidenceStatus && fit.evidenceStatus !== "current" ? `<p class="evidence-status">${({ changed: "Source evidence changed; re-review is pending.", unavailable: "Current source evidence could not be checked.", "metadata-reconciliation": "Listing metadata changed; reconciliation is pending.", "recheck-pending": "Re-check pending: the repository changed after review. The reviewed passages still appear in the new version.", "revalidated-non-material": "Non-material repository update auto-revalidated against the reviewed source." })[fit.evidenceStatus] ?? "Evidence requires review."}</p>` : ""}`;
 }
 
 function taskFitNote(candidate, method, { summarized = false } = {}) {
@@ -908,7 +1178,8 @@ function taskFitNote(candidate, method, { summarized = false } = {}) {
 }
 
 function moreTaskChoices(type, method, rankings) {
-  const alternatives = type.alternatives ?? [];
+  const alternatives = remainingAlternatives(type, method);
+  const startRank = displayedOptions(type, method).length + 1;
   const related = type.relatedTools ?? [];
   if (!alternatives.length && !related.length) return "";
   const siblingLinks = (candidate) => {
@@ -919,7 +1190,7 @@ function moreTaskChoices(type, method, rankings) {
   };
   return `<section class="task-alternatives" aria-labelledby="task-alternatives-heading">
     <h2 id="task-alternatives-heading">${alternatives.length ? "More choices for this task" : "Related tools"}</h2>
-    ${alternatives.length ? `<ul>${alternatives.map((candidate) => `<li id="${optionId(candidate)}"><h3>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</h3>${taskFitNote(candidate, method)}${availabilityNote(candidate)}</li>`).join("")}</ul>` : ""}
+    ${alternatives.length ? `<ul>${alternatives.map((candidate, index) => `<li id="${optionId(candidate)}" data-option-rank="${startRank + index}" data-option-id="${escapeHtml(candidate.id)}"><h3>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</h3>${taskFitNote(candidate, method)}${availabilityNote(candidate)}</li>`).join("")}</ul>` : ""}
     ${related.length ? `${alternatives.length ? "<h3>Related tools with a narrower scope</h3>" : ""}<ul>${related.map((candidate) => `<li><strong>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</strong>${reviewedPresentation(method) ? taskFitNote(candidate, method) : `<p>${escapeHtml(candidate.taskFit.reason)}</p>
       ${candidate.taskFit.constraints.length ? `<p>${candidate.taskFit.constraints.map(escapeHtml).join(" ")}</p>` : ""}
       <p class="task-fit-source">${outboundLink(candidate.taskFit.source.url, "Capability evidence")}</p>`}${siblingLinks(candidate)}</li>`).join("")}</ul>` : ""}
@@ -1011,7 +1282,32 @@ function featureArticle(type, slot = 0, method) {
   </a></div>`;
 }
 
-function catalogRow(type, method) {
+function hiddenGemsSection(gems) {
+  if (!gems?.length) return "";
+  return `<section class="gems" aria-labelledby="gems-heading" data-hidden-gems>
+    <div class="gems-head reveal">
+      <div><p class="kicker">worth a closer look</p><h2 id="gems-heading">Hidden gems</h2></div>
+      <p>Actively maintained, compatible picks with strong community hearts or manual-setup roots despite lower copy counts.</p>
+    </div>
+    <div class="gems-grid">
+      ${gems.map(({ type, candidate, rank, mode }) => {
+        const href = `/picks/${encodeURIComponent(type.id)}/#${encodeURIComponent(optionId(candidate))}`;
+        const hearts = Number(candidate.metrics?.hearts ?? 0);
+        const signal = mode === "manual"
+          ? `${hearts.toLocaleString("en-US")} hearts · Manual setup`
+          : `${hearts.toLocaleString("en-US")} hearts · ${Number(candidate.metrics?.copies ?? 0).toLocaleString("en-US")} copies`;
+        return `<a class="glass tilt gem-card reveal" href="${href}" data-gem data-option-rank="${rank}" data-option-id="${escapeHtml(candidate.id)}">
+          <span class="gem-meta"><span>${escapeHtml(type.name)}</span>${statusPill(candidate)}</span>
+          <h3>${escapeHtml(candidate.name)}</h3>
+          <p class="gem-byline">By ${escapeHtml(candidate.author || "Unknown author")} · ${escapeHtml(signal)}</p>
+          <p class="gem-desc">${escapeHtml(candidate.taskFit?.reason ?? candidate.description)}</p>
+        </a>`;
+      }).join("")}
+    </div>
+  </section>`;
+}
+
+function catalogRow(type, method, domainId = domainForType(type.id).id) {
   const labels = pickLabels(method);
   const winner = type.winner
     ? `${type.winner.name} · ${type.winner.author || "Unknown author"}${availabilitySuffix(type.winner)}`
@@ -1020,7 +1316,7 @@ function catalogRow(type, method) {
     ? `${type.runnerUp.name} · ${type.runnerUp.author || "Unknown author"}${availabilitySuffix(type.runnerUp)}`
     : "—";
   const aria = `${type.name}: ${labels.first.toLowerCase()} ${winner}; ${labels.second.toLowerCase()} ${runnerUp}; ${reviewedPresentation(method) ? `${type.eligibleCount} qualified options` : competedLabel(type.eligibleCount)}`;
-  return `<a class="catalog-row" href="/picks/${encodeURIComponent(type.id)}/" aria-label="${escapeHtml(aria)}" data-catalog-row>
+  return `<a class="catalog-row" href="/picks/${encodeURIComponent(type.id)}/" aria-label="${escapeHtml(aria)}" data-catalog-row data-type-id="${escapeHtml(type.id)}" data-domain="${escapeHtml(domainId)}">
     <span class="type">${escapeHtml(type.name)}</span>
     <span class="champ"><span class="field-label">${labels.first}</span> ${escapeHtml(winner)}</span>
     <span class="runner"><span class="field-label">${labels.second}</span> ${escapeHtml(runnerUp)}</span>
@@ -1032,7 +1328,7 @@ function finderItem(type, suggested) {
   const champion = type.winner?.name ?? "No pick yet";
   const suggestedAttr = suggested ? " data-suggested" : "";
   const hiddenAttr = suggested ? "" : " hidden";
-  return `<li data-finder-item data-search="${searchIndex(type)}"${suggestedAttr}${hiddenAttr}>
+  return `<li data-finder-item data-search="${searchIndex(type)}" data-type-id="${escapeHtml(type.id)}"${suggestedAttr}${hiddenAttr}>
     <a href="/picks/${encodeURIComponent(type.id)}/">
       <span>${escapeHtml(type.name)}</span>
       <strong>${escapeHtml(champion)}${availabilitySuffix(type.winner)}</strong>
@@ -1173,13 +1469,18 @@ function bentoBand(rankings, history, { categoryCount, eligibleEntries, method }
 function homePage(rankings, history = []) {
   const method = snapshotMethodology(rankings);
   const modern = reviewedPresentation(method);
+  const isV2 = method.scoring?.model === "v2";
   const labels = pickLabels(method);
   const types = rankings.types ?? [];
   const categoryCount = types.length;
   const eligibleEntries = types.reduce((sum, type) => sum + Number(type.eligibleCount || 0), 0);
   const featured = featuredTypes(rankings, 5);
-  const suggestedIds = new Set(featured.map((type) => type.id));
+  const suggested = suggestedTypes(rankings, featured, 5);
+  const suggestedIds = new Set(suggested.map((type) => type.id));
+  const gems = hiddenGems(rankings, featured, 4);
   const catalogTypes = types.slice().sort(byCategoryName);
+  const catalogGroups = groupCatalogByDomain(catalogTypes);
+  const showDomains = catalogGroups.length > 1;
   const body = `<section class="hero">
     <div class="hero-copy">
       <p class="eyebrow command-prompt">
@@ -1187,7 +1488,7 @@ function homePage(rankings, history = []) {
         <span class="visually-hidden">${weekLabel(rankings.week, rankings.generatedAt)}</span>
       </p>
       <h1>${modern ? "Find an Omarchy plugin that fits your task." : "Find the best Omarchy plugin for the job."}</h1>
-      <p class="hero-lede">${modern ? "Compare reviewed capabilities, requirements, and alternatives. Marketplace popularity orders the weekly shortlist." : `A champion and a runner-up in each category, ${method.eligibility.reviewedTaskEvidence ? "qualified by task evidence and " : ""}rescored every Monday from Omarchy Plugins.`}</p>
+      <p class="hero-lede">${isV2 ? "Compare compatible, source-reviewed options by task evidence, requirements and active maintenance. Weekly quality-and-adoption scores order each shortlist." : modern ? "Compare reviewed capabilities, requirements, and alternatives. Marketplace popularity orders the weekly shortlist." : `A champion and a runner-up in each category, ${method.eligibility.reviewedTaskEvidence ? "qualified by task evidence and " : ""}rescored every Monday from Omarchy Plugins.`}</p>
       ${snapshotNotice(rankings)}
       <div class="hero-finder glass" role="search" id="finder">
         <button type="button" class="pill" data-palette-close hidden>Close</button>
@@ -1234,16 +1535,24 @@ function homePage(rankings, history = []) {
   </section>`
       : ""
   }
+  ${hiddenGemsSection(gems)}
   <section class="catalog" id="catalog" aria-labelledby="catalog-heading">
     <div class="catalog-header reveal">
       <div><p class="kicker">readout</p><h2 id="catalog-heading">${escapeHtml(browseLabel(categoryCount, { all: true }))}</h2></div>
       <button class="button ghost" type="button" aria-label="Filter categories" data-open-palette hidden>Filter</button>
     </div>
+    ${showDomains ? `<div class="domain-filters" role="group" aria-label="Filter categories by domain" data-domain-filters hidden>
+      <button type="button" class="domain-pill" data-domain-filter="" aria-pressed="true">All <span>${categoryCount}</span></button>
+      ${catalogGroups.map(({ domain, types: domainTypes }) => `<button type="button" class="domain-pill" data-domain-filter="${escapeHtml(domain.id)}" aria-pressed="false">${escapeHtml(domain.title)} <span>${domainTypes.length}</span></button>`).join("")}
+    </div>` : ""}
     <p class="active-filter" hidden><span data-query></span> <button type="button" class="text-link" data-clear>Clear filter</button></p>
     <div class="glass readout-panel reveal">
       <div class="catalog-table">
         <div class="catalog-head" aria-hidden="true" data-catalog-head><span>Category</span><span>${labels.first} · Author</span><span>${labels.second} · Author</span><span>${modern ? "Qualified" : "Competed"}</span></div>
-        ${catalogTypes.map((type) => catalogRow(type, method)).join("")}
+        ${showDomains ? catalogGroups.map(({ domain, types: domainTypes }) => `<div class="catalog-domain" data-domain-section="${escapeHtml(domain.id)}">
+          <h3 class="domain-heading" id="domain-${escapeHtml(domain.id)}">${escapeHtml(domain.title)} <span data-domain-count>${domainTypes.length}</span></h3>
+          ${domainTypes.map((type) => catalogRow(type, method, domain.id)).join("")}
+        </div>`).join("") : catalogTypes.map((type) => catalogRow(type, method)).join("")}
       </div>
       <p class="filter-empty" data-filter-empty hidden>No categories match.</p>
     </div>
@@ -1295,12 +1604,15 @@ function scoreboard(type, method) {
 function typePage(type, rankings) {
   const method = snapshotMethodology(rankings);
   const modern = reviewedPresentation(method);
+  const isV2 = method.scoring?.model === "v2";
+  const displayed = displayedOptions(type, method);
+  const third = displayed.length >= 3 ? displayed[2] : null;
   const description = modern
     ? type.runnerUp ? `Compare reviewed ${type.name.toLowerCase()} options for Omarchy, their task evidence and requirements.`
       : type.winner ? `Review the documented capabilities and requirements of ${type.winner.name} for ${type.name.toLowerCase()} on Omarchy.`
         : `Follow the review of ${type.name.toLowerCase()} options for Omarchy; no candidate currently qualifies.`
     : `${type.winner ? type.winner.name : "No champion yet"} leads this week's ${type.name.toLowerCase()} ranking for Omarchy.`;
-  const itemList = [type.winner, type.runnerUp].filter(Boolean).map((candidate, index) => ({
+  const itemList = displayed.map((candidate, index) => ({
     "@type": "ListItem",
     position: index + 1,
     name: candidate.name,
@@ -1308,6 +1620,7 @@ function typePage(type, rankings) {
   }));
   const outcome = method.eligibility.taskCoherence && type.taskContract?.outcome;
   const pending = Number(type.pendingCount ?? 0);
+  const podiumClass = modern && !type.runnerUp ? " single-option" : third ? " three-options" : "";
   const body = `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/#catalog">All picks</a> / ${escapeHtml(type.name)}</nav>
     <section class="type-intro">
       <div>
@@ -1323,16 +1636,20 @@ function typePage(type, rankings) {
           <summary>${type.eligibleCount} qualified ${type.eligibleCount === 1 ? "option" : "options"} · Review scope</summary>
           <p>${pending} pending research ${pending === 1 ? "lead" : "leads"}. Pending matches have not been established as suitable alternatives. This is a reviewed shortlist, not an assessment of every marketplace listing.</p>
         </details>
-        ${type.winner ? `<p>${type.runnerUp ? "Popularity orders the reviewed options. " : ""}Installation and task completion have not been tested.</p>` : ""}` : ""}
+        ${type.winner ? `<p>${type.runnerUp ? (isV2 ? "Quality and adoption scores order the reviewed options. " : "Popularity orders the reviewed options. ") : ""}Installation and task completion have not been tested.</p>` : ""}` : ""}
       </div>
     </section>
+    ${fallbackBanner(type)}
     ${builtInNote(type, method)}
     ${modern && type.winner && !type.runnerUp ? `<p class="shortlist-note">One option currently qualifies for this task. Additional options appear after they meet the same task requirements.${recheckNote(type, " ")}</p>` : ""}
     ${optionSummary(type, method)}
-    ${modern && !type.winner ? `<section class="glass shortlist-empty" aria-labelledby="shortlist-empty-heading"><h2 id="shortlist-empty-heading">No reviewed option yet</h2><p>No candidate currently meets this task's review requirements. Research leads remain unranked until their capabilities and requirements are established.</p>${recheckNote(type)}<a href="/#catalog">Browse other tasks</a></section>` : `<div class="podium${modern && !type.runnerUp ? " single-option" : ""}" data-animate>
+    ${atAGlanceTable(type, method)}
+    ${type.winner ? `<p class="safety-notice">A ranking is not an endorsement or a safety review. The command installs the repository's current code, not a verified snapshot. Inspect the plugin yourself before installing. <a href="/methodology/#safety">Read the full note</a></p>` : ""}
+    ${modern && !type.winner ? `<section class="glass shortlist-empty" aria-labelledby="shortlist-empty-heading"><h2 id="shortlist-empty-heading">No reviewed option yet</h2><p>No candidate currently meets this task's review requirements. Research leads remain unranked until their capabilities and requirements are established.</p>${recheckNote(type)}<a href="/#catalog">Browse other tasks</a></section>` : `<div class="podium${podiumClass}" data-animate>
       ${candidateCard(type.winner, "winner", { runnerUp: type.runnerUp, topScorer: type.topScorer, method, generatedAt: rankings.generatedAt })}
       ${modern ? "" : scoreboard(type, method)}
       ${modern && !type.runnerUp ? "" : candidateCard(type.runnerUp, "runner-up", { method, generatedAt: rankings.generatedAt })}
+      ${third ? candidateCard(third, "third", { method, generatedAt: rankings.generatedAt }) : ""}
     </div>`}
     ${modern ? moreTaskChoices(type, method, rankings) : ""}
     ${scoreComparison(type, method, rankings.week)}
@@ -1759,7 +2076,8 @@ export function withAvailability(rankings, availability) {
     schemaVersion: availability.schemaVersion
   } : null;
   for (const type of projected.types) {
-    for (const candidate of [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)) {
+    const weekly = [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean);
+    for (const candidate of weekly) {
       const observation = valid ? availability.plugins[candidate.id] : null;
       if (observation && ["available", "unavailable", "unknown"].includes(observation.status) && Number.isFinite(Date.parse(observation.checkedAt))) {
         const cloned = structuredClone(observation);
@@ -1776,6 +2094,28 @@ export function withAvailability(rankings, availability) {
         candidate.availability = { status: "unknown", reason: "missing-observation", checkedAt: null };
       }
     }
+    const slots = weekly.map((candidate, index) => ({ rank: index + 1, id: candidate.id, name: candidate.name, status: candidate.availability.status }));
+    const availableSlots = slots.filter((slot) => slot.status === "available");
+    const leadingAvailable = availableSlots[0] ?? null;
+    const winnerStatus = type.winner?.availability?.status ?? null;
+    type.projection = {
+      weeklyCount: slots.length,
+      availableCount: availableSlots.length,
+      unavailableCount: slots.filter((slot) => slot.status === "unavailable").length,
+      unknownCount: slots.filter((slot) => slot.status === "unknown").length,
+      leadingAvailable,
+      fallback: type.winner && leadingAvailable && leadingAvailable.rank > 1 && (winnerStatus === "unavailable" || winnerStatus === "unknown")
+        ? {
+            winnerStatus,
+            winnerId: type.winner.id,
+            winnerName: type.winner.name,
+            availableRank: leadingAvailable.rank,
+            availableId: leadingAvailable.id,
+            availableName: leadingAvailable.name,
+            checkedAt: projected.currentAvailability?.generatedAt ?? null
+          }
+        : null
+    };
   }
   return projected;
 }
@@ -1794,7 +2134,7 @@ export async function render({ root = ROOT } = {}) {
   if (rankings.week !== null && !/^\d{4}-W\d{2}$/.test(rankings.week)) throw new Error(`Unsafe week: ${rankings.week}`);
   for (const type of rankings.types) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(type.id)) throw new Error(`Unsafe app type id: ${type.id}`);
-    for (const candidate of [type.winner, type.runnerUp]) {
+    for (const candidate of [type.winner, type.runnerUp, ...(type.alternatives ?? [])]) {
       if (candidate && !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(candidate.id)) {
         throw new Error(`Unsafe plugin id: ${candidate.id}`);
       }
