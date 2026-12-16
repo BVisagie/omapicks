@@ -8,12 +8,16 @@ import {
   checkPassages,
   diffTrees,
   evaluateSourceObservation,
-  isSensitiveEntry
+  isSensitiveEntry,
+  isSensitivePath,
+  validateProfiles
 } from "../build/evidence.mjs";
 import { deriveMethodology, methodologyFor } from "../build/methodology.mjs";
 import { rankPlugins } from "../build/rank.mjs";
 import { assertTaskQualifiedSnapshot, graceHistoryKey, taskMetadataHash, updateTaskReviewQueue } from "../build/task-fit.mjs";
 import { collectCitations } from "../scripts/capture-review-evidence.mjs";
+import { compareMethodologies } from "../scripts/compare-methodologies.mjs";
+import { compareTaskFit } from "../scripts/compare-task-fit.mjs";
 import { applyRecheck, classifyRiskTier, parseArgs, prepareRecheck, selectRechecks } from "../scripts/recheck-reviews.mjs";
 
 const REV1 = "a".repeat(40);
@@ -129,9 +133,15 @@ test("sensitive-file policy runs before doc/media exclusions and catches modes, 
     { path: "package.json", mode: "100644", type: "blob" },
     { path: "PKGBUILD", mode: "100644", type: "blob" },
     { path: "systemd/foo.service", mode: "100644", type: "blob" },
-    { path: "nested/manifest.json", mode: "100644", type: "blob" }
+    { path: "nested/manifest.json", mode: "100644", type: "blob" },
+    { path: "docs/deno.lock", mode: "100644", type: "blob" },
+    { path: "docs/build.gradle", mode: "100644", type: "blob" },
+    { path: "docs/pkg.install", mode: "100644", type: "blob" },
+    { path: "docs/.bashrc", mode: "100644", type: "blob" },
+    { path: "docs/.gitlab-ci.yml", mode: "100644", type: "blob" }
   ]) {
     assert.equal(isSensitiveEntry(entry, "manifest.json"), true, `${entry.path} (${entry.mode}/${entry.type}) must be sensitive`);
+    assert.equal(isSensitivePath(entry.path, { mode: entry.mode, type: entry.type, manifestPath: "manifest.json" }), true);
   }
 
   // Canonical nested manifestPath is NOT treated as a foreign manifest.
@@ -262,8 +272,9 @@ test("hardened cumulative grace suppresses installs, rejects duplicates/sensitiv
     truncated: false,
     tree: baseTree.tree.map((e) => e.path === "Main.qml" ? { ...e, sha: "9".repeat(40) } : e)
   };
-  const fetchTree = (after) => async (url) => {
+  const fetchTree = (after, readmeBody = README) => async (url) => {
     if (url.includes("/git/trees/")) return new Response(JSON.stringify(url.includes(REV1) ? baseTree : after));
+    if (url.endsWith("/README.md")) return new Response(readmeBody);
     return new Response("", { status: 404 });
   };
 
@@ -274,6 +285,8 @@ test("hardened cumulative grace suppresses installs, rejects duplicates/sensitiv
     pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile(pluginW0) } },
     taxonomy, now: week0, fetchImpl: fetchTree(baseTree), version: 2, recheck: V2_METHOD.eligibility.recheckGrace
   });
+  // Exact-commit capture never fabricates uniqueMatch: true without reading raw text.
+  assert.equal(obsW0.plugins[basePlugin.id].profileCitations.uniqueMatch, null);
   const runW0 = rankPlugins({
     catalog: [pluginW0], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
     taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA(pluginW0)] },
@@ -288,6 +301,7 @@ test("hardened cumulative grace suppresses installs, rejects duplicates/sensitiv
     pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
     taxonomy, now: week1, fetchImpl: fetchTree(codeChangedTree), version: 2, recheck: V2_METHOD.eligibility.recheckGrace
   });
+  assert.equal(obsW1.plugins[basePlugin.id].profileCitations.uniqueMatch, true);
   const runW1 = rankPlugins({
     catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
     taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
@@ -297,7 +311,25 @@ test("hardened cumulative grace suppresses installs, rejects duplicates/sensitiv
   const gracedWinner = runW1.rankings.types[0].winner;
   assert.equal(gracedWinner.id, basePlugin.id);
   assert.equal(gracedWinner.taskFit.evidenceStatus, "recheck-pending");
-  assert.equal(canShowInstallControl({ ...gracedWinner, availability: { status: "available", compatibility: { status: "ready" } } }, V2_METHOD), false);
+  assert.equal(canShowInstallControl({ ...gracedWinner, availability: { status: "available", observedCommit: REV2, compatibility: { status: "ready" } } }, V2_METHOD), false);
+  assert.equal(canShowInstallControl({ ...gracedWinner, availability: { status: "available", observedCommit: REV2, compatibility: { status: "ready" } } }, methodologyFor("1.5.0")), false);
+
+  // Non-unique passage in an unchanged README MUST fail uniqueMatch verification and deny grace!
+  const dupReadme = `${README}\nRequires grim.\n`;
+  const obsDup = await captureEvidence({
+    catalog: [basePlugin], taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    taxonomy, now: week1, fetchImpl: fetchTree(codeChangedTree, dupReadme), version: 2, recheck: V2_METHOD.eligibility.recheckGrace
+  });
+  assert.equal(obsDup.plugins[basePlugin.id].profileCitations.unchanged, true);
+  assert.equal(obsDup.plugins[basePlugin.id].profileCitations.uniqueMatch, false);
+  const runDup = rankPlugins({
+    catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: obsDup, previous: runW0.rankings, now: week1, methodology: V2_METHOD
+  });
+  assert.equal(runDup.rankings.types[0].winner, null);
   assertTaskQualifiedSnapshot(runW1.rankings, V2_METHOD);
 
   const queueW1 = updateTaskReviewQueue(runW1.reviewQueue, null, week1.toISOString(), runW1.graceHistory);
@@ -497,4 +529,199 @@ test("recheck-reviews --recover handles ready backlog, canonical manifestPath, i
     policy: V2_METHOD.eligibility
   });
   assert.equal(evalFail.eligible, false);
+});
+
+test("deleting one assignment's cited file isolates only that assignment without poisoning siblings", async () => {
+  const afterTree = {
+    truncated: false,
+    tree: baseTree.tree.filter((e) => e.path !== "docs/b.md")
+  };
+  const fetchImpl = async (url) => {
+    if (url.includes("/git/trees/")) return new Response(JSON.stringify(url.includes(REV1) ? baseTree : afterTree));
+    if (url.endsWith("/README.md")) return new Response(README);
+    return new Response("", { status: 404 });
+  };
+  const observations = await captureEvidence({
+    catalog: [basePlugin],
+    taskReviews: { schemaVersion: 2, assignments: [reviewA(), reviewB()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    taxonomy, now: NOW, fetchImpl, version: 2, recheck: V2_METHOD.eligibility.recheckGrace
+  });
+  const obs = observations.plugins[basePlugin.id];
+  assert.equal(obs.status, "changed", "plugin-level status marks changed so recovery can pick up the broken assignment");
+  assert.equal(obs.assignments.capture.unchanged, true);
+  assert.equal(obs.assignments.record.unchanged, false);
+  assert.equal(obs.assignments.record.passagesPresent, false);
+
+  const ranked = rankPlugins({
+    catalog: [basePlugin], stats: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA(), reviewB()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: observations, now: NOW, methodology: V2_METHOD
+  });
+  assert.equal(ranked.rankings.types.find((t) => t.id === "capture").winner?.id, basePlugin.id);
+  assert.equal(ranked.rankings.types.find((t) => t.id === "record").winner, null);
+  assertTaskQualifiedSnapshot(ranked.rankings, V2_METHOD);
+});
+
+test("snapshot and profile validation reject unhashed/unbound manual evidence and incompatible candidates", async () => {
+  const manualPlugin = {
+    ...basePlugin,
+    id: "example.manual.strict",
+    installAvailable: false,
+    installCommand: null,
+    upstreamObservedCommit: REV1
+  };
+  const unhashedInstall = makeSource("INSTALL.md", "3-3", "Copy files into ~/.config/omarchy/plugins/example.multi.", REV1, REPO);
+  const hashedInstall = makeSource("INSTALL.md", "3-3", "Copy files into ~/.config/omarchy/plugins/example.multi.", REV1, REPO, INSTALL_DOC);
+
+  assert.throws(() => validateProfiles({
+    schemaVersion: 1,
+    plugins: { [manualPlugin.id]: makeProfile(manualPlugin, { installationMode: "manual", installationSource: unhashedInstall }) }
+  }), /Invalid installationSource citation/);
+  assert.throws(() => validateProfiles({
+    schemaVersion: 1,
+    plugins: { [manualPlugin.id]: makeProfile(manualPlugin, { installationMode: "manual" }) }
+  }), /Manual installation requires pinned installationSource/);
+
+  const manualTree = {
+    truncated: false,
+    tree: [...baseTree.tree, { path: "INSTALL.md", type: "blob", mode: "100644", sha: "7".repeat(40) }]
+  };
+  const prof = makeProfile(manualPlugin, { installationMode: "manual", installationSource: hashedInstall });
+  const obs = await captureEvidence({
+    catalog: [manualPlugin],
+    taskReviews: { schemaVersion: 2, assignments: [reviewA(manualPlugin)] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [manualPlugin.id]: prof } },
+    taxonomy, now: NOW, fetchImpl: async () => new Response(JSON.stringify(manualTree)), version: 2
+  });
+  const ranked = rankPlugins({
+    catalog: [manualPlugin], stats: { [manualPlugin.id]: { hearts: 5 } },
+    taxonomy, taskReviews: { schemaVersion: 2, assignments: [reviewA(manualPlugin)] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [manualPlugin.id]: prof } },
+    evidenceObservations: obs, now: NOW, methodology: V2_METHOD
+  });
+  assertTaskQualifiedSnapshot(ranked.rankings, V2_METHOD);
+
+  // Tamper: strip sha256 or point instructionsUrl elsewhere -> assertTaskQualifiedSnapshot must reject.
+  const noHashSnap = structuredClone(ranked.rankings);
+  delete noHashSnap.types[0].winner.taskFit.installationSource.sha256;
+  assert.throws(() => assertTaskQualifiedSnapshot(noHashSnap, V2_METHOD));
+
+  const badUrlSnap = structuredClone(ranked.rankings);
+  badUrlSnap.types[0].winner.installation.instructionsUrl = "https://example.org/unreviewed";
+  assert.throws(() => assertTaskQualifiedSnapshot(badUrlSnap, V2_METHOD), /bound to instructionsUrl/);
+
+  // Tamper: flip compatibility to needs-fixes or health to failed on a current pick -> must reject.
+  const brokenCompatSnap = structuredClone(ranked.rankings);
+  brokenCompatSnap.types[0].winner.compatibility = { status: "needs-fixes", issues: ["qt612-unqualified-color"] };
+  assert.throws(() => assertTaskQualifiedSnapshot(brokenCompatSnap, V2_METHOD), /ready Omarchy compatibility/);
+
+  const failedHealthSnap = structuredClone(ranked.rankings);
+  failedHealthSnap.types[0].winner.upstreamCheckStatus = "failed";
+  assert.throws(() => assertTaskQualifiedSnapshot(failedHealthSnap, V2_METHOD), /failed upstream health check/);
+});
+
+test("recheck --recover selects audit-due non-material entries and offline comparators preserve cumulative graceHistory", async () => {
+  const week1 = new Date("2026-12-14T12:00:00Z");
+  const week3 = new Date("2026-12-28T12:00:00Z");
+
+  // 1. Audit-due entry with revalidated-non-material observation is selected by selectRechecks(--recover).
+  const auditObs = {
+    schemaVersion: 2,
+    plugins: {
+      [basePlugin.id]: {
+        schemaVersion: 2,
+        status: "revalidated-non-material",
+        repository: REPO,
+        reviewRevision: REV1,
+        currentRevision: REV2,
+        manifestVersionOnly: true,
+        assignments: { capture: { paths: ["README.md"], unchanged: true, passagesPresent: null, uniqueMatch: null } }
+      }
+    }
+  };
+  const selectedAudit = selectRechecks({
+    catalog: [basePlugin],
+    taskReviews: { assignments: [reviewA(basePlugin, "2026-10-01")] },
+    pluginProfiles: { plugins: { [basePlugin.id]: { ...makeProfile(), reviewedAt: "2026-10-01" } } },
+    evidenceObservations: auditObs,
+    queue: { assignments: [{ pluginId: basePlugin.id, typeId: "capture", status: "audit-due", previousPick: true, wouldEnterPodium: true }] },
+    limit: 10,
+    now: NOW.toISOString(),
+    recover: true
+  });
+  assert.deepEqual(selectedAudit.map((g) => g.plugin.id), [basePlugin.id]);
+
+  // 2. compareTaskFit and compareMethodologies preserve previousReviewQueue.graceHistory identically to rankPlugins.
+  const codeChangedTree = {
+    truncated: false,
+    tree: baseTree.tree.map((e) => e.path === "Main.qml" ? { ...e, sha: "9".repeat(40) } : e)
+  };
+  const fetchImpl = async (url) => {
+    if (url.includes("/git/trees/")) return new Response(JSON.stringify(url.includes(REV1) ? baseTree : codeChangedTree));
+    if (url.endsWith("/README.md")) return new Response(README);
+    return new Response("", { status: 404 });
+  };
+  const obsW3 = await captureEvidence({
+    catalog: [basePlugin], taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    taxonomy, now: week3, fetchImpl, version: 2, recheck: V2_METHOD.eligibility.recheckGrace
+  });
+  const previousPickSnapshot = {
+    methodologyVersion: "2.0.0",
+    generatedAt: week1.toISOString(),
+    types: [{ id: "capture", name: "Capture", winner: { id: basePlugin.id, name: basePlugin.name, taskFit: { evidenceStatus: "current" } }, runnerUp: null, alternatives: [] }]
+  };
+  const exhaustedQueue = {
+    schemaVersion: 1,
+    assignments: [],
+    graceHistory: {
+      [graceHistoryKey(basePlugin.id, "capture", REV1, 1)]: {
+        pluginId: basePlugin.id,
+        typeId: "capture",
+        reviewRevision: REV1,
+        contractVersion: 1,
+        firstGraceAt: week1.toISOString(),
+        lastSeenAt: week1.toISOString()
+      }
+    }
+  };
+  const capturedInputs = {
+    now: week3.toISOString(),
+    classificationVersion: 3,
+    methodologyVersion: "2.0.0",
+    catalog: { body: { stateSchemaVersion: 2, generatedAt: week3.toISOString(), plugins: [basePlugin] } },
+    stats: { body: { schemaVersion: 1, plugins: { [basePlugin.id]: { copies: 20, hearts: 5, views: 50 } } } },
+    taxonomy,
+    taskReviews: { schemaVersion: 2, assignments: [reviewA()] },
+    pluginProfiles: { schemaVersion: 1, plugins: { [basePlugin.id]: makeProfile() } },
+    evidenceObservations: obsW3,
+    previous: previousPickSnapshot,
+    previousReviewQueue: exhaustedQueue
+  };
+  const m200 = methodologyFor("2.0.0");
+  const direct = rankPlugins({
+    catalog: capturedInputs.catalog.body.plugins,
+    stats: capturedInputs.stats.body.plugins,
+    taxonomy,
+    taskReviews: capturedInputs.taskReviews,
+    pluginProfiles: capturedInputs.pluginProfiles,
+    evidenceObservations: obsW3,
+    previous: previousPickSnapshot,
+    previousReviewQueue: exhaustedQueue,
+    now: week3,
+    methodology: m200
+  });
+  assert.equal(direct.rankings.types[0].winner, null, "direct rankPlugins enforces exhausted cumulative grace");
+  const taskFitCmp = compareTaskFit(capturedInputs, taxonomy, capturedInputs.taskReviews, {
+    pluginProfiles: capturedInputs.pluginProfiles,
+    evidenceObservations: obsW3,
+    methodology: m200
+  });
+  assert.equal(taskFitCmp.types[0].afterWinner, null, "compareTaskFit matches direct rankPlugins on exhausted cumulative grace");
+  const methodCmp = compareMethodologies(capturedInputs, {
+    variants: [{ id: "v2", label: "V2", methodology: m200, baselines: [] }]
+  });
+  assert.equal(methodCmp.variants[0].diagnostics.uniqueCandidates, 0, "compareMethodologies matches direct rankPlugins on exhausted cumulative grace");
 });

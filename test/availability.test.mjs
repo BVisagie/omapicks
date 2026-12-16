@@ -42,6 +42,56 @@ test("availability distinguishes failed, missing, changed and unknown checks", (
   assert.equal(availabilityFor(rankings, catalog([{ ...plugin, verificationCoverage: "update-unverified" }]), options).plugins[pick.id].verificationCoverage, "update-unverified");
 });
 
+test("availability marks commit drift/missing commits and command<->manual switches as unknown", () => {
+  const rev1 = "a".repeat(40);
+  const rev2 = "b".repeat(40);
+  const reviewedRankings = {
+    methodologyVersion: "2.0.0",
+    generatedAt: "2026-10-26T06:00:00Z",
+    source: { catalog: { count: 1 } },
+    types: [{
+      winner: {
+        ...pick,
+        upstreamObservedCommit: rev1,
+        installCommand: "omarchy plugin add tool",
+        installation: { mode: "command", command: "omarchy plugin add tool" }
+      },
+      runnerUp: null,
+      alternatives: []
+    }]
+  };
+  const revMatch = availabilityFor(reviewedRankings, catalog([{ ...plugin, upstreamObservedCommit: rev1 }]), options);
+  assert.equal(revMatch.plugins[pick.id].status, "available");
+
+  const revChanged = availabilityFor(reviewedRankings, catalog([{ ...plugin, upstreamObservedCommit: rev2 }]), options);
+  assert.equal(revChanged.plugins[pick.id].status, "unknown");
+  assert.equal(revChanged.plugins[pick.id].reason, "revision-changed");
+
+  const revMissing = availabilityFor(reviewedRankings, catalog([{ ...plugin, upstreamObservedCommit: undefined }]), options);
+  assert.equal(revMissing.plugins[pick.id].status, "unknown");
+  assert.equal(revMissing.plugins[pick.id].reason, "revision-missing");
+
+  const switchedToManual = availabilityFor(reviewedRankings, catalog([{
+    ...plugin,
+    upstreamObservedCommit: rev1,
+    installAvailable: false,
+    installCommand: "",
+    repositoryLayout: "root-plugin",
+    manifestPath: "manifest.json"
+  }]), options);
+  assert.equal(switchedToManual.plugins[pick.id].status, "unknown");
+  assert.equal(switchedToManual.plugins[pick.id].reason, "install-mode-changed");
+
+  const lostInstall = availabilityFor(reviewedRankings, catalog([{
+    ...plugin,
+    upstreamObservedCommit: rev1,
+    installAvailable: false,
+    installCommand: ""
+  }]), options);
+  assert.equal(lostInstall.plugins[pick.id].status, "unavailable");
+  assert.equal(lostInstall.plugins[pick.id].reason, "not-installable");
+});
+
 test("availability rejects truncated, duplicate and stale upstream catalogs", () => {
   assert.throws(() => availabilityFor(rankings, catalog([]), options), /at least/);
   assert.throws(() => availabilityFor(rankings, catalog([plugin, plugin]), options), /duplicate/);

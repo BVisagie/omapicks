@@ -199,3 +199,56 @@ test("audits apply the methodology they are given and replays honour the recorde
   assert.equal((await replay({ methodologyVersion: "1.1.0" }, "current")).counts.classified, 1);
   await assert.rejects(replay({ methodologyVersion: "9.9.9", codeRevision: "abc123" }, "unknown"), /methodology "9\.9\.9".*check out revision abc123/);
 });
+
+test("live classification audit captures schemaVersion 2 evidence observations with registry", async (context) => {
+  const { runAudit } = await import("../scripts/classification-audit.mjs");
+  const { taskMetadataHash } = await import("../build/task-fit.mjs");
+  const { mkdir, mkdtemp, readFile, rm, writeFile } = await import("node:fs/promises");
+  const os = await import("node:os");
+  const path = await import("node:path");
+  const root = await mkdtemp(path.join(os.tmpdir(), "omapicks-audit-v2-"));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, "data"), { recursive: true });
+  const rev = "a".repeat(40);
+  const tax = {
+    schemaVersion: 1,
+    types: [{ id: "battery", name: "Battery", include: ["battery health"], contract: { version: 1, outcome: "Show battery health cleanly", capabilitySets: [["show-battery"]] } }]
+  };
+  const plug = {
+    ...eligible("healthy", { upstreamCheckStatus: "passed", omarchyCompat: { status: "ready", issues: [] }, upstreamObservedCommit: rev }),
+    description: "battery health"
+  };
+  const src = { url: `${plug.repo}/blob/${rev}/README.md`, revision: rev, path: "README.md", evidence: "README.md lines 1-1:\nBattery health" };
+  const taskReviews = {
+    schemaVersion: 2,
+    assignments: [{
+      pluginId: plug.id, typeId: "battery", decision: "qualified", role: "core", contractVersion: 1,
+      metadataHash: taskMetadataHash(plug), capabilities: ["show-battery"], constraints: [],
+      reason: "Displays computer battery health cleanly on the bar.", reviewedAt: "2026-09-15",
+      provenance: "repository-evidence", source: src, sources: [src]
+    }]
+  };
+  const pluginProfiles = {
+    schemaVersion: 1,
+    plugins: { [plug.id]: { requirementsStatus: "reviewed", requirements: [], reviewedAt: "2026-09-15", sources: [src] } }
+  };
+  const rankings = { source: { catalog: { count: 1000 }, stats: { count: 1000 } }, types: [] };
+  for (const [name, value] of Object.entries({ "app-types": tax, rankings, "task-reviews": taskReviews, "plugin-profiles": pluginProfiles })) {
+    await writeFile(path.join(root, `data/${name}.json`), JSON.stringify(value));
+  }
+  const feed = [plug, ...Array.from({ length: 999 }, (_, i) => eligible(`filler${i}`, { installAvailable: false, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready", issues: [] } }))];
+  const stats = Object.fromEntries(feed.map((p) => [p.id, { copies: 2, hearts: 1, views: 20 }]));
+  const tree = { truncated: false, tree: [{ path: "README.md", type: "blob", mode: "100644", sha: "1".repeat(40) }] };
+  const fetchImpl = async (url) => {
+    if (url.includes("/stats")) return new Response(JSON.stringify({ schemaVersion: 1, plugins: stats }));
+    if (url.includes("registry.json")) return new Response(JSON.stringify({ schemaVersion: 1, retiredPluginIds: [], repositoryMigrations: [], sources: [] }));
+    if (url.includes("/git/trees/")) return new Response(JSON.stringify(tree));
+    return new Response(JSON.stringify({ stateSchemaVersion: 2, generatedAt: new Date().toISOString(), plugins: feed }));
+  };
+  const out = path.join(root, "out");
+  await runAudit({ root, output: out, fetchImpl });
+  const inputs = JSON.parse(await readFile(path.join(out, "inputs.json"), "utf8"));
+  assert.equal(inputs.evidenceObservations.schemaVersion, 2);
+  assert.equal(inputs.evidenceObservations.plugins[plug.id].schemaVersion, 2);
+  assert.equal(inputs.evidenceObservations.plugins[plug.id].status, "current");
+});

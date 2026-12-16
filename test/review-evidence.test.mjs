@@ -175,4 +175,20 @@ test("stageCandidate mirrors weekly publication artifacts (stripped history imag
   const baseSha = "a".repeat(40);
   const manifest = validatePublication({ schemaVersion: 1, mode: "weekly", baseSha, week: "2026-W51", changes }, { mode: "weekly", baseSha, week: "2026-W51" });
   assert.equal(manifest.changes.length, 7);
+
+  // Also exercise added and deleted preview assets under data/assets/plugins/*.webp in weekly publication validation.
+  const webpBytes = Buffer.from("RIFF\x00\x00\x00\x00WEBPVP8 ");
+  const withAssets = validatePublication({
+    schemaVersion: 1,
+    mode: "weekly",
+    baseSha,
+    week: "2026-W51",
+    changes: [
+      ...changes,
+      { path: "data/assets/plugins/p3-def123456789.webp", content: webpBytes.toString("base64"), sha256: createHash("sha256").update(webpBytes).digest("hex") }
+    ],
+    deletions: ["data/assets/plugins/p1-old123456789.webp"]
+  }, { mode: "weekly", baseSha, week: "2026-W51" });
+  assert.equal(withAssets.changes.length, 8);
+  assert.deepEqual(withAssets.deletions, ["data/assets/plugins/p1-old123456789.webp"]);
 });

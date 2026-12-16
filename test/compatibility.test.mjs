@@ -123,4 +123,32 @@ test("affirmative install predicate suppresses commands for legacy v1, unknown, 
   assert.equal(uncheckedProj.types[0].winner.availability.reason, "compatibility-unchecked");
   assert.equal(canShowInstallControl(uncheckedProj.types[0].winner), false);
   assert.doesNotMatch(renderFixtureType(uncheckedProj.types[0], uncheckedProj), /data-install-copy/);
+
+  // Affirmative install predicate fails closed on missing observations, revision drift/absence,
+  // grace-pending picks (across 1.5.0 and 2.0.0), and unhashed or unbound manual install links.
+  assert.equal(canShowInstallControl({ ...rankings.types[0].winner, availability: null }, methodologyFor("1.5.0")), false);
+  assert.equal(canShowInstallControl({ ...rankings.types[0].winner, availability: undefined }, methodologyFor("2.0.0")), false);
+  assert.equal(canShowInstallControl({
+    ...readyProj.types[0].winner,
+    taskFit: { ...readyProj.types[0].winner.taskFit, evidenceStatus: "recheck-pending" }
+  }, methodologyFor("1.5.0")), false);
+  assert.equal(canShowInstallControl({
+    ...readyProj.types[0].winner,
+    availability: { ...readyProj.types[0].winner.availability, observedCommit: "f".repeat(40) }
+  }, methodologyFor("2.0.0")), false);
+  const manualUrl = `https://github.com/example/root/blob/${fixture.plugins.readyCommand.upstreamObservedCommit}/README.md`;
+  const validManual = {
+    id: "example.root",
+    installCommand: null,
+    upstreamObservedCommit: fixture.plugins.readyCommand.upstreamObservedCommit,
+    installation: { mode: "manual", instructionsUrl: manualUrl },
+    taskFit: {
+      evidenceStatus: "current",
+      installationSource: { url: manualUrl, revision: fixture.plugins.readyCommand.upstreamObservedCommit, path: "README.md", sha256: "a".repeat(64), evidence: "README.md lines 1-1:\nInstall" }
+    },
+    availability: { status: "available", installationMode: "manual", observedCommit: fixture.plugins.readyCommand.upstreamObservedCommit, compatibility: { status: "ready" } }
+  };
+  assert.equal(canShowInstallControl(validManual, methodologyFor("2.0.0")), true);
+  assert.equal(canShowInstallControl({ ...validManual, taskFit: { ...validManual.taskFit, installationSource: { ...validManual.taskFit.installationSource, sha256: undefined } } }, methodologyFor("2.0.0")), false);
+  assert.equal(canShowInstallControl({ ...validManual, installation: { mode: "manual", instructionsUrl: "https://example.org/other" } }, methodologyFor("2.0.0")), false);
 });

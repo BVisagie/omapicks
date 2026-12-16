@@ -115,6 +115,21 @@ test("corrupt or mismatched classification baseline fails closed", () => {
     /taxonomyHash does not match/
   );
   assert.throws(
+    () => validateBaselineState(makeBaseline(priorIds, { taxonomyHash: undefined }), makePrevious(2)),
+    /taxonomyHash does not match/
+  );
+  assert.throws(
+    () => validateBaselineState(makeBaseline(priorIds, { classificationVersion: undefined }), makePrevious(2)),
+    /classificationVersion does not match/
+  );
+  assert.throws(
+    () => validateCatalogFeed(
+      { stateSchemaVersion: 2, generatedAt: "2026-12-16T12:00:00Z", plugins: priorIds.map((id) => makePlugin(id)) },
+      { minimumCatalogSize: 1, previous: makePrevious(2), previousState: makeBaseline(priorIds, { classificationVersion: undefined }), registry: { status: "unavailable", retiredPluginIds: null } }
+    ),
+    /classificationVersion does not match/
+  );
+  assert.throws(
     () => validateBaselineState(makeBaseline(["a"]), makePrevious(2)),
     /published rankings recorded 2/
   );
@@ -137,6 +152,20 @@ test("catalog validation catches mass disappearance of upstreamCheckStatus and o
   assert.throws(
     () => validateCatalogFeed(missingCompat, { minimumCatalogSize: 100, previous: makePrevious(120) }),
     /omarchyCompat coverage dropped/
+  );
+
+  // Even on the first 2.0.0 publication where prior W51 snapshot had no compatCoverage,
+  // wholesale disappearance of omarchyCompat must fail closed when requireCompatCoverage is true.
+  const priorWithoutCompat = makePrevious(120);
+  delete priorWithoutCompat.source.catalog.compatCoverage;
+  const allMissingCompat = {
+    stateSchemaVersion: 2,
+    generatedAt: "2026-12-16T12:00:00Z",
+    plugins: ids.map((id) => makePlugin(id, { omarchyCompat: undefined }))
+  };
+  assert.throws(
+    () => validateCatalogFeed(allMissingCompat, { minimumCatalogSize: 100, previous: priorWithoutCompat, requireCompatCoverage: true }),
+    /omarchyCompat coverage is 0\.0%.*at least 50%/
   );
 });
 

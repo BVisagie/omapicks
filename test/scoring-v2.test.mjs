@@ -152,3 +152,51 @@ test("v2 deterministic tie-breaks use score -> baseQuality -> hearts -> stars ->
   const res = rankPlugins({ catalog: [p1, p2], stats, taxonomy, now: NOW, methodology: V2_SIGNAL, detail: true });
   assert.deepEqual(res.cohorts.clock.map((c) => c.id), ["p-a", "p-b"]);
 });
+
+test("ablation harness evaluates Factor 6 on reviewed assignments, compares full Top-3 cohorts, and preserves mode-switch outliers", async () => {
+  const { runAblation, renderAblationMarkdown } = await import("../scripts/compare-ablation.mjs");
+  const { taskMetadataHash } = await import("../build/task-fit.mjs");
+  const rev = "a".repeat(40);
+  const clockTax = {
+    schemaVersion: 1,
+    types: [{
+      id: "clock", name: "Clock", include: ["clock"],
+      contract: { version: 1, outcome: "Show the current time cleanly", capabilitySets: [["show-time"]] }
+    }]
+  };
+  const p1 = mkPlugin("p-1", { stars: 20, repositoryUpdatedAt: isoDaysAgo(2), versionUpdatedAt: isoDaysAgo(2) });
+  const p2 = mkPlugin("p-2", { stars: 15, repositoryUpdatedAt: isoDaysAgo(5), versionUpdatedAt: isoDaysAgo(5) });
+  const p3 = mkPlugin("p-3", { stars: 10, repositoryUpdatedAt: isoDaysAgo(10), versionUpdatedAt: isoDaysAgo(10) });
+  // Outlier plugin: very high hearts (50) with tiny copies (1) gains > +0.05 on command -> manual switch.
+  const outlier = mkPlugin("p-outlier", { stars: 10, repositoryUpdatedAt: isoDaysAgo(10), versionUpdatedAt: isoDaysAgo(10) });
+  const filler = Array.from({ length: 10 }, (_, i) => mkPlugin(`f-${i}`, { stars: 5 + i, repositoryUpdatedAt: isoDaysAgo(3) }));
+  const catalog = [p1, p2, p3, outlier, ...filler];
+  const stats = {
+    "p-1": { copies: 200, hearts: 20, views: 400 },
+    "p-2": { copies: 120, hearts: 15, views: 300 },
+    "p-3": { copies: 80, hearts: 10, views: 200 },
+    "p-outlier": { copies: 1, hearts: 50, views: 100 },
+    ...Object.fromEntries(filler.map((p, i) => [p.id, { copies: 100 + i * 20, hearts: 5 + i, views: 250 }]))
+  };
+  const mkReview = (p, role) => ({
+    pluginId: p.id, typeId: "clock", decision: "qualified", role, contractVersion: 1,
+    metadataHash: taskMetadataHash(p), capabilities: ["show-time"], constraints: [],
+    reason: "Displays the current time cleanly on the desktop bar.", reviewedAt: "2026-12-01",
+    provenance: "catalog-evidence", source: { url: `${p.repo}/blob/${rev}/README.md`, revision: rev, path: "README.md", evidence: "Clock" }
+  });
+  const taskReviews = {
+    schemaVersion: 2,
+    assignments: [mkReview(p1, "core"), mkReview(p2, "substantial-secondary"), mkReview(p3, "core")]
+  };
+  const report = runAblation({ catalog, stats, taxonomy: clockTax, taskReviews, now: NOW });
+  assert.ok(report.reviewedFocusComparison, "Factor 6 reviewed comparison runs");
+  assert.equal(report.reviewedFocusComparison.secondaryCompeting, 1);
+  assert.ok(report.reviewedFocusComparison.maxAbsDelta > 0, "Factor 6 measures nonzero delta on substantial-secondary");
+  assert.ok(report.variants.every((v) => v.withThird >= 1), "withThird reads from full scored cohorts");
+  assert.ok(report.modeSwitch.byK["k=5"].gainAbove005Count >= 1, "mode-switch counts outliers explicitly");
+  assert.ok(report.modeSwitch.byK["k=5"].pctGainAbove005 > 0, "mode-switch never rounds nonzero outliers to 0%");
+  assert.ok(report.modeSwitch.byK["k=5"].gainAbove005Plugins.some((p) => p.id === "p-outlier"));
+  const md = renderAblationMarkdown(report);
+  assert.match(md, /Factor 6/);
+  assert.match(md, /p-outlier/);
+});

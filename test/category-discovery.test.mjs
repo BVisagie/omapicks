@@ -484,4 +484,95 @@ test("report-only hybrid discovery surfaces 6 lexical leads with fresh IDs, read
   const md = renderReport(report);
   assert.match(md, /## Report-only hybrid leads/);
   assert.match(md, /## Inactive diagnostic watchlist/);
+
+  // Finding #13: omitted omarchyCompat is NOT ready -> routed to inactiveWatchlist and persisted in state.inactiveReviewedKeys.
+  // When it returns to ready in a subsequent run, returning-ready surfaces in hybridLeads even though it already classifies into the task,
+  // and receives Tier 2 queue priority (not suppressed by existing task membership).
+  const uncheckedReviewed = {
+    ...plugin("unchecked.radar", "Precipitation map"),
+    upstreamCheckStatus: "passed",
+    omarchyCompat: undefined
+  };
+  const uncheckedReviews = {
+    schemaVersion: 2,
+    assignments: [{
+      pluginId: uncheckedReviewed.id, typeId: "weather-radar", decision: "qualified", role: "core", contractVersion: 1,
+      metadataHash: taskMetadataHash(uncheckedReviewed), capabilities: ["view-radar"], constraints: [],
+      reason: "Shows precipitation radar map in the bar.", reviewedAt: "2026-10-01",
+      provenance: "catalog-evidence", source: { url: uncheckedReviewed.repo, revision: "fix", evidence: "Precipitation map" }
+    }]
+  };
+  const week1 = analyze({
+    ...input,
+    catalog: [uncheckedReviewed],
+    taxonomy: hybridTaxonomy,
+    taskReviews: uncheckedReviews,
+    now: firstDate
+  });
+  assert.ok(week1.inactiveWatchlist.some((item) => item.pluginId === uncheckedReviewed.id && item.inactiveReason === "omarchy-unchecked"));
+  assert.ok(week1.state.inactiveReviewedKeys.includes(`${uncheckedReviewed.id}/weather-radar`));
+
+  const nowReady = { ...uncheckedReviewed, omarchyCompat: { status: "ready", issues: [] } };
+  const week2 = analyze({
+    ...input,
+    catalog: [nowReady],
+    taxonomy: hybridTaxonomy,
+    taskReviews: uncheckedReviews,
+    previous: week1.state,
+    now: laterDate
+  });
+  assert.ok(week2.hybridLeads.some((lead) => lead.pluginId === nowReady.id && lead.typeId === "weather-radar" && lead.reasons.includes("returning-ready")));
+  const queuedReturning = week2.taskReviewQueue.find((entry) => entry.pluginId === nowReady.id && entry.typeId === "weather-radar");
+  assert.equal(queuedReturning?.priorityTier, 2, "returning-ready reviewed assignment gets Tier 2 queue priority");
+});
+
+test("live discovery capture uses schemaVersion 2 evidence observations and passes registry", async (context) => {
+  const { taskMetadataHash } = await import("../build/task-fit.mjs");
+  const root = await mkdtemp(path.join(os.tmpdir(), "omapicks-discovery-v2-capture-"));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, "data"));
+  const rev = "a".repeat(40);
+  const taskTaxonomy = {
+    schemaVersion: 1,
+    types: [{ id: "music", name: "Media Controls", include: ["\\bmusic\\b"], contract: { version: 1, outcome: "Control the active media player", capabilitySets: [["control-playback"]] } }]
+  };
+  const readyPlug = {
+    ...plugin("ready.music", "Control music playback"),
+    repo: "https://github.com/example/ready-music",
+    upstreamCheckStatus: "passed",
+    omarchyCompat: { status: "ready", issues: [] },
+    upstreamObservedCommit: rev
+  };
+  const src = { url: `${readyPlug.repo}/blob/${rev}/README.md`, revision: rev, path: "README.md", evidence: "README.md lines 1-1:\nMusic control" };
+  const taskReviews = {
+    schemaVersion: 2,
+    assignments: [{
+      pluginId: readyPlug.id, typeId: "music", decision: "qualified", role: "core", contractVersion: 1,
+      metadataHash: taskMetadataHash(readyPlug), capabilities: ["control-playback"], constraints: [],
+      reason: "Native playback controls operate the active player.", reviewedAt: "2026-09-15",
+      provenance: "repository-evidence", source: src, sources: [src]
+    }]
+  };
+  const pluginProfiles = {
+    schemaVersion: 1,
+    plugins: { [readyPlug.id]: { requirementsStatus: "reviewed", requirements: [], reviewedAt: "2026-09-15", sources: [src] } }
+  };
+  const rankings = { source: { catalog: { count: 1000 }, stats: { count: 1000 } }, types: [] };
+  const files = { "app-types": taskTaxonomy, "category-discovery": config, rankings, "task-reviews": taskReviews, "plugin-profiles": pluginProfiles };
+  for (const [name, value] of Object.entries(files)) await writeFile(path.join(root, `data/${name}.json`), JSON.stringify(value));
+  const feed = [readyPlug, ...Array.from({ length: 999 }, (_, i) => ({ ...plugin(`filler${i}`, "Unrelated"), upstreamCheckStatus: "passed", omarchyCompat: { status: "ready", issues: [] }, installAvailable: false }))];
+  const stats = Object.fromEntries(feed.map((p) => [p.id, { copies: 1, hearts: 1, views: 10 }]));
+  const tree = { truncated: false, tree: [{ path: "README.md", type: "blob", mode: "100644", sha: "1".repeat(40) }] };
+  const fetchImpl = async (url) => {
+    if (url.includes("/stats")) return new Response(JSON.stringify({ schemaVersion: 1, plugins: stats }));
+    if (url.includes("explorer-data")) return new Response(JSON.stringify({}));
+    if (url.includes("registry.json")) return new Response(JSON.stringify({ schemaVersion: 1, retiredPluginIds: [], repositoryMigrations: [], sources: [] }));
+    if (url.includes("/git/trees/")) return new Response(JSON.stringify(tree));
+    return new Response(JSON.stringify({ stateSchemaVersion: 2, generatedAt: firstDate.toISOString(), plugins: feed }));
+  };
+  await run({ root, now: firstDate, summaryFile: null, fetchImpl, output: path.join(root, "live") });
+  const inputs = JSON.parse(await readFile(path.join(root, "live/inputs.json"), "utf8"));
+  assert.equal(inputs.evidenceObservations.schemaVersion, 2);
+  assert.equal(inputs.evidenceObservations.plugins[readyPlug.id].schemaVersion, 2);
+  assert.equal(inputs.evidenceObservations.plugins[readyPlug.id].status, "current");
 });

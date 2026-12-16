@@ -159,10 +159,99 @@ test("GitHub REST verification enforces canonical identity, commit reachability,
   // Mismatched GitHub databaseId fails closed
   const badMeta = await verifyMigrationWithGitHub(ledger, {
     reviewRevision: bt.previousValidatedCommit,
+    currentRevision: bt.observedHeadCommit,
     fetchImpl: async () => new Response(JSON.stringify({ full_name: "luoshuu/omarchy-bluetooth-audio", node_id: bt.nodeId, id: 999999 }))
   });
   assert.equal(badMeta.verified, false);
   assert.equal(badMeta.reason, "github-identity-mismatch");
+
+  // Missing or malformed commit SHAs fail closed instead of silently skipping commit checks
+  const missingCurrent = await verifyMigrationWithGitHub(ledger, {
+    reviewRevision: bt.previousValidatedCommit,
+    currentRevision: null,
+    fetchImpl: okFetch
+  });
+  assert.equal(missingCurrent.verified, false);
+  assert.equal(missingCurrent.reason, "invalid-commit-revision");
+  const malformedReview = await verifyMigrationWithGitHub(ledger, {
+    reviewRevision: "not-a-sha",
+    currentRevision: bt.observedHeadCommit,
+    fetchImpl: okFetch
+  });
+  assert.equal(malformedReview.verified, false);
+  assert.equal(malformedReview.reason, "invalid-commit-revision");
+});
+
+test("exact-name round-trip transfer (alice/tool -> bob/tool -> alice/tool) is flagged across ledger, availability, and captureEvidence", async () => {
+  const rev1 = "a".repeat(40);
+  const rev2 = "b".repeat(40);
+  const exactRoundTripRegistry = {
+    status: "available",
+    retiredPluginIds: [],
+    repositoryMigrations: [
+      { fromRepository: "alice/tool", toRepository: "bob/tool", nodeId: "R_kgDORound", databaseId: 900099, observedAt: "2026-12-10T00:00:00Z", pluginIds: ["alice.tool"] },
+      { fromRepository: "bob/tool", toRepository: "alice/tool", nodeId: "R_kgDORound", databaseId: 900099, observedAt: "2026-12-12T00:00:00Z", pluginIds: ["alice.tool"] }
+    ],
+    sourceIdentities: {
+      "alice.tool": {
+        repo: "https://github.com/alice/tool",
+        repositoryIdentity: { schemaVersion: 1, nodeId: "R_kgDORound", databaseId: 900099, previousRepositories: ["bob/tool"] }
+      }
+    }
+  };
+
+  const resolved = resolveRegistryMigration({
+    pluginId: "alice.tool",
+    fromRepository: "https://github.com/alice/tool",
+    toRepository: "https://github.com/alice/tool",
+    registry: exactRoundTripRegistry,
+    since: "2026-12-01"
+  });
+  assert.equal(resolved.status, "verified-ledger");
+  assert.equal(resolved.kind, "cross-owner-transfer");
+  assert.equal(resolved.ownerChanged, true);
+  assert.equal(resolved.hops.length, 2);
+
+  // If reviewed AFTER the round trip, it resolves to "none" and does not re-trigger indefinitely.
+  assert.equal(resolveRegistryMigration({
+    pluginId: "alice.tool",
+    fromRepository: "https://github.com/alice/tool",
+    toRepository: "https://github.com/alice/tool",
+    registry: exactRoundTripRegistry,
+    since: "2026-12-15"
+  }).status, "none");
+
+  // Daily availability holds exact-name round-trip as unknown/repository-migrated-review.
+  const rankings = {
+    generatedAt: "2026-12-15T02:00:00Z",
+    source: { catalog: { count: 1 } },
+    types: [{ winner: { id: "alice.tool", repository: "https://github.com/alice/tool", upstreamObservedCommit: rev1, installCommand: "omarchy plugin add https://github.com/alice/tool", taskFit: { reviewedAt: "2026-12-01" } }, runnerUp: null, alternatives: [] }]
+  };
+  const avail = availabilityFor(rankings, {
+    stateSchemaVersion: 2,
+    generatedAt: "2026-12-16T12:00:00Z",
+    plugins: [{ id: "alice.tool", repo: "https://github.com/alice/tool", upstreamObservedCommit: rev1, installAvailable: true, installCommand: "omarchy plugin add https://github.com/alice/tool", upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } }]
+  }, { now: new Date("2026-12-16T12:30:00Z"), minimumCatalogSize: 0, registry: exactRoundTripRegistry });
+  assert.equal(avail.plugins["alice.tool"].status, "unknown");
+  assert.equal(avail.plugins["alice.tool"].reason, "repository-migrated-review");
+  assert.equal(avail.plugins["alice.tool"].migration.ownerChanged, true);
+
+  // Weekly captureEvidence also flags exact-name round-trip as migration-pending with ownerChanged: true.
+  const source = { url: `https://github.com/alice/tool/blob/${rev1}/README.md`, revision: rev1, path: "README.md", evidence: "README.md lines 1-1:\nTool docs." };
+  const captured = await captureEvidence({
+    catalog: [{ id: "alice.tool", repo: "https://github.com/alice/tool", upstreamObservedCommit: rev2 }],
+    taskReviews: { schemaVersion: 2, assignments: [{ pluginId: "alice.tool", typeId: "tools", decision: "qualified", provenance: "repository-evidence", contractVersion: 1, source }] },
+    pluginProfiles: { schemaVersion: 1, plugins: { "alice.tool": { requirementsStatus: "reviewed", requirements: [], reviewedAt: "2026-12-01", sources: [source] } } },
+    registry: exactRoundTripRegistry,
+    now: new Date("2026-12-16T12:00:00Z"),
+    version: 2,
+    fetchImpl: async (url) => {
+      if (url.endsWith("/repos/alice/tool")) return new Response(JSON.stringify({ full_name: "alice/tool", node_id: "R_kgDORound", id: 900099 }));
+      return new Response(JSON.stringify({ sha: url.split("/").at(-1) }));
+    }
+  });
+  assert.equal(captured.plugins["alice.tool"].status, "migration-pending");
+  assert.equal(captured.plugins["alice.tool"].migration.ownerChanged, true);
 });
 
 test("daily availability holds Stage 4 migrated repos as unknown (repository-migrated-review) without GitHub REST", () => {

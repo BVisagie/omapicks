@@ -104,14 +104,18 @@ test("copy link, install command, email and native sharing use the correct paylo
   await expect(page.locator("[data-share-status]")).toHaveText("Link copied.");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
   // On live pages, copy the specifically named plugin install control when affirmatively available;
-  // during pre-compatibility transition snapshots, verify the command is withheld honestly.
+  // manual-root picks show a verified manual-setup link, and transition/unconfirmed picks withhold the command.
   const installCopy = page.locator("[data-install-copy]").first();
+  const manualSetup = page.locator(".pick-card.champion .manual-setup").first();
   if (await installCopy.count()) {
     const row = installCopy.locator("xpath=ancestor::div[contains(@class,'command-row')]");
     const command = await row.locator("code").textContent();
     await installCopy.click();
     await expect(row.locator(".copy-status")).toHaveText("Copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+  } else if (await manualSetup.count()) {
+    await expect(manualSetup).toBeVisible();
+    await expect(manualSetup.locator("a")).toHaveAttribute("href", /^https:\/\/github\.com\//);
   } else {
     await expect(page.locator(".pick-card.champion .install-unavailable")).toBeVisible();
   }
@@ -121,11 +125,11 @@ test("copy link, install command, email and native sharing use the correct paylo
   expect((await page.evaluate(() => window.shared)).url).toBe(url);
 
   // Deterministic affirmative availability fixture: verifies exact plugin install copy, manual setup, and compat suppression.
-  const { rankings, winner } = weatherFixture();
+  const { rankings, winner, revision } = weatherFixture();
   const readyObs = availabilityFor(rankings, {
     stateSchemaVersion: 2,
     generatedAt: "2026-10-28T05:00:00Z",
-    plugins: [{ id: winner.id, repo: winner.repository, installAvailable: true, installCommand: winner.installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } }]
+    plugins: [{ id: winner.id, repo: winner.repository, upstreamObservedCommit: revision, installAvailable: true, installCommand: winner.installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } }]
   }, { now: new Date("2026-10-28T06:00:00Z"), minimumCatalogSize: 0 });
   const projected = withAvailability(rankings, readyObs);
   await page.route("**/affirmative-install-fixture/", (route) => route.fulfill({ contentType: "text/html", body: renderFixtureType(projected.types[0], projected) }));
@@ -641,9 +645,10 @@ test("denied clipboard selects the complete visible feed address and command", a
   await page.goto("/feed/");
   await page.getByRole("button", { name: "Copy feed URL" }).click();
   expect(await page.evaluate(() => getSelection().toString())).toBe("https://omapicks.com/feed.xml");
-  const { rankings, winner } = weatherFixture();
+  const { rankings, winner, revision } = weatherFixture();
   await page.clock.setFixedTime(new Date(rankings.generatedAt));
   winner.installCommand = "omarchy plugin add https://github.com/example/" + "long-name".repeat(12) + ".git --enable";
+  winner.availability = { status: "available", checkedAt: rankings.generatedAt, observedCommit: revision, compatibility: { status: "ready" } };
   await page.route("**/command-fixture/", route => route.fulfill({
     contentType: "text/html", body: renderFixtureType(rankings.types[0], rankings)
   }));
@@ -717,12 +722,13 @@ test("the full finder opens above the fold and secondary pages link to it", asyn
 });
 
 test("Notes keeps both choices and vault setup in view before previews", async ({ page }) => {
-  const { rankings, winner } = weatherFixture();
+  const { rankings, winner, revision } = weatherFixture();
+  const avail = { status: "available", checkedAt: rankings.generatedAt, observedCommit: revision, compatibility: { status: "ready" } };
   const description = "Create free-form notes and retrieve their text for reading";
   const type = { id: "notes", name: "Notes", eligibleCount: 2, description, taskContract: { outcome: description },
-    winner: { ...winner, name: "Omasticky", taskFit: { ...winner.taskFit, pluginRequirements: [],
+    winner: { ...winner, name: "Omasticky", availability: avail, taskFit: { ...winner.taskFit, pluginRequirements: [],
       reason: "Creates editable sticky notes, saves them locally and reopens them for reading." } },
-    runnerUp: { ...winner, id: "obsidian", name: "Obsidian Notes", taskFit: { ...winner.taskFit,
+    runnerUp: { ...winner, id: "obsidian", name: "Obsidian Notes", availability: avail, taskFit: { ...winner.taskFit,
       reason: "Captures Markdown notes in a chosen vault and retrieves them through search, preview and Obsidian opening.",
       pluginRequirements: ["Requires a configured Markdown vault; opening a full note requires Obsidian. Optional ripgrep improves full-text search."] } }
   };
@@ -796,12 +802,13 @@ test("domain filters group the catalog cleanly without writing localStorage and 
 });
 
 test("2.0.0 3-card layout, At a Glance table, manual setup, and dated fallback banner stay honest across viewports", async ({ page }) => {
-  const { rankings, winner } = weatherFixture();
+  const { rankings, winner, revision } = weatherFixture();
   const second = { ...winner, id: "rain", name: "Rain Gauge", score: 0.72, freshnessDays: 3, installCommand: "omarchy plugin add https://github.com/example/rain.git", repository: "https://github.com/example/rain",
     taskFit: { ...winner.taskFit, role: "substantial-secondary", evidenceStatus: "revalidated-non-material" } };
+  const manualUrl = `https://github.com/example/storm/blob/${revision}/README.md`;
   const third = { ...winner, id: "storm", name: "Storm Root", score: 0.65, freshnessDays: 1, installCommand: null, repository: "https://github.com/example/storm",
-    installation: { mode: "manual", instructionsUrl: "https://github.com/example/storm#install" },
-    taskFit: { ...winner.taskFit, installationSource: { url: "https://github.com/example/storm", revision: "a".repeat(40), path: "README.md", evidence: "Clone to plugins." } } };
+    installation: { mode: "manual", instructionsUrl: manualUrl },
+    taskFit: { ...winner.taskFit, installationMode: "manual", installationSource: { url: manualUrl, revision, path: "README.md", sha256: "f".repeat(64), evidence: "README.md lines 1-1:\nClone to plugins." } } };
   const v2 = {
     ...rankings,
     methodologyVersion: "2.0.0",
@@ -812,9 +819,9 @@ test("2.0.0 3-card layout, At a Glance table, manual setup, and dated fallback b
     stateSchemaVersion: 2,
     generatedAt: "2026-10-28T05:00:00Z",
     plugins: [
-      { id: winner.id, repo: winner.repository, installAvailable: true, installCommand: winner.installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "needs-fixes", issues: ["qt612-unqualified-color"] } },
-      { id: second.id, repo: second.repository, installAvailable: true, installCommand: second.installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } },
-      { id: third.id, repo: third.repository, repositoryLayout: "root-plugin", installAvailable: false, installCommand: "", manifestPath: "manifest.json", upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } }
+      { id: winner.id, repo: winner.repository, upstreamObservedCommit: revision, installAvailable: true, installCommand: winner.installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "needs-fixes", issues: ["qt612-unqualified-color"] } },
+      { id: second.id, repo: second.repository, upstreamObservedCommit: revision, installAvailable: true, installCommand: second.installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } },
+      { id: third.id, repo: third.repository, upstreamObservedCommit: revision, repositoryLayout: "root-plugin", installAvailable: false, installCommand: "", manifestPath: "manifest.json", upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } }
     ]
   }, { now: new Date("2026-10-28T06:00:00Z"), minimumCatalogSize: 0 });
   const projected = withAvailability(v2, obs);

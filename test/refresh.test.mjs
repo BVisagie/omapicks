@@ -512,6 +512,9 @@ test("classification state publishes with refresh, dry runs are read-only, and c
   const ranking = JSON.parse(await readFile(rankingFile, "utf8"));
   ranking.source.taxonomy.classificationVersion = 1;
   await writeFile(rankingFile, JSON.stringify(ranking));
+  const baselineState = JSON.parse(await readFile(stateFile, "utf8"));
+  baselineState.classificationVersion = 1;
+  await writeFile(stateFile, JSON.stringify(baselineState));
   assert.equal((await refresh(options)).changed, true);
   taxonomy.overrides = { review: { real: ["battery"] }, reasons: { real: { battery: "Verify computer battery capability" } } };
   await writeFile(path.join(root, "data", "app-types.json"), JSON.stringify(taxonomy));
