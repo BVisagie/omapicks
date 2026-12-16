@@ -218,39 +218,63 @@ function methodologyCopy(method) {
   const graded = method.verification.rule === "coverage";
   const rate = method.installRate;
   const taskQualified = method.eligibility.reviewedTaskEvidence === true;
-  const selection = reviewedPresentation(method)
-    ? "The leading reviewed option has the highest popularity score among the qualified candidates. Requirements and task scope determine whether it fits your setup. Scores stay frozen until the next weekly publication."
-    : method.hysteresis === 0
-    ? "The highest-scoring task-qualified plugin is champion, followed by the strongest remaining alternative. Picks stay frozen until the next weekly publication."
-    : `A champion keeps the title until someone beats their score by more than ${stability}.`;
-  const taskEvidence = taskQualified ? "Recommendations first need reviewed evidence that they complete this category's task. Core and substantial secondary capabilities qualify equally; integrations and unreviewed claims do not compete. " : "";
-  const viewsClause = rate
-    ? "Listing views barely count, and a small share rewards stronger install-command-copy evidence relative to detail views."
-    : "Listing views barely count.";
+  const isV2 = method.scoring?.model === "v2";
+  const selection = isV2
+    ? "Among compatible, source-verified candidates for a task, the leading reviewed option has the highest combined quality and adoption score (with up to three full option cards per category). Scores stay frozen until the next weekly publication."
+    : reviewedPresentation(method)
+      ? "The leading reviewed option has the highest popularity score among the qualified candidates. Requirements and task scope determine whether it fits your setup. Scores stay frozen until the next weekly publication."
+      : method.hysteresis === 0
+        ? "The highest-scoring task-qualified plugin is champion, followed by the strongest remaining alternative. Picks stay frozen until the next weekly publication."
+        : `A champion keeps the title until someone beats their score by more than ${stability}.`;
+  const taskEvidence = taskQualified ? "Recommendations first need reviewed evidence that they complete this category's task. Core and substantial secondary capabilities qualify (with a modest 5% focus preference for dedicated core plugins in v2); integrations and unreviewed claims do not compete. " : "";
+  const legacyTaskEvidence = taskQualified ? "Recommendations first need reviewed evidence that they complete this category's task. Core and substantial secondary capabilities qualify equally; integrations and unreviewed claims do not compete. " : "";
+  const viewsClause = isV2
+    ? "Raw listing views are excluded, while a small share rewards stronger install-command-copy evidence relative to detail views."
+    : rate
+      ? "Listing views barely count, and a small share rewards stronger install-command-copy evidence relative to detail views."
+      : "Listing views barely count.";
   const verifiedClause = graded
     ? "A verified snapshot is a small bonus, not a win condition; a verified snapshot whose upstream has since moved on earns part of it."
     : "A verified listing is a small bonus, not a win condition.";
   return {
     stability,
-    lede: `In plain terms: ${taskEvidence}We rank the public evidence of use and upkeep. Copying the install command counts most, then hearts and GitHub stars. ${viewsClause} ${verifiedClause} ${selection}`,
-    note: `${taskEvidence}Install-command copies count most, then hearts and GitHub stars. ${viewsClause} ${reviewedPresentation(method) ? "Recent repository pushes contribute to the score" : "Recently updated repositories rank higher than abandoned ones"}, and ${graded ? "a verified snapshot" : "a verified listing"} is only a small bonus. Sparse engagement is pulled toward the middle. ${method.hysteresis === 0 ? selection : `A champion stays until a challenger is more than ${stability} ahead on the combined score.`}`,
+    lede: isV2
+      ? `In plain terms: ${taskEvidence}Only plugins passing the marketplace health check and static Omarchy compatibility check compete. Marketplace hearts and recent maintenance count most, balanced with install-command copies, GitHub stars, verification and copy-per-view evidence. ${selection}`
+      : `In plain terms: ${legacyTaskEvidence}We rank the public evidence of use and upkeep. Copying the install command counts most, then hearts and GitHub stars. ${viewsClause} ${verifiedClause} ${selection}`,
+    note: isV2
+      ? `${taskEvidence}Marketplace hearts and recent updates count most, balanced with install-command copies, GitHub stars, verification and copy-per-view evidence. Counts are anchored globally with zero-preserving damping rather than pulled toward 50%. ${selection}`
+      : `${legacyTaskEvidence}Install-command copies count most, then hearts and GitHub stars. ${viewsClause} ${reviewedPresentation(method) ? "Recent repository pushes contribute to the score" : "Recently updated repositories rank higher than abandoned ones"}, and ${graded ? "a verified snapshot" : "a verified listing"} is only a small bonus. Sparse engagement is pulled toward the middle. ${method.hysteresis === 0 ? selection : `A champion stays until a challenger is more than ${stability} ahead on the combined score.`}`,
     comparison: rate
       ? `Copies per detail view divides two anonymous counters and is capped at 100%, because copies can also come from listing cards; it is not a measured install rate. Plugins with fewer than ${rate.minimumViews} detail views are not rated.`
       : "",
-    eligibility: method.eligibility.upstreamHealth
-      ? "A plugin needs an install command and an HTTPS repository. Retired and delisted listings are out, and so is any listing whose latest daily marketplace check could not reach its repository or found an invalid manifest or preview; it competes again once a later check passes. Omarchy built-ins are listed upstream but never ranked."
-      : "A plugin needs an install command and an HTTPS repository. Retired and delisted listings are out.",
-    score: `Raw counts are logged with <code>log1p</code>. Each signal is ${percentLabel(method.normalization.percentileShare)} a within-type percentile and ${percentLabel(1 - method.normalization.percentileShare)} a scale capped at the ${Math.round(method.normalization.scaleQuantile * 100)}th percentile. Sparse evidence pulls that result toward 50%.`,
-    afterWeights: [
-      `Repository freshness decays with a ${method.freshness.halfLifeDays}-day half-life from the latest push to any branch. Missing timestamps receive no freshness points.${method.freshness.shippingBonus ? "" : " Releases and version changes do not affect freshness."} GitHub stars and push dates belong to a repository, so plugins published from one repository share them.`,
-      ...(rate ? [
-        `Copies per detail view compares install-command copies with detail-page views, capped at 100% because copies can also happen on listing cards. The score uses the lower bound of its 95% Wilson interval, the same formula the marketplace uses for its install rate, so a handful of lucky copies on a few views cannot outrank a well-measured plugin. Plugins with fewer than ${rate.minimumViews} views are not rated and sit at the neutral midpoint; evidence damping then applies as for every other signal. Both counters are anonymous: nothing measures actual installations or individual visitors, and the view-count adjustment is a ranking heuristic, not a measured conversion probability. Count signals use <code>log1p</code>; this ratio does not.`
-      ] : []),
-      graded
-        ? `Verification is a small bonus, not a requirement. The marketplace verifies an exact listed commit. A snapshot verified at the commit upstream still points to earns full credit; a verified snapshot whose repository has since moved to unverified code earns ${percentLabel(method.verification.updateUnverifiedCredit)} of it; anything else earns none. Maintainer review and automated baseline checks describe the same exact-commit fact and earn the same credit. <a href="${VERIFICATION_POLICY_URL}">How marketplace verification works</a>.`
-        : "Verification is a small bonus, not a requirement."
-    ],
-    stabilityRule: method.hysteresis === 0 ? `${selection} Ties fall back to copies, hearts, stars, then plugin ID.` : `An eligible incumbent remains in place until a challenger scores more than ${stability} higher. If an incumbent becomes unavailable, the highest-scoring eligible plugin takes its place immediately. Ties fall back to copies, hearts, stars, then plugin ID.`,
+    eligibility: isV2
+      ? "A plugin needs a passed marketplace health check, an active Omarchy compatibility check (ready; needs-fixes and unchecked listings are excluded), an HTTPS repository, and either a marketplace install command or reviewed manual-setup instructions for a root-plugin repository. Retired listings, delisted listings, multi-plugin suites and Omarchy built-ins are never ranked."
+      : method.eligibility.upstreamHealth
+        ? "A plugin needs an install command and an HTTPS repository. Retired and delisted listings are out, and so is any listing whose latest daily marketplace check could not reach its repository or found an invalid manifest or preview; it competes again once a later check passes. Omarchy built-ins are listed upstream but never ranked."
+        : "A plugin needs an install command and an HTTPS repository. Retired and delisted listings are out.",
+    score: isV2
+      ? `Raw counts are logged with <code>log1p</code> and anchored against the 99th percentile of compatible marketplace listings (80% log scale, 20% global rank), blended up to 25% with within-category rank only once a category exceeds 3 measured options. Conservative zero-preserving damping (<code>x / (x + k)</code>) prevents tiny counts from inflating, and missing stats remain <code>null</code> (never converted into a manual prior). Manual-setup root plugins receive a bounded engagement prior anchored to median command engagement and damped by hearts.`
+      : `Raw counts are logged with <code>log1p</code>. Each signal is ${percentLabel(method.normalization.percentileShare)} a within-type percentile and ${percentLabel(1 - method.normalization.percentileShare)} a scale capped at the ${Math.round(method.normalization.scaleQuantile * 100)}th percentile. Sparse evidence pulls that result toward 50%.`,
+    afterWeights: isV2
+      ? [
+          `Repository freshness decays with a ${method.freshness.halfLifeDays}-day half-life, combining 80% latest repository push and 20% latest manifest version or release update. Future timestamps are clamped to the observation time and missing components earn zero points. GitHub stars and push dates belong to a repository, so plugins published from one repository share them.`,
+          `Copies per detail view compares install-command copies with detail-page views, capped at 100%, using the 95% Wilson lower bound (minimum ${rate.minimumViews} views). Unrated command plugins stay unrated publicly and receive a conservative internal prior (25% of the rated median when copies exceed zero, otherwise zero). Manual-setup root plugins have no command copy counter and instead use a bounded engagement prior damped by hearts.`,
+          `Verification is independent of Omarchy compatibility: a snapshot verified at the current commit earns full credit, an update-unverified snapshot earns ${percentLabel(method.verification.updateUnverifiedCredit)}, and unverified listings earn none. <a href="${VERIFICATION_POLICY_URL}">How marketplace verification works</a>.`
+        ]
+      : [
+          `Repository freshness decays with a ${method.freshness.halfLifeDays}-day half-life from the latest push to any branch. Missing timestamps receive no freshness points.${method.freshness.shippingBonus ? "" : " Releases and version changes do not affect freshness."} GitHub stars and push dates belong to a repository, so plugins published from one repository share them.`,
+          ...(rate ? [
+            `Copies per detail view compares install-command copies with detail-page views, capped at 100% because copies can also happen on listing cards. The score uses the lower bound of its 95% Wilson interval, the same formula the marketplace uses for its install rate, so a handful of lucky copies on a few views cannot outrank a well-measured plugin. Plugins with fewer than ${rate.minimumViews} views are not rated and sit at the neutral midpoint; evidence damping then applies as for every other signal. Both counters are anonymous: nothing measures actual installations or individual visitors, and the view-count adjustment is a ranking heuristic, not a measured conversion probability. Count signals use <code>log1p</code>; this ratio does not.`
+          ] : []),
+          graded
+            ? `Verification is a small bonus, not a requirement. The marketplace verifies an exact listed commit. A snapshot verified at the commit upstream still points to earns full credit; a verified snapshot whose repository has since moved to unverified code earns ${percentLabel(method.verification.updateUnverifiedCredit)} of it; anything else earns none. Maintainer review and automated baseline checks describe the same exact-commit fact and earn the same credit. <a href="${VERIFICATION_POLICY_URL}">How marketplace verification works</a>.`
+            : "Verification is a small bonus, not a requirement."
+        ],
+    stabilityRule: isV2
+      ? `${selection} Ties fall back to base quality, hearts, GitHub stars, then plugin ID. Non-material updates (uncited docs/media or manifest version-only bumps) auto-revalidate up to 90 days from the editorial review date; non-sensitive implementation updates on displayed picks keep a cumulative 2-publication grace window with install actions paused until re-reviewed.`
+      : method.hysteresis === 0
+        ? `${selection} Ties fall back to copies, hearts, stars, then plugin ID.`
+        : `An eligible incumbent remains in place until a challenger scores more than ${stability} higher. If an incumbent becomes unavailable, the highest-scoring eligible plugin takes its place immediately. Ties fall back to copies, hearts, stars, then plugin ID.`,
     verifiedTipped: graded
       ? "The two were close on public activity; stronger verification evidence tipped this week's score."
       : "The two were close on public activity; a verified listing tipped this week's score.",

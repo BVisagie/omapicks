@@ -7,7 +7,7 @@ import { analyze, renderReport, repositoryIdentity, run } from "../scripts/categ
 
 const taxonomy = { schemaVersion: 1, types: [{ id: "music", name: "Music", include: ["\\bmusic\\b"] }] };
 const config = { schemaVersion: 1, minimumRepositories: 3, minimumOwners: 2, maximumSuggestions: 3, concepts: [{ id: "translation", name: "Translation", terms: ["translate", "translation"] }], decisions: [] };
-const plugin = (id, description = "Translate text") => ({ id, name: id, description, installAvailable: true, installCommand: "never execute", repo: `https://github.com/${id}/repo` });
+const plugin = (id, description = "Translate text") => ({ id, name: id, description, installAvailable: true, installCommand: "never execute", upstreamCheckStatus: "passed", omarchyCompat: { status: "ready", issues: [] }, repo: `https://github.com/${id}/repo` });
 const catalog = [plugin("alpha"), plugin("beta"), plugin("gamma")];
 const firstDate = new Date("2026-09-15T06:43:00Z");
 const laterDate = new Date("2026-09-22T06:43:00Z");
