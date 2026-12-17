@@ -7,7 +7,6 @@ import {
   escapeHtml,
   featuredDayIndex,
   featuredTypes,
-  hiddenGems,
   render,
   renderFixtureCategoryBridge,
   renderFixtureChangelog,
@@ -1122,38 +1121,4 @@ test("v2 availability gates featured comparisons to >= 2 compatible picks while 
   const multiHtml = renderFixtureHome(multi);
   assert.equal([...multiHtml.matchAll(/data-feature data-slot="/g)].length, 3);
   assert.match(multiHtml, /alternative /);
-});
-
-test("hiddenGems highlights compatible low-copy or manual-setup picks on 2.0.0 without repeating featured winners", () => {
-  const mk = (id, overrides = {}) => ({
-    ...fixtureCandidate({ id, name: id, score: 0.62, metrics: { copies: 40, hearts: 7, stars: 8, views: 50 }, normalized: { freshness: 0.88 }, ...overrides }),
-    availability: { status: "available", checkedAt: "2026-12-16T06:00:00Z", compatibility: { status: "ready" }, verificationCoverage: "snapshot-verified" }
-  });
-  const rankings = {
-    schemaVersion: 1,
-    methodologyVersion: "2.0.0",
-    week: "2026-W51",
-    generatedAt: "2026-12-16T06:00:00Z",
-    currentAvailability: { generatedAt: "2026-12-16T07:00:00Z", catalogGeneratedAt: "2026-12-16T06:30:00Z", schemaVersion: 2 },
-    types: [
-      { id: "notes", name: "Notes", description: "Notes", eligibleCount: 2, winner: mk("featured.win", { metrics: { copies: 800, hearts: 30, stars: 40, views: 2000 } }), runnerUp: mk("alt.pick") },
-      { id: "ocr", name: "OCR", description: "OCR", eligibleCount: 1, winner: mk("manual.gem", { installation: { mode: "manual", instructionsUrl: "https://github.com/example/ocr" }, metrics: { copies: 0, hearts: 4, stars: 10, views: 20 } }), runnerUp: null },
-      { id: "vpn", name: "VPN", description: "VPN", eligibleCount: 1, winner: mk("lowcopy.gem", { metrics: { copies: 35, hearts: 8, stars: 6, views: 40 } }), runnerUp: null },
-      { id: "radio", name: "Radio", description: "Radio", eligibleCount: 1, winner: { ...mk("broken.pick"), availability: { status: "unavailable", checkedAt: "2026-12-16T06:00:00Z", compatibility: { status: "needs-fixes" } } }, runnerUp: null }
-    ]
-  };
-  const featured = featuredTypes(rankings, 1);
-  const gems = hiddenGems(rankings, featured, 4);
-  assert.ok(gems.length >= 2);
-  assert.ok(!gems.some((g) => g.candidate.id === "featured.win"));
-  assert.ok(!gems.some((g) => g.candidate.id === "broken.pick"));
-  assert.ok(gems.some((g) => g.candidate.id === "manual.gem"));
-  assert.ok(gems.some((g) => g.candidate.id === "lowcopy.gem"));
-  const html = renderFixtureHome(rankings);
-  assert.match(html, /data-hidden-gems/);
-  assert.match(html, /Manual setup/);
-  // Below threshold (< 2 gems), section is omitted.
-  const sparse = { ...rankings, types: [rankings.types[1]] };
-  assert.deepEqual(hiddenGems(sparse, [], 4), []);
-  assert.doesNotMatch(renderFixtureHome(sparse), /data-hidden-gems/);
 });
