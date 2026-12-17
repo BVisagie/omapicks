@@ -1,777 +1,1942 @@
 {
-  "schemaVersion": 1,
-  "generatedAt": "2026-12-16T18:26:19.584Z",
-  "catalogGeneratedAt": "2026-12-16T18:19:37.140Z",
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T06:26:50.071Z",
+  "catalogGeneratedAt": "2026-12-17T06:24:04.809Z",
   "rankingsGeneratedAt": "2026-12-15T02:00:10.630Z",
   "source": "https://plugins.omarchy.org/catalog.json",
+  "validation": {
+    "mode": "retirement-reconciled",
+    "missingCount": 1826,
+    "explainedRetiredCount": 1826,
+    "unexplainedMissingCount": 0,
+    "retentionRate": 1
+  },
   "plugins": {
     "37signals.hey": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "5efda36aaad8fb38a441736670a103e83ceb7a89",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "5efda36aaad8fb38a441736670a103e83ceb7a89",
+      "installationMode": "command"
     },
     "aabulkhairov.battery-insights": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "ablanco.notethis": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "abran-labs.notification-center": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "acooper.scratchpad": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "d293b5732de409b6ca6654996716bd1d701fe036",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "d293b5732de409b6ca6654996716bd1d701fe036",
+      "installationMode": "command"
     },
     "agx.screen-time": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "2c7b75abde55b23ee6d6e1356797c8f50f60b8a1",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color",
+          "third-party-service-restricted"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*",
+          "restricted serviceFor() lookup"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "2c7b75abde55b23ee6d6e1356797c8f50f60b8a1",
+      "installationMode": "command"
     },
     "ali.iweather": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "anagrius.resume": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "andreasbylund.jellyfin": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "angeeeld.omaltbar": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "28709ae256fea4551ee827d4b97d8d7e43dfc8cb",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "28709ae256fea4551ee827d4b97d8d7e43dfc8cb",
+      "installationMode": "command"
     },
     "anishkn.mstodo": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "apurva.notifications": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "arh.file-picker": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "azterisk.menu": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "172c08605b3cab4451f67f7c6b24407ba048f119",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "172c08605b3cab4451f67f7c6b24407ba048f119",
+      "installationMode": "command"
     },
     "b.okomart": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "b7s.googletranslate": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "bottelet.is-it-down": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "b14d1862f9d8bac427a60cf102ae96eca0974dcd",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "b14d1862f9d8bac427a60cf102ae96eca0974dcd",
+      "installationMode": "command"
     },
     "brianirish.screensaver": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "b4f84c26c0f2cdac718790e703d689d8dd1c5f93",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "b4f84c26c0f2cdac718790e703d689d8dd1c5f93",
+      "installationMode": "command"
     },
     "calebhat.read-aloud": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "chalkers.read-aloud": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "chyld.easy-capture": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "crmne.omastats": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unknown",
+      "reason": "revision-changed",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "9ef8233a8a5b9fb8df6d8c50340e18dff7b90d13",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "9ef8233a8a5b9fb8df6d8c50340e18dff7b90d13",
+      "installationMode": "command"
     },
     "custom.media": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "daan.uptime-kuma": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "davedes.mouse-keybind-settings": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "202eaf730e9491fa24f3110ce7df8a6ad2c5d151",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "202eaf730e9491fa24f3110ce7df8a6ad2c5d151",
+      "installationMode": "command"
     },
     "davedes.omcontrol": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unknown",
+      "reason": "revision-changed",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "21c90f05e5a4560984b8327fc2b217e6da5b16eb",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "21c90f05e5a4560984b8327fc2b217e6da5b16eb",
+      "installationMode": "command"
     },
     "dev.git": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "devbook.futbar": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unknown",
+      "reason": "compatibility-unchecked",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "unchecked",
+        "source": "marketplace",
+        "revision": "18dd42c25642113c521ddc56095063c98cc39d6e",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "18dd42c25642113c521ddc56095063c98cc39d6e",
+      "installationMode": "command"
     },
     "digitalbase.sayit": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "dizziee.system-updates": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "5bdd67ac3be06035dbc8ba20440a5a476156d4f2",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "5bdd67ac3be06035dbc8ba20440a5a476156d4f2",
+      "installationMode": "command"
     },
     "djjeane.docker-monitor": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "dlpwaters.thesaurus": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "eduardodallecort.weather-radar": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "evindor.keystroke": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "0c74f2dd7466f25faf2cda4a39697f237afbe774",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "0c74f2dd7466f25faf2cda4a39697f237afbe774",
+      "installationMode": "command"
     },
     "fkcodes.key-promoter": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "21c2b7184a33d800132ac2b6fb66aa31ae70de9a",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "21c2b7184a33d800132ac2b6fb66aa31ae70de9a",
+      "installationMode": "command"
     },
     "glasschan.oma-swiss": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "78f9c1c1b67dad1edd38e8b362b203d29b6cd83c",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "78f9c1c1b67dad1edd38e8b362b203d29b6cd83c",
+      "installationMode": "command"
     },
     "gotar.omarchy-themes": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "halmylyseas.ristretto": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "d57623d09fcd6b023cafb58ab1725053da6ef253",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "third-party-service-restricted"
+        ],
+        "issueSummaries": [
+          "restricted serviceFor() lookup"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "d57623d09fcd6b023cafb58ab1725053da6ef253",
+      "installationMode": "command"
     },
     "harshith.system-monitor": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "2cbbbcc5e97096380a9935de08e4ba8a8adb840e",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "2cbbbcc5e97096380a9935de08e4ba8a8adb840e",
+      "installationMode": "command"
     },
     "huacnlee.which-key": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "a80451064fb1f354cb86ecad0a3d610218e75bd5",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "a80451064fb1f354cb86ecad0a3d610218e75bd5",
+      "installationMode": "command"
     },
     "ignibyte.stay-awake-sessions": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "cd76229f8abe89ce39ed256f846b15cc6543d9d6",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color",
+          "third-party-service-restricted"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*",
+          "restricted serviceFor() lookup"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "cd76229f8abe89ce39ed256f846b15cc6543d9d6",
+      "installationMode": "command"
     },
     "illegalstudio.omarchy-firewall": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "im0001gt.hw-tooltip": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "c053ce5dac2879568ef5ccd6d7ba5c6a64e19c3f",
+      "installationMode": "command"
     },
     "im0001gt.screens": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "4259142593ae0ada207f998ddd02395d44d5babc",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "4259142593ae0ada207f998ddd02395d44d5babc",
+      "installationMode": "command"
     },
     "io.github.69harold69.gadget-batteries": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "4748726dd7ace091da61a13b753c610c26569a65",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "4748726dd7ace091da61a13b753c610c26569a65",
+      "installationMode": "command"
     },
     "io.github.ajanraj.chroma": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.alejandro-llanes.news": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.anes-03.keyboard-brightness": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.arcanavox.colorhistory": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.aryan-techie.bluetooth": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.aryan-techie.todoist": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "367fd54120590254e0718773fce7664349a3e2c3",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "367fd54120590254e0718773fce7664349a3e2c3",
+      "installationMode": "command"
     },
     "io.github.atif-1402.ai-panel": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "9af428b76a54a88b217334e8b9d03a999f827544",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "9af428b76a54a88b217334e8b9d03a999f827544",
+      "installationMode": "command"
     },
     "io.github.bmontythe3rd.display-manager": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.calebhat.weather": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "f1f3ce66e00e93489ce4086d6641b71471321966",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "f1f3ce66e00e93489ce4086d6641b71471321966",
+      "installationMode": "command"
     },
     "io.github.chris.snitch": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.claudsondouglas.arcdock": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "da3dca98d07b70f3209be033f99c0dce955b1103",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color",
+          "third-party-service-restricted"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*",
+          "restricted serviceFor() lookup"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "da3dca98d07b70f3209be033f99c0dce955b1103",
+      "installationMode": "command"
     },
     "io.github.deunnis.lacquer": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "177acbd52eede955b3ec8eb422cc0c36158dd7a5",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "177acbd52eede955b3ec8eb422cc0c36158dd7a5",
+      "installationMode": "command"
     },
     "io.github.diegopluna.argus": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unknown",
+      "reason": "revision-changed",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "62fa292c75f4cbd93ee453adbc363feedbf4e4ba",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "62fa292c75f4cbd93ee453adbc363feedbf4e4ba",
+      "installationMode": "command"
     },
     "io.github.diyaclanker.omacapture": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "5755e14f275a153098a6ead258b2ffb33162fd76",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "5755e14f275a153098a6ead258b2ffb33162fd76",
+      "installationMode": "command"
     },
     "io.github.djspatule.tts-clip": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "8000e99493acba576359f05e058c4b36b964477f",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "8000e99493acba576359f05e058c4b36b964477f",
+      "installationMode": "command"
     },
     "io.github.dupontbertrand.omastatus": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.edgarsilva.power-button": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "ae5224dac5e35fbcae7ca5f687e36df63302145e",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "ae5224dac5e35fbcae7ca5f687e36df63302145e",
+      "installationMode": "command"
     },
     "io.github.ejuro.blow-off-some-steam": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "f7be1c92b767b031a49e40ecefab004b49e5b82e",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "f7be1c92b767b031a49e40ecefab004b49e5b82e",
+      "installationMode": "command"
     },
     "io.github.fabean.herdr": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "ee43970a95c0ab50d83d404cad48cbb69300ad3c",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "ee43970a95c0ab50d83d404cad48cbb69300ad3c",
+      "installationMode": "command"
     },
     "io.github.grichard99.omaproton-vpn": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "9fae82edd1fb2a1402a2dfb9e8b222a3a7be842c",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "9fae82edd1fb2a1402a2dfb9e8b222a3a7be842c",
+      "installationMode": "command"
     },
     "io.github.hikari112.tts": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.huligabuliga.omasticky": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "b6a36934d970e79ea80119748fd0713cf03e46b0",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "b6a36934d970e79ea80119748fd0713cf03e46b0",
+      "installationMode": "command"
     },
     "io.github.jeremylanger.omaspotify": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "2de4676b23bf9e7e3a5b17a83ba7c28672a19a79",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "2de4676b23bf9e7e3a5b17a83ba7c28672a19a79",
+      "installationMode": "command"
     },
     "io.github.krongggggg.caffeine": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.majkelll.omarchy-docker": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "d4fb49a941d652207ddf0d891bfed64a43a63d66",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "d4fb49a941d652207ddf0d891bfed64a43a63d66",
+      "installationMode": "command"
     },
     "io.github.manateelazycat.color-picker": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "f3cfafd47a516faa0c4a6337a3e51bc94220ad94",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "f3cfafd47a516faa0c4a6337a3e51bc94220ad94",
+      "installationMode": "command"
     },
     "io.github.mich-nduka.omaports": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "7c79c73cb1726489e3a13c2a6eb59d2a011ed998",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "7c79c73cb1726489e3a13c2a6eb59d2a011ed998",
+      "installationMode": "command"
     },
     "io.github.mtolhuys.fathom": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "e8d31e1a4e56d3b58eeb821ed9e52ce4909dbc6a",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "e8d31e1a4e56d3b58eeb821ed9e52ce4909dbc6a",
+      "installationMode": "command"
     },
     "io.github.nimbleaininja.omachron": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.nousd.voxbox": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.pablo-merino.altswitch": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.pavellizunov.teratts": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "f57d6a41de055935390fb90b16b00ed22479f4b3",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "f57d6a41de055935390fb90b16b00ed22479f4b3",
+      "installationMode": "command"
     },
     "io.github.pjgeutjens.clockwork": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "fbf8762126e65a61329c992f1058c2face1411b5",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "fbf8762126e65a61329c992f1058c2face1411b5",
+      "installationMode": "command"
     },
     "io.github.qempexe.omaudix": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "f897744c59c3ae62a8ba1cf6c1b0135d5b95f574",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "f897744c59c3ae62a8ba1cf6c1b0135d5b95f574",
+      "installationMode": "command"
     },
     "io.github.sahzudin.omawall": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.saiiiiiph.update-center": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "714f4d244ecfcd1e143914ee49668d4d0f1a8633",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "714f4d244ecfcd1e143914ee49668d4d0f1a8633",
+      "installationMode": "command"
     },
     "io.github.salemsayed.omaprayers": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unknown",
+      "reason": "revision-changed",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "e8a4e5bc5561686b5433af006c1e5e3b46c5ccd5",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "e8a4e5bc5561686b5433af006c1e5e3b46c5ccd5",
+      "installationMode": "command"
     },
     "io.github.sanjyay.rss-reeder": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "b850832f6e134a02092ea4bdc4bc62bbaf3b72ab",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "b850832f6e134a02092ea4bdc4bc62bbaf3b72ab",
+      "installationMode": "command"
     },
     "io.github.shivamnarkar47.omarchy-hotspot": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.smoothpixels.lock-designs": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "2591e6805a6848e6bcc7f3c9372994af37786035",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "2591e6805a6848e6bcc7f3c9372994af37786035",
+      "installationMode": "command"
     },
     "io.github.sspaeti.timezones": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "io.github.vitorpacheco.mega": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "8fd9f92dfc17f4ab199a8987ca2e0191f69ddb07",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "8fd9f92dfc17f4ab199a8987ca2e0191f69ddb07",
+      "installationMode": "command"
     },
     "io.github.vuhuy.clipboard-manager": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "79c8f2a1cc09439ed56bcd69abacb2d1cabc543c",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "79c8f2a1cc09439ed56bcd69abacb2d1cabc543c",
+      "installationMode": "command"
     },
     "jankeesvw.gmail-inbox": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "85db432e090dc538fc9954b34194128c50fdfb8b",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "85db432e090dc538fc9954b34194128c50fdfb8b",
+      "installationMode": "command"
     },
     "jankeesvw.omasweeper": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "3724f71584499b4953d3363f2220ea3ceea30024",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "3724f71584499b4953d3363f2220ea3ceea30024",
+      "installationMode": "command"
     },
     "jankeesvw.text-transform": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "963b5d305e7ec316461acb9491056ca3273fd3bd",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "963b5d305e7ec316461acb9491056ca3273fd3bd",
+      "installationMode": "command"
     },
     "jesusarchive.keyboard-layout-switcher": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "fa5320ab129264bdf2a9ebaed9245b47f06c3832",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "fa5320ab129264bdf2a9ebaed9245b47f06c3832",
+      "installationMode": "command"
     },
     "jkoestinger.vpn": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "e0f2d979bf7f13f61af9c3759af5f5a0c18b137c",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "e0f2d979bf7f13f61af9c3759af5f5a0c18b137c",
+      "installationMode": "command"
     },
     "kenny.nightlight": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "lgse.sandman": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "68fd22010b7eea440f760eb6a9fc2b3c9f8067ed",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color",
+          "third-party-service-restricted"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*",
+          "restricted serviceFor() lookup"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "68fd22010b7eea440f760eb6a9fc2b3c9f8067ed",
+      "installationMode": "command"
     },
     "loamstudios.contrast": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "local.prayer-times": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "luca.obsidian-daily": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "676bac86139d349655c7419b2b3f55be32f419d3",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "676bac86139d349655c7419b2b3f55be32f419d3",
+      "installationMode": "command"
     },
     "maduki-tech.omado": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "2e3d1159b60c95e6f9960cdeb6fa0b4e84c3c3d1",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "2e3d1159b60c95e6f9960cdeb6fa0b4e84c3c3d1",
+      "installationMode": "command"
     },
     "mash2rafi.kronos": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "1675f2afc52204c6da74621a1d6e37754a3814ac",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "1675f2afc52204c6da74621a1d6e37754a3814ac",
+      "installationMode": "command"
     },
     "more-weather": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "201f44d7a5801569ea0c80a09ce15a616742fdb4",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "201f44d7a5801569ea0c80a09ce15a616742fdb4",
+      "installationMode": "command"
     },
     "narbs.betterstack": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "nosignal.motion-wallpaper": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "b628d30f7257b6c54c10ca86f6b06c4480003313",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "b628d30f7257b6c54c10ca86f6b06c4480003313",
+      "installationMode": "command"
     },
     "omaconnect": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "cd72bfd286b80dbebdaa160f7793097bb590fbfb",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "cd72bfd286b80dbebdaa160f7793097bb590fbfb",
+      "installationMode": "command"
     },
     "omakdeconnect": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "omarchy-display": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "omarchy-dynamic-island": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "86f06f96e427408e2beee6a020bfa50850cb556c",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "86f06f96e427408e2beee6a020bfa50850cb556c",
+      "installationMode": "command"
     },
     "onlyvishesh.power-manager": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "patcastle.power": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "5216baa1f5287c9713a28a7037b8c8e70ecbf4d0",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "5216baa1f5287c9713a28a7037b8c8e70ecbf4d0",
+      "installationMode": "command"
     },
     "pnkm0nk.omodoro": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "7763a37b8d1667feabe57f9510f7456a2b97db41",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "7763a37b8d1667feabe57f9510f7456a2b97db41",
+      "installationMode": "command"
     },
     "pretty.omagen": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "1850265247a8b522332dbf907c09e983402cb0b0",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color",
+          "third-party-service-restricted"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*",
+          "restricted serviceFor() lookup"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "1850265247a8b522332dbf907c09e983402cb0b0",
+      "installationMode": "command"
     },
     "promaa.clock": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "e633b4a9c34db6a197255b8d14a6348b60807c59",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "e633b4a9c34db6a197255b8d14a6348b60807c59",
+      "installationMode": "command"
     },
     "rimuru.screentime": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "snapshot-verified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "snapshot-verified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "399d149927c4bb8507f3f626aff6dcfce78dbe09",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color",
+          "third-party-service-restricted"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*",
+          "restricted serviceFor() lookup"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "399d149927c4bb8507f3f626aff6dcfce78dbe09",
+      "installationMode": "command"
     },
     "rperaza.obsidian-notes": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "sid.sessions": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "silvaio.gamemode": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "slcode777.omagotchi": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "slw.keyarchy": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "sportsbar": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "srozen.ufw": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "stappmus.activity-monitor": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "c9e3f775f756fcb38ed97bbf8a8a068d56b9f142",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "c9e3f775f756fcb38ed97bbf8a8a068d56b9f142",
+      "installationMode": "command"
     },
     "tedwester.legion": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "0880cc7ec27a680a742b1f12692f7a17e34885f8",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "0880cc7ec27a680a742b1f12692f7a17e34885f8",
+      "installationMode": "command"
     },
     "tornikegomareli.spaces": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "a95724534ff5d2369b4c5e19649a6aa8f1216ca1",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "a95724534ff5d2369b4c5e19649a6aa8f1216ca1",
+      "installationMode": "command"
     },
     "tristonarmstrong.dictionary": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "55701784087e39fca87aa6ba1bc34c5e5065ed9e",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "55701784087e39fca87aa6ba1bc34c5e5065ed9e",
+      "installationMode": "command"
     },
     "tyrsolution.app-launcher": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "ubeyidah.omaclock": {
       "status": "unavailable",
       "reason": "missing-from-catalog",
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "unverified",
+      "compatibility": null,
+      "observedCommit": null,
+      "installationMode": null
     },
     "videinfra.omaudiopanel": {
-      "status": "available",
-      "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "status": "unavailable",
+      "reason": "omarchy-incompatible",
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "needs-fixes",
+        "source": "marketplace",
+        "revision": "b79aa8fe65a80f3996645c858adaeb40a8306a01",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [
+          "qt612-unqualified-color",
+          "third-party-service-restricted"
+        ],
+        "issueSummaries": [
+          "Qt 6.12 unqualified Color.*",
+          "restricted serviceFor() lookup"
+        ],
+        "scanVersion": null
+      },
+      "observedCommit": "b79aa8fe65a80f3996645c858adaeb40a8306a01",
+      "installationMode": "command"
     },
     "zeru.portwatch": {
       "status": "available",
       "reason": null,
-      "checkedAt": "2026-12-16T18:26:19.584Z",
-      "verificationCoverage": "update-unverified"
+      "checkedAt": "2026-12-17T06:26:50.071Z",
+      "verificationCoverage": "update-unverified",
+      "compatibility": {
+        "status": "ready",
+        "source": "marketplace",
+        "revision": "79d9d3705e4712edd51d5cd97ac3212899adde5a",
+        "observedAt": "2026-12-17T06:24:04.809Z",
+        "issues": [],
+        "issueSummaries": [],
+        "scanVersion": null
+      },
+      "observedCommit": "79d9d3705e4712edd51d5cd97ac3212899adde5a",
+      "installationMode": "command"
     }
   }
 }
