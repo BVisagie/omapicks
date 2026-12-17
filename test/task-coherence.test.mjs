@@ -121,7 +121,6 @@ test("the stricter contracts reject generic labels and incomplete operations", (
 
 test("legacy judgments retain their old date and require a new scoped review", () => {
   for (const [pluginId, typeId] of [["io.github.deunnis.lacquer", "idle-sleep"],
-    ["io.github.ofa14-prog.dynamic-island", "agent-monitoring"],
     ["io.github.guiestrela.omarchy-google-calendar-clock", "desktop-clocks"]]) {
     const record = byReview.get(`${pluginId}/${typeId}`);
     assert.equal(record.contractVersion, 1);
@@ -129,6 +128,9 @@ test("legacy judgments retain their old date and require a new scoped review", (
     const prepared = prepareTaskReviews({ schemaVersion: 2, assignments: [record] }, [byType.get(typeId)]);
     assert.equal(explainTaskFit({ id: pluginId }, byType.get(typeId), prepared).status, "stale-contract");
   }
+  const reReviewed = byReview.get("io.github.ofa14-prog.dynamic-island/agent-monitoring");
+  assert.equal(reReviewed.contractVersion, 2);
+  assert.equal(reReviewed.provenance, "repository-evidence");
   const retired = new Set(["lock-idle", "clock-timer", "ai-assistant", "uptime-monitoring"]);
   assert.ok(taxonomy.types.every((type) => !retired.has(type.id)));
   assert.ok(reviews.assignments.every((review) => !retired.has(review.typeId)));

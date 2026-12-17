@@ -12,7 +12,7 @@ import { refresh as refreshLatest, replayChanges } from "../build/refresh.mjs";
 const revision = "a".repeat(40), currentRevision = "b".repeat(40);
 const now = new Date("2026-10-29T12:00:00Z");
 const source = { url: `https://github.com/example/capture/blob/${revision}/README.md`, revision, path: "README.md", evidence: "Capture regions and save PNG images. Requires grim." };
-const plugin = { id: "capture", name: "Capture", description: "Screenshots", repo: "https://github.com/example/capture", installAvailable: true, installCommand: "omarchy plugin add https://github.com/example/capture", upstreamObservedCommit: currentRevision };
+const plugin = { id: "capture", name: "Capture", description: "Screenshots", repo: "https://github.com/example/capture", installAvailable: true, installCommand: "omarchy plugin add https://github.com/example/capture", upstreamObservedCommit: currentRevision, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready", issues: [] } };
 const taxonomy = { schemaVersion: 1, types: [{ id: "capture", name: "Capture", include: ["screenshots"], contract: { version: 1, outcome: "Capture a screen region and save its image", capabilitySets: [["capture", "save"]] } }] };
 const review = { pluginId: plugin.id, typeId: "capture", contractVersion: 1, metadataHash: taskMetadataHash(plugin), decision: "qualified", role: "core", capabilities: ["capture", "save"], constraints: [], reason: "Captures screen regions and saves PNG images.", reviewedAt: "2026-10-29", provenance: "repository-evidence", source };
 const taskReviews = { schemaVersion: 2, assignments: [review] };
@@ -20,7 +20,7 @@ const pluginProfiles = { schemaVersion: 1, plugins: { capture: { requirementsSta
 const tree = { truncated: false, tree: [{ path: "README.md", type: "blob", mode: "100644", sha: "c".repeat(40) }, { path: "Main.qml", type: "blob", mode: "100644", sha: "d".repeat(40) }] };
 const fingerprint = relevantTreeFingerprint(tree, ["README.md"]);
 const observation = { repository: plugin.repo, reviewRevision: revision, currentRevision, checkedAt: now.toISOString(), status: "current", baselineFingerprint: fingerprint, currentFingerprint: fingerprint, evidencePaths: ["README.md"] };
-const args = () => structuredClone({ catalog: [plugin], stats: {}, taxonomy, taskReviews, pluginProfiles, evidenceObservations: { schemaVersion: 1, plugins: { capture: observation } }, now });
+const args = () => structuredClone({ catalog: [plugin], stats: {}, taxonomy, taskReviews, pluginProfiles, evidenceObservations: { schemaVersion: 1, plugins: { capture: observation } }, now, methodology: methodologyFor("1.5.0") });
 
 test("1.3 requires pinned task evidence, reviewed shared requirements and a matching current observation", () => {
   const result = rankPlugins(args());

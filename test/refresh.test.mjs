@@ -512,6 +512,9 @@ test("classification state publishes with refresh, dry runs are read-only, and c
   const ranking = JSON.parse(await readFile(rankingFile, "utf8"));
   ranking.source.taxonomy.classificationVersion = 1;
   await writeFile(rankingFile, JSON.stringify(ranking));
+  const baselineState = JSON.parse(await readFile(stateFile, "utf8"));
+  baselineState.classificationVersion = 1;
+  await writeFile(stateFile, JSON.stringify(baselineState));
   assert.equal((await refresh(options)).changed, true);
   taxonomy.overrides = { review: { real: ["battery"] }, reasons: { real: { battery: "Verify computer battery capability" } } };
   await writeFile(path.join(root, "data", "app-types.json"), JSON.stringify(taxonomy));
@@ -733,4 +736,118 @@ test("runner-up events and their reasons persist to history and the changelog ac
   assert.match(html, /No champion changes\./);
   assert.match(html, /Runner-up changes/);
   assert.match(html, /<strong>new\.runner<\/strong> replaced Old Runner as the Weather runner-up\. Old Runner was retired by the marketplace\./);
+});
+
+test("methodology 2.0.0 downloads, strips in history, and cleans up previews for top 3 weekly picks", async (context) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "omapicks-3pick-preview-"));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, "data"), { recursive: true });
+  const taxonomy = {
+    schemaVersion: 1,
+    types: [{ id: "weather", name: "Weather", description: "Forecasts", include: ["\\bweather\\b"], contract: { version: 2, outcome: "Show local weather conditions and forecast", capabilitySets: [["show-forecast"]] } }],
+    overrides: { include: {}, exclude: {} }
+  };
+  const revision = "b".repeat(40);
+  const ids = ["p1", "p2", "p3", "p4"];
+  const { createHash } = await import("node:crypto");
+  const { taskMetadataHash } = await import("../build/task-fit.mjs");
+  const sha = (text) => createHash("sha256").update(text).digest("hex");
+  const readme = (id) => `# ${id}\nWeather plugin showing local forecasts and conditions. No extra requirements.`;
+  const manifest = (id) => JSON.stringify({ id, version: "1.0.0", entryPoints: { panel: "Panel.qml" }, kinds: ["panel"] });
+  const catalogPlugins = ids.map((id, i) => ({
+    id, name: `Weather ${id}`, description: "Weather forecast",
+    repo: `https://github.com/example/${id}`, installAvailable: true,
+    installCommand: `omarchy plugin add https://github.com/example/${id}.git`,
+    upstreamCheckStatus: "passed", upstreamObservedCommit: revision,
+    omarchyCompat: { status: "ready", issues: [] },
+    manifestPath: "manifest.json",
+    previewThumbnail: `/assets/${id}.webp`,
+    repositoryUpdatedAt: "2026-12-15T00:00:00Z",
+    verificationCoverage: "snapshot-verified",
+    stars: 20 - i * 4
+  }));
+  const taskReviews = {
+    schemaVersion: 1,
+    assignments: catalogPlugins.map((plugin) => {
+      const src = { url: `https://github.com/example/${plugin.id}/blob/${revision}/README.md`, revision, path: "README.md", evidence: "Weather plugin showing local forecasts and conditions.", sha256: sha(readme(plugin.id)) };
+      return {
+        pluginId: plugin.id, typeId: "weather", decision: "qualified", role: "core", contractVersion: 2,
+        provenance: "repository-evidence",
+        metadataHash: taskMetadataHash(plugin),
+        capabilities: ["show-forecast"],
+        reason: "Shows local forecasts.", constraints: [], reviewedAt: "2026-12-15",
+        source: src, sources: [src]
+      };
+    })
+  };
+  const pluginProfiles = {
+    schemaVersion: 1,
+    plugins: Object.fromEntries(ids.map((id) => [id, {
+      reviewedAt: "2026-12-15", requirementsStatus: "reviewed", requirements: [],
+      sources: [{ url: `https://github.com/example/${id}/blob/${revision}/README.md`, revision, path: "README.md", evidence: "No extra requirements.", sha256: sha(readme(id)) }]
+    }]))
+  };
+  await writeFile(path.join(root, "data", "app-types.json"), JSON.stringify(taxonomy));
+  await writeFile(path.join(root, "data", "task-reviews.json"), JSON.stringify(taskReviews));
+  await writeFile(path.join(root, "data", "plugin-profiles.json"), JSON.stringify(pluginProfiles));
+  await writeFile(path.join(root, "data", "rankings.json"), JSON.stringify({ schemaVersion: 1, week: null, types: [] }));
+  await mkdir(path.join(root, "data", "assets", "plugins"), { recursive: true });
+  await writeFile(path.join(root, "data", "assets", "plugins", "obsolete.webp"), "old");
+
+  const catalog = {
+    stateSchemaVersion: 2,
+    generatedAt: "2026-12-16T06:00:00Z",
+    plugins: catalogPlugins
+  };
+  const stats = {
+    schemaVersion: 1,
+    plugins: Object.fromEntries(ids.map((id, i) => [id, { views: 100, copies: 40 - i * 8, hearts: 15 - i * 3 }]))
+  };
+  const downloaded = [];
+  const fetchImpl = async (url) => {
+    const href = String(url);
+    if (href.includes("registry.json")) return jsonResponse({ retiredPluginIds: [], repositoryMigrations: [], sources: [] });
+    if (href.includes("/stats")) return jsonResponse(stats);
+    if (href.includes("/catalog.json")) return jsonResponse(catalog);
+    if (href.startsWith("https://plugins.omarchy.org/assets/")) {
+      downloaded.push(href);
+      return new Response(new Uint8Array([1, 2, 3, 4]), { status: 200, headers: { "content-type": "image/webp" } });
+    }
+    const treeMatch = href.match(/api\.github\.com\/repos\/example\/(p\d)\/git\/trees\/([^?]+)/);
+    if (treeMatch) {
+      const [, id] = treeMatch;
+      return jsonResponse({
+        truncated: false,
+        tree: [
+          { path: "README.md", type: "blob", mode: "100644", sha: sha(readme(id)).slice(0, 40) },
+          { path: "manifest.json", type: "blob", mode: "100644", sha: sha(manifest(id)).slice(0, 40) },
+          { path: "Panel.qml", type: "blob", mode: "100644", sha: "c".repeat(40) }
+        ]
+      });
+    }
+    const rawMatch = href.match(/raw\.githubusercontent\.com\/example\/(p\d)\/[^/]+\/(.+)$/);
+    if (rawMatch) {
+      const [, id, file] = rawMatch;
+      return new Response(file === "manifest.json" ? manifest(id) : readme(id), { status: 200 });
+    }
+    return new Response("not found", { status: 404 });
+  };
+  const result = await refreshLatest({
+    root,
+    now: new Date("2026-12-16T07:00:00Z"),
+    minimumCatalogSize: 1,
+    methodology: methodologyFor("2.0.0"),
+    fetchImpl
+  });
+  const type = result.rankings.types[0];
+  assert.ok(type.winner.localImage, "slot 1 has localImage");
+  assert.ok(type.runnerUp.localImage, "slot 2 has localImage");
+  assert.ok(type.alternatives[0].localImage, "slot 3 has localImage under 2.0.0");
+  assert.equal(type.alternatives[1].localImage, null, "slot 4 does not download preview");
+  assert.equal(downloaded.length, 3);
+  const history = JSON.parse(await readFile(path.join(root, "data", "history", "2026-W51.json"), "utf8"));
+  assert.equal(history.types[0].winner.localImage, null);
+  assert.equal(history.types[0].runnerUp.localImage, null);
+  assert.equal(history.types[0].alternatives[0].localImage, null);
+  await assert.rejects(readFile(path.join(root, "data", "assets", "plugins", "obsolete.webp")), /ENOENT/);
 });

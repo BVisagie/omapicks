@@ -4,6 +4,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { METHODOLOGY, changesBetween, removalSentence, scoreLeader, snapshotMethodology, verificationCoverage, verificationCredit } from "./rank.mjs";
+import { canShowInstallControl, candidateInstallMode, compatibilityIssueLabel } from "./compatibility.mjs";
 import { assertTaskQualifiedSnapshot } from "./task-fit.mjs";
 import { renderSocialImage } from "./social.mjs";
 import { migrationsForSnapshot } from "./category-migrations.mjs";
@@ -13,6 +14,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
 const ORIGIN = "https://omapicks.com";
 const DISCOVERY = JSON.parse(readFileSync(new URL("../site/discovery.json", import.meta.url), "utf8"));
+const DOMAINS = DISCOVERY.domains ?? [];
+const DOMAIN_BY_TYPE = new Map(DOMAINS.flatMap((domain) => domain.types.map((id) => [id, domain])));
+const OTHER_DOMAIN = Object.freeze({ id: "other", title: "Other categories", description: "", types: [] });
 const SIGNAL_METRICS = ["copies", "hearts", "stars", "views", "copyViewRatio", "freshness"];
 const VERIFICATION_POLICY_URL = "https://github.com/omacom/omarchy-plugin-marketplace/blob/main/VERIFICATION.md";
 const FUNCTION_ROUTES = {
@@ -206,10 +210,49 @@ function reviewedPresentation(method) {
   return method?.eligibility.repositoryEvidence === true;
 }
 
+function domainForType(typeId) {
+  return DOMAIN_BY_TYPE.get(typeId) ?? OTHER_DOMAIN;
+}
+
+function groupCatalogByDomain(catalogTypes) {
+  const buckets = new Map(DOMAINS.map((domain) => [domain.id, { domain, types: [] }]));
+  const other = { domain: OTHER_DOMAIN, types: [] };
+  for (const type of catalogTypes) {
+    const bucket = buckets.get(domainForType(type.id).id) ?? other;
+    bucket.types.push(type);
+  }
+  const groups = [...buckets.values()].filter((group) => group.types.length > 0);
+  if (other.types.length > 0) groups.push(other);
+  return groups;
+}
+
+function displayedOptions(type, method = METHODOLOGY) {
+  const limit = method?.selection?.displayedPicks ?? 2;
+  return [type.winner, type.runnerUp, ...(limit > 2 ? (type.alternatives ?? []).slice(0, limit - 2) : [])].filter(Boolean);
+}
+
+function remainingAlternatives(type, method = METHODOLOGY) {
+  const limit = method?.selection?.displayedPicks ?? 2;
+  const alternatives = type.alternatives ?? [];
+  return limit > 2 ? alternatives.slice(limit - 2) : alternatives;
+}
+
+function ordinalWord(rank) {
+  return ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"][rank - 1] ?? `#${rank}`;
+}
+
 function pickLabels(method) {
   return reviewedPresentation(method)
-    ? { first: "Leading reviewed option", second: "Another reviewed option", compare: "Compare reviewed options" }
-    : { first: "Champion", second: "Runner-up", compare: "Compare champion and runner-up" };
+    ? { first: "Leading reviewed option", second: "Another reviewed option", third: "Third reviewed option", compare: "Compare reviewed options" }
+    : { first: "Champion", second: "Runner-up", third: "Third place", compare: "Compare champion and runner-up" };
+}
+
+function rankLabel(rank, method) {
+  const labels = pickLabels(method);
+  if (rank === 1) return `01 ${labels.first}`;
+  if (rank === 2) return `02 ${labels.second}`;
+  if (rank === 3) return `03 ${labels.third}`;
+  return `${String(rank).padStart(2, "0")} Reviewed option`;
 }
 
 function methodologyCopy(method) {
@@ -217,39 +260,63 @@ function methodologyCopy(method) {
   const graded = method.verification.rule === "coverage";
   const rate = method.installRate;
   const taskQualified = method.eligibility.reviewedTaskEvidence === true;
-  const selection = reviewedPresentation(method)
-    ? "The leading reviewed option has the highest popularity score among the qualified candidates. Requirements and task scope determine whether it fits your setup. Scores stay frozen until the next weekly publication."
-    : method.hysteresis === 0
-    ? "The highest-scoring task-qualified plugin is champion, followed by the strongest remaining alternative. Picks stay frozen until the next weekly publication."
-    : `A champion keeps the title until someone beats their score by more than ${stability}.`;
-  const taskEvidence = taskQualified ? "Recommendations first need reviewed evidence that they complete this category's task. Core and substantial secondary capabilities qualify equally; integrations and unreviewed claims do not compete. " : "";
-  const viewsClause = rate
-    ? "Listing views barely count, and a small share rewards stronger install-command-copy evidence relative to detail views."
-    : "Listing views barely count.";
+  const isV2 = method.scoring?.model === "v2";
+  const selection = isV2
+    ? "Among compatible, source-verified candidates for a task, the leading reviewed option has the highest combined quality and adoption score (with up to three full option cards per category). Scores stay frozen until the next weekly publication."
+    : reviewedPresentation(method)
+      ? "The leading reviewed option has the highest popularity score among the qualified candidates. Requirements and task scope determine whether it fits your setup. Scores stay frozen until the next weekly publication."
+      : method.hysteresis === 0
+        ? "The highest-scoring task-qualified plugin is champion, followed by the strongest remaining alternative. Picks stay frozen until the next weekly publication."
+        : `A champion keeps the title until someone beats their score by more than ${stability}.`;
+  const taskEvidence = taskQualified ? "Recommendations first need reviewed evidence that they complete this category's task. Core and substantial secondary capabilities qualify (with a modest 5% focus preference for dedicated core plugins in v2); integrations and unreviewed claims do not compete. " : "";
+  const legacyTaskEvidence = taskQualified ? "Recommendations first need reviewed evidence that they complete this category's task. Core and substantial secondary capabilities qualify equally; integrations and unreviewed claims do not compete. " : "";
+  const viewsClause = isV2
+    ? "Raw listing views are excluded, while a small share rewards stronger install-command-copy evidence relative to detail views."
+    : rate
+      ? "Listing views barely count, and a small share rewards stronger install-command-copy evidence relative to detail views."
+      : "Listing views barely count.";
   const verifiedClause = graded
     ? "A verified snapshot is a small bonus, not a win condition; a verified snapshot whose upstream has since moved on earns part of it."
     : "A verified listing is a small bonus, not a win condition.";
   return {
     stability,
-    lede: `In plain terms: ${taskEvidence}We rank the public evidence of use and upkeep. Copying the install command counts most, then hearts and GitHub stars. ${viewsClause} ${verifiedClause} ${selection}`,
-    note: `${taskEvidence}Install-command copies count most, then hearts and GitHub stars. ${viewsClause} ${reviewedPresentation(method) ? "Recent repository pushes contribute to the score" : "Recently updated repositories rank higher than abandoned ones"}, and ${graded ? "a verified snapshot" : "a verified listing"} is only a small bonus. Sparse engagement is pulled toward the middle. ${method.hysteresis === 0 ? selection : `A champion stays until a challenger is more than ${stability} ahead on the combined score.`}`,
+    lede: isV2
+      ? `In plain terms: ${taskEvidence}Only plugins passing the marketplace health check and static Omarchy compatibility check compete. Marketplace hearts and recent maintenance count most, balanced with install-command copies, GitHub stars, verification and copy-per-view evidence. ${selection}`
+      : `In plain terms: ${legacyTaskEvidence}We rank the public evidence of use and upkeep. Copying the install command counts most, then hearts and GitHub stars. ${viewsClause} ${verifiedClause} ${selection}`,
+    note: isV2
+      ? `${taskEvidence}Marketplace hearts and recent updates count most, balanced with install-command copies, GitHub stars, verification and copy-per-view evidence. Counts are anchored globally with zero-preserving damping rather than pulled toward 50%. ${selection}`
+      : `${legacyTaskEvidence}Install-command copies count most, then hearts and GitHub stars. ${viewsClause} ${reviewedPresentation(method) ? "Recent repository pushes contribute to the score" : "Recently updated repositories rank higher than abandoned ones"}, and ${graded ? "a verified snapshot" : "a verified listing"} is only a small bonus. Sparse engagement is pulled toward the middle. ${method.hysteresis === 0 ? selection : `A champion stays until a challenger is more than ${stability} ahead on the combined score.`}`,
     comparison: rate
       ? `Copies per detail view divides two anonymous counters and is capped at 100%, because copies can also come from listing cards; it is not a measured install rate. Plugins with fewer than ${rate.minimumViews} detail views are not rated.`
       : "",
-    eligibility: method.eligibility.upstreamHealth
-      ? "A plugin needs an install command and an HTTPS repository. Retired and delisted listings are out, and so is any listing whose latest daily marketplace check could not reach its repository or found an invalid manifest or preview; it competes again once a later check passes. Omarchy built-ins are listed upstream but never ranked."
-      : "A plugin needs an install command and an HTTPS repository. Retired and delisted listings are out.",
-    score: `Raw counts are logged with <code>log1p</code>. Each signal is ${percentLabel(method.normalization.percentileShare)} a within-type percentile and ${percentLabel(1 - method.normalization.percentileShare)} a scale capped at the ${Math.round(method.normalization.scaleQuantile * 100)}th percentile. Sparse evidence pulls that result toward 50%.`,
-    afterWeights: [
-      `Repository freshness decays with a ${method.freshness.halfLifeDays}-day half-life from the latest push to any branch. Missing timestamps receive no freshness points.${method.freshness.shippingBonus ? "" : " Releases and version changes do not affect freshness."} GitHub stars and push dates belong to a repository, so plugins published from one repository share them.`,
-      ...(rate ? [
-        `Copies per detail view compares install-command copies with detail-page views, capped at 100% because copies can also happen on listing cards. The score uses the lower bound of its 95% Wilson interval, the same formula the marketplace uses for its install rate, so a handful of lucky copies on a few views cannot outrank a well-measured plugin. Plugins with fewer than ${rate.minimumViews} views are not rated and sit at the neutral midpoint; evidence damping then applies as for every other signal. Both counters are anonymous: nothing measures actual installations or individual visitors, and the view-count adjustment is a ranking heuristic, not a measured conversion probability. Count signals use <code>log1p</code>; this ratio does not.`
-      ] : []),
-      graded
-        ? `Verification is a small bonus, not a requirement. The marketplace verifies an exact listed commit. A snapshot verified at the commit upstream still points to earns full credit; a verified snapshot whose repository has since moved to unverified code earns ${percentLabel(method.verification.updateUnverifiedCredit)} of it; anything else earns none. Maintainer review and automated baseline checks describe the same exact-commit fact and earn the same credit. <a href="${VERIFICATION_POLICY_URL}">How marketplace verification works</a>.`
-        : "Verification is a small bonus, not a requirement."
-    ],
-    stabilityRule: method.hysteresis === 0 ? `${selection} Ties fall back to copies, hearts, stars, then plugin ID.` : `An eligible incumbent remains in place until a challenger scores more than ${stability} higher. If an incumbent becomes unavailable, the highest-scoring eligible plugin takes its place immediately. Ties fall back to copies, hearts, stars, then plugin ID.`,
+    eligibility: isV2
+      ? "A plugin needs a passed marketplace health check, an active Omarchy compatibility check (ready; needs-fixes and unchecked listings are excluded), an HTTPS repository, and either a marketplace install command or reviewed manual-setup instructions for a root-plugin repository. Retired listings, delisted listings, multi-plugin suites and Omarchy built-ins are never ranked."
+      : method.eligibility.upstreamHealth
+        ? "A plugin needs an install command and an HTTPS repository. Retired and delisted listings are out, and so is any listing whose latest daily marketplace check could not reach its repository or found an invalid manifest or preview; it competes again once a later check passes. Omarchy built-ins are listed upstream but never ranked."
+        : "A plugin needs an install command and an HTTPS repository. Retired and delisted listings are out.",
+    score: isV2
+      ? `Raw counts are logged with <code>log1p</code> and anchored against the 99th percentile of compatible marketplace listings (80% log scale, 20% global rank), blended up to 25% with within-category rank only once a category exceeds 3 measured options. Conservative zero-preserving damping (<code>x / (x + k)</code>) prevents tiny counts from inflating, and missing stats remain <code>null</code> (never converted into a manual prior). Manual-setup root plugins receive a bounded engagement prior anchored to median command engagement and damped by hearts.`
+      : `Raw counts are logged with <code>log1p</code>. Each signal is ${percentLabel(method.normalization.percentileShare)} a within-type percentile and ${percentLabel(1 - method.normalization.percentileShare)} a scale capped at the ${Math.round(method.normalization.scaleQuantile * 100)}th percentile. Sparse evidence pulls that result toward 50%.`,
+    afterWeights: isV2
+      ? [
+          `Repository freshness decays with a ${method.freshness.halfLifeDays}-day half-life, combining 80% latest repository push and 20% latest manifest version or release update. Future timestamps are clamped to the observation time and missing components earn zero points. GitHub stars and push dates belong to a repository, so plugins published from one repository share them.`,
+          `Copies per detail view compares install-command copies with detail-page views, capped at 100%, using the 95% Wilson lower bound (minimum ${rate.minimumViews} views). Unrated command plugins stay unrated publicly and receive a conservative internal prior (25% of the rated median when copies exceed zero, otherwise zero). Manual-setup root plugins have no command copy counter and instead use a bounded engagement prior damped by hearts.`,
+          `Verification is independent of Omarchy compatibility: a snapshot verified at the current commit earns full credit, an update-unverified snapshot earns ${percentLabel(method.verification.updateUnverifiedCredit)}, and unverified listings earn none. <a href="${VERIFICATION_POLICY_URL}">How marketplace verification works</a>.`
+        ]
+      : [
+          `Repository freshness decays with a ${method.freshness.halfLifeDays}-day half-life from the latest push to any branch. Missing timestamps receive no freshness points.${method.freshness.shippingBonus ? "" : " Releases and version changes do not affect freshness."} GitHub stars and push dates belong to a repository, so plugins published from one repository share them.`,
+          ...(rate ? [
+            `Copies per detail view compares install-command copies with detail-page views, capped at 100% because copies can also happen on listing cards. The score uses the lower bound of its 95% Wilson interval, the same formula the marketplace uses for its install rate, so a handful of lucky copies on a few views cannot outrank a well-measured plugin. Plugins with fewer than ${rate.minimumViews} views are not rated and sit at the neutral midpoint; evidence damping then applies as for every other signal. Both counters are anonymous: nothing measures actual installations or individual visitors, and the view-count adjustment is a ranking heuristic, not a measured conversion probability. Count signals use <code>log1p</code>; this ratio does not.`
+          ] : []),
+          graded
+            ? `Verification is a small bonus, not a requirement. The marketplace verifies an exact listed commit. A snapshot verified at the commit upstream still points to earns full credit; a verified snapshot whose repository has since moved to unverified code earns ${percentLabel(method.verification.updateUnverifiedCredit)} of it; anything else earns none. Maintainer review and automated baseline checks describe the same exact-commit fact and earn the same credit. <a href="${VERIFICATION_POLICY_URL}">How marketplace verification works</a>.`
+            : "Verification is a small bonus, not a requirement."
+        ],
+    stabilityRule: isV2
+      ? `${selection} Ties fall back to base quality, hearts, GitHub stars, then plugin ID. Non-material updates (uncited docs/media or manifest version-only bumps) auto-revalidate up to 90 days from the editorial review date; non-sensitive implementation updates on displayed picks keep a cumulative 2-publication grace window with install actions paused until re-reviewed.`
+      : method.hysteresis === 0
+        ? `${selection} Ties fall back to copies, hearts, stars, then plugin ID.`
+        : `An eligible incumbent remains in place until a challenger scores more than ${stability} higher. If an incumbent becomes unavailable, the highest-scoring eligible plugin takes its place immediately. Ties fall back to copies, hearts, stars, then plugin ID.`,
     verifiedTipped: graded
       ? "The two were close on public activity; stronger verification evidence tipped this week's score."
       : "The two were close on public activity; a verified listing tipped this week's score.",
@@ -371,13 +438,29 @@ function browseLabel(count, { all = false } = {}) {
   return `${all ? "Browse all" : "Browse"} ${count} ${categoryNoun(count)}`;
 }
 
-export function featuredTypes(rankings, count = 6) {
+function hasV2Availability(rankings) {
+  return Number(rankings?.currentAvailability?.schemaVersion ?? 0) >= 2;
+}
+
+function isCandidateAvailable(candidate) {
+  return candidate?.availability?.status === "available";
+}
+
+function selectDiversified(ranked, count, { diversifyDomains = false } = {}) {
   const selected = [];
   const seenWinners = new Set();
-  const ranked = (rankings.types ?? [])
-    .filter((type) => type.winner)
-    .slice()
-    .sort((a, b) => b.eligibleCount - a.eligibleCount || a.id.localeCompare(b.id));
+  if (diversifyDomains) {
+    const seenDomains = new Set();
+    for (const type of ranked) {
+      if (seenWinners.has(type.winner.id)) continue;
+      const domainId = domainForType(type.id).id;
+      if (seenDomains.has(domainId)) continue;
+      seenDomains.add(domainId);
+      seenWinners.add(type.winner.id);
+      selected.push(type);
+      if (selected.length >= count) return selected;
+    }
+  }
   for (const type of ranked) {
     if (seenWinners.has(type.winner.id)) continue;
     seenWinners.add(type.winner.id);
@@ -385,6 +468,119 @@ export function featuredTypes(rankings, count = 6) {
     if (selected.length >= count) break;
   }
   return selected;
+}
+
+export function featuredTypes(rankings, count = 6) {
+  const method = snapshotMethodology(rankings);
+  const modern = reviewedPresentation(method);
+  const types = rankings?.types ?? [];
+  if (modern && rankings?.currentAvailability === null) return [];
+  if (modern && hasV2Availability(rankings)) {
+    const availableCount = (type) => [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(isCandidateAvailable).length;
+    const ranked = types
+      .filter((type) => type.winner && type.runnerUp && isCandidateAvailable(type.winner) && isCandidateAvailable(type.runnerUp))
+      .slice()
+      .sort((a, b) => availableCount(b) - availableCount(a) || b.eligibleCount - a.eligibleCount || a.id.localeCompare(b.id));
+    return selectDiversified(ranked, count, { diversifyDomains: true });
+  }
+  const ranked = types
+    .filter((type) => type.winner && (!modern || type.winner.availability?.status !== "unavailable"))
+    .slice()
+    .sort((a, b) => b.eligibleCount - a.eligibleCount || a.id.localeCompare(b.id));
+  return selectDiversified(ranked, count, { diversifyDomains: method.scoring?.model === "v2" });
+}
+
+export function suggestedTypes(rankings, featured = [], count = 5) {
+  const selected = [];
+  const seenTypes = new Set();
+  const seenWinners = new Set();
+  for (const type of featured) {
+    if (seenTypes.has(type.id)) continue;
+    seenTypes.add(type.id);
+    if (type.winner) seenWinners.add(type.winner.id);
+    selected.push(type);
+    if (selected.length >= count) return selected;
+  }
+  const ranked = (rankings?.types ?? [])
+    .filter((type) => type.winner)
+    .slice()
+    .sort((a, b) => {
+      const availA = isCandidateAvailable(a.winner) ? 1 : 0;
+      const availB = isCandidateAvailable(b.winner) ? 1 : 0;
+      return availB - availA || b.eligibleCount - a.eligibleCount || a.id.localeCompare(b.id);
+    });
+  for (const type of ranked) {
+    if (seenTypes.has(type.id) || seenWinners.has(type.winner.id)) continue;
+    seenTypes.add(type.id);
+    seenWinners.add(type.winner.id);
+    selected.push(type);
+    if (selected.length >= count) return selected;
+  }
+  if (!selected.length) {
+    for (const type of (rankings?.types ?? []).slice().sort(byCategoryName)) {
+      selected.push(type);
+      if (selected.length >= count) break;
+    }
+  }
+  return selected;
+}
+
+export function hiddenGems(rankings, featured = [], count = 4) {
+  const method = snapshotMethodology(rankings);
+  if (method.scoring?.model !== "v2") return [];
+  if (rankings?.currentAvailability === null) return [];
+  const requireAvailable = hasV2Availability(rankings);
+  const featuredWinnerIds = new Set((featured ?? []).map((type) => type.winner?.id).filter(Boolean));
+  const candidates = [];
+  for (const type of rankings?.types ?? []) {
+    const displayed = displayedOptions(type, method);
+    for (let index = 0; index < displayed.length; index += 1) {
+      const candidate = displayed[index];
+      if (!candidate || featuredWinnerIds.has(candidate.id)) continue;
+      if (requireAvailable) {
+        if (!isCandidateAvailable(candidate)) continue;
+      } else if (candidate.availability?.status === "unavailable" || candidate.availability?.status === "unknown") {
+        continue;
+      }
+      const mode = candidateInstallMode(candidate);
+      const hearts = Number(candidate.metrics?.hearts ?? 0);
+      const copies = Number(candidate.metrics?.copies ?? 0);
+      const freshness = clamp01(candidate.normalized?.freshness);
+      const score = Number(candidate.score ?? 0);
+      const manualGem = mode === "manual" && (hearts >= 1 || freshness >= 0.6);
+      const commandGem = mode === "command" && copies <= 150 && (hearts >= 3 || (hearts >= 2 && freshness >= 0.55));
+      if (!manualGem && !commandGem) continue;
+      if (score < 0.35) continue;
+      const verified = (candidate.availability?.verificationCoverage ?? candidate.verificationCoverage ?? verificationCoverage(candidate)) === "snapshot-verified";
+      const affinity = mode === "manual" ? 0.12 : Math.min(0.25, hearts / Math.max(10, copies));
+      const priority = score + 0.15 * freshness + affinity + (verified ? 0.05 : 0);
+      candidates.push({ type, candidate, rank: index + 1, mode, priority, hearts, score });
+    }
+  }
+  candidates.sort((a, b) =>
+    b.priority - a.priority || b.hearts - a.hearts || b.score - a.score || a.candidate.id.localeCompare(b.candidate.id)
+  );
+  const selected = [];
+  const seenPlugins = new Set();
+  const seenDomains = new Set();
+  for (const entry of candidates) {
+    if (seenPlugins.has(entry.candidate.id)) continue;
+    const domainId = domainForType(entry.type.id).id;
+    if (seenDomains.has(domainId)) continue;
+    seenDomains.add(domainId);
+    seenPlugins.add(entry.candidate.id);
+    selected.push(entry);
+    if (selected.length >= count) break;
+  }
+  if (selected.length < count) {
+    for (const entry of candidates) {
+      if (seenPlugins.has(entry.candidate.id)) continue;
+      seenPlugins.add(entry.candidate.id);
+      selected.push(entry);
+      if (selected.length >= count) break;
+    }
+  }
+  return selected.length >= 2 ? selected : [];
 }
 
 export function featuredDayIndex(count, date = new Date()) {
@@ -559,6 +755,9 @@ function metricValue(candidate, metric, method = METHODOLOGY) {
 }
 
 function metricDisplay(candidate, metric, method = METHODOLOGY) {
+  if (candidateInstallMode(candidate) === "manual" && (metric === "copies" || metric === "copyViewRatio")) {
+    return "Manual setup";
+  }
   if (metric === "copyViewRatio") {
     const views = Number(candidate?.metrics?.views ?? 0);
     if (!(views > 0) || candidate?.metrics?.copyViewRatio == null) return "No detail views";
@@ -587,12 +786,13 @@ function recordedMetric(candidates, metric) {
   return metric !== "copyViewRatio" || candidates.some((candidate) => candidate?.metrics && "copyViewRatio" in candidate.metrics);
 }
 
-function popularityComparison(type, week, signals) {
-  const candidates = [type.winner, type.runnerUp].filter(Boolean);
+function popularityComparison(type, week, signals, method = METHODOLOGY) {
+  const isV2 = method.scoring?.model === "v2";
+  const candidates = displayedOptions(type, method);
   const count = `${type.eligibleCount} qualified ${type.eligibleCount === 1 ? "option" : "options"}`;
   return `<section class="glass popularity-comparison" aria-labelledby="comparison-heading">
-    <p class="kicker">Popularity index · 0–100</p>
-    <h2 id="comparison-heading">Popularity among reviewed ${escapeHtml(type.name)} options</h2>
+    <p class="kicker">${isV2 ? "Score index · 0–100" : "Popularity index · 0–100"}</p>
+    <h2 id="comparison-heading">${isV2 ? "Quality and adoption score" : "Popularity"} among reviewed ${escapeHtml(type.name)} options</h2>
     <p class="popularity-context">${candidates.length > 1 ? `Top ${candidates.length} of ` : ""}${count} · ${escapeHtml(week)}</p>
     <ol class="popularity-list" role="list">
       ${candidates.map((candidate, index) => {
@@ -606,12 +806,12 @@ function popularityComparison(type, week, signals) {
         </li>`;
       }).join("")}
     </ol>
-    <p class="popularity-note">Relative popularity for this category and week; not a quality rating or success percentage.</p>
+    <p class="popularity-note">${isV2 ? "Combined quality and adoption score for this category and week; not a safety audit or installation test." : "Relative popularity for this category and week; not a quality rating or success percentage."}</p>
     <details class="popularity-details">
       <summary>Why this order?</summary>
-      <p>The index is the combined score multiplied by 100 and rounded for display. Ordering uses full scores; exact ties are broken by install-command copies, hearts, GitHub stars, then plugin ID. Equal displayed numbers can hide small score differences.</p>
+      <p>The index is the combined score multiplied by 100 and rounded for display. Ordering uses full scores; exact ties are broken by ${isV2 ? "base quality, hearts, GitHub stars, then plugin ID" : "install-command copies, hearts, GitHub stars, then plugin ID"}. Equal displayed numbers can hide small score differences.</p>
       <p>Stored scores: ${candidates.map((candidate) => `${escapeHtml(candidate.name)} <code>${Number.isFinite(candidate.score) ? candidate.score : "unavailable"}</code>`).join("; ")}.</p>
-      <p>Signals are normalized within this week's qualified category. Scores describe the whole plugin, not measured use of its ${escapeHtml(type.name.toLowerCase())} capability, and should not be compared across categories or weeks.</p>
+      <p>${isV2 ? `Signals are anchored against compatible marketplace listings with zero-preserving damping. Scores describe the whole plugin, not measured use of its ${escapeHtml(type.name.toLowerCase())} capability.` : `Signals are normalized within this week's qualified category. Scores describe the whole plugin, not measured use of its ${escapeHtml(type.name.toLowerCase())} capability, and should not be compared across categories or weeks.`}</p>
       ${signals}
     </details>
   </section>`;
@@ -621,7 +821,8 @@ function scoreComparison(type, method, week) {
   const { winner, runnerUp } = type;
   if (!winner) return "";
   const modern = reviewedPresentation(method);
-  const candidates = [winner, runnerUp].filter(Boolean);
+  const isV2 = method.scoring?.model === "v2";
+  const candidates = displayedOptions(type, method);
   const lead = scoreLead(winner, runnerUp);
   const hidden = hiddenLeader(type);
   const scores = modern ? "" : runnerUp
@@ -630,20 +831,21 @@ function scoreComparison(type, method, week) {
   const hiddenNote = hidden
     ? ` The top score this week was ${escapeHtml(hidden.name)} at ${hidden.score.toFixed(3)}; it is not shown because both places stay with their holders until beaten by more than ${methodologyCopy(method).stability}.`
     : "";
+  const subject = candidates.length > 2 ? `these ${candidates.length} plugins` : candidates.length === 2 ? "these two plugins" : "this plugin";
   const signals = `<div class="comparison-heading">
       <div>
         <p class="kicker">Marketplace counts</p>
         ${modern ? '<h3>Marketplace signals</h3>' : '<h2 id="comparison-heading">How they compare</h2>'}
       </div>
-      <p>These bars are raw public counts for ${runnerUp ? "these two plugins" : "this plugin"}, not the ranking itself.${reviewedPresentation(method) ? " The combined score orders this reviewed shortlist; it is not a quality grade, confidence percentage, or measure of task success." : ""} Install-command copies count most. Freshness is how recently the repository was updated.${recordedMetric(candidates, "copyViewRatio") && methodologyCopy(method).comparison ? ` ${escapeHtml(methodologyCopy(method).comparison)}` : ""} ${scores}${hiddenNote} <a href="/methodology/">How the ranking is calculated</a></p>
+      <p>These bars are raw public counts for ${subject}, not the ranking itself.${reviewedPresentation(method) ? " The combined score orders this reviewed shortlist; it is not a quality grade, confidence percentage, or measure of task success." : ""} ${isV2 ? "Marketplace hearts and recent repository maintenance count most." : "Install-command copies count most."} Freshness is how recently the repository was updated.${recordedMetric(candidates, "copyViewRatio") && methodologyCopy(method).comparison ? ` ${escapeHtml(methodologyCopy(method).comparison)}` : ""} ${scores}${hiddenNote} <a href="/methodology/">How the ranking is calculated</a></p>
     </div>
     <div class="glass compare-panel">
+    <div class="table-scroll" tabindex="0">
     <table class="comparison-table">
       <caption class="visually-hidden">Marketplace signals by plugin</caption>
       <thead><tr class="comparison-head">
         <th scope="col">Signal</th>
-        <th scope="col">${escapeHtml(winner.name)}</th>
-        ${runnerUp ? `<th scope="col">${escapeHtml(runnerUp.name)}</th>` : ""}
+        ${candidates.map((candidate) => `<th scope="col">${escapeHtml(candidate.name)}</th>`).join("")}
       </tr></thead>
       <tbody>
       ${SIGNAL_METRICS.filter((metric) => recordedMetric(candidates, metric)).map((metric) => {
@@ -651,14 +853,14 @@ function scoreComparison(type, method, week) {
         const max = Math.max(...values, ["freshness", "copyViewRatio"].includes(metric) ? 0.01 : 1);
         return `<tr class="comparison-row">
           <th scope="row" class="comparison-metric">${modern && metric === "copies" ? "Install-command copies" : metricLabel(metric)}</th>
-          <td>${comparisonBar(winner, metric, max, method)}</td>
-          ${runnerUp ? `<td>${comparisonBar(runnerUp, metric, max, method)}</td>` : ""}
+          ${candidates.map((candidate) => `<td>${comparisonBar(candidate, metric, max, method)}</td>`).join("")}
         </tr>`;
       }).join("")}
       </tbody>
     </table>
+    </div>
     </div>`;
-  return modern ? popularityComparison(type, week, signals)
+  return modern ? popularityComparison(type, week, signals, method)
     : `<section class="score-comparison" aria-labelledby="comparison-heading" data-animate>${signals}</section>`;
 }
 
@@ -689,13 +891,13 @@ function listingAge(candidate, generatedAt) {
   return `<p class="listing-age">Listed ${age} before this snapshot</p>`;
 }
 
-function copyControl(label) {
-  return `<button type="button" data-copy-command aria-label="Copy ${escapeHtml(label)}" hidden>Copy</button>
+function copyControl(label, { install = false } = {}) {
+  return `<button type="button" data-copy-command${install ? " data-install-copy" : ""} aria-label="Copy ${escapeHtml(label)}" hidden>Copy</button>
     <span class="copy-status" role="status"></span>`;
 }
 
-function commandRow(text, label) {
-  return `<div class="command-row"><code>${escapeHtml(text)}</code>${copyControl(label)}</div>`;
+function commandRow(text, label, options = {}) {
+  return `<div class="command-row"><code>${escapeHtml(text)}</code>${copyControl(label, options)}</div>`;
 }
 
 function builtInNote(type, method) {
@@ -744,28 +946,141 @@ function authorBadge(type, week, method) {
   </details>`;
 }
 
+function fallbackBanner(type) {
+  const fallback = type.projection?.fallback;
+  if (!fallback) return "";
+  const lead = fallback.winnerStatus === "unavailable"
+    ? "This week's first choice is currently unavailable."
+    : "Availability of this week's first choice is currently unconfirmed.";
+  const rankWord = ordinalWord(fallback.availableRank);
+  const checked = fallback.checkedAt ? ` Checked ${escapeHtml(dateLabel(fallback.checkedAt) ?? fallback.checkedAt)}.` : "";
+  return `<aside class="glass fallback-banner" role="note" data-availability-fallback>
+    <p><strong>${lead}</strong> The highest-ranked currently available option is <a href="#${encodeURIComponent(optionId({ id: fallback.availableId }))}">${escapeHtml(fallback.availableName)}</a>, ranked ${escapeHtml(rankWord)} this week.${checked} Weekly ranking positions are unchanged.</p>
+  </aside>`;
+}
+
+function glanceCompatibilityLabel(candidate) {
+  const obs = candidate.availability;
+  if (obs?.status === "available" && obs.compatibility?.status === "ready") return "Omarchy ready";
+  if (obs?.reason === "omarchy-incompatible") return "Needs fixes";
+  if (obs?.status === "unavailable") return "Unavailable";
+  if (obs?.status === "unknown") return "Unconfirmed";
+  if (candidate.omarchyCompat?.status === "ready") return "Omarchy ready";
+  if (candidate.omarchyCompat?.status === "needs-fixes") return "Needs fixes";
+  return "Not checked";
+}
+
+function glanceVerificationLabel(candidate) {
+  const coverage = candidate.availability?.verificationCoverage ?? candidate.verificationCoverage ?? verificationCoverage(candidate);
+  if (coverage === "snapshot-verified") return "Snapshot verified";
+  if (coverage === "update-unverified") return "Update unverified";
+  return "Community";
+}
+
+function glanceUpdatedLabel(candidate, method) {
+  if (Number.isFinite(candidate.freshnessDays)) {
+    const days = Math.max(0, Math.round(candidate.freshnessDays));
+    if (days === 0) return "Today";
+    return days === 1 ? "1 day ago" : `${days} days ago`;
+  }
+  return metricDisplay(candidate, "freshness", method);
+}
+
+function glanceSignalsLabel(candidate) {
+  const heartsRaw = candidate.metrics?.hearts;
+  const hearts = Number.isFinite(heartsRaw) ? `${heartsRaw.toLocaleString("en-US")} hearts` : "Hearts unavailable";
+  const mode = candidateInstallMode(candidate);
+  if (mode === "manual") return `${hearts} · Manual`;
+  const copiesRaw = candidate.metrics?.copies;
+  const copies = Number.isFinite(copiesRaw) ? `${copiesRaw.toLocaleString("en-US")} copies` : "Copies unavailable";
+  return `${hearts} · ${copies}`;
+}
+
+function glanceRequirementsLabel(candidate) {
+  const fit = candidate.taskFit;
+  if (!fit) return "—";
+  const items = [...new Set([...(fit.pluginRequirements ?? []), ...(fit.constraints ?? [])])].filter(Boolean);
+  if (items.length) {
+    const text = items.slice(0, 2).join(" ");
+    return text.length > 120 ? `${text.slice(0, 117)}…` : text;
+  }
+  return fit.requirementsStatus === "reviewed" ? "None noted" : "Pending review";
+}
+
+function atAGlanceTable(type, method) {
+  if (!reviewedPresentation(method)) return "";
+  const candidates = displayedOptions(type, method);
+  if (candidates.length < 2) return "";
+  const rows = [
+    ["Role", (c) => c.taskFit?.role === "substantial-secondary" ? "Substantial secondary" : "Core task"],
+    ["Compatibility", (c) => glanceCompatibilityLabel(c)],
+    ["Verification", (c) => glanceVerificationLabel(c)],
+    ["Install", (c) => candidateInstallMode(c) === "manual" ? "Manual setup" : "CLI command"],
+    ["Updated", (c) => glanceUpdatedLabel(c, method)],
+    ["Signals", (c) => glanceSignalsLabel(c)],
+    ["Requirements", (c) => glanceRequirementsLabel(c)]
+  ];
+  return `<section class="glass glance-section" aria-labelledby="glance-table-heading">
+    <p class="kicker">Side-by-side summary</p>
+    <h2 id="glance-table-heading">At a glance</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="glance-table-heading">
+      <table class="glance-table">
+        <caption class="visually-hidden">At a glance comparison of reviewed ${escapeHtml(type.name)} options</caption>
+        <thead>
+          <tr>
+            <th scope="col">Dimension</th>
+            ${candidates.map((candidate, index) => `<th scope="col" data-option-rank="${index + 1}" data-option-id="${escapeHtml(candidate.id)}"><a href="#details-${encodeURIComponent(optionId(candidate))}">${String(index + 1).padStart(2, "0")} ${escapeHtml(candidate.name)}</a></th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(([label, fn]) => `<tr><th scope="row">${escapeHtml(label)}</th>${candidates.map((candidate) => `<td>${escapeHtml(fn(candidate))}</td>`).join("")}</tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  </section>`;
+}
+
 function optionSummary(type, method) {
   if (!reviewedPresentation(method) || !type.winner) return "";
-  const labels = pickLabels(method);
+  const displayed = displayedOptions(type, method);
+  const more = remainingAlternatives(type, method);
   return `<section class="option-list" aria-label="Reviewed options">
-    ${[type.winner, type.runnerUp].filter(Boolean).map((candidate, index) => `<article class="glass option-summary" id="${optionId(candidate)}">
-      <p class="kicker">${index ? `02 ${labels.second}` : `01 ${labels.first}`}${candidate.availability?.status === "available" ? " · Available" : availabilitySuffix(candidate)}</p>
+    ${displayed.map((candidate, index) => `<article class="glass option-summary" id="${optionId(candidate)}" data-option-rank="${index + 1}" data-option-id="${escapeHtml(candidate.id)}">
+      <p class="kicker">${rankLabel(index + 1, method)}${candidate.availability?.status === "available" ? " · Available" : availabilitySuffix(candidate)}</p>
       <h2>${escapeHtml(candidate.name)}</h2>
       ${candidate.taskFit?.qualified ? taskSummary(candidate.taskFit, true) : ""}
       <a href="#details-${encodeURIComponent(optionId(candidate))}" aria-label="Preview and evidence for ${escapeHtml(candidate.name)}">Preview and evidence ↓</a>
     </article>`).join("")}
   </section>
-  ${type.alternatives?.length ? `<p><a href="#task-alternatives-heading">See ${type.alternatives.length} more qualified ${type.alternatives.length === 1 ? "option" : "options"} ↓</a></p>` : ""}`;
+  ${more.length ? `<p><a href="#task-alternatives-heading">See ${more.length} more qualified ${more.length === 1 ? "option" : "options"} ↓</a></p>` : ""}`;
+}
+
+function installActionControl(candidate, method) {
+  if (canShowInstallControl(candidate, method)) {
+    if (candidateInstallMode(candidate) === "manual") {
+      return `<div class="manual-setup"><p class="manual-setup-note"><strong>Manual setup required.</strong> Follow the reviewed repository instructions before enabling this plugin.</p>
+        <p>${outboundLink(candidate.installation.instructionsUrl, `Read setup instructions for ${escapeHtml(candidate.name)}`, "pill")}</p></div>`;
+    }
+    return commandRow(candidate.installCommand, `install command for ${candidate.name}`, { install: true });
+  }
+  const observation = candidate.availability;
+  if (observation?.status === "unavailable") {
+    return `<p class="install-unavailable">Installation is unavailable in the latest marketplace check. Recheck the original listing before choosing this option.</p>`;
+  }
+  if (candidate.taskFit?.evidenceStatus === "recheck-pending") {
+    return `<p class="install-unavailable">Install action is paused while updated repository code awaits re-review. Inspect the upstream repository directly.</p>`;
+  }
+  return `<p class="install-unavailable">Current Omarchy compatibility has not been confirmed in this observation. Recheck the original listing before installing.</p>`;
 }
 
 function candidateCard(candidate, place, { runnerUp = null, topScorer = null, method = METHODOLOGY, generatedAt = null } = {}) {
   if (!candidate) return `<article class="glass pick-card empty"><p>${method.eligibility.reviewedTaskEvidence ? "No reviewed recommendation for this place yet." : "No eligible plugin this week."}</p></article>`;
   const modern = reviewedPresentation(method);
-  const labels = pickLabels(method);
-  const rank = place === "winner" ? `01 ${labels.first}` : `02 ${labels.second}`;
+  const slotNumber = place === "winner" ? 1 : place === "runner-up" ? 2 : 3;
+  const rank = rankLabel(slotNumber, method);
   const extras = [statusPill(candidate), modern ? "" : scoreDial(candidate)];
   const reason = place === "winner" && !modern ? winningReason(candidate, runnerUp, topScorer, method) : "";
-  return `<article class="glass tilt pick-card ${place === "winner" ? "champion" : ""}" id="${modern ? "details-" : ""}${optionId(candidate)}">
+  return `<article class="glass tilt pick-card ${place === "winner" ? "champion" : ""}" id="${modern ? "details-" : ""}${optionId(candidate)}" data-option-rank="${slotNumber}" data-option-id="${escapeHtml(candidate.id)}">
     <div class="card-label"><span>${rank}</span><span class="card-flags">${extras.join("")}</span></div>
     ${previewFrame(candidate)}
     <div class="card-body">
@@ -780,8 +1095,8 @@ function candidateCard(candidate, place, { runnerUp = null, topScorer = null, me
         ${outboundLink(candidate.detailUrl, "Original listing")}
         ${outboundLink(candidate.repository, escapeHtml(safeUrl(candidate.repository, "").replace(/^https:\/\//, "") || "Repository"))}
       </div>
-      <p class="install-disclaimer">A ranking is not an endorsement or a safety review. The command installs the repository's current code, not a verified snapshot. Inspect the plugin yourself and install it at your own risk. <a href="/methodology/#safety">Read the full note</a></p>
-      ${candidate.availability?.status === "unavailable" ? `<p class="install-unavailable">Installation is unavailable in the latest marketplace check. Recheck the original listing before choosing this option.</p>` : commandRow(candidate.installCommand, `install command for ${candidate.name}`)}
+      <p class="install-disclaimer">Inspect repository code before installing. <a href="/methodology/#safety">Safety note</a></p>
+      ${installActionControl(candidate, method)}
     </div>
   </article>`;
 }
@@ -804,9 +1119,18 @@ function evidenceSourceLink(source, label = "Capability evidence") {
 const AVAILABILITY_REASONS = Object.freeze({
   "missing-from-catalog": "This plugin is no longer listed in the marketplace",
   "repository-changed": "The listing now points to a different repository",
+  "repository-migrated-review": "The repository migrated and awaits identity review",
   "compatibility-failed": "The latest marketplace compatibility check failed",
+  "omarchy-incompatible": "Static QML check reported Omarchy 4.5 / 4.6+ compatibility issues",
+  "compatibility-unchecked": "Static Omarchy compatibility check is unavailable for this listing",
+  "compatibility-unobserved": "This availability observation predates Omarchy compatibility checks",
   "repository-unreachable": "The marketplace could not reach the repository",
   retired: "The marketplace has retired this plugin",
+  suite: "This repository is a shell suite rather than an installable plugin",
+  "health-check-missing": "The marketplace did not report a passed upstream check",
+  "install-mode-changed": "The marketplace installation mode changed after publication",
+  "revision-changed": "The upstream repository moved to a newer unreviewed commit",
+  "revision-missing": "The marketplace observation did not report a repository commit hash",
   "not-installable": "The marketplace no longer provides an install command",
   "built-in": "This plugin is now included with Omarchy",
   "check-unavailable": "The marketplace has not reported a current check",
@@ -818,10 +1142,16 @@ const AVAILABILITY_REASONS = Object.freeze({
 function availabilityNote(candidate) {
   const observation = candidate.availability;
   if (!observation) return "";
-  const state = observation.status === "available" ? "Marketplace check passed" : observation.status === "unavailable" ? "Currently unavailable" : "Current availability unknown";
-  const reason = observation.reason ? AVAILABILITY_REASONS[observation.reason] ?? "No additional availability details are available" : null;
+  const compatReady = observation.compatibility?.status === "ready";
+  const state = observation.status === "available"
+    ? (compatReady ? "Marketplace compatibility check passed" : "Marketplace check passed")
+    : observation.status === "unavailable" ? "Currently unavailable" : "Current availability unknown";
+  const baseReason = observation.reason ? AVAILABILITY_REASONS[observation.reason] ?? "No additional availability details are available" : null;
+  const issueList = observation.reason === "omarchy-incompatible" && Array.isArray(observation.compatibility?.issues) && observation.compatibility.issues.length
+    ? ` (${observation.compatibility.issues.map(compatibilityIssueLabel).join("; ")})`
+    : "";
   return `<p class="availability-note" data-availability="${escapeHtml(observation.status)}"><strong>${state}.</strong>
-    ${reason ? `${escapeHtml(reason)}. ` : ""}${observation.checkedAt ? `Checked ${escapeHtml(dateLabel(observation.checkedAt) ?? observation.checkedAt)}.` : "No successful current observation."}
+    ${baseReason ? `${escapeHtml(baseReason + issueList)}. ` : ""}${observation.checkedAt ? `Checked ${escapeHtml(dateLabel(observation.checkedAt) ?? observation.checkedAt)}.` : "No successful current observation."}
     Weekly selection is unchanged.</p>`;
 }
 
@@ -832,7 +1162,7 @@ function taskSummary(fit, modern) {
     ${fit.role === "substantial-secondary" ? "<p>Native task controls within a wider plugin.</p>" : ""}
     ${constraints.length ? `<p><strong>Before you choose:</strong> ${constraints.map(escapeHtml).join(" ")}</p>` : ""}
     ${modern && fit.requirementsStatus !== "reviewed" ? "<p>Installation requirements have not been fully reviewed.</p>" : ""}
-    ${fit.evidenceStatus && fit.evidenceStatus !== "current" ? `<p class="evidence-status">${({ changed: "Source evidence changed; re-review is pending.", unavailable: "Current source evidence could not be checked.", "metadata-reconciliation": "Listing metadata changed; reconciliation is pending.", "recheck-pending": "Re-check pending: the repository changed after review. The reviewed passages still appear in the new version." })[fit.evidenceStatus] ?? "Evidence requires review."}</p>` : ""}`;
+    ${fit.evidenceStatus && fit.evidenceStatus !== "current" ? `<p class="evidence-status">${({ changed: "Source evidence changed; re-review is pending.", unavailable: "Current source evidence could not be checked.", "metadata-reconciliation": "Listing metadata changed; reconciliation is pending.", "recheck-pending": "Re-check pending: the repository changed after review. The reviewed passages still appear in the new version.", "revalidated-non-material": "Non-material repository update auto-revalidated against the reviewed source." })[fit.evidenceStatus] ?? "Evidence requires review."}</p>` : ""}`;
 }
 
 function taskFitNote(candidate, method, { summarized = false } = {}) {
@@ -852,7 +1182,8 @@ function taskFitNote(candidate, method, { summarized = false } = {}) {
 }
 
 function moreTaskChoices(type, method, rankings) {
-  const alternatives = type.alternatives ?? [];
+  const alternatives = remainingAlternatives(type, method);
+  const startRank = displayedOptions(type, method).length + 1;
   const related = type.relatedTools ?? [];
   if (!alternatives.length && !related.length) return "";
   const siblingLinks = (candidate) => {
@@ -863,7 +1194,7 @@ function moreTaskChoices(type, method, rankings) {
   };
   return `<section class="task-alternatives" aria-labelledby="task-alternatives-heading">
     <h2 id="task-alternatives-heading">${alternatives.length ? "More choices for this task" : "Related tools"}</h2>
-    ${alternatives.length ? `<ul>${alternatives.map((candidate) => `<li id="${optionId(candidate)}"><h3>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</h3>${taskFitNote(candidate, method)}${availabilityNote(candidate)}</li>`).join("")}</ul>` : ""}
+    ${alternatives.length ? `<ul>${alternatives.map((candidate, index) => `<li id="${optionId(candidate)}" data-option-rank="${startRank + index}" data-option-id="${escapeHtml(candidate.id)}"><h3>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</h3>${taskFitNote(candidate, method)}${availabilityNote(candidate)}</li>`).join("")}</ul>` : ""}
     ${related.length ? `${alternatives.length ? "<h3>Related tools with a narrower scope</h3>" : ""}<ul>${related.map((candidate) => `<li><strong>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</strong>${reviewedPresentation(method) ? taskFitNote(candidate, method) : `<p>${escapeHtml(candidate.taskFit.reason)}</p>
       ${candidate.taskFit.constraints.length ? `<p>${candidate.taskFit.constraints.map(escapeHtml).join(" ")}</p>` : ""}
       <p class="task-fit-source">${outboundLink(candidate.taskFit.source.url, "Capability evidence")}</p>`}${siblingLinks(candidate)}</li>`).join("")}</ul>` : ""}
@@ -955,7 +1286,32 @@ function featureArticle(type, slot = 0, method) {
   </a></div>`;
 }
 
-function catalogRow(type, method) {
+function hiddenGemsSection(gems) {
+  if (!gems?.length) return "";
+  return `<section class="gems" aria-labelledby="gems-heading" data-hidden-gems>
+    <div class="gems-head reveal">
+      <div><p class="kicker">worth a closer look</p><h2 id="gems-heading">Hidden gems</h2></div>
+      <p>Actively maintained, compatible picks with strong community hearts or manual-setup roots despite lower copy counts.</p>
+    </div>
+    <div class="gems-grid">
+      ${gems.map(({ type, candidate, rank, mode }) => {
+        const href = `/picks/${encodeURIComponent(type.id)}/#${encodeURIComponent(optionId(candidate))}`;
+        const hearts = Number(candidate.metrics?.hearts ?? 0);
+        const signal = mode === "manual"
+          ? `${hearts.toLocaleString("en-US")} hearts · Manual setup`
+          : `${hearts.toLocaleString("en-US")} hearts · ${Number(candidate.metrics?.copies ?? 0).toLocaleString("en-US")} copies`;
+        return `<a class="glass tilt gem-card reveal" href="${href}" data-gem data-option-rank="${rank}" data-option-id="${escapeHtml(candidate.id)}">
+          <span class="gem-meta"><span>${escapeHtml(type.name)}</span>${statusPill(candidate)}</span>
+          <h3>${escapeHtml(candidate.name)}</h3>
+          <p class="gem-byline">By ${escapeHtml(candidate.author || "Unknown author")} · ${escapeHtml(signal)}</p>
+          <p class="gem-desc">${escapeHtml(candidate.taskFit?.reason ?? candidate.description)}</p>
+        </a>`;
+      }).join("")}
+    </div>
+  </section>`;
+}
+
+function catalogRow(type, method, domainId = domainForType(type.id).id) {
   const labels = pickLabels(method);
   const winner = type.winner
     ? `${type.winner.name} · ${type.winner.author || "Unknown author"}${availabilitySuffix(type.winner)}`
@@ -964,7 +1320,7 @@ function catalogRow(type, method) {
     ? `${type.runnerUp.name} · ${type.runnerUp.author || "Unknown author"}${availabilitySuffix(type.runnerUp)}`
     : "—";
   const aria = `${type.name}: ${labels.first.toLowerCase()} ${winner}; ${labels.second.toLowerCase()} ${runnerUp}; ${reviewedPresentation(method) ? `${type.eligibleCount} qualified options` : competedLabel(type.eligibleCount)}`;
-  return `<a class="catalog-row" href="/picks/${encodeURIComponent(type.id)}/" aria-label="${escapeHtml(aria)}" data-catalog-row>
+  return `<a class="catalog-row" href="/picks/${encodeURIComponent(type.id)}/" aria-label="${escapeHtml(aria)}" data-catalog-row data-type-id="${escapeHtml(type.id)}" data-domain="${escapeHtml(domainId)}">
     <span class="type">${escapeHtml(type.name)}</span>
     <span class="champ"><span class="field-label">${labels.first}</span> ${escapeHtml(winner)}</span>
     <span class="runner"><span class="field-label">${labels.second}</span> ${escapeHtml(runnerUp)}</span>
@@ -976,7 +1332,7 @@ function finderItem(type, suggested) {
   const champion = type.winner?.name ?? "No pick yet";
   const suggestedAttr = suggested ? " data-suggested" : "";
   const hiddenAttr = suggested ? "" : " hidden";
-  return `<li data-finder-item data-search="${searchIndex(type)}"${suggestedAttr}${hiddenAttr}>
+  return `<li data-finder-item data-search="${searchIndex(type)}" data-type-id="${escapeHtml(type.id)}"${suggestedAttr}${hiddenAttr}>
     <a href="/picks/${encodeURIComponent(type.id)}/">
       <span>${escapeHtml(type.name)}</span>
       <strong>${escapeHtml(champion)}${availabilitySuffix(type.winner)}</strong>
@@ -1117,13 +1473,18 @@ function bentoBand(rankings, history, { categoryCount, eligibleEntries, method }
 function homePage(rankings, history = []) {
   const method = snapshotMethodology(rankings);
   const modern = reviewedPresentation(method);
+  const isV2 = method.scoring?.model === "v2";
   const labels = pickLabels(method);
   const types = rankings.types ?? [];
   const categoryCount = types.length;
   const eligibleEntries = types.reduce((sum, type) => sum + Number(type.eligibleCount || 0), 0);
   const featured = featuredTypes(rankings, 5);
-  const suggestedIds = new Set(featured.map((type) => type.id));
+  const suggested = suggestedTypes(rankings, featured, 5);
+  const suggestedIds = new Set(suggested.map((type) => type.id));
+  const gems = hiddenGems(rankings, featured, 4);
   const catalogTypes = types.slice().sort(byCategoryName);
+  const catalogGroups = groupCatalogByDomain(catalogTypes);
+  const showDomains = catalogGroups.length > 1;
   const body = `<section class="hero">
     <div class="hero-copy">
       <p class="eyebrow command-prompt">
@@ -1131,7 +1492,7 @@ function homePage(rankings, history = []) {
         <span class="visually-hidden">${weekLabel(rankings.week, rankings.generatedAt)}</span>
       </p>
       <h1>${modern ? "Find an Omarchy plugin that fits your task." : "Find the best Omarchy plugin for the job."}</h1>
-      <p class="hero-lede">${modern ? "Compare reviewed capabilities, requirements, and alternatives. Marketplace popularity orders the weekly shortlist." : `A champion and a runner-up in each category, ${method.eligibility.reviewedTaskEvidence ? "qualified by task evidence and " : ""}rescored every Monday from Omarchy Plugins.`}</p>
+      <p class="hero-lede">${isV2 ? "Compare compatible, source-reviewed options by task evidence, requirements and active maintenance. Weekly quality-and-adoption scores order each shortlist." : modern ? "Compare reviewed capabilities, requirements, and alternatives. Marketplace popularity orders the weekly shortlist." : `A champion and a runner-up in each category, ${method.eligibility.reviewedTaskEvidence ? "qualified by task evidence and " : ""}rescored every Monday from Omarchy Plugins.`}</p>
       ${snapshotNotice(rankings)}
       <div class="hero-finder glass" role="search" id="finder">
         <button type="button" class="pill" data-palette-close hidden>Close</button>
@@ -1178,16 +1539,24 @@ function homePage(rankings, history = []) {
   </section>`
       : ""
   }
+  ${hiddenGemsSection(gems)}
   <section class="catalog" id="catalog" aria-labelledby="catalog-heading">
     <div class="catalog-header reveal">
       <div><p class="kicker">readout</p><h2 id="catalog-heading">${escapeHtml(browseLabel(categoryCount, { all: true }))}</h2></div>
       <button class="button ghost" type="button" aria-label="Filter categories" data-open-palette hidden>Filter</button>
     </div>
+    ${showDomains ? `<div class="domain-filters" role="group" aria-label="Filter categories by domain" data-domain-filters hidden>
+      <button type="button" class="domain-pill" data-domain-filter="" aria-pressed="true">All <span>${categoryCount}</span></button>
+      ${catalogGroups.map(({ domain, types: domainTypes }) => `<button type="button" class="domain-pill" data-domain-filter="${escapeHtml(domain.id)}" aria-pressed="false">${escapeHtml(domain.title)} <span>${domainTypes.length}</span></button>`).join("")}
+    </div>` : ""}
     <p class="active-filter" hidden><span data-query></span> <button type="button" class="text-link" data-clear>Clear filter</button></p>
     <div class="glass readout-panel reveal">
       <div class="catalog-table">
         <div class="catalog-head" aria-hidden="true" data-catalog-head><span>Category</span><span>${labels.first} · Author</span><span>${labels.second} · Author</span><span>${modern ? "Qualified" : "Competed"}</span></div>
-        ${catalogTypes.map((type) => catalogRow(type, method)).join("")}
+        ${showDomains ? catalogGroups.map(({ domain, types: domainTypes }) => `<div class="catalog-domain" data-domain-section="${escapeHtml(domain.id)}">
+          <h3 class="domain-heading" id="domain-${escapeHtml(domain.id)}">${escapeHtml(domain.title)} <span data-domain-count>${domainTypes.length}</span></h3>
+          ${domainTypes.map((type) => catalogRow(type, method, domain.id)).join("")}
+        </div>`).join("") : catalogTypes.map((type) => catalogRow(type, method)).join("")}
       </div>
       <p class="filter-empty" data-filter-empty hidden>No categories match.</p>
     </div>
@@ -1239,12 +1608,15 @@ function scoreboard(type, method) {
 function typePage(type, rankings) {
   const method = snapshotMethodology(rankings);
   const modern = reviewedPresentation(method);
+  const isV2 = method.scoring?.model === "v2";
+  const displayed = displayedOptions(type, method);
+  const third = displayed.length >= 3 ? displayed[2] : null;
   const description = modern
     ? type.runnerUp ? `Compare reviewed ${type.name.toLowerCase()} options for Omarchy, their task evidence and requirements.`
       : type.winner ? `Review the documented capabilities and requirements of ${type.winner.name} for ${type.name.toLowerCase()} on Omarchy.`
         : `Follow the review of ${type.name.toLowerCase()} options for Omarchy; no candidate currently qualifies.`
     : `${type.winner ? type.winner.name : "No champion yet"} leads this week's ${type.name.toLowerCase()} ranking for Omarchy.`;
-  const itemList = [type.winner, type.runnerUp].filter(Boolean).map((candidate, index) => ({
+  const itemList = displayed.map((candidate, index) => ({
     "@type": "ListItem",
     position: index + 1,
     name: candidate.name,
@@ -1252,6 +1624,7 @@ function typePage(type, rankings) {
   }));
   const outcome = method.eligibility.taskCoherence && type.taskContract?.outcome;
   const pending = Number(type.pendingCount ?? 0);
+  const podiumClass = modern && !type.runnerUp ? " single-option" : third ? " three-options" : "";
   const body = `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/#catalog">All picks</a> / ${escapeHtml(type.name)}</nav>
     <section class="type-intro">
       <div>
@@ -1267,16 +1640,20 @@ function typePage(type, rankings) {
           <summary>${type.eligibleCount} qualified ${type.eligibleCount === 1 ? "option" : "options"} · Review scope</summary>
           <p>${pending} pending research ${pending === 1 ? "lead" : "leads"}. Pending matches have not been established as suitable alternatives. This is a reviewed shortlist, not an assessment of every marketplace listing.</p>
         </details>
-        ${type.winner ? `<p>${type.runnerUp ? "Popularity orders the reviewed options. " : ""}Installation and task completion have not been tested.</p>` : ""}` : ""}
+        ${type.winner ? `<p>${type.runnerUp ? (isV2 ? "Quality and adoption scores order the reviewed options. " : "Popularity orders the reviewed options. ") : ""}Installation and task completion have not been tested.</p>` : ""}` : ""}
       </div>
     </section>
+    ${fallbackBanner(type)}
     ${builtInNote(type, method)}
     ${modern && type.winner && !type.runnerUp ? `<p class="shortlist-note">One option currently qualifies for this task. Additional options appear after they meet the same task requirements.${recheckNote(type, " ")}</p>` : ""}
     ${optionSummary(type, method)}
-    ${modern && !type.winner ? `<section class="glass shortlist-empty" aria-labelledby="shortlist-empty-heading"><h2 id="shortlist-empty-heading">No reviewed option yet</h2><p>No candidate currently meets this task's review requirements. Research leads remain unranked until their capabilities and requirements are established.</p>${recheckNote(type)}<a href="/#catalog">Browse other tasks</a></section>` : `<div class="podium${modern && !type.runnerUp ? " single-option" : ""}" data-animate>
+    ${atAGlanceTable(type, method)}
+    ${type.winner ? `<p class="safety-notice">A ranking is not an endorsement or a safety review. The command installs the repository's current code, not a verified snapshot. Inspect the plugin yourself before installing. <a href="/methodology/#safety">Read the full note</a></p>` : ""}
+    ${modern && !type.winner ? `<section class="glass shortlist-empty" aria-labelledby="shortlist-empty-heading"><h2 id="shortlist-empty-heading">No reviewed option yet</h2><p>No candidate currently meets this task's review requirements. Research leads remain unranked until their capabilities and requirements are established.</p>${recheckNote(type)}<a href="/#catalog">Browse other tasks</a></section>` : `<div class="podium${podiumClass}" data-animate>
       ${candidateCard(type.winner, "winner", { runnerUp: type.runnerUp, topScorer: type.topScorer, method, generatedAt: rankings.generatedAt })}
       ${modern ? "" : scoreboard(type, method)}
       ${modern && !type.runnerUp ? "" : candidateCard(type.runnerUp, "runner-up", { method, generatedAt: rankings.generatedAt })}
+      ${third ? candidateCard(third, "third", { method, generatedAt: rankings.generatedAt }) : ""}
     </div>`}
     ${modern ? moreTaskChoices(type, method, rankings) : ""}
     ${scoreComparison(type, method, rankings.week)}
@@ -1346,6 +1723,7 @@ function categoryBridgePage(change, rankings) {
 
 function methodologyPage(rankings) {
   const method = snapshotMethodology(rankings);
+  const isV2 = method.scoring?.model === "v2";
   const copy = methodologyCopy(method);
   const weights = Object.entries(method.weights)
     .map(
@@ -1357,19 +1735,19 @@ function methodologyPage(rankings) {
     <p class="eyebrow">Methodology v${escapeHtml(rankings.methodologyVersion)}</p>
     <h1>How the rankings work</h1>
     ${reviewedPresentation(method) ? `<ol class="method-overview">
-      <li><a href="#qualification">Qualification</a> requires repository evidence for the task and a review of setup requirements.</li>
-      <li><a href="#weights">Popularity scores</a> order the qualifying options using <a href="#data-sources">public data</a> about each plugin.</li>
+      <li><a href="#qualification">Qualification</a> requires ${isV2 ? "active Omarchy compatibility, repository evidence for the task, and reviewed setup requirements" : "repository evidence for the task and a review of setup requirements"}.</li>
+      <li><a href="#weights">${isV2 ? "Quality and adoption scores" : "Popularity scores"}</a> order the qualifying options using <a href="#data-sources">public data</a> about each plugin.</li>
       <li><a href="#safety">Marketplace verification</a> covers a past snapshot. We haven’t tested installation or audited the code for safety.</li>
     </ol>
     <details><summary>How the signals work together</summary><p>${escapeHtml(copy.lede)}</p></details>` : `<p class="page-lede">${escapeHtml(copy.lede)}</p>`}
     <p>OmaPicks refreshes its rankings once per ISO week. Your browser never calls the source APIs. ${reviewedPresentation(method) ? "Current availability is checked separately and can suppress an install action without changing the dated ranking." : "Each page is built from that week’s published snapshot."}</p>
-    <p class="pullout">${reviewedPresentation(method) ? "Task evidence establishes scope. Requirements establish suitability. Popularity orders the reviewed options." : "A plugin can win on evidence, not on being first to the registry."}</p>
+    <p class="pullout">${isV2 ? "Task evidence establishes scope. Compatibility and requirements establish suitability. Quality and adoption scores order the reviewed options." : reviewedPresentation(method) ? "Task evidence establishes scope. Requirements establish suitability. Popularity orders the reviewed options." : "A plugin can win on evidence, not on being first to the registry."}</p>
     <h2 id="qualification">${reviewedPresentation(method) ? "Which options qualify" : "Who can compete"}</h2>
     <p>${escapeHtml(copy.eligibility)} Only plugins matching at least one focused app type compete; unmatched listings remain unranked instead of being forced into a catch-all category. Category eligibility requires evidence that the plugin directly performs the stated task. ${reviewedPresentation(method) ? "Names, descriptions and tags supply research leads. Qualification requires repository evidence at a recorded revision, reviewed installation requirements and current source checks; keyword matches alone never qualify." : "Names and descriptions supply that evidence; tags, supporting technologies, and incidental alerts do not qualify on their own."} A plugin can appear in several app types when it directly performs each task. ${method.eligibility.taskCoherence ? "Every ranked option must perform the same action on the same target and complete the category's minimum outcome. Joining a network is separate from hosting a hotspot; host firewall rules are separate from blocking an app's outbound traffic. Hardware, accounts and provider support remain explicit requirements." : "Computer batteries, peripheral batteries, and phone integration have separate categories; Bluetooth means device discovery, pairing, connections, or adapter controls. Audio codecs belong under Audio."} Assignments awaiting review remain unranked.</p>
     ${method.eligibility.taskCoherence ? `<p>Review has two distinct questions: does the source support the claimed capability, and does that capability complete the shared task? A narrow feature does not qualify merely because it relates to the same topic. Each assignment of a multipurpose plugin needs its own evidence. A category may show one reviewed option or none; extra places are never filled with tools for a different task. These are checks of documented scope, not installation or task-completion tests.</p>` : ""}
     <h2>The score</h2>
-    ${method.eligibility.reviewedTaskEvidence ? `<p>Category matching supplies research leads. A recommendation needs a source-backed task decision in <code>data/task-reviews.json</code> that satisfies the category's minimum capabilities. Native core and substantial secondary capabilities qualify equally. Thin integrations are shown as related tools; pending, rejected and stale decisions cannot enter the podium. ${reviewedPresentation(method) ? "Repository identity, task contracts, and the recorded evidence determine validity. Listing changes enter reconciliation; changed supporting evidence needs re-review." + (method.eligibility.recheckGrace ? ` A previous pick whose repository changed keeps its place for up to ${method.eligibility.recheckGrace.publications} weekly publications, labelled re-check pending, while every reviewed passage still appears at the new commit and its manifest entry points and kinds are unchanged. After that it waits for the re-check like any other changed review.` : "") + " Shared plugin requirements accompany every task assignment." : "A changed name, description, repository or task contract invalidates the decision until review."} Reviews describe publicly documented capabilities, not installation testing. Requirements and limitations appear with each choice.</p>
-    <p>Each capture includes the complete review file and its checksum. The priority queue includes new claims, previous picks with changed evidence and prospective challengers. These research scores cannot confer eligibility. Popularity is normalized within the reviewed cohort; it remains evidence about the whole plugin, not measured adoption of an individual capability.</p>` : ""}
+    ${method.eligibility.reviewedTaskEvidence ? `<p>Category matching supplies research leads. A recommendation needs a source-backed task decision in <code>data/task-reviews.json</code> that satisfies the category's minimum capabilities. ${isV2 ? "Native core and substantial secondary capabilities both qualify, with a modest 5% focus preference for dedicated core plugins." : "Native core and substantial secondary capabilities qualify equally."} Thin integrations are shown as related tools; pending, rejected and stale decisions cannot enter the podium. ${reviewedPresentation(method) ? "Repository identity, task contracts, and the recorded evidence determine validity. Listing changes enter reconciliation; changed supporting evidence needs re-review." + (method.eligibility.recheckGrace ? ` A previous pick whose repository changed keeps its place for up to ${method.eligibility.recheckGrace.publications} weekly publications, labelled re-check pending, while every reviewed passage still appears at the new commit and its manifest entry points and kinds are unchanged.${method.eligibility.suppressInstallInGrace ? " Install controls are paused until updated code is re-reviewed." : ""} After that it waits for the re-check like any other changed review.` : "") + " Shared plugin requirements accompany every task assignment." : "A changed name, description, repository or task contract invalidates the decision until review."} Reviews describe publicly documented capabilities, not installation testing. Requirements and limitations appear with each choice.</p>
+    <p>Each capture includes the complete review file and its checksum. The priority queue includes new claims, previous picks with changed evidence and prospective challengers. These research scores cannot confer eligibility. ${isV2 ? "Signals are anchored globally across compatible marketplace listings with up to 25% within-category blending; scores remain evidence about the whole plugin, not measured adoption of an individual capability." : "Popularity is normalized within the reviewed cohort; it remains evidence about the whole plugin, not measured adoption of an individual capability."}</p>` : ""}
     <p>${copy.score}</p>
     <ul class="weight-list" id="weights" data-animate>${weights}</ul>
     ${copy.afterWeights.map((paragraph) => `<p>${paragraph}</p>`).join("\n    ")}
@@ -1381,7 +1759,7 @@ function methodologyPage(rankings) {
       <li><strong><a href="https://plugins.omarchy.org/catalog.json">Plugin catalog</a></strong> — names, descriptions, authors, repositories, licenses, GitHub stars, maintenance dates, verification status, install availability, and preview locations.</li>
       <li><strong><a href="https://api.omarchyplugins.com/v1/stats">Engagement statistics</a></strong> — install-command copies, hearts, and views by plugin ID.</li>
       <li><strong><a href="https://plugins.omarchy.org/?sort=copies">Browsable marketplace</a></strong> — the human-readable original listings behind the catalog data.</li>
-      <li><strong><a href="https://github.com/omacom/omarchy-plugin-marketplace/blob/main/registry.json">Marketplace registry</a></strong> — the list of retired plugin IDs from the MIT-licensed marketplace source, used only to explain why a previous pick left the catalog. If it cannot be fetched, the change log says neutrally that the plugin is no longer listed.</li>
+      <li><strong><a href="https://github.com/omacom/omarchy-plugin-marketplace/blob/main/registry.json">Marketplace registry</a></strong> — ${isV2 ? "retired plugin IDs, repository migration records, and source repository identities from the MIT-licensed marketplace source, used for feed validation, retirement explanations, and repository identity checks." : "the list of retired plugin IDs from the MIT-licensed marketplace source, used only to explain why a previous pick left the catalog. If it cannot be fetched, the change log says neutrally that the plugin is no longer listed."}</li>
       <li><strong><a href="https://plugins.omarchy.org/explorer-data.json">Explorer data</a></strong> — keyword clusters and nearest neighbours, read only by the report-only category discovery research; never used for eligibility or scores.</li>
       <li><strong><a href="https://github.com/omacom/omarchy">Omarchy</a></strong> — the built-in plugins named beside some categories, as listed in the catalog with their official commands. Built-ins are shown for context and never ranked.</li>
     </ul>
@@ -1695,16 +2073,54 @@ async function copyOptionalDirectory(source, destination) {
 export function withAvailability(rankings, availability) {
   const projected = structuredClone(rankings);
   if (!reviewedPresentation(snapshotMethodology(rankings))) return projected;
-  const valid = availability?.schemaVersion === 1 && availability.rankingsGeneratedAt === rankings.generatedAt &&
+  const valid = [1, 2].includes(availability?.schemaVersion) && availability.rankingsGeneratedAt === rankings.generatedAt &&
     Number.isFinite(Date.parse(availability.generatedAt)) && availability.plugins && typeof availability.plugins === "object" && !Array.isArray(availability.plugins);
-  projected.currentAvailability = valid ? { generatedAt: availability.generatedAt, catalogGeneratedAt: availability.catalogGeneratedAt } : null;
+  projected.currentAvailability = valid ? {
+    generatedAt: availability.generatedAt,
+    catalogGeneratedAt: availability.catalogGeneratedAt,
+    schemaVersion: availability.schemaVersion
+  } : null;
   for (const type of projected.types) {
-    for (const candidate of [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)) {
+    const weekly = [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean);
+    for (const candidate of weekly) {
       const observation = valid ? availability.plugins[candidate.id] : null;
-      candidate.availability = observation && ["available", "unavailable", "unknown"].includes(observation.status) && Number.isFinite(Date.parse(observation.checkedAt))
-        ? structuredClone(observation)
-        : { status: "unknown", reason: "missing-observation", checkedAt: null };
+      if (observation && ["available", "unavailable", "unknown"].includes(observation.status) && Number.isFinite(Date.parse(observation.checkedAt))) {
+        const cloned = structuredClone(observation);
+        // Transition safety: legacy v1 availability observations lack omarchyCompat checks.
+        // Preserve weekly rankings, mark compatibility unobserved, and withhold install actions.
+        if (cloned.status === "available" && !cloned.compatibility) {
+          cloned.status = "unknown";
+          cloned.reason = "compatibility-unobserved";
+          cloned.legacyAvailable = true;
+          cloned.compatibility = { status: "unchecked", source: "marketplace", revision: null, observedAt: null, issues: [], issueSummaries: [], scanVersion: null };
+        }
+        candidate.availability = cloned;
+      } else {
+        candidate.availability = { status: "unknown", reason: "missing-observation", checkedAt: null };
+      }
     }
+    const slots = weekly.map((candidate, index) => ({ rank: index + 1, id: candidate.id, name: candidate.name, status: candidate.availability.status }));
+    const availableSlots = slots.filter((slot) => slot.status === "available");
+    const leadingAvailable = availableSlots[0] ?? null;
+    const winnerStatus = type.winner?.availability?.status ?? null;
+    type.projection = {
+      weeklyCount: slots.length,
+      availableCount: availableSlots.length,
+      unavailableCount: slots.filter((slot) => slot.status === "unavailable").length,
+      unknownCount: slots.filter((slot) => slot.status === "unknown").length,
+      leadingAvailable,
+      fallback: type.winner && leadingAvailable && leadingAvailable.rank > 1 && (winnerStatus === "unavailable" || winnerStatus === "unknown")
+        ? {
+            winnerStatus,
+            winnerId: type.winner.id,
+            winnerName: type.winner.name,
+            availableRank: leadingAvailable.rank,
+            availableId: leadingAvailable.id,
+            availableName: leadingAvailable.name,
+            checkedAt: projected.currentAvailability?.generatedAt ?? null
+          }
+        : null
+    };
   }
   return projected;
 }
@@ -1723,7 +2139,7 @@ export async function render({ root = ROOT } = {}) {
   if (rankings.week !== null && !/^\d{4}-W\d{2}$/.test(rankings.week)) throw new Error(`Unsafe week: ${rankings.week}`);
   for (const type of rankings.types) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(type.id)) throw new Error(`Unsafe app type id: ${type.id}`);
-    for (const candidate of [type.winner, type.runnerUp]) {
+    for (const candidate of [type.winner, type.runnerUp, ...(type.alternatives ?? [])]) {
       if (candidate && !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(candidate.id)) {
         throw new Error(`Unsafe plugin id: ${candidate.id}`);
       }

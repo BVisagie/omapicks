@@ -112,6 +112,25 @@ test("a 1.0.0 snapshot renders its own weights and rules with newer code", () =>
   assert.throws(() => renderFixtureMethodology({ ...rankings, methodologyVersion: "9.9.9" }), /Unknown methodology version/);
 });
 
+test("methodology 2.0.0 is registered as current and renders its own quality-led rules", () => {
+  assert.equal(CURRENT_METHODOLOGY_VERSION, "2.0.0");
+  const v2 = methodologyFor("2.0.0");
+  assert.deepEqual(v2.weights, { hearts: 0.32, freshness: 0.22, copies: 0.18, stars: 0.13, verified: 0.08, installRateLowerBound: 0.07 });
+  assert.equal(v2.scoring.model, "v2");
+  assert.equal(v2.scoring.manualPriorK, 5);
+  assert.equal(v2.eligibility.omarchyCompat, true);
+  assert.equal(v2.eligibility.requireHealthPassed, true);
+  assert.equal(v2.eligibility.allowManualRoot, true);
+  assert.equal(v2.eligibility.evidenceV2, true);
+  assert.equal(v2.selection.displayedPicks, 3);
+  const page = renderFixtureMethodology({ methodologyVersion: "2.0.0", week: "2026-W51", generatedAt: "2026-12-16T12:00:00Z", types: [] });
+  assert.match(page, /Methodology v2\.0\.0/);
+  assert.match(page, /<span>Hearts<\/span>.*?<span class="pct">32%<\/span>/s);
+  assert.match(page, /<span>Freshness<\/span>.*?<span class="pct">22%<\/span>/s);
+  assert.match(page, /90-day half-life/);
+  assert.match(page, /active Omarchy compatibility check/);
+});
+
 function captured() {
   const catalog = { generatedAt: "2026-09-01T00:00:00Z", plugins: [plugin("a", { stars: 20 }), plugin("b", { verificationStatus: "unverified" }), plugin("c")] };
   const stats = { schemaVersion: 1, plugins: { a: { copies: 30, hearts: 4, views: 90 }, b: { copies: 28, hearts: 5, views: 70 }, c: { copies: 1, hearts: 0, views: 30 } } };

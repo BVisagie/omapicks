@@ -8,17 +8,17 @@ OmaPicks is not affiliated with Omarchy, 37signals or omarchyplugins.com.
 
 ## Finding a plugin
 
-Search the home page by task, alias, plugin or author. Ctrl+K or Command+K opens the same finder. Use the arrow keys to move between results, Enter to follow a link and Escape to close the dialog. The alphabetical catalog keeps the filter until you clear it. Searches stay in the page.
+Search the home page by task, alias, plugin or author. Ctrl+K or Command+K opens the same finder. Use the arrow keys to move between results, Enter to follow a link and Escape to close the dialog. In the catalog, filter across nine task domains without persisting anything to browser storage. Searches stay in the page.
 
-On a task page, check the built-in tools and compare requirements before opening the evidence or copying a command. Without JavaScript, the catalog, links, disclosures and selectable commands still work.
+On a task page, check the built-in tools, scan the At a Glance comparison table, and compare requirements before opening the evidence, copying an install command, or following reviewed manual setup instructions. Without JavaScript, the domain-grouped catalog, links, disclosures and selectable commands still work.
 
 ## How the ranking works
 
-1. **Eligibility.** A plugin must be installable and point to an HTTPS repository. A failed or unreachable marketplace check excludes it immediately, and built-ins never rank.
-2. **Discovery.** Category patterns find research leads. A pattern match alone qualifies nothing.
-3. **Qualification.** A source-backed decision in `data/task-reviews.json` must show that the plugin completes the category's task. It needs a pinned repository passage, reviewed setup requirements and a recent matching source observation. Popularity can't make up for a missing capability.
-4. **Scoring.** Qualified candidates are scored on install-command copies, hearts, stars, views, copies per view, repository freshness and marketplace verification.
-5. **Publication.** The highest-scoring candidate leads and the next is shown beside it. A category can show one option or abstain. Rankings publish every Monday, and install availability updates daily.
+1. **Eligibility.** A plugin must pass the marketplace health check, hold an active Omarchy compatibility status (`ready`; `needs-fixes` and `unchecked` listings are excluded), point to an HTTPS repository, and provide either a CLI install command or reviewed manual-setup instructions for a root-plugin repository. Suites, retired listings and Omarchy built-ins never rank.
+2. **Discovery.** Category patterns and report-only hybrid discovery find research leads. A pattern match alone qualifies nothing.
+3. **Qualification.** A source-backed decision in `data/task-reviews.json` must show that the plugin completes the category's task. It needs pinned repository passages, reviewed shared requirements in `data/plugin-profiles.json` (plus a pinned `installationSource` for manual-setup root plugins) and a recent matching source observation (`schemaVersion: 2`, with bounded non-material auto-revalidation and cumulative grace that pauses install controls until re-reviewed). Popularity can't make up for a missing capability.
+4. **Scoring.** Under Methodology 2.0.0, qualified candidates are scored with quality-led weights across marketplace hearts, 90-day repository freshness (push and release/version updates), install-command copies, GitHub stars, verification coverage and copies-per-view Wilson lower bound (raw listing views are excluded). Counts are anchored globally at the 99th percentile with zero-preserving damping, and manual-setup root plugins receive a bounded engagement prior damped by hearts.
+5. **Publication.** Up to three full option cards appear per category (with an At a Glance summary table). A category can show one option or abstain. Rankings publish every Monday, and compatibility-aware install availability updates daily with dated non-relabeling fallback banners when a leading pick becomes unavailable.
 
 A ranking is not an endorsement or a safety review. Repository evidence establishes documented capabilities and setup requirements. It doesn't establish successful installation, security, runtime reliability or suitability for every environment.
 
@@ -88,7 +88,7 @@ OmaPicks ranks two public feeds operated by Omarchy Plugins:
 
 Three other sources support the ranking but don't score it:
 
-- [`omarchy-plugin-marketplace/registry.json`](https://github.com/omacom/omarchy-plugin-marketplace/blob/main/registry.json): retired plugin IDs from the MIT-licensed marketplace source, used only to label why a previous pick left the catalog. A failed fetch never blocks a refresh.
+- [`omarchy-plugin-marketplace/registry.json`](https://github.com/omacom/omarchy-plugin-marketplace/blob/main/registry.json): retired plugin IDs, repository migration records, and source repository identities from the MIT-licensed marketplace source, used for feed validation, retirement explanations, and migration identity checks. A failed fetch falls back conservatively without blocking refresh.
 - [`plugins.omarchy.org/explorer-data.json`](https://plugins.omarchy.org/explorer-data.json): keyword clusters and TF-IDF neighbours, used only by the report-only category discovery pilot
 - [Omarchy](https://github.com/omacom/omarchy): built-in plugins, read from their catalog listings and shown beside matching categories (`builtIns` in `data/app-types.json`)
 

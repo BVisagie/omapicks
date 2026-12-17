@@ -10,6 +10,7 @@ const hash = (value) => createHash("sha256").update(JSON.stringify(value)).diges
 const MAX_STATE_BYTES = 2 * 1024 * 1024;
 export function compatibleState(state, settingsHash, now = new Date()) {
   if (state?.schemaVersion !== 1 || !Array.isArray(state.observations) || state.observations.length > 4) return false;
+  if (state.inactiveReviewedKeys != null && (!Array.isArray(state.inactiveReviewedKeys) || state.inactiveReviewedKeys.length > 10000 || state.inactiveReviewedKeys.some((key) => typeof key !== "string"))) return false;
   if (state.observations.some((entry) => !entry || !Number.isFinite(Date.parse(entry.at)) || !Array.isArray(entry.groups) || entry.groups.length > 1000 || entry.groups.some((group) => !group || typeof group.id !== "string" || !Array.isArray(group.repositories) || group.repositories.length > 5000 || group.repositories.some((repo) => typeof repo !== "string")))) return false;
   return state.observations.some((entry) => entry.settingsHash === settingsHash && now - new Date(entry.at) >= 0 && now - new Date(entry.at) <= 21 * 86400000);
 }

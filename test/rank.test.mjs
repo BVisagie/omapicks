@@ -970,10 +970,15 @@ test("classification supports multiple legitimate app types and overrides", () =
 });
 
 test("eligibility fails closed for unavailable plugins and unsafe repositories", () => {
-  assert.equal(eligibilityReason(plugin("ok")), null);
-  assert.equal(eligibilityReason(plugin("missing", { installAvailable: false })), "not-installable");
-  assert.equal(eligibilityReason(plugin("unsafe", { repo: "http://example.test/plugin" })), "invalid-repository");
-  assert.equal(eligibilityReason(plugin("retired", { status: "retired" })), "retired");
+  assert.equal(eligibilityReason(plugin("ok"), publishedSignals), null);
+  assert.equal(eligibilityReason(plugin("missing", { installAvailable: false }), publishedSignals), "not-installable");
+  assert.equal(eligibilityReason(plugin("unsafe", { repo: "http://example.test/plugin" }), publishedSignals), "invalid-repository");
+  assert.equal(eligibilityReason(plugin("retired", { status: "retired" }), publishedSignals), "retired");
+  // Methodology 2.0.0 also requires passed upstream check and ready Omarchy compatibility.
+  const v2 = methodologyFor("2.0.0");
+  assert.equal(eligibilityReason(plugin("ok"), v2), "health-check-missing");
+  assert.equal(eligibilityReason(plugin("ok", { upstreamCheckStatus: "passed" }), v2), "compatibility-unchecked");
+  assert.equal(eligibilityReason(plugin("ok", { upstreamCheckStatus: "passed", omarchyCompat: { status: "ready", issues: [] } }), v2), null);
 });
 
 // Shapes copied from the 2026-09-27 schema-2 catalog.

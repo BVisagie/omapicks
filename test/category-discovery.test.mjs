@@ -7,7 +7,7 @@ import { analyze, renderReport, repositoryIdentity, run } from "../scripts/categ
 
 const taxonomy = { schemaVersion: 1, types: [{ id: "music", name: "Music", include: ["\\bmusic\\b"] }] };
 const config = { schemaVersion: 1, minimumRepositories: 3, minimumOwners: 2, maximumSuggestions: 3, concepts: [{ id: "translation", name: "Translation", terms: ["translate", "translation"] }], decisions: [] };
-const plugin = (id, description = "Translate text") => ({ id, name: id, description, installAvailable: true, installCommand: "never execute", repo: `https://github.com/${id}/repo` });
+const plugin = (id, description = "Translate text") => ({ id, name: id, description, installAvailable: true, installCommand: "never execute", upstreamCheckStatus: "passed", omarchyCompat: { status: "ready", issues: [] }, repo: `https://github.com/${id}/repo` });
 const catalog = [plugin("alpha"), plugin("beta"), plugin("gamma")];
 const firstDate = new Date("2026-09-15T06:43:00Z");
 const laterDate = new Date("2026-09-22T06:43:00Z");
@@ -403,4 +403,214 @@ test("discovery captures durable former-pick history and replays it without read
   for (const file of ["inputs.json", "report.json", "report.md", "state.json"]) {
     assert.equal(await readFile(path.join(root, "live", file), "utf8"), await readFile(path.join(root, "replay", file), "utf8"), file);
   }
+});
+
+test("report-only hybrid discovery surfaces 6 lexical leads with fresh IDs, ready-first queue tiers, and inactive watchlist without mutating classification", async () => {
+  const { taskMetadataHash } = await import("../build/task-fit.mjs");
+  const { classifyPlugin, prepareTaxonomy } = await import("../build/rank.mjs");
+  const hybridTaxonomy = {
+    schemaVersion: 1,
+    types: [
+      { id: "weather-radar", name: "Weather Radar", include: ["\\bprecipitation\\s+map\\b"], contract: { version: 1, outcome: "View precipitation radar map", capabilitySets: [["view-radar"]] } },
+      { id: "agent-monitoring", name: "Agent Monitoring", include: ["\\bagent\\s+monitor\\b"], contract: { version: 1, outcome: "Inspect running coding agents", capabilitySets: [["inspect"]] } },
+      { id: "network-diagnostics", name: "Network Diagnostics", include: ["\\blatency\\s+probe\\b"], contract: { version: 1, outcome: "Inspect network traffic", capabilitySets: [["inspect"]] } },
+      { id: "launcher", name: "Application Launchers", include: ["\\bapp\\s+search\\b"], contract: { version: 1, outcome: "Find and launch apps", capabilitySets: [["launch"]] } },
+      { id: "themes-appearance", name: "Themes & Appearance", include: ["\\bcolor\\s+scheme\\b"], contract: { version: 1, outcome: "Switch desktop themes", capabilitySets: [["theme"]] } },
+      { id: "radio", name: "Internet Radio", include: ["\\bshoutcast\\b"], contract: { version: 1, outcome: "Play internet radio", capabilitySets: [["play"]] } }
+    ]
+  };
+  const mkReady = (id, name, description, extra = {}) => ({
+    ...plugin(id, description), name, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready", issues: [] }, ...extra
+  });
+  const freshLeads = [
+    mkReady("fresh.storm-view", "OmaStorm View", "Live NEXRAD storm radar for your desktop"),
+    mkReady("fresh.herdr-panel", "Herdr Bar", "Shows herdr coding-agent sessions in the bar"),
+    mkReady("fresh.speed-gauge", "NetSpeed", "Compact bandwidth monitor in the top bar"),
+    mkReady("fresh.menu-plus", "Better Menu", "A fast Omarchy menu replacement"),
+    mkReady("fresh.extra-look", "Extra Themes", "Browse Omarchy themes from a gallery"),
+    mkReady("fresh.station-fm", "Station Player", "Compact FM radio station tuner")
+  ];
+  const brokenReviewed = {
+    ...plugin("broken.radar", "Precipitation map"),
+    upstreamCheckStatus: "passed",
+    omarchyCompat: { status: "needs-fixes", issues: ["qt612-unqualified-color"] }
+  };
+  const returningReady = mkReady("returning.radar", "Returning Radar", "General desktop helper");
+  const tagLead = mkReady("tagged.radio", "StreamBox", "Audio streams", { tags: ["Internet Radio"] });
+
+  const prepared = prepareTaxonomy(hybridTaxonomy);
+  for (const p of freshLeads) assert.deepEqual(classifyPlugin(p, prepared), [], `${p.id} must stay report-only`);
+
+  const taskReviews = {
+    schemaVersion: 2,
+    assignments: [
+      {
+        pluginId: brokenReviewed.id, typeId: "weather-radar", decision: "qualified", role: "core", contractVersion: 1,
+        metadataHash: taskMetadataHash(brokenReviewed), capabilities: ["view-radar"], constraints: [],
+        reason: "Shows precipitation radar map in the bar.", reviewedAt: "2026-10-01",
+        provenance: "catalog-evidence", source: { url: brokenReviewed.repo, revision: "fix", evidence: "Precipitation map" }
+      },
+      {
+        pluginId: returningReady.id, typeId: "weather-radar", decision: "qualified", role: "core", contractVersion: 1,
+        metadataHash: taskMetadataHash(returningReady), capabilities: ["view-radar"], constraints: [],
+        reason: "Shows precipitation radar map in the bar.", reviewedAt: "2026-10-01",
+        provenance: "catalog-evidence", source: { url: returningReady.repo, revision: "fix", evidence: "Radar" }
+      }
+    ]
+  };
+  const report = analyze({
+    ...input,
+    catalog: [...freshLeads, brokenReviewed, returningReady, tagLead],
+    taxonomy: hybridTaxonomy,
+    taskReviews,
+    registry: { status: "available", retiredPluginIds: [returningReady.id] },
+    now: firstDate
+  });
+  assert.equal(report.algorithmVersion, 7);
+  for (const [id, typeId] of [
+    ["fresh.storm-view", "weather-radar"],
+    ["fresh.herdr-panel", "agent-monitoring"],
+    ["fresh.speed-gauge", "network-diagnostics"],
+    ["fresh.menu-plus", "launcher"],
+    ["fresh.extra-look", "themes-appearance"],
+    ["fresh.station-fm", "radio"]
+  ]) {
+    assert.ok(report.hybridLeads.some((l) => l.pluginId === id && l.typeId === typeId && l.reasons.includes("lexical-supplement")), `missing lexical lead ${id}/${typeId}`);
+  }
+  assert.ok(report.hybridLeads.some((l) => l.pluginId === "tagged.radio" && l.reasons.includes("contextual-tags-kind")));
+  assert.ok(report.hybridLeads.some((l) => l.pluginId === "returning.radar" && l.reasons.includes("returning-ready")));
+  assert.ok(report.inactiveWatchlist.some((item) => item.pluginId === "broken.radar" && item.inactiveReason === "omarchy-needs-fixes"));
+  assert.ok(!report.taskReviewQueue.some((item) => item.pluginId === "broken.radar"));
+  const md = renderReport(report);
+  assert.match(md, /## Report-only hybrid leads/);
+  assert.match(md, /## Inactive diagnostic watchlist/);
+
+  // Finding #13: omitted omarchyCompat is NOT ready -> routed to inactiveWatchlist and persisted in state.inactiveReviewedKeys.
+  // When it returns to ready in a subsequent run, returning-ready surfaces in hybridLeads even though it already classifies into the task,
+  // and receives Tier 2 queue priority (not suppressed by existing task membership).
+  const uncheckedReviewed = {
+    ...plugin("unchecked.radar", "Precipitation map"),
+    upstreamCheckStatus: "passed",
+    omarchyCompat: undefined
+  };
+  const uncheckedReviews = {
+    schemaVersion: 2,
+    assignments: [{
+      pluginId: uncheckedReviewed.id, typeId: "weather-radar", decision: "qualified", role: "core", contractVersion: 1,
+      metadataHash: taskMetadataHash(uncheckedReviewed), capabilities: ["view-radar"], constraints: [],
+      reason: "Shows precipitation radar map in the bar.", reviewedAt: "2026-10-01",
+      provenance: "catalog-evidence", source: { url: uncheckedReviewed.repo, revision: "fix", evidence: "Precipitation map" }
+    }]
+  };
+  const week1 = analyze({
+    ...input,
+    catalog: [uncheckedReviewed],
+    taxonomy: hybridTaxonomy,
+    taskReviews: uncheckedReviews,
+    now: firstDate
+  });
+  assert.ok(week1.inactiveWatchlist.some((item) => item.pluginId === uncheckedReviewed.id && item.inactiveReason === "omarchy-unchecked"));
+  assert.ok(week1.state.inactiveReviewedKeys.includes(`${uncheckedReviewed.id}/weather-radar`));
+
+  const nowReady = { ...uncheckedReviewed, omarchyCompat: { status: "ready", issues: [] } };
+  const week2 = analyze({
+    ...input,
+    catalog: [nowReady],
+    taxonomy: hybridTaxonomy,
+    taskReviews: uncheckedReviews,
+    previous: week1.state,
+    now: laterDate
+  });
+  assert.ok(week2.hybridLeads.some((lead) => lead.pluginId === nowReady.id && lead.typeId === "weather-radar" && lead.reasons.includes("returning-ready")));
+  const queuedReturning = week2.taskReviewQueue.find((entry) => entry.pluginId === nowReady.id && entry.typeId === "weather-radar");
+  assert.equal(queuedReturning?.priorityTier, 2, "returning-ready reviewed assignment gets Tier 2 queue priority");
+
+  // Finding #8: explicit status: "delisted" / "retired" with retained passed/ready fields MUST route to inactiveWatchlist,
+  // persist in state.inactiveReviewedKeys, and surface as returning-ready when restored next week.
+  const delistedReviewed = {
+    ...plugin("delisted.radar", "Precipitation map"),
+    status: "delisted",
+    upstreamCheckStatus: "passed",
+    omarchyCompat: { status: "ready", issues: [] }
+  };
+  const delistedReviews = {
+    schemaVersion: 2,
+    assignments: [{
+      pluginId: delistedReviewed.id, typeId: "weather-radar", decision: "qualified", role: "core", contractVersion: 1,
+      metadataHash: taskMetadataHash(delistedReviewed), capabilities: ["view-radar"], constraints: [],
+      reason: "Shows precipitation radar map in the bar.", reviewedAt: "2026-10-01",
+      provenance: "catalog-evidence", source: { url: delistedReviewed.repo, revision: "fix", evidence: "Precipitation map" }
+    }]
+  };
+  const delistWeek1 = analyze({
+    ...input,
+    catalog: [delistedReviewed],
+    taxonomy: hybridTaxonomy,
+    taskReviews: delistedReviews,
+    now: firstDate
+  });
+  assert.ok(delistWeek1.inactiveWatchlist.some((item) => item.pluginId === delistedReviewed.id && item.inactiveReason === "delisted-or-retired"));
+  assert.ok(delistWeek1.state.inactiveReviewedKeys.includes(`${delistedReviewed.id}/weather-radar`));
+
+  const restoredReviewed = { ...delistedReviewed, status: "active" };
+  const delistWeek2 = analyze({
+    ...input,
+    catalog: [restoredReviewed],
+    taxonomy: hybridTaxonomy,
+    taskReviews: delistedReviews,
+    previous: delistWeek1.state,
+    now: laterDate
+  });
+  assert.ok(delistWeek2.hybridLeads.some((lead) => lead.pluginId === restoredReviewed.id && lead.typeId === "weather-radar" && lead.reasons.includes("returning-ready")));
+});
+
+test("live discovery capture uses schemaVersion 2 evidence observations and passes registry", async (context) => {
+  const { taskMetadataHash } = await import("../build/task-fit.mjs");
+  const root = await mkdtemp(path.join(os.tmpdir(), "omapicks-discovery-v2-capture-"));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, "data"));
+  const rev = "a".repeat(40);
+  const taskTaxonomy = {
+    schemaVersion: 1,
+    types: [{ id: "music", name: "Media Controls", include: ["\\bmusic\\b"], contract: { version: 1, outcome: "Control the active media player", capabilitySets: [["control-playback"]] } }]
+  };
+  const readyPlug = {
+    ...plugin("ready.music", "Control music playback"),
+    repo: "https://github.com/example/ready-music",
+    upstreamCheckStatus: "passed",
+    omarchyCompat: { status: "ready", issues: [] },
+    upstreamObservedCommit: rev
+  };
+  const src = { url: `${readyPlug.repo}/blob/${rev}/README.md`, revision: rev, path: "README.md", evidence: "README.md lines 1-1:\nMusic control" };
+  const taskReviews = {
+    schemaVersion: 2,
+    assignments: [{
+      pluginId: readyPlug.id, typeId: "music", decision: "qualified", role: "core", contractVersion: 1,
+      metadataHash: taskMetadataHash(readyPlug), capabilities: ["control-playback"], constraints: [],
+      reason: "Native playback controls operate the active player.", reviewedAt: "2026-09-15",
+      provenance: "repository-evidence", source: src, sources: [src]
+    }]
+  };
+  const pluginProfiles = {
+    schemaVersion: 1,
+    plugins: { [readyPlug.id]: { requirementsStatus: "reviewed", requirements: [], reviewedAt: "2026-09-15", sources: [src] } }
+  };
+  const rankings = { source: { catalog: { count: 1000 }, stats: { count: 1000 } }, types: [] };
+  const files = { "app-types": taskTaxonomy, "category-discovery": config, rankings, "task-reviews": taskReviews, "plugin-profiles": pluginProfiles };
+  for (const [name, value] of Object.entries(files)) await writeFile(path.join(root, `data/${name}.json`), JSON.stringify(value));
+  const feed = [readyPlug, ...Array.from({ length: 999 }, (_, i) => ({ ...plugin(`filler${i}`, "Unrelated"), upstreamCheckStatus: "passed", omarchyCompat: { status: "ready", issues: [] }, installAvailable: false }))];
+  const stats = Object.fromEntries(feed.map((p) => [p.id, { copies: 1, hearts: 1, views: 10 }]));
+  const tree = { truncated: false, tree: [{ path: "README.md", type: "blob", mode: "100644", sha: "1".repeat(40) }] };
+  const fetchImpl = async (url) => {
+    if (url.includes("/stats")) return new Response(JSON.stringify({ schemaVersion: 1, plugins: stats }));
+    if (url.includes("explorer-data")) return new Response(JSON.stringify({}));
+    if (url.includes("registry.json")) return new Response(JSON.stringify({ schemaVersion: 1, retiredPluginIds: [], repositoryMigrations: [], sources: [] }));
+    if (url.includes("/git/trees/")) return new Response(JSON.stringify(tree));
+    return new Response(JSON.stringify({ stateSchemaVersion: 2, generatedAt: firstDate.toISOString(), plugins: feed }));
+  };
+  await run({ root, now: firstDate, summaryFile: null, fetchImpl, output: path.join(root, "live") });
+  const inputs = JSON.parse(await readFile(path.join(root, "live/inputs.json"), "utf8"));
+  assert.equal(inputs.evidenceObservations.schemaVersion, 2);
+  assert.equal(inputs.evidenceObservations.plugins[readyPlug.id].schemaVersion, 2);
+  assert.equal(inputs.evidenceObservations.plugins[readyPlug.id].status, "current");
 });

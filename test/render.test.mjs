@@ -7,6 +7,7 @@ import {
   escapeHtml,
   featuredDayIndex,
   featuredTypes,
+  hiddenGems,
   render,
   renderFixtureCategoryBridge,
   renderFixtureChangelog,
@@ -14,6 +15,7 @@ import {
   renderFixtureHome,
   renderFixtureMethodology,
   renderFixtureType,
+  suggestedTypes,
   weekLabel,
   winningReason,
   withAvailability
@@ -386,7 +388,9 @@ test("rejected plugin URLs stay as inert in-page hashes", () => {
 
 test("production render emits the offline site, SEO files, RSS, and immutable badges", async () => {
   const rankings = JSON.parse(await readFile(new URL("../data/rankings.json", import.meta.url), "utf8"));
-  const modern = snapshotMethodology(rankings).eligibility.repositoryEvidence === true;
+  const method = snapshotMethodology(rankings);
+  const modern = method.eligibility.repositoryEvidence === true;
+  const isV2 = method.scoring?.model === "v2";
   if (process.env.OMAPICKS_DIST_BUILT === "1") {
     assert.ok((await stat(new URL("../dist/index.html", import.meta.url))).isFile(), "OMAPICKS_DIST_BUILT=1 requires a built dist/index.html");
     const builtRankings = await readFile(new URL("../dist/rankings.json", import.meta.url), "utf8");
@@ -423,7 +427,12 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.equal(manifestColours.background_color, PALETTE.bg);
   assert.equal(manifestColours.theme_color, PALETTE.bg);
   const typeCount = rankings.types.length;
-  const featured = featuredTypes(rankings, 5);
+  let availability = null;
+  try { availability = JSON.parse(await readFile(new URL("../data/availability.json", import.meta.url), "utf8")); }
+  catch (error) { if (error.code !== "ENOENT") throw error; }
+  const currentRankings = withAvailability(rankings, availability);
+  const featured = featuredTypes(currentRankings, 5);
+  const suggested = suggestedTypes(currentRankings, featured, 5);
   assert.match(home, /rel="icon" href="\/assets\/icon\.svg" type="image\/svg\+xml" sizes="any"/);
   assert.match(home, /rel="icon" href="\/assets\/icon-192\.png" type="image\/png" sizes="192x192"/);
   assert.match(home, /rel="icon" href="\/favicon\.ico" sizes="48x48"/);
@@ -449,7 +458,7 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.match(home, snapshotMethodology(rankings).eligibility.reviewedTaskEvidence ? /Reviewed category entries/ : /Category entries/);
   assert.equal([...home.matchAll(/data-catalog-row/g)].length, typeCount);
   assert.equal([...home.matchAll(/data-finder-item/g)].length, typeCount);
-  assert.equal([...home.matchAll(/data-suggested/g)].length, featured.length);
+  assert.equal([...home.matchAll(/data-suggested/g)].length, suggested.length);
   assert.equal([...home.matchAll(/<article class="showdown" data-slot="/g)].length, featured.length);
   assert.equal([...home.matchAll(/data-feature data-slot="/g)].length, featured.length > 1 ? featured.length : 0);
   if (featured.length > 1) assert.match(home, /dataset\.featuredIndex/);
@@ -462,13 +471,14 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.doesNotMatch(pick, /<article class="showdown"/);
   if (featured.length) assert.ok(home.includes(`<article class="showdown" data-slot="0">`));
   if (featured.length) assert.ok(home.includes(modern ? `Reviewed options for <a href="/picks/${featured[0].id}/">${escapeHtml(featured[0].name)}</a>` : `Best <a href="/picks/${featured[0].id}/">${escapeHtml(featured[0].name)}</a> plugin this week`));
-  assert.deepEqual(
-    catalogNames(home),
-    rankings.types
-      .slice()
-      .sort((a, b) => a.name.localeCompare(b.name, "en"))
-      .map((type) => escapeHtml(type.name))
-  );
+  const expectedNames = rankings.types
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name, "en"))
+    .map((type) => escapeHtml(type.name));
+  assert.deepEqual(catalogNames(home).slice().sort(), expectedNames.slice().sort());
+  const finderNames = [...home.matchAll(/data-finder-item[^>]*>\s*<a[^>]*>\s*<span>([^<]*)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(finderNames, expectedNames);
+  assert.equal([...home.matchAll(/data-domain-section="/g)].length, 9);
   if (featured.length) assert.ok(home.includes(`alt="${escapeHtml(featured[0].winner.name)} preview"`));
   assert.match(home, /og:image" content="https:\/\/omapicks\.com\/og\/terminal\.jpg"/);
   assert.ok(pick.includes(`og:image" content="https://omapicks.com/og/${rankings.week}/${pickType.id}.png"`));
@@ -482,7 +492,7 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.match(methodology, /class="page-section prose"/);
   assert.match(methodology, /aria-current="page">Method/);
   assert.match(methodology, /In plain terms/);
-  assert.match(methodology, /Copying the install command counts most/);
+  assert.match(methodology, isV2 ? /Marketplace hearts and recent maintenance count most/ : /Copying the install command counts most/);
   assert.match(methodology, /weight-track/);
   assert.match(methodology, /id="data-sources"/);
   assert.match(methodology, /id="safety"/);
@@ -526,7 +536,7 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.doesNotMatch(home, /platform\.twitter\.com/);
   assert.doesNotMatch(pick, /platform\.twitter\.com/);
   assert.doesNotMatch(home, /widgets\.js/);
-  if (pickType.winner) assert.match(pick, modern ? /Popularity among reviewed/ : /How they compare/);
+  if (pickType.winner) assert.match(pick, isV2 ? /Quality and adoption score among reviewed/ : modern ? /Popularity among reviewed/ : /How they compare/);
   if (pickType.winner) assert.match(pick, /These bars are raw public counts/);
   // The live Weather race may be a clear win, a close race, or a champion held by the
   // stability rule; each sentence has its own fixture test above.
@@ -1047,4 +1057,98 @@ test("superseded same-week publications remain dated and independently visible i
   assert.equal([...grouped.rss.matchAll(/<item>/g)].length, 1);
   assert.match(grouped.rss, /7 category updates: 7 splits/);
   assert.match(grouped.rss, /\/changelog\/#publication-2026-W44-20261030T120000000Z/);
+});
+
+test("site/discovery.json domains form an exact 1-to-1 partition of all categories in data/app-types.json", async () => {
+  const discovery = JSON.parse(await readFile(new URL("../site/discovery.json", import.meta.url), "utf8"));
+  const taxonomy = JSON.parse(await readFile(new URL("../data/app-types.json", import.meta.url), "utf8"));
+  assert.equal(discovery.domains.length, 9);
+  const mapped = discovery.domains.flatMap((domain) => domain.types);
+  assert.equal(new Set(mapped).size, mapped.length, "no category may appear in more than one domain");
+  assert.deepEqual(new Set(mapped), new Set(taxonomy.types.map((type) => type.id)));
+});
+
+test("v2 availability gates featured comparisons to >= 2 compatible picks while keeping suggestions decoupled", () => {
+  const mk = (id, status, extra = {}) => ({
+    ...fixtureCandidate({ id, name: id, score: 0.7, metrics: { copies: 40, hearts: 6, stars: 5, views: 50 }, normalized: { freshness: 0.85 }, ...extra }),
+    availability: { status, checkedAt: "2026-12-16T06:00:00Z", compatibility: { status: status === "available" ? "ready" : "needs-fixes" } }
+  });
+  const base = {
+    schemaVersion: 1,
+    methodologyVersion: "2.0.0",
+    week: "2026-W51",
+    generatedAt: "2026-12-16T06:00:00Z",
+    currentAvailability: { generatedAt: "2026-12-16T07:00:00Z", catalogGeneratedAt: "2026-12-16T06:30:00Z", schemaVersion: 2 }
+  };
+  // 0 featured categories: only 1 available pick per category; suggestions remain populated.
+  const zero = {
+    ...base,
+    types: [
+      { id: "weather", name: "Weather", description: "Forecasts", eligibleCount: 2, winner: mk("w1", "available"), runnerUp: mk("w2", "unavailable") },
+      { id: "notes", name: "Notes", description: "Notes", eligibleCount: 1, winner: mk("n1", "available"), runnerUp: null }
+    ]
+  };
+  assert.deepEqual(featuredTypes(zero, 5), []);
+  assert.deepEqual(suggestedTypes(zero, [], 5).map((t) => t.id), ["weather", "notes"]);
+  const zeroHtml = renderFixtureHome(zero);
+  assert.doesNotMatch(zeroHtml, /class="showcase"/);
+  assert.equal([...zeroHtml.matchAll(/data-suggested/g)].length, 2);
+
+  // 1 featured category: renders single showdown without rotation script or supporting tiles.
+  const one = {
+    ...base,
+    types: [
+      { id: "weather", name: "Weather", description: "Forecasts", eligibleCount: 2, winner: mk("w1", "available"), runnerUp: mk("w2", "available") },
+      { id: "notes", name: "Notes", description: "Notes", eligibleCount: 1, winner: mk("n1", "available"), runnerUp: null }
+    ]
+  };
+  assert.deepEqual(featuredTypes(one, 5).map((t) => t.id), ["weather"]);
+  const oneHtml = renderFixtureHome(one);
+  assert.equal([...oneHtml.matchAll(/<article class="showdown" data-slot="/g)].length, 1);
+  assert.doesNotMatch(oneHtml, /dataset\.featuredIndex/);
+
+  // Multiple featured categories diversify across domains before taking a second from the same domain.
+  const multi = {
+    ...base,
+    types: [
+      { id: "notes", name: "Notes", description: "Notes", eligibleCount: 5, winner: mk("n1", "available"), runnerUp: mk("n2", "available") },
+      { id: "tasks", name: "Tasks", description: "Tasks", eligibleCount: 4, winner: mk("t1", "available"), runnerUp: mk("t2", "available") },
+      { id: "vpn", name: "VPN", description: "VPN", eligibleCount: 3, winner: mk("v1", "available"), runnerUp: mk("v2", "available") }
+    ]
+  };
+  assert.deepEqual(featuredTypes(multi, 2).map((t) => t.id), ["notes", "vpn"]);
+});
+
+test("hiddenGems highlights compatible low-copy or manual-setup picks on 2.0.0 without repeating featured winners", () => {
+  const mk = (id, overrides = {}) => ({
+    ...fixtureCandidate({ id, name: id, score: 0.62, metrics: { copies: 40, hearts: 7, stars: 8, views: 50 }, normalized: { freshness: 0.88 }, ...overrides }),
+    availability: { status: "available", checkedAt: "2026-12-16T06:00:00Z", compatibility: { status: "ready" }, verificationCoverage: "snapshot-verified" }
+  });
+  const rankings = {
+    schemaVersion: 1,
+    methodologyVersion: "2.0.0",
+    week: "2026-W51",
+    generatedAt: "2026-12-16T06:00:00Z",
+    currentAvailability: { generatedAt: "2026-12-16T07:00:00Z", catalogGeneratedAt: "2026-12-16T06:30:00Z", schemaVersion: 2 },
+    types: [
+      { id: "notes", name: "Notes", description: "Notes", eligibleCount: 2, winner: mk("featured.win", { metrics: { copies: 800, hearts: 30, stars: 40, views: 2000 } }), runnerUp: mk("alt.pick") },
+      { id: "ocr", name: "OCR", description: "OCR", eligibleCount: 1, winner: mk("manual.gem", { installation: { mode: "manual", instructionsUrl: "https://github.com/example/ocr" }, metrics: { copies: 0, hearts: 4, stars: 10, views: 20 } }), runnerUp: null },
+      { id: "vpn", name: "VPN", description: "VPN", eligibleCount: 1, winner: mk("lowcopy.gem", { metrics: { copies: 35, hearts: 8, stars: 6, views: 40 } }), runnerUp: null },
+      { id: "radio", name: "Radio", description: "Radio", eligibleCount: 1, winner: { ...mk("broken.pick"), availability: { status: "unavailable", checkedAt: "2026-12-16T06:00:00Z", compatibility: { status: "needs-fixes" } } }, runnerUp: null }
+    ]
+  };
+  const featured = featuredTypes(rankings, 1);
+  const gems = hiddenGems(rankings, featured, 4);
+  assert.ok(gems.length >= 2);
+  assert.ok(!gems.some((g) => g.candidate.id === "featured.win"));
+  assert.ok(!gems.some((g) => g.candidate.id === "broken.pick"));
+  assert.ok(gems.some((g) => g.candidate.id === "manual.gem"));
+  assert.ok(gems.some((g) => g.candidate.id === "lowcopy.gem"));
+  const html = renderFixtureHome(rankings);
+  assert.match(html, /data-hidden-gems/);
+  assert.match(html, /Manual setup/);
+  // Below threshold (< 2 gems), section is omitted.
+  const sparse = { ...rankings, types: [rankings.types[1]] };
+  assert.deepEqual(hiddenGems(sparse, [], 4), []);
+  assert.doesNotMatch(renderFixtureHome(sparse), /data-hidden-gems/);
 });

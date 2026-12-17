@@ -1,47 +1,148 @@
 import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { boundedFetch, fetchJson } from "./refresh.mjs";
+import { boundedFetch, fetchJson, fetchRetirements } from "./refresh.mjs";
+import { validateCatalogFeed } from "./feeds.mjs";
+import { candidateInstallMode, isManualRootCandidate, isSuiteListing, normalizeCompatibility } from "./compatibility.mjs";
+import { snapshotMethodology } from "./methodology.mjs";
+import { resolveRegistryMigration } from "./migrations.mjs";
 import { eligibilityReason, verificationCoverage } from "./rank.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const CATALOG_URL = "https://plugins.omarchy.org/catalog.json";
-const DAY = 86400000;
+const FULL_SHA = /^[a-f0-9]{40}$/i;
 const repository = (value) => String(value ?? "").toLowerCase().replace(/\.git\/?$/, "").replace(/\/+$/, "");
+const shaOrNull = (value) => typeof value === "string" && FULL_SHA.test(value.trim()) ? value.trim().toLowerCase() : null;
 
-export function availabilityFor(rankings, catalog, { now = new Date(), minimumCatalogSize = 1000 } = {}) {
+export function availabilityFor(rankings, catalog, { now = new Date(), minimumCatalogSize = 1000, previousState = null, registry = null } = {}) {
   if (!Array.isArray(rankings?.types)) throw new Error("Availability requires a ranking snapshot");
-  if (catalog?.stateSchemaVersion !== 2 || !Array.isArray(catalog.plugins)) throw new Error("Unsupported availability catalog");
-  const generated = Date.parse(catalog.generatedAt);
-  if (!Number.isFinite(generated) || generated > now.getTime() + 300000 || generated < now.getTime() - 3 * DAY) throw new Error("Availability catalog timestamp is missing, stale or in the future");
-  const minimum = Math.max(minimumCatalogSize, Math.ceil((rankings.source?.catalog?.count ?? 0) * 0.75));
-  if (catalog.plugins.length < minimum) throw new Error(`Availability catalog has ${catalog.plugins.length} entries; expected at least ${minimum}`);
-  const listings = new Map();
-  for (const plugin of catalog.plugins) {
-    if (!plugin || typeof plugin.id !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(plugin.id) || listings.has(plugin.id)) throw new Error("Availability catalog contains an invalid or duplicate ID");
-    listings.set(plugin.id, plugin);
+  const method = snapshotMethodology(rankings);
+  const validation = validateCatalogFeed(catalog, {
+    minimumCatalogSize,
+    previous: rankings,
+    previousState,
+    registry,
+    now,
+    requireTimestamp: true,
+    requireSchema2: true,
+    requireCompatCoverage: Boolean(method?.eligibility?.omarchyCompat)
+  });
+  const listings = new Map(catalog.plugins.map((plugin) => [plugin.id, plugin]));
+  const picks = new Map();
+  const reviewDatesByPlugin = new Map();
+  for (const type of rankings.types) {
+    for (const pick of [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)) {
+      if (!picks.has(pick.id)) picks.set(pick.id, pick);
+      let dates = reviewDatesByPlugin.get(pick.id);
+      if (!dates) { dates = []; reviewDatesByPlugin.set(pick.id, dates); }
+      if (pick.taskFit?.reviewedAt != null) dates.push(pick.taskFit.reviewedAt);
+      if (pick.taskFit?.profileReviewedAt != null) dates.push(pick.taskFit.profileReviewedAt);
+    }
   }
-  const picks = new Map(rankings.types.flatMap((type) => [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)).map((pick) => [pick.id, pick]));
   const checkedAt = now.toISOString();
   const plugins = Object.fromEntries([...picks].sort(([a], [b]) => a.localeCompare(b)).map(([id, pick]) => {
     const plugin = listings.get(id);
+    const compatibility = plugin ? normalizeCompatibility(plugin, { observedAt: catalog.generatedAt }) : null;
+    const expectedMode = candidateInstallMode(pick);
+    const observedMode = !plugin ? null
+      : plugin.installAvailable === true && typeof plugin.installCommand === "string" && plugin.installCommand.trim() ? "command"
+      : isManualRootCandidate(plugin) ? "manual"
+      : "unavailable";
+    const expectedCommit = shaOrNull(pick.upstreamObservedCommit)
+      ?? shaOrNull(pick.taskFit?.evidenceObservation?.currentRevision)
+      ?? shaOrNull(pick.taskFit?.source?.revision)
+      ?? shaOrNull(pick.taskFit?.sources?.[0]?.revision);
+    const observedCommit = shaOrNull(plugin?.upstreamObservedCommit);
+    const pickReviewDates = reviewDatesByPlugin.get(id) ?? [];
+    const parsedPickDates = pickReviewDates.map((d) => Date.parse(d));
+    const pickMigrationSince = !pickReviewDates.length || parsedPickDates.some((ms) => !Number.isFinite(ms) || ms > now.getTime())
+      ? null
+      : new Date(Math.min(...parsedPickDates)).toISOString();
+    const migrationCheck = plugin
+      ? resolveRegistryMigration({ pluginId: id, fromRepository: pick.repository, toRepository: plugin.repo, registry, since: pickMigrationSince, now })
+      : null;
     let reason = null;
     let status = "available";
-    if (!plugin) reason = "missing-from-catalog";
-    else if (repository(plugin.repo) !== repository(pick.repository)) reason = "repository-changed";
-    else if (eligibilityReason(plugin)) reason = eligibilityReason(plugin);
-    else if (plugin.upstreamCheckStatus !== "passed") { status = "unknown"; reason = "check-unavailable"; }
-    if (reason && status !== "unknown") status = "unavailable";
-    return [id, { status, reason, checkedAt, verificationCoverage: plugin ? verificationCoverage(plugin) : "unverified" }];
+    let migration = null;
+    if (!plugin) {
+      status = "unavailable";
+      reason = "missing-from-catalog";
+    } else if (migrationCheck?.status === "verified-ledger") {
+      // Daily availability never uses GitHub REST; hold migrated repos (including exact-name
+      // round-trip transfers) as unknown until authenticated weekly capture & editorial repin.
+      status = "unknown";
+      reason = "repository-migrated-review";
+      migration = { kind: migrationCheck.kind, fromRepository: migrationCheck.fromRepository, toRepository: migrationCheck.toRepository, nodeId: migrationCheck.nodeId, databaseId: migrationCheck.databaseId, ownerChanged: migrationCheck.ownerChanged };
+    } else if (repository(plugin.repo) !== repository(pick.repository) || migrationCheck?.status === "rejected") {
+      status = "unavailable";
+      reason = "repository-changed";
+    } else if (plugin.sourceType === "builtin" || plugin.builtIn === true) {
+      status = "unavailable";
+      reason = "built-in";
+    } else if (isSuiteListing(plugin)) {
+      status = "unavailable";
+      reason = "suite";
+    } else if (["retired", "delisted"].includes(String(plugin.status).toLowerCase())) {
+      status = "unavailable";
+      reason = "retired";
+    } else if (plugin.upstreamCheckStatus === "failed") {
+      status = "unavailable";
+      reason = "compatibility-failed";
+    } else if (plugin.upstreamCheckStatus === "unreachable") {
+      status = "unavailable";
+      reason = "repository-unreachable";
+    } else if (typeof plugin.repo !== "string" || !plugin.repo.startsWith("https://")) {
+      status = "unavailable";
+      reason = "invalid-repository";
+    } else if (plugin.upstreamCheckStatus !== "passed") {
+      status = "unknown";
+      reason = "check-unavailable";
+    } else if (compatibility.status === "needs-fixes") {
+      status = "unavailable";
+      reason = "omarchy-incompatible";
+    } else if (compatibility.status === "unchecked") {
+      status = "unknown";
+      reason = "compatibility-unchecked";
+    } else if (expectedMode === "command" && observedMode !== "command") {
+      status = observedMode === "manual" ? "unknown" : "unavailable";
+      reason = observedMode === "manual" ? "install-mode-changed" : "not-installable";
+    } else if (expectedMode === "manual" && observedMode !== "manual") {
+      status = observedMode === "command" ? "unknown" : "unavailable";
+      reason = observedMode === "command" ? "install-mode-changed" : "not-installable";
+    } else if (expectedMode === "command" && eligibilityReason(plugin)) {
+      status = "unavailable";
+      reason = eligibilityReason(plugin);
+    } else if (!observedCommit && (expectedCommit || method?.eligibility?.repositoryEvidence)) {
+      status = "unknown";
+      reason = "revision-missing";
+    } else if (expectedCommit && observedCommit !== expectedCommit) {
+      status = "unknown";
+      reason = "revision-changed";
+    }
+    return [id, {
+      status,
+      reason,
+      checkedAt,
+      verificationCoverage: plugin ? verificationCoverage(plugin) : "unverified",
+      compatibility,
+      ...(migration ? { migration } : {}),
+      observedCommit,
+      installationMode: observedMode
+    }];
   }));
-  return { schemaVersion: 1, generatedAt: checkedAt, catalogGeneratedAt: catalog.generatedAt, rankingsGeneratedAt: rankings.generatedAt,
-    source: CATALOG_URL, plugins };
+  return { schemaVersion: 2, generatedAt: checkedAt, catalogGeneratedAt: catalog.generatedAt, rankingsGeneratedAt: rankings.generatedAt,
+    source: CATALOG_URL, validation: { mode: validation.mode, missingCount: validation.missingCount, explainedRetiredCount: validation.explainedRetiredCount, unexplainedMissingCount: validation.unexplainedMissingCount, retentionRate: validation.retentionRate }, plugins };
 }
 
 export async function refreshAvailability({ root = ROOT, now = new Date(), fetchImpl = fetch, minimumCatalogSize = 1000, summaryFile = process.env.GITHUB_STEP_SUMMARY } = {}) {
   const rankings = JSON.parse(await readFile(path.join(root, "data/rankings.json"), "utf8"));
-  const result = await fetchJson(CATALOG_URL, { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) });
-  const current = availabilityFor(rankings, result.body, { now, minimumCatalogSize });
+  let previousState = null;
+  try { previousState = JSON.parse(await readFile(path.join(root, "data/classification-state.json"), "utf8")); } catch (error) { if (error.code !== "ENOENT") throw error; }
+  const [result, registry] = await Promise.all([
+    fetchJson(CATALOG_URL, { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
+    fetchRetirements(fetchImpl)
+  ]);
+  const current = availabilityFor(rankings, result.body, { now, minimumCatalogSize, previousState, registry });
   const file = path.join(root, "data/availability.json");
   let previous;
   try { previous = JSON.parse(await readFile(file, "utf8")); } catch (error) { if (error.code !== "ENOENT") throw error; }

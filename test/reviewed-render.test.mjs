@@ -103,8 +103,9 @@ test("current availability suppresses only unavailable installs, without changin
   const before = structuredClone(rankings);
   const badge = renderFixtureBadge(rankings.types[0], rankings);
   const catalog = { stateSchemaVersion: 2, generatedAt: "2026-10-29T05:00:00Z", plugins: ["forecast", "rain"].map((id) => ({
-    id, repo: candidate(id).repository, installAvailable: true, installCommand: candidate(id).installCommand,
-    upstreamCheckStatus: id === "forecast" ? "unreachable" : "passed", verificationCoverage: "update-unverified"
+    id, repo: candidate(id).repository, upstreamObservedCommit: revision, installAvailable: true, installCommand: candidate(id).installCommand,
+    upstreamCheckStatus: id === "forecast" ? "unreachable" : "passed", verificationCoverage: "update-unverified",
+    omarchyCompat: { status: "ready" }
   })) };
   const current = withAvailability(rankings, availabilityFor(rankings, catalog, { now: new Date("2026-10-29T06:00:00Z"), minimumCatalogSize: 0 }));
   assert.deepEqual(rankings, before);
@@ -125,12 +126,14 @@ test("current availability suppresses only unavailable installs, without changin
 
 test("availability producer reason codes render as readable explanations", () => {
   const rankings = snapshot();
-  const plugin = { id: "forecast", repo: candidate().repository, installAvailable: true, installCommand: candidate().installCommand, upstreamCheckStatus: "passed" };
+  const plugin = { id: "forecast", repo: candidate().repository, installAvailable: true, installCommand: candidate().installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } };
   for (const [patch, expected] of [
     [null, "This plugin is no longer listed in the marketplace"],
     [{ repo: "https://github.com/other/weather" }, "The listing now points to a different repository"],
     [{ upstreamCheckStatus: "failed" }, "The latest marketplace compatibility check failed"],
     [{ upstreamCheckStatus: "unreachable" }, "The marketplace could not reach the repository"],
+    [{ omarchyCompat: { status: "needs-fixes", issues: ["qt612-unqualified-color"] } }, "Static QML check reported Omarchy 4.5 / 4.6+ compatibility issues"],
+    [{ omarchyCompat: undefined }, "Static Omarchy compatibility check is unavailable for this listing"],
     [{ status: "retired" }, "The marketplace has retired this plugin"],
     [{ installAvailable: false }, "The marketplace no longer provides an install command"],
     [{ sourceType: "builtin" }, "This plugin is now included with Omarchy"],
@@ -269,4 +272,101 @@ test("historical snapshots keep their original score presentation", () => {
   assert.match(old, /aria-label="Forecast forecast holds 53\.3% of the combined score"/);
   assert.match(old, /<span class="score-count">3 plugins competed<\/span>/);
   assert.doesNotMatch(old, /popularity-comparison|popularity-details|score-note/);
+});
+
+test("withAvailability projection displays a dated fallback banner without relabeling weekly slot 01", () => {
+  const rankings = snapshot();
+  const catalog = {
+    stateSchemaVersion: 2,
+    generatedAt: "2026-10-29T05:00:00Z",
+    plugins: [
+      { id: "forecast", repo: candidate("forecast").repository, upstreamObservedCommit: revision, installAvailable: true, installCommand: candidate("forecast").installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "needs-fixes", issues: ["qt612-unqualified-color"] } },
+      { id: "rain", repo: candidate("rain").repository, upstreamObservedCommit: revision, installAvailable: true, installCommand: candidate("rain").installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } }
+    ]
+  };
+  const current = withAvailability(rankings, availabilityFor(rankings, catalog, { now: new Date("2026-10-29T06:00:00Z"), minimumCatalogSize: 0 }));
+  assert.equal(current.types[0].winner.id, "forecast");
+  assert.equal(current.types[0].projection.fallback.availableId, "rain");
+  assert.equal(current.types[0].projection.fallback.availableRank, 2);
+  const html = renderFixtureType(current.types[0], current);
+  assert.match(html, /data-availability-fallback/);
+  assert.match(html, /This week's first choice is currently unavailable\.<\/strong> The highest-ranked currently available option is <a href="#option-rain">Forecast rain<\/a>, ranked second this week\./);
+  assert.match(html, /data-option-rank="1" data-option-id="forecast"/);
+  assert.match(html, /data-option-rank="2" data-option-id="rain"/);
+});
+
+test("methodology 2.0.0 renders 3 full cards, At a Glance table, manual setup, non-material note, and unique #option anchors", () => {
+  const first = { ...candidate("alpha"), freshnessDays: 2, omarchyCompat: { status: "ready" } };
+  const second = {
+    ...candidate("beta"),
+    score: 0.72,
+    freshnessDays: 5,
+    omarchyCompat: { status: "ready" },
+    taskFit: { ...candidate("beta").taskFit, role: "substantial-secondary", evidenceStatus: "revalidated-non-material" }
+  };
+  const gammaUrl = `https://github.com/example/gamma/blob/${revision}/README.md`;
+  const third = {
+    ...candidate("gamma"),
+    score: 0.65,
+    freshnessDays: 1,
+    installCommand: null,
+    installation: { mode: "manual", instructionsUrl: gammaUrl },
+    omarchyCompat: { status: "ready" },
+    taskFit: {
+      ...candidate("gamma").taskFit,
+      installationMode: "manual",
+      installationSource: { url: gammaUrl, revision, path: "README.md", sha256: "f".repeat(64), evidence: "README.md lines 1-1:\nClone to plugins." }
+    }
+  };
+  const fourth = { ...candidate("delta"), score: 0.55, omarchyCompat: { status: "ready" } };
+  const v2 = {
+    methodologyVersion: "2.0.0",
+    week: "2026-W51",
+    generatedAt: "2026-12-16T06:00:00Z",
+    types: [{
+      id: "weather", name: "Weather", description: "Current conditions and forecasts",
+      eligibleCount: 4, pendingCount: 2,
+      winner: first, runnerUp: second, alternatives: [third, fourth]
+    }]
+  };
+  const catalog = {
+    stateSchemaVersion: 2,
+    generatedAt: "2026-12-16T06:00:00Z",
+    plugins: [
+      { id: "alpha", repo: first.repository, upstreamObservedCommit: revision, installAvailable: true, installCommand: first.installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } },
+      { id: "beta", repo: second.repository, upstreamObservedCommit: revision, installAvailable: true, installCommand: second.installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } },
+      { id: "gamma", repo: third.repository, upstreamObservedCommit: revision, repositoryLayout: "root-plugin", installAvailable: false, installCommand: "", manifestPath: "manifest.json", upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } },
+      { id: "delta", repo: fourth.repository, upstreamObservedCommit: revision, installAvailable: true, installCommand: fourth.installCommand, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } }
+    ]
+  };
+  const current = withAvailability(v2, availabilityFor(v2, catalog, { now: new Date("2026-12-16T07:00:00Z"), minimumCatalogSize: 0 }));
+  const html = renderFixtureType(current.types[0], current);
+  assert.match(html, /class="podium three-options"/);
+  assert.match(html, /03 Third reviewed option/);
+  assert.match(html, /class="glance-table"/);
+  assert.match(html, /Substantial secondary/);
+  assert.match(html, /Omarchy ready/);
+  assert.match(html, /Manual setup required/);
+  assert.match(html, /Non-material repository update auto-revalidated/);
+  assert.match(html, /See 1 more qualified option/);
+  assert.match(html, /Top 3 of 4 qualified options/);
+  assert.match(html, /base quality, hearts, GitHub stars, then plugin ID/);
+  // Strictly ONE #option-<id> anchor per weekly placement across summary/cards/alternatives.
+  for (const id of ["alpha", "beta", "gamma", "delta"]) {
+    assert.equal([...html.matchAll(new RegExp(`id="option-${id}"`, "g"))].length, 1, `single anchor for ${id}`);
+  }
+
+  // Finding #16: absent metrics (null) render explicitly as unavailable rather than 0, while observed 0 stays 0.
+  const nullSignals = structuredClone(current);
+  nullSignals.types[0].winner.metrics = { hearts: null, copies: null, stars: null, views: null };
+  nullSignals.types[0].runnerUp.metrics = { hearts: 0, copies: 0, stars: 0, views: 0 };
+  const nullHtml = renderFixtureType(nullSignals.types[0], nullSignals);
+  assert.match(nullHtml, /Hearts unavailable · Copies unavailable/);
+  assert.match(nullHtml, /0 hearts · 0 copies/);
+
+  // Finding #14: featuredTypes excludes a category when displayed runnerUp is unavailable even if slot 3 is available.
+  const brokenRunnerUp = structuredClone(current);
+  brokenRunnerUp.types[0].runnerUp.availability = { status: "unavailable", reason: "omarchy-incompatible", checkedAt: "2026-12-16T07:00:00Z", compatibility: { status: "needs-fixes" } };
+  const homeHtml = renderFixtureHome(brokenRunnerUp);
+  assert.doesNotMatch(homeHtml, /class="showdown"/);
 });

@@ -2,8 +2,9 @@ import { appendFile, cp, mkdir, readFile, rm, symlink, writeFile } from "node:fs
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { refresh, boundedFetch, fetchJson, codeRevision } from "../build/refresh.mjs";
+import { refresh, boundedFetch, fetchJson, codeRevision, buildWeeklyArtifacts } from "../build/refresh.mjs";
 import { availabilityFor } from "../build/availability.mjs";
+import { snapshotMethodology } from "../build/methodology.mjs";
 import { ALGORITHM_VERSION, run as discovery } from "./category-discovery.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -16,16 +17,31 @@ export async function stageCandidate({ root, output, result }) {
   for (const name of ["build", "scripts", "site", "data", "docs", "functions", "workers", "test", "e2e", ".github", ".nvmrc", ".node-version", "package.json", "package-lock.json", "playwright.config.mjs"]) await cp(path.join(root, name), path.join(output, name), { recursive: true });
   await symlink(path.join(root, "node_modules"), path.join(output, "node_modules"), "dir");
   const rankings = structuredClone(result.rankings);
+  const methodology = result.methodology ?? snapshotMethodology(rankings);
   const previousImages = new Map((result.auditInputs.previous?.types ?? []).flatMap((type) => [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)).map((pick) => [pick.id, pick]));
   for (const type of rankings.types) for (const pick of [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)) {
     const previous = previousImages.get(pick.id);
     if (previous?.previewSource === pick.previewSource) pick.localImage = previous.localImage;
   }
-  await save(path.join(output, "data/rankings.json"), rankings);
-  await save(path.join(output, `data/history/${rankings.week}.json`), { ...rankings, changes: result.changes, runnerUpChanges: result.weeklyRunnerUpChanges });
-  await save(path.join(output, "data/changelog.json"), { schemaVersion: 1, week: rankings.week, generatedAt: rankings.generatedAt, changes: result.changes, runnerUpChanges: result.weeklyRunnerUpChanges });
-  await save(path.join(output, "data/task-review-queue.json"), result.reviewQueue);
-  await save(path.join(output, "data/availability.json"), availabilityFor(rankings, result.auditInputs.catalog.body, { now: new Date(result.auditInputs.now) }));
+  const artifacts = buildWeeklyArtifacts({
+    week: result.week ?? rankings.week,
+    rankings,
+    report: result.report ?? null,
+    classificationAudit: result.classificationAudit ?? null,
+    reviewQueue: result.reviewQueue,
+    changes: result.changes ?? [],
+    weeklyRunnerUpChanges: result.weeklyRunnerUpChanges ?? [],
+    weeklyCategoryChanges: result.weeklyCategoryChanges ?? rankings.categoryChanges ?? [],
+    publications: result.publications ?? null,
+    methodology
+  });
+  await save(path.join(output, "data/rankings.json"), artifacts.rankings);
+  await save(path.join(output, `data/history/${rankings.week}.json`), artifacts.history);
+  await save(path.join(output, "data/changelog.json"), artifacts.changelog);
+  if (artifacts.unclassifiedReport) await save(path.join(output, "data/unclassified-report.json"), artifacts.unclassifiedReport);
+  if (artifacts.classificationState) await save(path.join(output, "data/classification-state.json"), artifacts.classificationState);
+  await save(path.join(output, "data/task-review-queue.json"), artifacts.reviewQueue);
+  await save(path.join(output, "data/availability.json"), availabilityFor(rankings, result.auditInputs.catalog.body, { now: new Date(result.auditInputs.now), previousState: artifacts.classificationState ?? null, registry: result.auditInputs.registry ?? null }));
   return output;
 }
 
@@ -48,10 +64,10 @@ export async function reviewEvidence({ root = ROOT, now = new Date(), fetchImpl 
       const response = await fetchJson("https://plugins.omarchy.org/explorer-data.json", { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) });
       explorer = { status: "fetched", url: "https://plugins.omarchy.org/explorer-data.json", body: response.body, generatedAt: response.body.generatedAt, method: response.body.method, sha256: createHash("sha256").update(JSON.stringify(response.body)).digest("hex") };
     } catch (error) { explorer = { status: "unavailable", body: null, warning: `Optional explorer unavailable: ${error.message}` }; }
-    const discoveryInputs = { algorithmVersion: ALGORITHM_VERSION, catalog: inputs.catalog, stats: inputs.stats, explorer, taxonomy: inputs.taxonomy,
+    const discoveryInputs = { algorithmVersion: ALGORITHM_VERSION, catalog: inputs.catalog, stats: inputs.stats, explorer, registry: inputs.registry ?? null, taxonomy: inputs.taxonomy,
       config: await json(path.join(root, "data/category-discovery.json")), taskReviews: inputs.taskReviews, pluginProfiles: inputs.pluginProfiles,
-      evidenceObservations: inputs.evidenceObservations, previousRankings: inputs.previous, previousReviewQueue: inputs.previousReviewQueue,
-      validation: { minimumCatalogSize: Math.max(1000, Math.ceil((inputs.previous?.source?.catalog?.count ?? 0) * 0.75)), previousStatsCount: inputs.previous?.source?.stats?.count },
+      evidenceObservations: inputs.evidenceObservations, previousRankings: inputs.previous, previousState: inputs.previousState ?? null, previousReviewQueue: inputs.previousReviewQueue,
+      validation: { minimumCatalogSize: 1000, previousStatsCount: inputs.previous?.source?.stats?.count ?? null },
       now: inputs.now, previous: previousFile ? await json(previousFile) : null, commit: inputs.codeRevision };
     const file = path.join(output, "discovery-inputs.json");
     await save(file, discoveryInputs);

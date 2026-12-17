@@ -9,13 +9,17 @@ import { auditClassifications, renderClassificationAudit } from "./classificatio
 import { assertTaskQualifiedSnapshot, taskReviewsHash, updateTaskReviewQueue } from "./task-fit.mjs";
 
 import { captureEvidence, evidenceHash } from "./evidence.mjs";
+import { parseRegistrySnapshot, validateFeeds } from "./feeds.mjs";
 import { categoryChangesBetween } from "./category-migrations.mjs";
 import { publicationHistory } from "./publication-history.mjs";
+
+export { validateFeeds };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CATALOG_URL = "https://plugins.omarchy.org/catalog.json";
 const STATS_URL = "https://api.omarchyplugins.com/v1/stats";
-// The marketplace source registry (MIT); only retiredPluginIds is consumed. Not served on the website.
+// The marketplace source registry (MIT): retiredPluginIds, repositoryMigrations, and
+// source repositoryIdentity records. Not served on the website.
 export const REGISTRY_URL = "https://raw.githubusercontent.com/omacom/omarchy-plugin-marketplace/main/registry.json";
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_FEED_BYTES = 20 * 1024 * 1024;
@@ -83,18 +87,33 @@ export async function boundedFetch(fetchImpl, url, options, maxBytes = MAX_FEED_
   return new Response(Buffer.concat(chunks), { status: response.status, headers });
 }
 
-// Retirement evidence only labels changes; a failed or malformed fetch never blocks a refresh and is
-// recorded as unavailable rather than as an empty list.
+// Registry snapshot supplies retiredPluginIds, repositoryMigrations, and per-plugin repositoryIdentity.
+// A failed or malformed fetch never blocks a refresh and is recorded as unavailable rather than empty.
 export async function fetchRetirements(fetchImpl = fetch) {
   try {
     const result = await fetchJson(REGISTRY_URL, { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) });
-    const ids = result.body?.retiredPluginIds;
-    if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string")) {
-      throw new Error("registry.json retiredPluginIds must be an array of strings");
-    }
-    return { status: "available", url: REGISTRY_URL, etag: result.etag, lastModified: result.lastModified, retiredPluginIds: [...new Set(ids)].sort(), error: null };
+    const parsed = parseRegistrySnapshot(result.body);
+    return {
+      status: "available",
+      url: REGISTRY_URL,
+      etag: result.etag,
+      lastModified: result.lastModified,
+      retiredPluginIds: parsed.retiredPluginIds,
+      repositoryMigrations: parsed.repositoryMigrations,
+      sourceIdentities: parsed.sourceIdentities,
+      error: null
+    };
   } catch (error) {
-    return { status: "unavailable", url: REGISTRY_URL, etag: null, lastModified: null, retiredPluginIds: null, error: error.message };
+    return {
+      status: "unavailable",
+      url: REGISTRY_URL,
+      etag: null,
+      lastModified: null,
+      retiredPluginIds: null,
+      repositoryMigrations: null,
+      sourceIdentities: null,
+      error: error.message
+    };
   }
 }
 
@@ -107,6 +126,10 @@ function registrySource(registry) {
     lastModified: registry?.lastModified ?? null,
     sha256: available ? checksum(registry.retiredPluginIds) : null,
     count: available ? registry.retiredPluginIds.length : null,
+    ...(available && Array.isArray(registry.repositoryMigrations) ? {
+      migrationsSha256: checksum(registry.repositoryMigrations),
+      migrationCount: registry.repositoryMigrations.length
+    } : {}),
     ...(available ? {} : { error: registry?.error ?? "not fetched" })
   };
 }
@@ -159,58 +182,7 @@ export function codeRevision(root = ROOT) {
   }
 }
 
-// Catalog state schema 2 added graded verification and upstream health fields. Older fixtures and
-// feeds carry no version; anything newer must be reviewed before it can silently change eligibility.
-const SUPPORTED_CATALOG_SCHEMAS = new Set([undefined, 2]);
-
-export function validateFeeds(catalogFeed, statsFeed, minimumCatalogSize, previous = null) {
-  if (!catalogFeed || !Array.isArray(catalogFeed.plugins)) throw new Error("Catalog feed is missing plugins[]");
-  if (!SUPPORTED_CATALOG_SCHEMAS.has(catalogFeed.stateSchemaVersion)) {
-    throw new Error(`Unsupported catalog stateSchemaVersion: ${JSON.stringify(catalogFeed.stateSchemaVersion)}`);
-  }
-  if (catalogFeed.warnings !== undefined &&
-      (!Array.isArray(catalogFeed.warnings) || catalogFeed.warnings.some((warning) => typeof warning !== "string"))) {
-    throw new Error("Catalog warnings must be an array of strings");
-  }
-  if (catalogFeed.plugins.length < minimumCatalogSize) {
-    throw new Error(`Catalog contains ${catalogFeed.plugins.length} plugins; expected at least ${minimumCatalogSize}`);
-  }
-  const priorCatalogCount = previous?.source?.catalog?.count;
-  if (Number.isFinite(priorCatalogCount) && catalogFeed.plugins.length < priorCatalogCount * 0.75) {
-    throw new Error(`Catalog contains ${catalogFeed.plugins.length} entries; fewer than 75% of the previous ${priorCatalogCount}`);
-  }
-  const ids = new Set();
-  for (const [index, plugin] of catalogFeed.plugins.entries()) {
-    if (!plugin || typeof plugin.id !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(plugin.id)) {
-      throw new Error(`Catalog plugin ${index} has an unsafe or missing id`);
-    }
-    if (ids.has(plugin.id)) throw new Error(`Catalog contains duplicate id: ${plugin.id}`);
-    ids.add(plugin.id);
-  }
-  if (!statsFeed || statsFeed.schemaVersion !== 1 || !statsFeed.plugins ||
-      typeof statsFeed.plugins !== "object" || Array.isArray(statsFeed.plugins)) {
-    throw new Error("Stats feed does not match schemaVersion 1");
-  }
-  for (const [id, metrics] of Object.entries(statsFeed.plugins)) {
-    if (!metrics || typeof metrics !== "object") throw new Error(`Stats entry ${id} is invalid`);
-    for (const key of ["views", "copies", "hearts"]) {
-      if (!Number.isFinite(Number(metrics[key])) || Number(metrics[key]) < 0) {
-        throw new Error(`Stats entry ${id}.${key} must be a non-negative number`);
-      }
-    }
-  }
-  // A healthy catalog does not imply a healthy, independently fetched stats feed.
-  // Allow new listings without stats, but stop a partial response from resetting scores.
-  const statsCount = Object.keys(statsFeed.plugins).length;
-  const overlapCount = [...ids].filter((id) => Object.hasOwn(statsFeed.plugins, id)).length;
-  if (overlapCount < Math.max(1, Math.ceil(ids.size * 0.5))) {
-    throw new Error(`Stats overlap only ${overlapCount} of ${ids.size} catalog plugins; expected at least 50%`);
-  }
-  const previousCount = previous?.source?.stats?.count;
-  if (Number.isFinite(previousCount) && statsCount < previousCount * 0.75) {
-    throw new Error(`Stats contains ${statsCount} entries; fewer than 75% of the previous ${previousCount}`);
-  }
-}
+// Shared feed validation lives in ./feeds.mjs and is re-exported above.
 
 async function readJson(file, fallback = null) {
   try {
@@ -290,10 +262,15 @@ async function downloadImage(candidate, { fetchImpl = fetch, root = ROOT } = {})
   }
 }
 
+function displayedWeeklyPicks(type, methodology = METHODOLOGY) {
+  const limit = methodology?.selection?.displayedPicks ?? 2;
+  return [type.winner, type.runnerUp, ...(limit > 2 ? (type.alternatives ?? []).slice(0, limit - 2) : [])].filter(Boolean);
+}
+
 function previousImagesById(previous) {
   const images = new Map();
   for (const type of previous?.types ?? []) {
-    for (const candidate of [type.winner, type.runnerUp]) {
+    for (const candidate of [type.winner, type.runnerUp, ...(type.alternatives ?? [])]) {
       if (candidate?.id && candidate.localImage) images.set(candidate.id, candidate);
     }
   }
@@ -312,13 +289,12 @@ async function reusableCachedImage(candidate, previousImages, root) {
   }
 }
 
-async function attachImages(rankings, { previous = null, root = ROOT, ...options }) {
+async function attachImages(rankings, { previous = null, root = ROOT, methodology = METHODOLOGY, ...options }) {
   const seen = new Map();
   const previousImages = previousImagesById(previous);
   const warnings = [];
   for (const type of rankings.types) {
-    for (const candidate of [type.winner, type.runnerUp]) {
-      if (!candidate) continue;
+    for (const candidate of displayedWeeklyPicks(type, methodology)) {
       if (seen.has(candidate.id)) {
         candidate.localImage = seen.get(candidate.id);
         continue;
@@ -336,13 +312,51 @@ async function attachImages(rankings, { previous = null, root = ROOT, ...options
   return warnings;
 }
 
-function withoutLocalImages(snapshot) {
+export function withoutLocalImages(snapshot) {
   const copy = structuredClone(snapshot);
   for (const type of copy.types) {
-    if (type.winner) type.winner.localImage = null;
-    if (type.runnerUp) type.runnerUp.localImage = null;
+    for (const candidate of [type.winner, type.runnerUp, ...(type.alternatives ?? [])]) {
+      if (candidate) candidate.localImage = null;
+    }
   }
   return copy;
+}
+
+export function buildWeeklyArtifacts({
+  week,
+  rankings,
+  report = null,
+  classificationAudit = null,
+  reviewQueue = null,
+  changes = [],
+  weeklyRunnerUpChanges = [],
+  weeklyCategoryChanges = [],
+  publications = null,
+  methodology = METHODOLOGY
+}) {
+  const hasCoherence = Boolean(methodology?.eligibility?.taskCoherence);
+  const history = {
+    ...withoutLocalImages(rankings),
+    changes,
+    runnerUpChanges: weeklyRunnerUpChanges,
+    ...(hasCoherence ? { categoryChanges: weeklyCategoryChanges, supersededPublications: publications?.supersededPublications ?? [] } : {})
+  };
+  const changelog = {
+    schemaVersion: 1,
+    week,
+    generatedAt: rankings.generatedAt,
+    changes,
+    runnerUpChanges: weeklyRunnerUpChanges,
+    ...(hasCoherence ? { categoryChanges: weeklyCategoryChanges, publicationBaseline: publications?.publicationBaseline ?? rankings.publicationBaseline ?? null } : {})
+  };
+  return {
+    rankings,
+    history,
+    changelog,
+    unclassifiedReport: report,
+    classificationState: classificationAudit?.state ?? null,
+    reviewQueue
+  };
 }
 
 // Append only within one methodology. A migration starts its own event set so
@@ -546,11 +560,11 @@ export function formatRefreshLog(result, { dryRun = false } = {}) {
   return lines;
 }
 
-async function removeStaleImages(rankings, root) {
+async function removeStaleImages(rankings, root, methodology = METHODOLOGY) {
   const directory = path.join(root, "data", "assets", "plugins");
   const current = new Set();
   for (const type of rankings.types) {
-    for (const candidate of [type.winner, type.runnerUp]) {
+    for (const candidate of displayedWeeklyPicks(type, methodology)) {
       if (candidate?.localImage) current.add(path.basename(candidate.localImage));
     }
   }
@@ -602,15 +616,16 @@ export async function refresh({
     };
   }
 
+  const previousState = await readJson(path.join(root, "data", "classification-state.json"), null);
   const [catalogResult, statsResult, registry] = await Promise.all([
     fetchJson(CATALOG_URL, { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
     fetchJson(STATS_URL, { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
     fetchRetirements(fetchImpl)
   ]);
-  validateFeeds(catalogResult.body, statsResult.body, minimumCatalogSize, previous);
+  const feedValidation = validateFeeds(catalogResult.body, statsResult.body, minimumCatalogSize, previous, { previousState, registry, requireCompatCoverage: Boolean(methodology?.eligibility?.omarchyCompat) });
 
   const evidenceObservations = methodology.eligibility.repositoryEvidence
-    ? await captureEvidence({ catalog: catalogResult.body.plugins, taskReviews, pluginProfiles, taxonomy, now, fetchImpl, recheck: methodology.eligibility.recheckGrace ?? null })
+    ? await captureEvidence({ catalog: catalogResult.body.plugins, taskReviews, pluginProfiles, taxonomy, registry, now, fetchImpl, recheck: methodology.eligibility.recheckGrace ?? null, version: methodology.eligibility.evidenceV2 ? 2 : 1 })
     : { schemaVersion: 1, plugins: {} };
   const source = {
     catalog: {
@@ -623,7 +638,15 @@ export async function refresh({
       stateSchemaVersion: catalogResult.body.stateSchemaVersion ?? null,
       mode: typeof catalogResult.body.mode === "string" ? catalogResult.body.mode : null,
       warningCount: catalogResult.body.warnings?.length ?? 0,
-      builtInCount: catalogResult.body.plugins.filter((plugin) => plugin.sourceType === "builtin").length
+      builtInCount: catalogResult.body.plugins.filter((plugin) => plugin.sourceType === "builtin").length,
+      ...(feedValidation.catalog.compatCoverage != null ? { compatCoverage: feedValidation.catalog.compatCoverage } : {}),
+      validation: {
+        mode: feedValidation.catalog.mode,
+        missingCount: feedValidation.catalog.missingCount,
+        explainedRetiredCount: feedValidation.catalog.explainedRetiredCount,
+        unexplainedMissingCount: feedValidation.catalog.unexplainedMissingCount,
+        retentionRate: feedValidation.catalog.retentionRate
+      }
     },
     stats: {
       url: STATS_URL,
@@ -631,7 +654,8 @@ export async function refresh({
       etag: statsResult.etag,
       lastModified: statsResult.lastModified,
       sha256: checksum(statsResult.body),
-      count: Object.keys(statsResult.body.plugins).length
+      count: Object.keys(statsResult.body.plugins).length,
+      activeCoverage: feedValidation.stats.activeCoverage
     },
     taxonomy: {
       sha256: taxonomySha,
@@ -643,7 +667,6 @@ export async function refresh({
     registry: registrySource(registry)
   };
 
-  const previousState = await readJson(path.join(root, "data", "classification-state.json"), null);
   const previousReviewQueue = await readJson(path.join(root, "data", "task-review-queue.json"), null);
   const auditInputs = { schemaVersion: 1, classificationVersion: CLASSIFICATION_VERSION, methodologyVersion: methodology.version, codeRevision: revision, now: now.toISOString(), catalog: catalogResult, stats: statsResult, registry, taxonomy, ...(methodology.eligibility.reviewedTaskEvidence ? { taskReviews, previousReviewQueue } : {}), ...(methodology.eligibility.repositoryEvidence ? { pluginProfiles, evidenceObservations } : {}), previous, previousState };
   // Retain the evidence even if a malformed contract or review blocks publication.
@@ -651,7 +674,7 @@ export async function refresh({
   await writeJsonAtomic(path.join(output, "inputs.json"), auditInputs);
   const expectedObservations = evidenceObservations.expected ?? evidenceObservations.attempted;
   if (methodology.eligibility.repositoryEvidence && expectedObservations > 0 && evidenceObservations.completed < Math.ceil(expectedObservations * 0.75)) throw new Error("Source observation coverage fell below 75%; publication stopped. Replay inputs retain failed and missing observations.");
-  const { rankings, report, decisions, exclusions, typeIdsById, taskStatusByAssignment } = rankPlugins({
+  const { rankings, report, decisions, exclusions, typeIdsById, taskStatusByAssignment, graceHistory } = rankPlugins({
     catalog: catalogResult.body.plugins,
     stats: statsResult.body.plugins,
     taxonomy,
@@ -683,7 +706,7 @@ export async function refresh({
   const previousReport = await readJson(path.join(root, "data", "unclassified-report.json"), null);
   const classificationAudit = auditClassifications({ catalog: catalogResult.body.plugins, stats: statsResult.body.plugins, taxonomy, taskReviews, pluginProfiles, evidenceObservations, previous, previousState, previousReviewQueue, now, methodology });
   classificationAudit.inputsHash = checksum(auditInputs);
-  const reviewQueue = { ...updateTaskReviewQueue(classificationAudit.reviewQueue ?? [], previousReviewQueue, now.toISOString()), taxonomyHash: taxonomySha, taskReviewsHash: reviewsSha, ...(methodology.eligibility.repositoryEvidence ? { pluginProfilesHash: profilesSha, evidenceObservationsHash: evidenceHash(evidenceObservations) } : {}) };
+  const reviewQueue = { ...updateTaskReviewQueue(classificationAudit.reviewQueue ?? [], previousReviewQueue, now.toISOString(), graceHistory ?? null), taxonomyHash: taxonomySha, taskReviewsHash: reviewsSha, ...(methodology.eligibility.repositoryEvidence ? { pluginProfilesHash: profilesSha, evidenceObservationsHash: evidenceHash(evidenceObservations) } : {}) };
   const summary = {
     changed: true,
     week,
@@ -704,6 +727,7 @@ export async function refresh({
     weeklyRunnerUpChanges,
     categoryChanges,
     weeklyCategoryChanges,
+    publications,
     retirementConflicts: registry.status === "available" ? registry.retiredPluginIds.filter((id) => context.catalogIds.has(id)) : [],
     invertedRaces: invertedRawScoreRaces(rankings),
     coverageWarnings: coverageWarnings(previous, rankings, previousReport, report),
@@ -721,27 +745,26 @@ export async function refresh({
   await writeJsonAtomic(path.join(output, "review-queue.json"), reviewQueue);
   if (dryRun) return summary;
 
-  const imageWarnings = await attachImages(rankings, { fetchImpl, previous, root });
-  const history = {
-    ...withoutLocalImages(rankings),
-    changes,
-    runnerUpChanges: weeklyRunnerUpChanges,
-    ...(methodology.eligibility.taskCoherence ? { categoryChanges: weeklyCategoryChanges, supersededPublications: publications.supersededPublications } : {})
-  };
-  await writeJsonAtomic(historyFile, history);
-  await writeJsonAtomic(path.join(root, "data", "changelog.json"), {
-    schemaVersion: 1,
+  const imageWarnings = await attachImages(rankings, { fetchImpl, previous, root, methodology });
+  const artifacts = buildWeeklyArtifacts({
     week,
-    generatedAt: rankings.generatedAt,
+    rankings,
+    report,
+    classificationAudit,
+    reviewQueue,
     changes,
-    runnerUpChanges: weeklyRunnerUpChanges,
-    ...(methodology.eligibility.taskCoherence ? { categoryChanges: weeklyCategoryChanges, publicationBaseline: publications.publicationBaseline } : {})
+    weeklyRunnerUpChanges,
+    weeklyCategoryChanges,
+    publications,
+    methodology
   });
-  await writeJsonAtomic(path.join(root, "data", "unclassified-report.json"), report);
-  await writeJsonAtomic(path.join(root, "data", "classification-state.json"), classificationAudit.state);
-  if (methodology.eligibility.reviewedTaskEvidence) await writeJsonAtomic(path.join(root, "data", "task-review-queue.json"), reviewQueue);
-  await writeJsonAtomic(rankingsFile, rankings);
-  await removeStaleImages(rankings, root);
+  await writeJsonAtomic(historyFile, artifacts.history);
+  await writeJsonAtomic(path.join(root, "data", "changelog.json"), artifacts.changelog);
+  await writeJsonAtomic(path.join(root, "data", "unclassified-report.json"), artifacts.unclassifiedReport);
+  await writeJsonAtomic(path.join(root, "data", "classification-state.json"), artifacts.classificationState);
+  if (methodology.eligibility.reviewedTaskEvidence) await writeJsonAtomic(path.join(root, "data", "task-review-queue.json"), artifacts.reviewQueue);
+  await writeJsonAtomic(rankingsFile, artifacts.rankings);
+  await removeStaleImages(rankings, root, methodology);
 
   return { ...summary, imageWarnings };
 }

@@ -2,17 +2,29 @@ import { createHash } from "node:crypto";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { normalizeCompatibility } from "../build/compatibility.mjs";
 import { classifyPlugin, eligibilityReason, explainClassification, isoWeek, prepareTaxonomy, rankPlugins } from "../build/rank.mjs";
 import { captureEvidence } from "../build/evidence.mjs";
 import { METHODOLOGY } from "../build/rank.mjs";
 import { prepareTaskReviews } from "../build/task-fit.mjs";
-import { boundedFetch, fetchJson, validateFeeds } from "../build/refresh.mjs";
+import { boundedFetch, fetchJson, fetchRetirements, validateFeeds } from "../build/refresh.mjs";
 
 export { boundedFetch };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION = 1;
-export const ALGORITHM_VERSION = 6; // Bump when evidence or clustering rules change.
+export const ALGORITHM_VERSION = 7; // Bump when evidence or clustering rules change.
+
+// Report-only supplementary lexical leads for naming styles outside the frozen classifier regexes.
+// These surface leads in the discovery report only; they never mutate classifyPlugin or eligibility.
+export const REPORT_LEXICAL_LEADS = Object.freeze([
+  { typeId: "weather-radar", label: "Weather Radar", pattern: /\b(?:omastorm|nexrad|mrms|doppler\s+radar|precipitation\s+radar|storm\s+radar)\b/i },
+  { typeId: "agent-monitoring", label: "Agent Monitoring", pattern: /\b(?:herdr|hermes\s+agent|coding[- ]agent\s+(?:monitor|sessions?|hub|orchestr))\b/i },
+  { typeId: "network-diagnostics", label: "Network Traffic & Diagnostics", pattern: /\b(?:netspeed|net\s+speed|network\s+speed|bandwidth\s+monitor|throughput\s+monitor)\b/i },
+  { typeId: "launcher", label: "Application Launchers", pattern: /\b(?:better\s+menu|omarchy\s+menu|app\s+menu\s+replacement|fuzzy\s+app\s+launcher)\b/i },
+  { typeId: "themes-appearance", label: "Themes & Appearance", pattern: /\b(?:extra\s+themes|theme\s+gallery|theme\s+manager|omarchy\s+themes)\b/i },
+  { typeId: "radio", label: "Internet Radio", pattern: /\b(?:station\s+(?:tuner|player|browser)|fm\s+radio|internet\s+radio|world\s+radio)\b/i }
+]);
 const EXPLORER_URL = "https://plugins.omarchy.org/explorer-data.json";
 const NEIGHBOUR_SIMILARITY = 0.25;
 const NEAR_MISS_LIMIT = 10;
@@ -167,14 +179,207 @@ function analyzeExplorer(explorer, eligible, prepared, catalog, catalogGenerated
   };
 }
 
-export function analyze({ catalog, stats, taxonomy, config, taskReviews = null, pluginProfiles = { schemaVersion: 1, plugins: {} }, evidenceObservations = { schemaVersion: 1, plugins: {} }, previousRankings = null, previousReviewQueue = null, previous = null, now = new Date(), explorer = null, catalogGeneratedAt = null }) {
+function isQueueReadyPlugin(plugin, methodology = METHODOLOGY) {
+  if (!plugin) return false;
+  if (eligibilityReason(plugin, methodology) !== null) return false;
+  if (methodology?.eligibility?.requireHealthPassed) {
+    if (plugin.upstreamCheckStatus !== "passed") return false;
+  } else if (["failed", "unreachable"].includes(plugin.upstreamCheckStatus)) {
+    return false;
+  }
+  if (methodology?.eligibility?.omarchyCompat) {
+    if (normalizeCompatibility(plugin).status !== "ready") return false;
+  }
+  return true;
+}
+
+function inactiveReasonFor(plugin, methodology = METHODOLOGY) {
+  if (!plugin) return "delisted-or-retired";
+  const reason = eligibilityReason(plugin, methodology);
+  if (reason === "retired") return "delisted-or-retired";
+  if (["failed", "unreachable"].includes(plugin.upstreamCheckStatus)) return `upstream-${plugin.upstreamCheckStatus}`;
+  if (methodology?.eligibility?.requireHealthPassed && plugin.upstreamCheckStatus !== "passed") return "health-check-missing";
+  if (methodology?.eligibility?.omarchyCompat) {
+    const compatStatus = normalizeCompatibility(plugin).status;
+    if (compatStatus !== "ready") return `omarchy-${compatStatus}`;
+  }
+  return reason ?? "ineligible";
+}
+
+function buildHybridLeads({ eligible, prepared, taskReviews, explorer, previousRankings, previous = null, registry, methodology = METHODOLOGY }) {
+  const byType = new Map(prepared.types.map((t) => [t.id, t]));
+  const eligibleById = new Map(eligible.map((p) => [p.id, p]));
+  const readyEligible = eligible.filter((plugin) => isQueueReadyPlugin(plugin, methodology));
+  const qualifiedByType = new Map();
+  for (const a of taskReviews?.assignments ?? []) {
+    if (a.decision === "qualified") {
+      if (!qualifiedByType.has(a.typeId)) qualifiedByType.set(a.typeId, new Set());
+      qualifiedByType.get(a.typeId).add(a.pluginId);
+    }
+  }
+  const leads = new Map();
+  const returningReadyKeys = new Set();
+  const addLead = (plugin, typeId, reason, detail, { allowExistingType = false } = {}) => {
+    if (!byType.has(typeId) || (!allowExistingType && plugin.types.includes(typeId))) return;
+    const key = `${plugin.id}/${typeId}`;
+    const existing = leads.get(key) ?? {
+      pluginId: plugin.id,
+      name: clean(plugin.name),
+      description: clean(plugin.description),
+      repository: plugin.repo,
+      typeId,
+      typeName: byType.get(typeId).name,
+      currentTypes: plugin.types,
+      reasons: [],
+      details: []
+    };
+    if (!existing.reasons.includes(reason)) existing.reasons.push(reason);
+    if (detail && !existing.details.includes(detail)) existing.details.push(detail);
+    leads.set(key, existing);
+  };
+
+  // 1. Report-only supplementary lexical leads.
+  for (const rule of REPORT_LEXICAL_LEADS) {
+    if (!byType.has(rule.typeId)) continue;
+    for (const plugin of readyEligible) {
+      const hay = `${clean(plugin.name)} ${clean(plugin.description)}`;
+      const match = rule.pattern.exec(hay);
+      if (match) addLead(plugin, rule.typeId, "lexical-supplement", `matched "${match[0]}"`);
+    }
+  }
+
+  // 2. Explorer neighbours specifically seeded from reviewed qualified picks.
+  if (explorer?.status === "available") {
+    for (const group of explorer.nearMisses ?? []) {
+      const qualifiedIds = qualifiedByType.get(group.typeId);
+      if (!qualifiedIds?.size) continue;
+      for (const lead of group.leads) {
+        const qualifiedSources = lead.sources.filter((id) => qualifiedIds.has(id));
+        if (!qualifiedSources.length) continue;
+        const plugin = eligibleById.get(lead.id);
+        if (plugin && isQueueReadyPlugin(plugin, methodology)) {
+          addLead(plugin, group.typeId, "explorer-neighbour-of-qualified", `neighbour of ${qualifiedSources.join(", ")} (sim ${lead.summedSimilarity})`);
+        }
+      }
+    }
+  }
+
+  // 3. Contextual upstream tags / kind leads (untrusted hints only, never eligibility).
+  for (const plugin of readyEligible) {
+    const tagText = text([plugin.kind, ...(Array.isArray(plugin.tags) ? plugin.tags : [])].filter((v) => typeof v === "string").join(" "));
+    if (!tagText) continue;
+    for (const type of prepared.types) {
+      const typeToken = text(type.name);
+      if (typeToken.length >= 4 && contains(tagText, typeToken)) {
+        addLead(plugin, type.id, "contextual-tags-kind", `tags/kind mentioned "${type.name}"`);
+      }
+    }
+  }
+
+  // 4. Returning-ready / resubmitted-after-delist leads.
+  // Track prior inactive reviewed assignments via persisted discovery state (works under 2.0.0
+  // where incompatible picks never enter published rankings) plus prior published picks for
+  // legacy-to-2.0.0 transitions and registry retirements.
+  const retiredIds = new Set(registry?.status === "available" ? (registry.retiredPluginIds ?? []) : []);
+  const priorUnavailable = new Set(Array.isArray(previous?.inactiveReviewedKeys) ? previous.inactiveReviewedKeys : []);
+  for (const type of previousRankings?.types ?? []) {
+    for (const pick of [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)) {
+      if (pick.compatibility?.status === "needs-fixes" || pick.compatibility?.status === "unchecked" ||
+          ["failed", "unreachable"].includes(pick.upstreamCheckStatus)) {
+        priorUnavailable.add(`${pick.id}/${type.id}`);
+      }
+    }
+  }
+  const reviewedPlugins = new Map();
+  for (const a of taskReviews?.assignments ?? []) {
+    if (a.decision === "qualified") {
+      if (!reviewedPlugins.has(a.pluginId)) reviewedPlugins.set(a.pluginId, []);
+      reviewedPlugins.get(a.pluginId).push(a.typeId);
+    }
+  }
+  for (const plugin of readyEligible) {
+    const wasRetired = retiredIds.has(plugin.id);
+    for (const typeId of reviewedPlugins.get(plugin.id) ?? []) {
+      const key = `${plugin.id}/${typeId}`;
+      if (wasRetired || priorUnavailable.has(key)) {
+        returningReadyKeys.add(key);
+        addLead(plugin, typeId, "returning-ready", wasRetired ? "reappeared as ready after retirement entry" : "returned to ready compatibility", { allowExistingType: true });
+      }
+    }
+  }
+
+  return {
+    hybridLeads: [...leads.values()].sort((a, b) =>
+      b.reasons.length - a.reasons.length || a.typeId.localeCompare(b.typeId) || a.pluginId.localeCompare(b.pluginId)
+    ),
+    returningReadyKeys
+  };
+}
+
+function prioritizeTaskQueue(rawQueue, { catalog, taskReviews, rankings, returningReadyKeys = new Set(), methodology = METHODOLOGY }) {
+  const byId = new Map(catalog.map((p) => [p.id, p]));
+  const sparseReadyTypes = new Set((rankings?.types ?? []).filter((t) => !t.winner || !t.runnerUp).map((t) => t.id));
+  const active = [];
+  const inactive = [];
+
+  for (const entry of rawQueue) {
+    const plugin = byId.get(entry.pluginId);
+    if (!isQueueReadyPlugin(plugin, methodology)) {
+      inactive.push({
+        ...entry,
+        inactiveReason: inactiveReasonFor(plugin, methodology)
+      });
+      continue;
+    }
+    const key = `${entry.pluginId}/${entry.typeId}`;
+    const tier = entry.previousPick && entry.status === "stale-source" ? 1
+      : (entry.previousPick || returningReadyKeys.has(key)) ? 2
+        : entry.wouldEnterPodium ? 3
+          : sparseReadyTypes.has(entry.typeId) ? 4
+            : ["audit-due", "metadata-reconciliation"].includes(entry.status) ? 5
+              : 6;
+    active.push({ ...entry, priorityTier: tier });
+  }
+
+  // Also capture previously reviewed qualified assignments whose plugins are currently needs-fixes / unchecked / failed / delisted.
+  const seenInactive = new Set(inactive.map((e) => `${e.pluginId}/${e.typeId}`));
+  for (const review of taskReviews?.assignments ?? []) {
+    if (review.decision !== "qualified") continue;
+    const key = `${review.pluginId}/${review.typeId}`;
+    if (seenInactive.has(key)) continue;
+    const plugin = byId.get(review.pluginId);
+    if (plugin && isQueueReadyPlugin(plugin, methodology)) continue;
+    seenInactive.add(key);
+    inactive.push({
+      pluginId: review.pluginId,
+      typeId: review.typeId,
+      name: plugin?.name ?? review.pluginId,
+      repository: plugin?.repo ?? null,
+      status: "inactive-reviewed",
+      inactiveReason: inactiveReasonFor(plugin, methodology)
+    });
+  }
+
+  active.sort((a, b) =>
+    a.priorityTier - b.priorityTier ||
+    Number(Boolean(b.previousPick)) - Number(Boolean(a.previousPick)) ||
+    Number(Boolean(b.wouldEnterPodium)) - Number(Boolean(a.wouldEnterPodium)) ||
+    (b.prospectiveScore ?? -1) - (a.prospectiveScore ?? -1) ||
+    a.typeId.localeCompare(b.typeId) ||
+    a.pluginId.localeCompare(b.pluginId)
+  );
+  inactive.sort((a, b) => a.typeId.localeCompare(b.typeId) || a.pluginId.localeCompare(b.pluginId));
+  return { taskReviewQueue: active, inactiveWatchlist: inactive };
+}
+
+export function analyze({ catalog, stats, taxonomy, config, taskReviews = null, pluginProfiles = { schemaVersion: 1, plugins: {} }, evidenceObservations = { schemaVersion: 1, plugins: {} }, previousRankings = null, previousReviewQueue = null, previous = null, now = new Date(), explorer = null, catalogGeneratedAt = null, registry = null, methodology = METHODOLOGY }) {
   validateConfig(config);
   const prepared = prepareTaxonomy(taxonomy);
-  const reviews = taskReviews ? prepareTaskReviews(taskReviews, prepared.types, { methodology: METHODOLOGY, pluginProfiles, evidenceObservations, now }) : null;
+  const reviews = taskReviews ? prepareTaskReviews(taskReviews, prepared.types, { methodology, pluginProfiles, evidenceObservations, now, previous: previousRankings, previousReviewQueue }) : null;
   const settingsHash = hash({ version: ALGORITHM_VERSION, taxonomy, config: { ...config, decisions: [] } });
-  if (previous && (previous.schemaVersion !== VERSION || !Array.isArray(previous.observations) || previous.observations.some((o) => !Number.isFinite(Date.parse(o.at)) || !Array.isArray(o.groups) || o.groups.some((g) => typeof g.id !== "string" || !Array.isArray(g.repositories) || !g.repositories.every((r) => typeof r === "string"))))) throw new Error("Invalid prior discovery state");
+  if (previous && (previous.schemaVersion !== VERSION || !Array.isArray(previous.observations) || previous.observations.some((o) => !Number.isFinite(Date.parse(o.at)) || !Array.isArray(o.groups) || o.groups.some((g) => typeof g.id !== "string" || !Array.isArray(g.repositories) || !g.repositories.every((r) => typeof r === "string"))) || (previous.inactiveReviewedKeys != null && (!Array.isArray(previous.inactiveReviewedKeys) || previous.inactiveReviewedKeys.some((k) => typeof k !== "string"))))) throw new Error("Invalid prior discovery state");
   const observations = (previous?.observations ?? []).filter((o) => o.settingsHash === settingsHash && now - new Date(o.at) >= 0 && now - new Date(o.at) <= 21 * DAY);
-  const eligible = catalog.filter((p) => !eligibilityReason(p)).map((p) => ({ ...p, identity: repositoryIdentity(p.repo), types: classifyPlugin(p, prepared, 3, reviews) })).filter((p) => p.identity);
+  const eligible = catalog.filter((p) => !eligibilityReason(p, methodology)).map((p) => ({ ...p, identity: repositoryIdentity(p.repo), types: classifyPlugin(p, prepared, 3, reviews) })).filter((p) => p.identity);
   const classificationReview = eligible.filter((p) => p.types.length >= 3 || prepared.overrides.review[p.id]?.length).map((p) => ({
     id: p.id, name: p.name, description: p.description, repository: p.repo, types: p.types,
     reason: prepared.overrides.review[p.id]?.length ? "Assignments held for editorial review" : "Check that each of three or more category assignments directly performs its task",
@@ -256,11 +461,15 @@ export function analyze({ catalog, stats, taxonomy, config, taskReviews = null, 
   };
   const suggestions = diverse(distinct.filter((g) => g.status === "ready-for-probe"));
   const watchlist = diverse(distinct.filter((g) => g.status === "watchlist"));
-  const taskReviewQueue = taskReviews ? rankPlugins({ catalog, stats, taxonomy, taskReviews, pluginProfiles, evidenceObservations, previous: previousRankings, previousReviewQueue, now }).reviewQueue : [];
+  const rankedForQueue = taskReviews ? rankPlugins({ catalog, stats, taxonomy, taskReviews, pluginProfiles, evidenceObservations, previous: previousRankings, previousReviewQueue, now, methodology }) : null;
+  const explorerAnalysis = analyzeExplorer(explorer, eligible, prepared, catalog, catalogGeneratedAt);
+  const { hybridLeads, returningReadyKeys } = buildHybridLeads({ eligible, prepared, taskReviews, explorer: explorerAnalysis, previousRankings, previous, registry, methodology });
+  const { taskReviewQueue, inactiveWatchlist } = prioritizeTaskQueue(rankedForQueue?.reviewQueue ?? [], { catalog, taskReviews, rankings: rankedForQueue?.rankings ?? null, returningReadyKeys, methodology });
   const observation = { at: now.toISOString(), settingsHash, groups: candidates.map((g) => ({ id: g.id, repositories: g.evidenceRepositories })) };
   // Retain the first observation of each ISO week; manual reruns cannot manufacture persistence.
   const priorWeeks = observations.filter((o) => isoWeek(new Date(o.at)) !== isoWeek(now));
   const thisWeek = observations.find((o) => isoWeek(new Date(o.at)) === isoWeek(now));
+  const inactiveReviewedKeys = [...new Set(inactiveWatchlist.filter((e) => e.status === "inactive-reviewed").map((e) => `${e.pluginId}/${e.typeId}`))].sort();
   return {
     schemaVersion: VERSION, algorithmVersion: ALGORITHM_VERSION, generatedAt: now.toISOString(), settingsHash,
     outcome: suggestions.length ? "ready-for-probe" : watchlist.length ? "insufficient-history" : "no-worthwhile-proposals",
@@ -268,8 +477,14 @@ export function analyze({ catalog, stats, taxonomy, config, taskReviews = null, 
     coverage: { catalog: catalog.length, eligible: eligible.length, unclassified: eligible.filter((p) => !p.types.length).length },
     counts, suggestions, watchlist, candidates: distinct, collapsedGroups, classificationReview,
     taskReviewQueue,
-    explorer: analyzeExplorer(explorer, eligible, prepared, catalog, catalogGeneratedAt),
-    state: { schemaVersion: VERSION, observations: [...priorWeeks, thisWeek ?? observation].slice(-4) }
+    inactiveWatchlist,
+    hybridLeads,
+    explorer: explorerAnalysis,
+    state: {
+      schemaVersion: VERSION,
+      observations: [...priorWeeks, thisWeek ?? observation].slice(-4),
+      ...(inactiveReviewedKeys.length ? { inactiveReviewedKeys } : {})
+    }
   };
 }
 
@@ -336,6 +551,22 @@ export function renderReport(report) {
     }
   }
   lines.push(...renderExplorer(report.explorer));
+  if (report.hybridLeads?.length) {
+    lines.push("## Report-only hybrid leads", "",
+      "Untrusted research leads from supplementary lexical hints, Explorer neighbours of reviewed qualified picks, contextual tags/kind, and returning-ready plugins. These never alter classification or eligibility.", "");
+    for (const lead of report.hybridLeads.slice(0, 15)) {
+      lines.push(`- ${escape(lead.typeName)} / [${escape(lead.name)}](https://plugins.omarchy.org/plugin.html?id=${encodeURIComponent(lead.pluginId)}) (${escape(lead.pluginId)}): ${lead.reasons.map(escape).join(", ")} — ${lead.details.map(escape).join("; ")}.`);
+    }
+    lines.push("");
+  }
+  if (report.inactiveWatchlist?.length) {
+    lines.push("## Inactive diagnostic watchlist", "",
+      `${report.inactiveWatchlist.length} reviewed or queued assignments are currently incompatible (needs-fixes/unchecked), failing checks, or delisted and are separated from the ready-first review queue.`, "");
+    for (const item of report.inactiveWatchlist.slice(0, 12)) {
+      lines.push(`- ${escape(item.typeId)} / ${escape(item.name ?? item.pluginId)} (${escape(item.pluginId)}): ${escape(item.inactiveReason)}.`);
+    }
+    lines.push("");
+  }
   lines.push("## Copy into an LLM session", "", "```text", "Investigate the attached OmaPicks category-discovery artifact against the current main branch.",
     `Prioritize these probe IDs: ${report.suggestions.map((g) => g.id).join(", ") || "none qualified yet; inspect the watchlist only as preliminary research"}.`,
     "First review report.json taskReviewQueue: verify capabilities for changed previous picks and potential challengers, including single-category assignments. Write qualified, related or rejected evidence with capabilities, constraints, a source revision and the captured metadata hash. Never qualify a plugin from its score.",
@@ -365,16 +596,21 @@ async function captureInputs({ root, previous, now, fetchImpl }) {
   try { taskReviews = await read("data/task-reviews.json"); } catch (error) { if (error.code !== "ENOENT") throw error; }
   let previousReviewQueue = null;
   try { previousReviewQueue = await read("data/task-review-queue.json"); } catch (error) { if (error.code !== "ENOENT") throw error; }
-  const [catalog, stats, explorer] = await Promise.all([
+  let previousState = null;
+  try { previousState = await read("data/classification-state.json"); } catch (error) { if (error.code !== "ENOENT") throw error; }
+  const [catalog, stats, explorer, registry] = await Promise.all([
     fetchJson("https://plugins.omarchy.org/catalog.json", { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
     fetchJson("https://api.omarchyplugins.com/v1/stats", { fetchImpl: (url, options) => boundedFetch(fetchImpl, url, options) }),
-    fetchExplorer(fetchImpl)
+    fetchExplorer(fetchImpl),
+    fetchRetirements(fetchImpl)
   ]);
   let pluginProfiles = { schemaVersion: 1, plugins: {} };
   try { pluginProfiles = await read("data/plugin-profiles.json"); } catch (error) { if (error.code !== "ENOENT") throw error; }
-  const evidenceObservations = taskReviews ? await captureEvidence({ catalog: catalog.body.plugins, taskReviews, pluginProfiles, taxonomy, now, fetchImpl }) : { schemaVersion: 1, plugins: {} };
-  const validation = { minimumCatalogSize: Math.max(1000, Math.ceil(rankings.source.catalog.count * 0.75)), previousStatsCount: rankings.source?.stats?.count ?? null };
-  return { algorithmVersion: ALGORITHM_VERSION, catalog, stats, explorer, taxonomy, config, taskReviews, pluginProfiles, evidenceObservations, previousRankings: rankings, previousReviewQueue, validation, now: now.toISOString(), previous, commit: process.env.GITHUB_SHA ?? null };
+  const evidenceObservations = taskReviews
+    ? await captureEvidence({ catalog: catalog.body.plugins, taskReviews, pluginProfiles, taxonomy, registry, now, fetchImpl, recheck: METHODOLOGY.eligibility.recheckGrace ?? null, version: METHODOLOGY.eligibility.evidenceV2 ? 2 : 1 })
+    : { schemaVersion: METHODOLOGY.eligibility.evidenceV2 ? 2 : 1, plugins: {} };
+  const validation = { minimumCatalogSize: 1000, previousStatsCount: rankings.source?.stats?.count ?? null };
+  return { algorithmVersion: ALGORITHM_VERSION, catalog, stats, explorer, registry, taxonomy, config, taskReviews, pluginProfiles, evidenceObservations, previousRankings: rankings, previousState, previousReviewQueue, validation, now: now.toISOString(), previous, commit: process.env.GITHUB_SHA ?? null };
 }
 
 // `inputFile` replays a previous run's inputs.json offline: nothing is fetched or read from data/.
@@ -383,9 +619,15 @@ export async function run({ root = ROOT, output = path.join(root, "tmp/category-
   if (inputFile && inputs.algorithmVersion !== ALGORITHM_VERSION) throw new Error(`Replay requires discovery algorithm ${inputs.algorithmVersion ?? 4}; check out capture revision ${inputs.commit ?? "recorded in inputs.json"}`);
   const { catalog, stats } = inputs;
   if (catalog.body.plugins?.length > 20000 || Object.keys(stats.body.plugins ?? {}).length > 30000) throw new Error("Discovery input exceeds the bounded catalog/stats budget");
-  validateFeeds(catalog.body, stats.body, inputs.validation?.minimumCatalogSize ?? 1000, { source: { stats: { count: inputs.validation?.previousStatsCount ?? null } } });
+  validateFeeds(
+    catalog.body,
+    stats.body,
+    inputs.validation?.minimumCatalogSize ?? 1000,
+    inputs.previousRankings ?? { source: { stats: { count: inputs.validation?.previousStatsCount ?? null } } },
+    { previousState: inputs.previousState ?? null, registry: inputs.registry ?? null, requireCompatCoverage: Boolean(METHODOLOGY.eligibility.omarchyCompat) }
+  );
   const report = analyze({ catalog: catalog.body.plugins, stats: stats.body.plugins, taxonomy: inputs.taxonomy, config: inputs.config, taskReviews: inputs.taskReviews, pluginProfiles: inputs.pluginProfiles, evidenceObservations: inputs.evidenceObservations, previousRankings: inputs.previousRankings, previousReviewQueue: inputs.previousReviewQueue, previous: inputs.previous,
-    now: new Date(inputs.now), explorer: inputs.explorer ?? null, catalogGeneratedAt: catalog.body.generatedAt ?? null });
+    now: new Date(inputs.now), explorer: inputs.explorer ?? null, catalogGeneratedAt: catalog.body.generatedAt ?? null, registry: inputs.registry ?? null });
   report.inputsHash = hash(inputs);
   const markdown = renderReport(report);
   await mkdir(output, { recursive: true });

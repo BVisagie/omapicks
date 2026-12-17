@@ -53,7 +53,7 @@ npm run test:e2e   # needs Chromium: npx playwright install chromium
 - A new eligibility, scoring or selection rule needs a new version in `build/methodology.mjs` and
   a decision record at `docs/methodology-<version>.md`. Published definitions and older snapshots
   in `data/history/` never change, because the site explains each snapshot with its own version.
-- Never relax a task definition to keep an incumbent or fill a second card.
+- Never relax a task definition to keep an incumbent or fill a second or third card.
 - Only reviewed source evidence qualifies a plugin. Catalog text and popularity cannot.
 - Never claim an installation test that was not performed.
 - `test/task-coherence-migration.test.mjs` pins the hashes of twelve ranking and build files.
