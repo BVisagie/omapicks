@@ -28,7 +28,17 @@ export function availabilityFor(rankings, catalog, { now = new Date(), minimumCa
     requireCompatCoverage: Boolean(method?.eligibility?.omarchyCompat)
   });
   const listings = new Map(catalog.plugins.map((plugin) => [plugin.id, plugin]));
-  const picks = new Map(rankings.types.flatMap((type) => [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)).map((pick) => [pick.id, pick]));
+  const picks = new Map();
+  const reviewDatesByPlugin = new Map();
+  for (const type of rankings.types) {
+    for (const pick of [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean)) {
+      if (!picks.has(pick.id)) picks.set(pick.id, pick);
+      let dates = reviewDatesByPlugin.get(pick.id);
+      if (!dates) { dates = []; reviewDatesByPlugin.set(pick.id, dates); }
+      if (pick.taskFit?.reviewedAt != null) dates.push(pick.taskFit.reviewedAt);
+      if (pick.taskFit?.profileReviewedAt != null) dates.push(pick.taskFit.profileReviewedAt);
+    }
+  }
   const checkedAt = now.toISOString();
   const plugins = Object.fromEntries([...picks].sort(([a], [b]) => a.localeCompare(b)).map(([id, pick]) => {
     const plugin = listings.get(id);
@@ -43,7 +53,7 @@ export function availabilityFor(rankings, catalog, { now = new Date(), minimumCa
       ?? shaOrNull(pick.taskFit?.source?.revision)
       ?? shaOrNull(pick.taskFit?.sources?.[0]?.revision);
     const observedCommit = shaOrNull(plugin?.upstreamObservedCommit);
-    const pickReviewDates = [pick.taskFit?.reviewedAt, pick.taskFit?.profileReviewedAt].filter((d) => d != null);
+    const pickReviewDates = reviewDatesByPlugin.get(id) ?? [];
     const parsedPickDates = pickReviewDates.map((d) => Date.parse(d));
     const pickMigrationSince = !pickReviewDates.length || parsedPickDates.some((ms) => !Number.isFinite(ms) || ms > now.getTime())
       ? null
