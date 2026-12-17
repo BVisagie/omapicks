@@ -525,64 +525,6 @@ export function suggestedTypes(rankings, featured = [], count = 5) {
   return selected;
 }
 
-export function hiddenGems(rankings, featured = [], count = 4) {
-  const method = snapshotMethodology(rankings);
-  if (method.scoring?.model !== "v2") return [];
-  if (rankings?.currentAvailability === null) return [];
-  const requireAvailable = hasV2Availability(rankings);
-  const featuredWinnerIds = new Set((featured ?? []).map((type) => type.winner?.id).filter(Boolean));
-  const candidates = [];
-  for (const type of rankings?.types ?? []) {
-    const displayed = displayedOptions(type, method);
-    for (let index = 0; index < displayed.length; index += 1) {
-      const candidate = displayed[index];
-      if (!candidate || featuredWinnerIds.has(candidate.id)) continue;
-      if (requireAvailable) {
-        if (!isCandidateAvailable(candidate)) continue;
-      } else if (candidate.availability?.status === "unavailable" || candidate.availability?.status === "unknown") {
-        continue;
-      }
-      const mode = candidateInstallMode(candidate);
-      const hearts = Number(candidate.metrics?.hearts ?? 0);
-      const copies = Number(candidate.metrics?.copies ?? 0);
-      const freshness = clamp01(candidate.normalized?.freshness);
-      const score = Number(candidate.score ?? 0);
-      const manualGem = mode === "manual" && (hearts >= 1 || freshness >= 0.6);
-      const commandGem = mode === "command" && copies <= 150 && (hearts >= 3 || (hearts >= 2 && freshness >= 0.55));
-      if (!manualGem && !commandGem) continue;
-      if (score < 0.35) continue;
-      const verified = (candidate.availability?.verificationCoverage ?? candidate.verificationCoverage ?? verificationCoverage(candidate)) === "snapshot-verified";
-      const affinity = mode === "manual" ? 0.12 : Math.min(0.25, hearts / Math.max(10, copies));
-      const priority = score + 0.15 * freshness + affinity + (verified ? 0.05 : 0);
-      candidates.push({ type, candidate, rank: index + 1, mode, priority, hearts, score });
-    }
-  }
-  candidates.sort((a, b) =>
-    b.priority - a.priority || b.hearts - a.hearts || b.score - a.score || a.candidate.id.localeCompare(b.candidate.id)
-  );
-  const selected = [];
-  const seenPlugins = new Set();
-  const seenDomains = new Set();
-  for (const entry of candidates) {
-    if (seenPlugins.has(entry.candidate.id)) continue;
-    const domainId = domainForType(entry.type.id).id;
-    if (seenDomains.has(domainId)) continue;
-    seenDomains.add(domainId);
-    seenPlugins.add(entry.candidate.id);
-    selected.push(entry);
-    if (selected.length >= count) break;
-  }
-  if (selected.length < count) {
-    for (const entry of candidates) {
-      if (seenPlugins.has(entry.candidate.id)) continue;
-      seenPlugins.add(entry.candidate.id);
-      selected.push(entry);
-      if (selected.length >= count) break;
-    }
-  }
-  return selected.length >= 2 ? selected : [];
-}
-
 export function featuredDayIndex(count, date = new Date()) {
   if (!count) return 0;
   const utcDay = Math.floor(Date.UTC(
@@ -1286,31 +1228,6 @@ function featureArticle(type, slot = 0, method) {
   </a></div>`;
 }
 
-function hiddenGemsSection(gems) {
-  if (!gems?.length) return "";
-  return `<section class="gems" aria-labelledby="gems-heading" data-hidden-gems>
-    <div class="gems-head reveal">
-      <div><p class="kicker">worth a closer look</p><h2 id="gems-heading">Hidden gems</h2></div>
-      <p>Actively maintained, compatible picks with strong community hearts or manual-setup roots despite lower copy counts.</p>
-    </div>
-    <div class="gems-grid">
-      ${gems.map(({ type, candidate, rank, mode }) => {
-        const href = `/picks/${encodeURIComponent(type.id)}/#${encodeURIComponent(optionId(candidate))}`;
-        const hearts = Number(candidate.metrics?.hearts ?? 0);
-        const signal = mode === "manual"
-          ? `${hearts.toLocaleString("en-US")} hearts · Manual setup`
-          : `${hearts.toLocaleString("en-US")} hearts · ${Number(candidate.metrics?.copies ?? 0).toLocaleString("en-US")} copies`;
-        return `<a class="glass tilt gem-card reveal" href="${href}" data-gem data-option-rank="${rank}" data-option-id="${escapeHtml(candidate.id)}">
-          <span class="gem-meta"><span>${escapeHtml(type.name)}</span>${statusPill(candidate)}</span>
-          <h3>${escapeHtml(candidate.name)}</h3>
-          <p class="gem-byline">By ${escapeHtml(candidate.author || "Unknown author")} · ${escapeHtml(signal)}</p>
-          <p class="gem-desc">${escapeHtml(candidate.taskFit?.reason ?? candidate.description)}</p>
-        </a>`;
-      }).join("")}
-    </div>
-  </section>`;
-}
-
 function catalogRow(type, method, domainId = domainForType(type.id).id) {
   const labels = pickLabels(method);
   const winner = type.winner
@@ -1481,7 +1398,6 @@ function homePage(rankings, history = []) {
   const featured = featuredTypes(rankings, 5);
   const suggested = suggestedTypes(rankings, featured, 5);
   const suggestedIds = new Set(suggested.map((type) => type.id));
-  const gems = hiddenGems(rankings, featured, 4);
   const catalogTypes = types.slice().sort(byCategoryName);
   const catalogGroups = groupCatalogByDomain(catalogTypes);
   const showDomains = catalogGroups.length > 1;
@@ -1539,7 +1455,6 @@ function homePage(rankings, history = []) {
   </section>`
       : ""
   }
-  ${hiddenGemsSection(gems)}
   <section class="catalog" id="catalog" aria-labelledby="catalog-heading">
     <div class="catalog-header reveal">
       <div><p class="kicker">readout</p><h2 id="catalog-heading">${escapeHtml(browseLabel(categoryCount, { all: true }))}</h2></div>

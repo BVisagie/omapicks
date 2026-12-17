@@ -260,3 +260,13 @@ test("live classification audit captures schemaVersion 2 evidence observations w
   const report2 = await runAudit({ root, output: out2, fetchImpl, now });
   assert.equal(report2.inputsHash, report1.inputsHash);
 });
+
+test("committed classification state matches rankings catalog baseline membership", async () => {
+  const rankings = JSON.parse(await readFile(new URL("../data/rankings.json", import.meta.url), "utf8"));
+  const state = JSON.parse(await readFile(new URL("../data/classification-state.json", import.meta.url), "utf8"));
+  assert.equal(Array.isArray(state.plugins), true);
+  assert.equal(state.plugins.length, rankings.source.catalog.count);
+  assert.equal(new Set(state.plugins.map((entry) => entry.id)).size, state.plugins.length);
+  assert.equal(state.generatedAt, rankings.generatedAt);
+  assert.equal(state.taxonomyHash, rankings.source.taxonomy.sha256);
+});

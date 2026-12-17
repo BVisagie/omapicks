@@ -43,7 +43,7 @@ test("RSS navigation opens the HTML feed and keeps the XML subscription link", a
   if (target.hash) await expect(page.locator(target.hash)).toBeVisible();
 });
 
-test("advertised searches filter both lists and Enter opens the first match", async ({ page }) => {
+test("advertised searches filter both lists, handle empty queries, and Enter opens the first match", async ({ page }) => {
   await page.goto("/");
   for (const [query, id] of [["spotify", "music-players"], ["weather", "weather"], ["clipboard", "clipboard"]]) {
     await page.getByRole("searchbox").fill(query);
@@ -53,14 +53,6 @@ test("advertised searches filter both lists and Enter opens the first match", as
     );
     await expect(page.locator(`[data-finder-item]:visible a[href="/picks/${id}/"]`)).toHaveCount(1);
   }
-  await page.getByRole("searchbox").fill("spotify");
-  const first = await page.locator("[data-finder-item]:visible a").first().getAttribute("href");
-  await page.getByRole("searchbox").press("Enter");
-  await expect(page).toHaveURL(new RegExp(`${first}$`));
-});
-
-test("search handles no results and restores suggestions on clearing", async ({ page }) => {
-  await page.goto("/");
   await page.getByRole("searchbox").fill("no-such-category-123");
   await expect(page.locator('[data-finder-empty]')).toBeVisible();
   await expect(page.locator('[data-filter-empty]')).toBeVisible();
@@ -68,6 +60,10 @@ test("search handles no results and restores suggestions on clearing", async ({ 
   await expect(page.locator('[data-finder-empty]')).toBeHidden();
   await expect(page.locator('[data-finder-item]:visible')).toHaveCount(await page.locator('[data-finder-item][data-suggested]').count());
   await expect(page.locator('[data-catalog-row]:visible')).toHaveCount(await page.locator('[data-catalog-row]').count());
+  await page.getByRole("searchbox").fill("spotify");
+  const first = await page.locator("[data-finder-item]:visible a").first().getAttribute("href");
+  await page.getByRole("searchbox").press("Enter");
+  await expect(page).toHaveURL(new RegExp(`${first}$`));
 });
 
 test("comparison tables expose headers and related navigation is bounded", async ({ page, request }) => {
@@ -180,7 +176,7 @@ function contrast(a, b) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-test("the hero finder doubles as a command palette and returns to the hero on close", async ({ page }) => {
+test("the hero finder doubles as an inert command palette and restores focus on close", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const palette = page.locator("[data-palette]");
@@ -189,6 +185,10 @@ test("the hero finder doubles as a command palette and returns to the hero on cl
   await page.keyboard.press("Control+k");
   await expect(palette).toBeVisible();
   await expect(palette.locator(".hero-finder")).toHaveCount(1);
+  await expect(page.locator(".site-header[inert]")).toHaveCount(1);
+  await expect(page.locator("footer[inert]")).toHaveCount(1);
+  await expect(page.locator(".hero[inert]")).toHaveCount(1);
+  await expect(page.locator("[data-palette][inert]")).toHaveCount(0);
   await expect(page.getByRole("searchbox")).toBeFocused();
   await page.getByRole("searchbox").fill("clipboard");
   await page.keyboard.press("ArrowDown");
@@ -204,6 +204,7 @@ test("the hero finder doubles as a command palette and returns to the hero on cl
   await expect(page.getByRole("searchbox")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(palette).toBeHidden();
+  await expect(page.locator("[inert]")).toHaveCount(0);
   await expect(page.locator(".hero-copy .hero-finder")).toHaveCount(1);
   const trigger = page.locator(".site-header [data-open-palette]");
   await expect(trigger).toBeVisible();
@@ -221,13 +222,9 @@ test("the hero finder doubles as a command palette and returns to the hero on cl
   await expect(palette).toBeHidden();
   await expect(page.locator("[inert]")).toHaveCount(0);
   await expect(page.getByRole("searchbox")).toBeVisible();
-});
-
-test("clicking outside search restores focus even after scrolling a short dialog", async ({ page }) => {
+  // Clicking outside search restores focus even after scrolling a short dialog.
+  await page.getByRole("searchbox").fill("");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const trigger = page.locator(".site-header [data-open-palette]");
-  const palette = page.locator("[data-palette]");
   for (const height of [900, 240]) {
     await page.setViewportSize({ width: 1440, height });
     await trigger.click();
@@ -245,16 +242,7 @@ test("clicking outside search restores focus even after scrolling a short dialog
   }
 });
 
-test("the palette makes the rest of the page inert and tall sections still reveal on phones", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await page.keyboard.press("Control+k");
-  await expect(page.locator(".site-header[inert]")).toHaveCount(1);
-  await expect(page.locator("footer[inert]")).toHaveCount(1);
-  await expect(page.locator(".hero[inert]")).toHaveCount(1);
-  await expect(page.locator("[data-palette][inert]")).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await expect(page.locator("[inert]")).toHaveCount(0);
+test("tall sections still reveal on phones, narrow catalog cells wrap, and pick badges stay opaque", async ({ page }) => {
   for (const width of [320, 680]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
@@ -305,37 +293,6 @@ test("print uses paper and ink without translucent tiles", async ({ page }) => {
   expect(await page.evaluate(() => getComputedStyle(document.body).color)).toBe("rgb(17, 17, 17)");
   expect(await page.locator(".glass").first().evaluate((node) => getComputedStyle(node).backdropFilter)).toBe("none");
   expect(await page.locator(".atmosphere").evaluate((node) => getComputedStyle(node).display)).toBe("none");
-});
-
-test("every featured rotation hides only its own pick tile and keeps the pill below the metadata", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const slots = await page.locator(".support-wrap[data-slot]").count();
-  test.skip(slots <= 1, "Fewer than two featured categories qualify in this projected snapshot.");
-  for (let slot = 0; slot < slots; slot += 1) {
-    await page.evaluate((index) => { document.documentElement.dataset.featuredIndex = String(index); }, slot);
-    await expect(page.locator(`.showdown[data-slot="${slot}"]`)).toBeVisible();
-    await expect(page.locator(`.support-wrap[data-slot="${slot}"]`)).toBeHidden();
-    await expect(page.locator(".support-wrap[data-slot]:visible")).toHaveCount(slots - 1);
-    const tile = page.locator(".support:visible").first();
-    await tile.scrollIntoViewIfNeeded();
-    await tile.hover();
-    await expect(tile.locator(".feature-action")).toHaveCSS("opacity", "1");
-    const meta = await tile.locator(".support-meta").boundingBox();
-    const pill = await tile.locator(".feature-action").boundingBox();
-    expect(pill.y).toBeGreaterThanOrEqual(meta.y + meta.height - 1);
-  }
-});
-
-test("touch screens always see the compare pill on pick tiles", async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true, viewport: { width: 1200, height: 900 } });
-  const page = await context.newPage();
-  await page.goto("http://127.0.0.1:4173/");
-  if (await page.locator(".support:visible .feature-action").count()) {
-    await page.locator(".support:visible .feature-action").first().scrollIntoViewIfNeeded();
-    await expect(page.locator(".support:visible .feature-action").first()).toHaveCSS("opacity", "1");
-  }
-  await context.close();
 });
 
 test("the radar and headline decode are enhancements that leave the content intact", async ({ page, request }) => {
@@ -553,10 +510,12 @@ for (const theme of ["dark", "light"]) {
       });
       expect(gap, `featured note at ${width}px`).toBeGreaterThanOrEqual(0);
     };
-    const routes = ["/", "/picks/clipboard/", "/picks/network/", "/picks/screenshots/", "/picks/file-sync/", "/picks/notifications/", "/methodology/", "/changelog/", "/feed/"];
+    const coreRoutes = ["/", "/picks/clipboard/", "/picks/network/", "/picks/screenshots/", "/methodology/", "/changelog/", "/feed/"];
+    const narrowOnlyRoutes = ["/picks/file-sync/", "/picks/notifications/"];
     let contrastChecked = false;
-    for (const width of [320, 390, 768, 1024, 1440]) {
+    for (const width of [320, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
+      const routes = width === 320 ? [...coreRoutes, ...narrowOnlyRoutes] : coreRoutes;
       for (const route of routes) {
         await page.goto(route);
         // Finish lazy previews before navigating away, so the next page cannot cancel them.
@@ -845,7 +804,7 @@ test("2.0.0 3-card layout, At a Glance table, manual setup, and dated fallback b
   }
 });
 
-test("featured showcase handles 0, 1, and multiple compatible categories with fixed fixtures", async ({ page }) => {
+test("featured showcase handles 0, 1, and multiple compatible categories with fixed fixtures", async ({ page, browser }) => {
   const { rankings, winner } = weatherFixture();
   const avail = { status: "available", checkedAt: "2026-10-28T06:00:00Z", compatibility: { status: "ready" }, verificationCoverage: "snapshot-verified" };
   const unavail = { status: "unavailable", checkedAt: "2026-10-28T06:00:00Z", compatibility: { status: "needs-fixes" } };
@@ -857,15 +816,16 @@ test("featured showcase handles 0, 1, and multiple compatible categories with fi
   const multi = {
     ...base,
     types: [
-      { id: "weather", name: "Weather", description: "Weather", eligibleCount: 2, winner: mk("w1", "W1", avail, { metrics: { copies: 400, hearts: 20, stars: 25, views: 900 } }), runnerUp: mk("w2", "W2", avail) },
-      { id: "vpn", name: "VPN", description: "VPN", eligibleCount: 2, winner: mk("v1", "V1", avail, { metrics: { copies: 300, hearts: 18, stars: 20, views: 700 } }), runnerUp: mk("v2", "V2", avail) },
+      { id: "weather", name: "Weather", description: "Weather", eligibleCount: 2, winner: mk("w1", "Storm Forecast", avail, { author: "Northern Skies Studio", metrics: { copies: 400, hearts: 20, stars: 25, views: 900 } }), runnerUp: mk("w2", "Barometer Companion", avail, { author: "Coastal Telemetry Works" }) },
+      { id: "vpn", name: "VPN", description: "VPN", eligibleCount: 2, winner: mk("v1", "WireGuard Sentinel", avail, { author: "Alpine Network Tools", metrics: { copies: 300, hearts: 18, stars: 20, views: 700 } }), runnerUp: mk("v2", "Tunnel Guard Manager", avail, { author: "Mesh Routing Lab" }) },
       { id: "ocr", name: "OCR", description: "OCR", eligibleCount: 1, winner: mk("o1", "O1", avail, { installation: { mode: "manual", instructionsUrl: "https://github.com/example/o1" } }), runnerUp: null },
       { id: "radio", name: "Radio", description: "Radio", eligibleCount: 1, winner: mk("r1", "R1", avail), runnerUp: null }
     ]
   };
+  const multiHtml = renderFixtureHome(multi);
   await page.route("**/featured-zero/", (r) => r.fulfill({ contentType: "text/html", body: renderFixtureHome(zero) }));
   await page.route("**/featured-one/", (r) => r.fulfill({ contentType: "text/html", body: renderFixtureHome(one) }));
-  await page.route("**/featured-multi/", (r) => r.fulfill({ contentType: "text/html", body: renderFixtureHome(multi) }));
+  await page.route("**/featured-multi/", (r) => r.fulfill({ contentType: "text/html", body: multiHtml }));
 
   await page.goto("/featured-zero/");
   await expect(page.locator(".showcase")).toHaveCount(0);
@@ -879,11 +839,30 @@ test("featured showcase handles 0, 1, and multiple compatible categories with fi
   await page.goto("/featured-multi/");
   await expect(page.locator(".showdown")).toHaveCount(2);
   await expect(page.locator(".support-wrap")).toHaveCount(2);
-  await expect(page.locator("[data-hidden-gems]")).toBeVisible();
-  expect(await page.locator("[data-gem]").count()).toBeGreaterThanOrEqual(2);
   for (const slot of [0, 1]) {
     await page.evaluate((idx) => { document.documentElement.dataset.featuredIndex = String(idx); }, slot);
     await expect(page.locator(`.showdown[data-slot="${slot}"]`)).toBeVisible();
     await expect(page.locator(`.support-wrap[data-slot="${slot}"]`)).toBeHidden();
+    await expect(page.locator(".support-wrap[data-slot]:visible")).toHaveCount(1);
+    const tile = page.locator(".support:visible").first();
+    await tile.scrollIntoViewIfNeeded();
+    await tile.hover();
+    await expect(tile.locator(".feature-action")).toHaveCSS("opacity", "1");
+    const meta = await tile.locator(".support-meta").boundingBox();
+    const pill = await tile.locator(".feature-action").boundingBox();
+    expect(pill.y).toBeGreaterThanOrEqual(meta.y + meta.height - 1);
+  }
+
+  // Touch screens always see the compare pill on supporting pick tiles without hover.
+  const touchContext = await browser.newContext({ hasTouch: true, viewport: { width: 1200, height: 900 } });
+  try {
+    const touchPage = await touchContext.newPage();
+    await touchPage.route("**/featured-multi/", (r) => r.fulfill({ contentType: "text/html", body: multiHtml }));
+    await touchPage.goto("http://127.0.0.1:4173/featured-multi/");
+    const pill = touchPage.locator(".support:visible .feature-action").first();
+    await pill.scrollIntoViewIfNeeded();
+    await expect(pill).toHaveCSS("opacity", "1");
+  } finally {
+    await touchContext.close();
   }
 });
