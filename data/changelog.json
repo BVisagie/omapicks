@@ -1,72 +1,1500 @@
 {
   "schemaVersion": 1,
   "week": "2026-W51",
-  "generatedAt": "2026-12-15T02:00:10.630Z",
+  "generatedAt": "2026-12-17T06:29:03.407Z",
   "changes": [
     {
-      "typeId": "github",
-      "typeName": "GitHub",
+      "typeId": "system-monitor",
+      "typeName": "System Monitor",
       "kind": "displaced",
       "previous": {
-        "id": "robzolkos.github",
-        "name": "GitHub"
+        "id": "harshith.system-monitor",
+        "name": "System Monitor"
       },
       "current": {
-        "id": "dev.git",
-        "name": "Git"
+        "id": "crmne.omastats",
+        "name": "OmaStats"
       },
-      "reason": "recheck-after-update"
+      "reason": "omarchy-incompatible"
     },
     {
-      "typeId": "radio",
-      "typeName": "Radio",
+      "typeId": "music",
+      "typeName": "Media Controls",
+      "kind": "displaced",
+      "previous": {
+        "id": "custom.media",
+        "name": "Music Flow"
+      },
+      "current": {
+        "id": "crmne.mpris",
+        "name": "Media Controls + Album Art"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "music-players",
+      "typeName": "Music Players",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.jeremylanger.omaspotify",
+        "name": "OmaSpotify"
+      },
+      "current": {
+        "id": "vornashev.yandex-music",
+        "name": "Yandex Music"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "weather",
+      "typeName": "Weather Forecasts",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.calebhat.weather",
+        "name": "Detailed Weather"
+      },
+      "current": {
+        "id": "ashuttl.linecast",
+        "name": "Linecast"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "weather-radar",
+      "typeName": "Weather Radar",
+      "kind": "displaced",
+      "previous": {
+        "id": "eduardodallecort.weather-radar",
+        "name": "Weather Radar"
+      },
+      "current": {
+        "id": "com.omastorm.radar",
+        "name": "Omastorm"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "clipboard",
+      "typeName": "Clipboard",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.vuhuy.clipboard-manager",
+        "name": "Clipboard Manager"
+      },
+      "current": {
+        "id": "io.github.maajix.spotlight",
+        "name": "Spotlight"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "launcher",
+      "typeName": "Launcher",
+      "kind": "displaced",
+      "previous": {
+        "id": "evindor.keystroke",
+        "name": "Keystroke"
+      },
+      "current": {
+        "id": "io.github.maajix.spotlight",
+        "name": "Spotlight"
+      }
+    },
+    {
+      "typeId": "docks",
+      "typeName": "Application Docks",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.claudsondouglas.arcdock",
+        "name": "Arc Dock"
+      },
+      "current": {
+        "id": "omadock",
+        "name": "Dock (OmaDock)"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "network",
+      "typeName": "Network Connections",
+      "kind": "displaced",
+      "previous": {
+        "id": "angeeeld.omaltbar",
+        "name": "Omaltbar"
+      },
+      "current": {
+        "id": "community.network",
+        "name": "Network Manager (with Repeater & Hotspot)"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "hotspots",
+      "typeName": "Hotspots & Internet Sharing",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.shivamnarkar47.omarchy-hotspot",
+        "name": "Mobile Hotspot"
+      },
+      "current": {
+        "id": "community.network",
+        "name": "Network Manager (with Repeater & Hotspot)"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "bluetooth",
+      "typeName": "Bluetooth",
+      "kind": "displaced",
+      "previous": {
+        "id": "angeeeld.omaltbar",
+        "name": "Omaltbar"
+      },
+      "current": {
+        "id": "ssupt.bluetooth-audio",
+        "name": "Advanced Bluetooth Audio"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "audio",
+      "typeName": "System Audio",
       "kind": "vacated",
       "previous": {
-        "id": "akshar.radio-atlas",
-        "name": "Radio Atlas"
+        "id": "videinfra.omaudiopanel",
+        "name": "omaudiopanel"
       },
       "current": null,
-      "reason": "recheck-after-update"
-    }
-  ],
-  "runnerUpChanges": [
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "brightness",
+      "typeName": "Screen Brightness",
+      "kind": "displaced",
+      "previous": {
+        "id": "omarchy-display",
+        "name": "Display Settings"
+      },
+      "current": {
+        "id": "omnidisplay",
+        "name": "OmniDisplay"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "night-light",
+      "typeName": "Night Light",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.deunnis.lacquer",
+        "name": "Omarchy Lacquer"
+      },
+      "current": {
+        "id": "io.github.marioxabel.hyprsunset",
+        "name": "Hyprsunset Night Light"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "notifications",
+      "typeName": "Notification History & Centers",
+      "kind": "displaced",
+      "previous": {
+        "id": "abran-labs.notification-center",
+        "name": "Notification Center"
+      },
+      "current": {
+        "id": "jankeesvw.notification-center",
+        "name": "Notification Center"
+      },
+      "reason": "retired"
+    },
     {
       "typeId": "lock-screen",
       "typeName": "Lock Screen Appearance",
-      "kind": "vacated",
+      "kind": "displaced",
       "previous": {
-        "id": "bibek.lock",
-        "name": "Better Lock"
+        "id": "io.github.smoothpixels.lock-designs",
+        "name": "Lock Designs"
       },
-      "current": null,
-      "reason": "recheck-after-update"
+      "current": {
+        "id": "io.github.sirjul1337.lock-explorer",
+        "name": "Lock Screen Explorer"
+      },
+      "reason": "omarchy-incompatible"
     },
     {
-      "typeId": "agent-monitoring",
-      "typeName": "Agent Monitoring",
+      "typeId": "idle-sleep",
+      "typeName": "Idle & Sleep Settings",
       "kind": "vacated",
       "previous": {
-        "id": "njpatel.omaherdr",
-        "name": "Omaherdr"
+        "id": "onlyvishesh.power-manager",
+        "name": "Omarchy Power Manager"
       },
       "current": null,
       "reason": "retired"
     },
     {
+      "typeId": "keep-awake",
+      "typeName": "Keep Awake",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.krongggggg.caffeine",
+        "name": "Caffeine"
+      },
+      "current": {
+        "id": "air.auto-cafe",
+        "name": "Auto Cafe"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "password-manager",
+      "typeName": "Password Manager",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "icyleaf.bitwarden",
+        "name": "Omarchy Bitwarden"
+      }
+    },
+    {
+      "typeId": "calendar",
+      "typeName": "Calendar",
+      "kind": "displaced",
+      "previous": {
+        "id": "promaa.clock",
+        "name": "Chronica"
+      },
+      "current": {
+        "id": "tmn73.calendar",
+        "name": "Calendar"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "desktop-clocks",
+      "typeName": "Desktop Clocks",
+      "kind": "displaced",
+      "previous": {
+        "id": "ubeyidah.omaclock",
+        "name": "OmaClock"
+      },
+      "current": {
+        "id": "mash2rafi.kronos",
+        "name": "Kronos"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "world-clocks",
+      "typeName": "World Clocks & Time Zones",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.sspaeti.timezones",
+        "name": "Timezones"
+      },
+      "current": {
+        "id": "more-time",
+        "name": "More Time"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "timers-alarms",
+      "typeName": "Countdown Timers",
+      "kind": "displaced",
+      "previous": {
+        "id": "omarchy-dynamic-island",
+        "name": "Dynamic Island"
+      },
+      "current": {
+        "id": "more-time",
+        "name": "More Time"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "tasks",
+      "typeName": "Task Lists",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.aryan-techie.todoist",
+        "name": "Todoist"
+      },
+      "current": {
+        "id": "crmne.todoist",
+        "name": "OmaTasks for Todoist"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "notes",
+      "typeName": "Notes",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.huligabuliga.omasticky",
+        "name": "Omasticky"
+      },
+      "current": {
+        "id": "io.github.weedwhitesandwine.omascratch",
+        "name": "Omascratch"
+      }
+    },
+    {
+      "typeId": "screen-time",
+      "typeName": "Screen Time",
+      "kind": "displaced",
+      "previous": {
+        "id": "agx.screen-time",
+        "name": "Screen Time"
+      },
+      "current": {
+        "id": "io.github.lunanoir21.tally-screentime",
+        "name": "Tally Screen Time"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "screenshots",
+      "typeName": "Screen Capture",
+      "kind": "displaced",
+      "previous": {
+        "id": "glasschan.oma-swiss",
+        "name": "OmaSwiss"
+      },
+      "current": {
+        "id": "io.github.yanntalhouarne.omarchy-snippet",
+        "name": "SnipLens"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "screen-recording",
+      "typeName": "Screen Recording",
+      "kind": "displaced",
+      "previous": {
+        "id": "glasschan.oma-swiss",
+        "name": "OmaSwiss"
+      },
+      "current": {
+        "id": "io.github.tahadx.reel",
+        "name": "Reel"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "ocr",
+      "typeName": "Screen Text Extraction",
+      "kind": "displaced",
+      "previous": {
+        "id": "glasschan.oma-swiss",
+        "name": "OmaSwiss"
+      },
+      "current": {
+        "id": "io.github.yanntalhouarne.omarchy-snippet",
+        "name": "SnipLens"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "wallpaper",
+      "typeName": "Wallpaper",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.deunnis.lacquer",
+        "name": "Omarchy Lacquer"
+      },
+      "current": {
+        "id": "nosignal.motion-wallpaper",
+        "name": "Motion Wallpaper"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "themes-appearance",
+      "typeName": "Themes & Appearance",
+      "kind": "displaced",
+      "previous": {
+        "id": "gotar.omarchy-themes",
+        "name": "Themes Gallery"
+      },
+      "current": {
+        "id": "io.github.mtolhuys.theme-manager",
+        "name": "Omarchy Theme Manager"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "color-picker",
+      "typeName": "Color Picker",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.ajanraj.chroma",
+        "name": "Chroma"
+      },
+      "current": {
+        "id": "io.github.manateelazycat.color-picker",
+        "name": "Omarchy Color Picker"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "agent-monitoring",
+      "typeName": "Agent Monitoring",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.fabean.herdr",
+        "name": "Herdr"
+      },
+      "current": {
+        "id": "meviusisback.agent-orchestr",
+        "name": "Agent Orchestrator"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "agent-history",
+      "typeName": "Session History & Resume",
+      "kind": "displaced",
+      "previous": {
+        "id": "sid.sessions",
+        "name": "Session Browser"
+      },
+      "current": {
+        "id": "stewartjarod.phone-sessions",
+        "name": "Resume Sessions"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "ai-chat",
+      "typeName": "AI Chat",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.atif-1402.ai-panel",
+        "name": "AI Panel"
+      },
+      "current": {
+        "id": "atzingen.jarvis",
+        "name": "Jarvis"
+      }
+    },
+    {
+      "typeId": "ai-api-usage",
+      "typeName": "AI & API Usage",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "akitaonrails.ai-usagebar",
+        "name": "AI Usage"
+      }
+    },
+    {
+      "typeId": "smart-home",
+      "typeName": "Smart Home Controls",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "hass",
+        "name": "Home Assistant"
+      }
+    },
+    {
       "typeId": "github",
       "typeName": "GitHub",
-      "kind": "vacated",
+      "kind": "displaced",
       "previous": {
         "id": "dev.git",
         "name": "Git"
       },
+      "current": {
+        "id": "robzolkos.github",
+        "name": "GitHub"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "gaming",
+      "typeName": "Gaming Mode",
+      "kind": "displaced",
+      "previous": {
+        "id": "silvaio.gamemode",
+        "name": "Game Mode Switcher"
+      },
+      "current": {
+        "id": "io.github.yassinesawahi.gamemode",
+        "name": "Game mode"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "mini-games",
+      "typeName": "Mini-Games",
+      "kind": "displaced",
+      "previous": {
+        "id": "slcode777.omagotchi",
+        "name": "Omagotchi"
+      },
+      "current": {
+        "id": "jankeesvw.omasweeper",
+        "name": "Omasweeper"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "keybinding-managers",
+      "typeName": "Keybinding Managers",
+      "kind": "displaced",
+      "previous": {
+        "id": "davedes.mouse-keybind-settings",
+        "name": "Mouse & Keybind Settings"
+      },
+      "current": {
+        "id": "meviusisback.keybinds",
+        "name": "Keybindings"
+      }
+    },
+    {
+      "typeId": "shortcut-guides",
+      "typeName": "Shortcut Learning",
+      "kind": "displaced",
+      "previous": {
+        "id": "fkcodes.key-promoter",
+        "name": "Omarchy Key Promoter"
+      },
+      "current": {
+        "id": "io.github.omashift.omashift",
+        "name": "Omashift"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "translation",
+      "typeName": "Translation",
+      "kind": "displaced",
+      "previous": {
+        "id": "b7s.googletranslate",
+        "name": "Google Translate"
+      },
+      "current": {
+        "id": "jankeesvw.text-transform",
+        "name": "Text Transform"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "dictionary",
+      "typeName": "Word Definitions",
+      "kind": "vacated",
+      "previous": {
+        "id": "tristonarmstrong.dictionary",
+        "name": "Dictionary"
+      },
+      "current": null,
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "read-aloud",
+      "typeName": "Read Aloud",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.hikari112.tts",
+        "name": "Text to Speech"
+      },
+      "current": {
+        "id": "io.github.djspatule.tts-clip",
+        "name": "Speak Clipboard"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "prayer-times",
+      "typeName": "Prayer Times",
+      "kind": "displaced",
+      "previous": {
+        "id": "local.prayer-times",
+        "name": "Prayer times"
+      },
+      "current": {
+        "id": "io.github.salemsayed.omaprayers",
+        "name": "OmaPrayers"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "keyboard-lighting",
+      "typeName": "Keyboard Lighting",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.anes-03.keyboard-brightness",
+        "name": "Keyboard Brightness"
+      },
+      "current": {
+        "id": "io.github.alexanderpuschkinberlin.keyboard-backlight",
+        "name": "ThinkPad Keyboard Backlight"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "keyboard-layouts",
+      "typeName": "Keyboard Layout Switching",
+      "kind": "displaced",
+      "previous": {
+        "id": "jesusarchive.keyboard-layout-switcher",
+        "name": "Keyboard Layout Switcher"
+      },
+      "current": {
+        "id": "io.github.ilyazar.keyboard-layout",
+        "name": "Keyboard Layout Pulse"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "file-search",
+      "typeName": "File Search",
+      "kind": "displaced",
+      "previous": {
+        "id": "arh.file-picker",
+        "name": "File Picker"
+      },
+      "current": {
+        "id": "io.github.maajix.spotlight",
+        "name": "Spotlight"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "file-sync",
+      "typeName": "File Synchronization",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.vitorpacheco.mega",
+        "name": "MEGA Sync"
+      },
+      "current": {
+        "id": "foamy.syncthing",
+        "name": "Foamy Syncthing"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "feed-readers",
+      "typeName": "RSS & News Readers",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.sanjyay.rss-reeder",
+        "name": "RSS-Reeder"
+      },
+      "current": {
+        "id": "paudelsamir.newsdash",
+        "name": "News Dashboard"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "sports-scores",
+      "typeName": "Sports Scores",
+      "kind": "displaced",
+      "previous": {
+        "id": "devbook.futbar",
+        "name": "FutBar"
+      },
+      "current": {
+        "id": "meviusisback.live-scores",
+        "name": "Live Scores"
+      },
+      "reason": "compatibility-unchecked"
+    },
+    {
+      "typeId": "endpoint-monitoring",
+      "typeName": "Endpoint & Service Monitoring",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.dupontbertrand.omastatus",
+        "name": "Omastatus"
+      },
+      "current": {
+        "id": "io.github.majkelll.omarchy-uptime",
+        "name": "Uptime"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "service-status",
+      "typeName": "Service Status & Incidents",
+      "kind": "vacated",
+      "previous": {
+        "id": "bottelet.is-it-down",
+        "name": "Is It Down?"
+      },
+      "current": null,
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "radio",
+      "typeName": "Radio",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "io.github.kaibur02.omarchy-world-radio",
+        "name": "World Radio"
+      }
+    },
+    {
+      "typeId": "power-menu",
+      "typeName": "Power & Session",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.edgarsilva.power-button",
+        "name": "Power Button"
+      },
+      "current": {
+        "id": "vinicgobbi.power",
+        "name": "Power Menu"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "plugin-manager",
+      "typeName": "Plugin Manager",
+      "kind": "displaced",
+      "previous": {
+        "id": "b.okomart",
+        "name": "Okomart"
+      },
+      "current": {
+        "id": "io.github.juancasanueva.plugin-manager",
+        "name": "Plugin Manager"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "firewall",
+      "typeName": "Firewall Rules",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.sahzudin.omawall",
+        "name": "Omawall"
+      },
+      "current": null,
+      "reason": "retired"
+    },
+    {
+      "typeId": "app-network-blocking",
+      "typeName": "App Network Blocking",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.chris.snitch",
+        "name": "Snitch"
+      },
+      "current": {
+        "id": "vesp.omasnitch",
+        "name": "OmaSnitch"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "phone-integration",
+      "typeName": "Phone Integration",
+      "kind": "displaced",
+      "previous": {
+        "id": "omaconnect",
+        "name": "OmaConnect"
+      },
+      "current": {
+        "id": "ekollof.omaconnect",
+        "name": "OMAConnect"
+      },
+      "reason": "omarchy-incompatible"
+    }
+  ],
+  "runnerUpChanges": [
+    {
+      "typeId": "system-monitor",
+      "typeName": "System Monitor",
+      "kind": "displaced",
+      "previous": {
+        "id": "stappmus.activity-monitor",
+        "name": "Activity Monitor"
+      },
+      "current": {
+        "id": "meviusisback.hw-monitor",
+        "name": "Hardware Monitor"
+      }
+    },
+    {
+      "typeId": "vpn",
+      "typeName": "VPN",
+      "kind": "vacated",
+      "previous": {
+        "id": "jkoestinger.vpn",
+        "name": "VPN"
+      },
+      "current": null,
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "mail",
+      "typeName": "Inbox & Mail Status",
+      "kind": "vacated",
+      "previous": {
+        "id": "37signals.hey",
+        "name": "HEY"
+      },
+      "current": null,
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "music",
+      "typeName": "Media Controls",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.qempexe.omaudix",
+        "name": "Omaudix"
+      },
+      "current": {
+        "id": "bibek.media",
+        "name": "Better Media"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "music-players",
+      "typeName": "Music Players",
+      "kind": "vacated",
+      "previous": {
+        "id": "andreasbylund.jellyfin",
+        "name": "Jellyfin Music"
+      },
+      "current": null,
+      "reason": "retired"
+    },
+    {
+      "typeId": "weather",
+      "typeName": "Weather Forecasts",
+      "kind": "displaced",
+      "previous": {
+        "id": "ali.iweather",
+        "name": "iWeather"
+      },
+      "current": {
+        "id": "mryll.meteobar",
+        "name": "Meteobar"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "battery",
+      "typeName": "Battery",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.diegopluna.argus",
+        "name": "Argus"
+      },
+      "current": null,
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "launcher",
+      "typeName": "Launcher",
+      "kind": "displaced",
+      "previous": {
+        "id": "tyrsolution.app-launcher",
+        "name": "App Launcher"
+      },
+      "current": {
+        "id": "evindor.keystroke",
+        "name": "Keystroke"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "docks",
+      "typeName": "Application Docks",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "rosakodu.dock",
+        "name": "Dock"
+      }
+    },
+    {
+      "typeId": "network",
+      "typeName": "Network Connections",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "elliot.network",
+        "name": "My Network"
+      }
+    },
+    {
+      "typeId": "bluetooth",
+      "typeName": "Bluetooth",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.aryan-techie.bluetooth",
+        "name": "Better Bluetooth"
+      },
+      "current": null,
+      "reason": "retired"
+    },
+    {
+      "typeId": "brightness",
+      "typeName": "Screen Brightness",
+      "kind": "displaced",
+      "previous": {
+        "id": "angeeeld.omaltbar",
+        "name": "Omaltbar"
+      },
+      "current": {
+        "id": "codesdilkhush.monitor-arrange",
+        "name": "Display Studio"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "night-light",
+      "typeName": "Night Light",
+      "kind": "displaced",
+      "previous": {
+        "id": "omarchy-display",
+        "name": "Display Settings"
+      },
+      "current": {
+        "id": "io.github.agkrishnendu.nightlight",
+        "name": "Sunset Night Light"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "display-monitors",
+      "typeName": "Display & Monitors",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.bmontythe3rd.display-manager",
+        "name": "Omarchy Display Manager"
+      },
+      "current": {
+        "id": "io.github.dragosol.better-displays-pro",
+        "name": "Better Displays Pro"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "notifications",
+      "typeName": "Notification History & Centers",
+      "kind": "vacated",
+      "previous": {
+        "id": "apurva.notifications",
+        "name": "My Notifications"
+      },
+      "current": null,
+      "reason": "retired"
+    },
+    {
+      "typeId": "lock-screen",
+      "typeName": "Lock Screen Appearance",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "bibek.lock",
+        "name": "Better Lock"
+      }
+    },
+    {
+      "typeId": "idle-sleep",
+      "typeName": "Idle & Sleep Settings",
+      "kind": "vacated",
+      "previous": {
+        "id": "lgse.sandman",
+        "name": "Sandman"
+      },
+      "current": null,
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "keep-awake",
+      "typeName": "Keep Awake",
+      "kind": "vacated",
+      "previous": {
+        "id": "halmylyseas.ristretto",
+        "name": "Ristretto"
+      },
+      "current": null,
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "password-manager",
+      "typeName": "Password Manager",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.cempack.proton-pass",
+        "name": "Proton Pass"
+      }
+    },
+    {
+      "typeId": "desktop-clocks",
+      "typeName": "Desktop Clocks",
+      "kind": "vacated",
+      "previous": {
+        "id": "mash2rafi.kronos",
+        "name": "Kronos"
+      },
       "current": null
+    },
+    {
+      "typeId": "world-clocks",
+      "typeName": "World Clocks & Time Zones",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.nimbleaininja.omachron",
+        "name": "Omachron World Clock"
+      },
+      "current": null,
+      "reason": "retired"
+    },
+    {
+      "typeId": "timers-alarms",
+      "typeName": "Countdown Timers",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.pjgeutjens.clockwork",
+        "name": "Clockwork"
+      },
+      "current": null,
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "focus",
+      "typeName": "Focus Sessions",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.pjgeutjens.clockwork",
+        "name": "Clockwork"
+      },
+      "current": {
+        "id": "bibek.focusd",
+        "name": "Focusd"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "tasks",
+      "typeName": "Task Lists",
+      "kind": "vacated",
+      "previous": {
+        "id": "luca.obsidian-daily",
+        "name": "Obsidian Daily"
+      },
+      "current": null,
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "notes",
+      "typeName": "Notes",
+      "kind": "displaced",
+      "previous": {
+        "id": "rperaza.obsidian-notes",
+        "name": "Obsidian Notes"
+      },
+      "current": {
+        "id": "io.github.huligabuliga.omasticky",
+        "name": "Omasticky"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "screen-time",
+      "typeName": "Screen Time",
+      "kind": "displaced",
+      "previous": {
+        "id": "rimuru.screentime",
+        "name": "Screen Time"
+      },
+      "current": {
+        "id": "io.github.davidgudovic.omawrapped",
+        "name": "OmaWrapped"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "workspaces",
+      "typeName": "Workspaces",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "mirador",
+        "name": "Mirador"
+      }
+    },
+    {
+      "typeId": "window-management",
+      "typeName": "Window Switching",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.pablo-merino.altswitch",
+        "name": "Alt-tab switcher"
+      },
+      "current": {
+        "id": "io.github.maajix.spotlight",
+        "name": "Spotlight"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "screenshots",
+      "typeName": "Screen Capture",
+      "kind": "displaced",
+      "previous": {
+        "id": "chyld.easy-capture",
+        "name": "Easy Capture"
+      },
+      "current": {
+        "id": "io.github.gfhdhytghd.hyprcapture",
+        "name": "HyprCapture"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "screen-recording",
+      "typeName": "Screen Recording",
+      "kind": "displaced",
+      "previous": {
+        "id": "chyld.easy-capture",
+        "name": "Easy Capture"
+      },
+      "current": {
+        "id": "io.github.gfhdhytghd.hyprcapture",
+        "name": "HyprCapture"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "ocr",
+      "typeName": "Screen Text Extraction",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.diyaclanker.omacapture",
+        "name": "Omacapture"
+      },
+      "current": {
+        "id": "io.github.devrahulbanjara.ppocr",
+        "name": "PP-OCR"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "wallpaper",
+      "typeName": "Wallpaper",
+      "kind": "displaced",
+      "previous": {
+        "id": "nosignal.motion-wallpaper",
+        "name": "Motion Wallpaper"
+      },
+      "current": {
+        "id": "tenzin.live-wallpaper",
+        "name": "Live Wallpaper"
+      }
+    },
+    {
+      "typeId": "themes-appearance",
+      "typeName": "Themes & Appearance",
+      "kind": "displaced",
+      "previous": {
+        "id": "pretty.omagen",
+        "name": "Omagen"
+      },
+      "current": {
+        "id": "io.github.simakwm.extra-themes",
+        "name": "Extra Themes"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "color-picker",
+      "typeName": "Color Picker",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.manateelazycat.color-picker",
+        "name": "Omarchy Color Picker"
+      },
+      "current": null
+    },
+    {
+      "typeId": "agent-monitoring",
+      "typeName": "Agent Monitoring",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "jankeesvw.herdr",
+        "name": "Herdr"
+      }
+    },
+    {
+      "typeId": "agent-history",
+      "typeName": "Session History & Resume",
+      "kind": "vacated",
+      "previous": {
+        "id": "anagrius.resume",
+        "name": "Resume AI Session"
+      },
+      "current": null,
+      "reason": "retired"
+    },
+    {
+      "typeId": "ai-chat",
+      "typeName": "AI Chat",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.atif-1402.ai-panel",
+        "name": "AI Panel"
+      }
+    },
+    {
+      "typeId": "containers",
+      "typeName": "Container Management",
+      "kind": "vacated",
+      "previous": {
+        "id": "djjeane.docker-monitor",
+        "name": "Docker Monitor"
+      },
+      "current": null,
+      "reason": "retired"
+    },
+    {
+      "typeId": "gaming",
+      "typeName": "Gaming Mode",
+      "kind": "vacated",
+      "previous": {
+        "id": "glasschan.oma-swiss",
+        "name": "OmaSwiss"
+      },
+      "current": null,
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "mini-games",
+      "typeName": "Mini-Games",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.ejuro.blow-off-some-steam",
+        "name": "Blow off some steam"
+      },
+      "current": null,
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "keybinding-managers",
+      "typeName": "Keybinding Managers",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "davedes.mouse-keybind-settings",
+        "name": "Mouse & Keybind Settings"
+      }
+    },
+    {
+      "typeId": "shortcut-guides",
+      "typeName": "Shortcut Learning",
+      "kind": "displaced",
+      "previous": {
+        "id": "huacnlee.which-key",
+        "name": "Which Key"
+      },
+      "current": {
+        "id": "jr.keycheat",
+        "name": "Keycheat"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "translation",
+      "typeName": "Translation",
+      "kind": "vacated",
+      "previous": {
+        "id": "jankeesvw.text-transform",
+        "name": "Text Transform"
+      },
+      "current": null
+    },
+    {
+      "typeId": "dictionary",
+      "typeName": "Word Definitions",
+      "kind": "vacated",
+      "previous": {
+        "id": "dlpwaters.thesaurus",
+        "name": "Dictionary & Thesaurus"
+      },
+      "current": null,
+      "reason": "retired"
+    },
+    {
+      "typeId": "read-aloud",
+      "typeName": "Read Aloud",
+      "kind": "vacated",
+      "previous": {
+        "id": "calebhat.read-aloud",
+        "name": "Read Aloud"
+      },
+      "current": null,
+      "reason": "retired"
+    },
+    {
+      "typeId": "prayer-times",
+      "typeName": "Prayer Times",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.salemsayed.omaprayers",
+        "name": "OmaPrayers"
+      },
+      "current": null
+    },
+    {
+      "typeId": "keyboard-lighting",
+      "typeName": "Keyboard Lighting",
+      "kind": "displaced",
+      "previous": {
+        "id": "tedwester.legion",
+        "name": "Legion Toolkit"
+      },
+      "current": {
+        "id": "asus-kbd-backlight",
+        "name": "ASUS Keyboard Backlight Idle"
+      },
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "file-search",
+      "typeName": "File Search",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "crmne.files",
+        "name": "Files"
+      }
+    },
+    {
+      "typeId": "file-sync",
+      "typeName": "File Synchronization",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "ninepointlabs.omasync",
+        "name": "OmaSyncthing"
+      }
+    },
+    {
+      "typeId": "feed-readers",
+      "typeName": "RSS & News Readers",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.alejandro-llanes.news",
+        "name": "News"
+      },
+      "current": {
+        "id": "dangtrungan.newsfeed",
+        "name": "News Feed"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "sports-scores",
+      "typeName": "Sports Scores",
+      "kind": "displaced",
+      "previous": {
+        "id": "sportsbar",
+        "name": "Sportsbar"
+      },
+      "current": {
+        "id": "miguel.omasports",
+        "name": "OmaSports"
+      },
+      "reason": "retired"
+    },
+    {
+      "typeId": "endpoint-monitoring",
+      "typeName": "Endpoint & Service Monitoring",
+      "kind": "vacated",
+      "previous": {
+        "id": "daan.uptime-kuma",
+        "name": "Uptime Kuma"
+      },
+      "current": null,
+      "reason": "retired"
+    },
+    {
+      "typeId": "service-status",
+      "typeName": "Service Status & Incidents",
+      "kind": "vacated",
+      "previous": {
+        "id": "narbs.betterstack",
+        "name": "Better Stack Status"
+      },
+      "current": null,
+      "reason": "retired"
+    },
+    {
+      "typeId": "power-menu",
+      "typeName": "Power & Session",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.jordanneenan.simple-power-menu",
+        "name": "Simple Power Menu"
+      }
+    },
+    {
+      "typeId": "plugin-manager",
+      "typeName": "Plugin Manager",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.fross100.omaplug",
+        "name": "Plugin Manager"
+      }
+    },
+    {
+      "typeId": "firewall",
+      "typeName": "Firewall Rules",
+      "kind": "vacated",
+      "previous": {
+        "id": "illegalstudio.omarchy-firewall",
+        "name": "Firewall"
+      },
+      "current": null,
+      "reason": "retired"
+    },
+    {
+      "typeId": "dev-ports",
+      "typeName": "Dev Ports",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.mich-nduka.omaports",
+        "name": "Omaports"
+      },
+      "current": null,
+      "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "phone-integration",
+      "typeName": "Phone Integration",
+      "kind": "vacated",
+      "previous": {
+        "id": "omakdeconnect",
+        "name": "OmaKDEConnect"
+      },
+      "current": null,
+      "reason": "retired"
     }
   ],
   "categoryChanges": [],
   "publicationBaseline": {
-    "week": "2026-W50",
-    "generatedAt": "2026-12-08T15:03:12.693Z",
+    "week": "2026-W51",
+    "generatedAt": "2026-12-15T02:00:10.630Z",
     "methodologyVersion": "1.5.0"
   }
 }
