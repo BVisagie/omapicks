@@ -453,7 +453,7 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   if (featured.length) assert.match(home, /A different category each day\. Rankings refresh Monday\./);
   if (featured.length) assert.match(home, modern ? /01 Leading reviewed option/ : /01 Champion/);
   if (featured.some((type) => type.runnerUp) || (!modern && featured.length)) assert.match(home, modern ? /02 Another reviewed option/ : /02 Runner-up/);
-  if (featured.some((type) => type.runnerUp)) assert.match(home, modern ? /alternative / : /runner-up /);
+  if (featured.length > 1 && featured.some((type) => type.runnerUp)) assert.match(home, modern ? /alternative / : /runner-up /);
   assert.match(home, /Week of [A-Z][a-z]+ \d{1,2}, \d{4}/);
   assert.match(home, snapshotMethodology(rankings).eligibility.reviewedTaskEvidence ? /Reviewed category entries/ : /Category entries/);
   assert.equal([...home.matchAll(/data-catalog-row/g)].length, typeCount);
@@ -1105,7 +1105,9 @@ test("v2 availability gates featured comparisons to >= 2 compatible picks while 
   assert.deepEqual(featuredTypes(one, 5).map((t) => t.id), ["weather"]);
   const oneHtml = renderFixtureHome(one);
   assert.equal([...oneHtml.matchAll(/<article class="showdown" data-slot="/g)].length, 1);
+  assert.equal([...oneHtml.matchAll(/data-feature data-slot="/g)].length, 0);
   assert.doesNotMatch(oneHtml, /dataset\.featuredIndex/);
+  assert.doesNotMatch(oneHtml, /alternative /);
 
   // Multiple featured categories diversify across domains before taking a second from the same domain.
   const multi = {
@@ -1117,6 +1119,9 @@ test("v2 availability gates featured comparisons to >= 2 compatible picks while 
     ]
   };
   assert.deepEqual(featuredTypes(multi, 2).map((t) => t.id), ["notes", "vpn"]);
+  const multiHtml = renderFixtureHome(multi);
+  assert.equal([...multiHtml.matchAll(/data-feature data-slot="/g)].length, 3);
+  assert.match(multiHtml, /alternative /);
 });
 
 test("hiddenGems highlights compatible low-copy or manual-setup picks on 2.0.0 without repeating featured winners", () => {
