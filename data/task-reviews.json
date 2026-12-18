@@ -7485,6 +7485,280 @@
       }
     },
     {
+      "pluginId": "donnes.tinycast",
+      "typeId": "stock-quotes",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [
+        "read-stock-quotes"
+      ],
+      "constraints": [
+        "Provides on-demand launcher stock lookups and an opt-in launcher Stocks widget card rather than a documented persistent user-managed stock watchlist."
+      ],
+      "reason": "Looks up individual stock quotes inline in the Tinycast launcher and includes an opt-in Stocks widget card, but its documentation does not describe managing a configurable stock watchlist.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/codemode-studio/tinycast-omarchy/blob/6528660bfbf890ba04143a7c244abebf4096f845/README.md",
+        "revision": "6528660bfbf890ba04143a7c244abebf4096f845",
+        "path": "README.md",
+        "sha256": "7884518db9529b9922b1ef179d82ee4aa0c00f985e3ac45882906f944fccf32c",
+        "evidence": "README.md lines 40-40:\n**Stocks and crypto.** `$AAPL`, `apple stock`, `0.5 btc in brl`.\n\nREADME.md lines 54-57:\n**Widgets.** A strip of cards above the empty search: Now Playing with track controls, AI usage\nlimits, battery and clocks, plus opt-in weather and stocks. `↑` from the first result selects the\nstrip, `←`/`→` moves between cards, `Enter` acts and `Shift+←`/`→` skips tracks. Search Manage\nWidgets to arrange them.\n\nREADME.md lines 103-105:\nExchange rates come from open.er-api.com (cached locally for 12 hours); stock and crypto quotes\ncome from Yahoo Finance only when a search asks for them. The Weather and Stocks widgets are off\nby default; once placed, they fetch from Open-Meteo and Yahoo Finance while the launcher is open. Quick AI talks to your agent CLIs"
+      },
+      "metadataHash": "1bf39ec617d1da63a3313ca521102925b10a96b4a9848efad33b5f2c86aed352",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "grvc.stonks",
+      "typeId": "stock-quotes",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-stock-quotes",
+        "manage-stock-watchlist"
+      ],
+      "constraints": [
+        "Does not track holdings, send price alerts or show news; each quote stays in its native listing currency without conversion."
+      ],
+      "reason": "Shows a scrollable stock ticker in the bar with customizable lists, symbol search and add/remove, plus regular and US extended-hours/overnight quotes.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/gmchande/omarchy-stonks/blob/40e9f2bf2890321e297c274c7495ebe85dd26a07/README.md",
+        "revision": "40e9f2bf2890321e297c274c7495ebe85dd26a07",
+        "path": "README.md",
+        "sha256": "71a52ae3e7095979de90f968929cdb60cdf8d476e995b3178c93431b01eb64d7",
+        "evidence": "README.md lines 3-10:\nStonks puts your watchlist in the Omarchy bar. Scroll over the ticker\nto switch stocks. Click it for the chart and your lists.\n\n<img src=\"preview.png\" alt=\"The Omarchy bar shows NVDA up 2.66%. NVIDIA sits between Apple and SPY on the watchlist. Its chart shows the climb to 216.57 after hours.\">\n\nFollow stocks, ETFs, indexes and crypto around the world. US stocks and\nETFs show pre-market, after-hours and overnight trades when available.\nStonks is free. You don't need an account or API key.\n\nREADME.md lines 41-46:\n- **Add a stock.** Click the ticker, choose **+ Find or add a symbol** and\n  type a name or symbol. Click a result to add it. Click the × beside any\n  starter stock to remove it.\n- **Read a move.** Point along the day's chart to see what the stock and\n  the rest of your list were doing at that moment. Click the bull or bear\n  to replay the chart.\n\nREADME.md lines 55-56:\nPress `?` in Stonks to see the keys. You can do everything with the mouse.\nStonks doesn't track holdings, send price alerts or show news.\n\nREADME.md lines 153-160:\n**All** holds every symbol you follow. Click the list name to switch,\ncreate or manage lists. Right-click a stock and pick **Choose lists…**\nor Ctrl-click it. Pick **New list…** to start one with that stock.\n\nPress `/` to search. Matches in the current list come first, then Yahoo's\nresults. The chart previews the highlighted result. Click it or press\nEnter to add it. In a new list, matches from All come first and search\nstays open until you click DONE or press Esc."
+      },
+      "metadataHash": "45c74dba77ac35def43b0161ed4b2b24777b42ff097a91c531f0b858fe0cf4e6",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.alvmarrod.stocks",
+      "typeId": "stock-quotes",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-stock-quotes",
+        "manage-stock-watchlist"
+      ],
+      "constraints": [
+        "Starts with no default symbols until you add tickers; quotes and search come from Yahoo Finance."
+      ],
+      "reason": "Displays the selected stock's price and day change in the bar with searchable multiple watchlists, symbol add/remove and charts via Yahoo Finance.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/alvmarrod/omarchy-stocks/blob/dfcd24387b830b8dde0bfba14815e7daee1fde71/README.md",
+        "revision": "dfcd24387b830b8dde0bfba14815e7daee1fde71",
+        "path": "README.md",
+        "sha256": "080a01d4cce9394c6d741be50472035a88a291b75919c6f18adda3e4c1381562",
+        "evidence": "README.md lines 3-7:\nA small stocks app for the Omarchy bar. The bar shows the selected ticker's\nlast price and day change; clicking it opens a two-pane panel with searchable\nwatchlists on the left and a chart, range selector and key stats on the right.\n\nQuotes, charts and search come from Yahoo Finance. No API key.\n\nREADME.md lines 34-41:\n- Type a symbol or company name in the search field to add a ticker. Enter\n  adds the first match; a plain symbol such as `AAPL` or `BTC-USD` also works.\n- Click a ticker to show it in the detail pane and the bar.\n- `+` creates a watchlist. `Rename` and `Delete` manage the current one. The\n  last watchlist cannot be deleted.\n- The `×` on a ticker removes it, after which the next ticker is selected.\n- Range chips (1D/5D/1M/6M/1Y) and the currency chip are saved with the rest\n  of the app state."
+      },
+      "metadataHash": "769fee52c2c556504f0b1e827d31cff000d3e789ff5cd2818ed5a6c6cd7a4524",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.aronbohl.popout-stocks",
+      "typeId": "stock-quotes",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-stock-quotes",
+        "manage-stock-watchlist"
+      ],
+      "constraints": [
+        "Supports up to 20 symbols; add-symbol search targets US stocks, ETFs and crypto, and the optional Schwab provider requires separate API setup."
+      ],
+      "reason": "Provides a bar ticker, watchlist popover and standalone Stocks app window with add/remove/reorder watchlist management and charts via Yahoo Finance.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/aronbohl/popout-stocks/blob/6a3e2d89545114c787a567e03eb7d0afd87f68c6/README.md",
+        "revision": "6a3e2d89545114c787a567e03eb7d0afd87f68c6",
+        "path": "README.md",
+        "sha256": "b39df10b51426dd29139ea24e3f20812d9187567e7bf9a9e3371a19b864faebd",
+        "evidence": "README.md lines 3-5:\nA theme-native stock, ETF, and crypto watchlist for the Omarchy shell: a bar\nmodule with a watchlist popover, a full Stocks app window, and a quick\nadd-symbol dialog.\n\nREADME.md lines 14-21:\n- Stocks app in a regular Hyprland window: watchlist sidebar, 1D–5Y charts\n  with hover readout and click-drag to measure the change between two points,\n  twelve key stats, and tagged news.\n- Walker-style add-symbol search across US stocks, ETFs and crypto.\n- Up to 20 symbols; colors follow the active Omarchy theme, with fixed\n  green/red for gains and losses so charts stay readable on every theme.\n- Dependency-free Yahoo Finance provider with stale-cache fallback; optional\n  Schwab provider for stock and ETF quotes and history.\n\nREADME.md lines 129-129:\n| `watchlist` | seven symbols | Up to 20 symbols; edited by the app and add dialog |"
+      },
+      "metadataHash": "25f1631402165aef2b8ea7141511de1153ad4e2bac02116dcaf8a481b5f4651b",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.dmitry-solomadin.omastocks",
+      "typeId": "stock-quotes",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-stock-quotes",
+        "manage-stock-watchlist"
+      ],
+      "constraints": [
+        "Supports up to 12 watchlists of 60 stocks each; public feed quotes may be delayed and watchlist returns exclude dividends."
+      ],
+      "reason": "Provides a tileable stock app and optional top-bar favorites ticker with searchable, editable multi-list watchlists, charts and company research.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/dmitry-solomadin/omastocks/blob/f63b5733060849217e52d578bff820b29004a9a8/README.md",
+        "revision": "f63b5733060849217e52d578bff820b29004a9a8",
+        "path": "README.md",
+        "sha256": "46da46427bf7c6b70b433c217923ca91b0e7bbe00334bbd2890c498265ad480b",
+        "evidence": "README.md lines 3-6:\nA tileable stock research app for [Omarchy](https://omarchy.org), with an optional\nfavorites ticker in the top bar. Built with Quickshell; follows your desktop's\ntheme, fonts and scaling. Market data needs no API keys or Python dependencies.\nOptional AI analysis uses your installed agent's existing account and model.\n\nREADME.md lines 107-113:\n- Search by ticker or company name; click **+** to add a result.\n- Use the list dropdown and **pen** to manage up to **12 lists, 60 stocks each**.\n- **Sort Watchlist** offers Custom, Price Change, Percentage Change, Market Cap,\n  Symbol and Name. Drag rows in **Custom** mode; the Overview follows the same order.\n- **Star** a stock to put it in the top bar. Favorites are shared across lists;\n  an overflowing ticker scrolls and pauses on hover. Hover a ticker for its day\n  chart and range; click it to open that stock."
+      },
+      "metadataHash": "88b0dde6b32541b28c0fa6e2c5addca19ff505df44018aa0cae76998fef4bf62",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.dpr.omarchy-market",
+      "typeId": "stock-quotes",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-stock-quotes",
+        "manage-stock-watchlist"
+      ],
+      "constraints": [
+        "Supports up to 20 watched instruments; equity quotes rely on Yahoo Finance's unofficial endpoints and stay in their reported currency."
+      ],
+      "reason": "Tracks stocks, ETFs and crypto in a bar ticker and native panel with Yahoo symbol search, add/remove/reorder watchlist controls and historical charts.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/DPRC137/omarchy-market/blob/127ab2766f91b2d77077700205fda6ac6de4e232/README.md",
+        "revision": "127ab2766f91b2d77077700205fda6ac6de4e232",
+        "path": "README.md",
+        "sha256": "e66528068269d0a0c22a9d7c0c90939e60c69eb8ae2b0e42541008f20b491bb6",
+        "evidence": "README.md lines 3-4:\nA lightweight native market watchlist and ticker for **Omarchy Quattro**.\nNo accounts, API keys or background daemons. The WebSocket client ships in the checkout.\n\nREADME.md lines 76-80:\nFilter the watchlist by symbol, name or category; cycle Sort to compare movement\nwithout changing the saved order. Manage searches the local catalog and Yahoo\nstocks/ETFs; arrows and Enter add results, and removed rows have Undo. Each row’s\nEdit actions provide move, pin and remove controls; Alt+Up/Down reorders from Edit.\nUp to 20 instruments are supported; existing watchlists migrate in place.\n\nREADME.md lines 82-84:\nHeadlines and history share one explicit instrument: Binance **USDT spot**,\nYahoo equities in their **reported currency**, or Hyperliquid **HYPE USDC perpetual**.\nUSD and USDT are distinguished; sources are never averaged or silently replaced"
+      },
+      "metadataHash": "5b243de5e9e81a38556d438a36d73c56edc3c2c90cc89081b7894ecb88a04cec",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.giuliano-sn.quote-b3",
+      "typeId": "stock-quotes",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-stock-quotes",
+        "manage-stock-watchlist"
+      ],
+      "constraints": [
+        "Limited to Brazilian B3 stocks/units/ETFs, the Ibovespa index and BRL currency pairs, with a maximum of 3 configured assets; Yahoo Finance B3 quotes may be delayed up to 15 minutes."
+      ],
+      "reason": "Displays live quotes and details for up to three user-selected Brazilian B3 stocks, ETFs, Ibovespa or BRL pairs configured interactively from its settings panel.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/Giuliano-sn/omarchy-quote-b3/blob/ca2d6dc4821818803e47c2d79b6d284be603fd46/README.md",
+        "revision": "ca2d6dc4821818803e47c2d79b6d284be603fd46",
+        "path": "README.md",
+        "sha256": "ff91f6dabeebb709fcfeb49ed59dcfd7ef3588e8f0c9c1f4ee801b8d9b408230",
+        "evidence": "README.md lines 3-9:\nAn [Omarchy](https://omarchy.org/) shell bar widget that shows live prices\nfor up to **three Brazilian assets** right in the status bar, each as\n`NAME ▲ price`:\n\n- **B3 stocks, units and ETFs**: `PETR4`, `VALE3`, `ITUB4`, `TAEE11`, `BOVA11`, …\n- **Currency pairs quoted in BRL**: `USDBRL`, `EURBRL`, `GBPBRL`, …\n- **The Ibovespa index**: `IBOV`\n\nREADME.md lines 20-24:\n- **Pick assets by typing their name**: right-click the widget, type a company\n  name or ticker (`petrobras`, `itau`, `dollar`, `VALE3`) and choose from live\n  suggestions. No need to edit `shell.json`.\n- **Left-click** opens a details panel with the full name, absolute and\n  percent change, day range and previous close.\n\nREADME.md lines 71-77:\n1. Right-click the widget.\n2. Type a name or ticker in the search field. Suggestions show B3 tickers,\n   BRL currency pairs and the Ibovespa only. Typing an exact ticker such as\n   `BBAS3` or `USDBRL` always offers it, even if the search does not list it.\n3. Click a suggestion (or use ↑/↓ and Enter) to add it. Up to three assets.\n4. **Remove** drops an asset; **Restore defaults** goes back to USDBRL and EURBRL.\n5. Click **Save**.\n\nREADME.md lines 167-168:\n- B3 prices from Yahoo may be **delayed by up to 15 minutes**. This widget is\n  for at-a-glance information only, not for trading decisions."
+      },
+      "metadataHash": "2101b7829fcfef8e4d6818942d5f710acd199d967afeb4d7c764df134d1483f0",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.siygle.stock-hq",
+      "typeId": "stock-quotes",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-stock-quotes",
+        "manage-stock-watchlist"
+      ],
+      "constraints": [
+        "Supports up to 50 watchlists and 200 symbols per list; optional GitHub Gist sync and local AI quick takes require external CLIs."
+      ],
+      "reason": "Displays a bar ticker tape and multi-watchlist quotes table with list creation, renaming, symbol editing, charts and global/Asian shorthand via Yahoo Finance.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/siygle/omarchy-stock-hq/blob/56f44acceaa637f78c21843cc6a882ab9186fc83/README.md",
+        "revision": "56f44acceaa637f78c21843cc6a882ab9186fc83",
+        "path": "README.md",
+        "sha256": "be088bcd07f80e4a40537aea0f16a12b9671e609b612053d3ae076f94db7e911",
+        "evidence": "README.md lines 7-7:\n**A stock ticker tape, dense quotes table, and symbol research panel for the Omarchy bar.** The plugin is standalone and needs no API keys.\n\nREADME.md lines 21-23:\n- **Bar ticker tape**: Scrolls the active watchlist on the Omarchy bar with theme-matched gain and loss colors, for example `AAPL 305.59 ▲0.42%`. Compact mode shows the symbol and change percent only. Hover or right-click pauses scrolling. Middle-click refreshes now.\n- **Multi-watchlist quotes table**: Click the ticker to open a keyboard-friendly table. Switch lists from the chip row. When there are many lists, scroll the row or use `‹` `›`. You can create, rename, or delete lists, and export, import, or sync them with a GitHub Gist. The header shows advancers, decliners, and average change, for example `▲4 ▼2 avg +0.31%`. Sortable columns include price, change, change %, day range bar, opening gap, day span, 52-week position, distance off the 52-week high, volume, a 1D sparkline, and last trade time. Cycle the display currency through `Native`, `USD`, `EUR`, `GBP`, `JPY`, and `CHF`. Unknown symbols show as `Not Found` and stay off the tape.\n- **Symbol detail view**: `1D` / `5D` / `1M` / `6M` / `1Y` charts with SMA20 and recent support and resistance, plain-language technical notes (trend, SMA20/50, RSI14, volume), full quote stats, and a Yahoo Finance link.\n\nREADME.md lines 114-120:\n- Watchlists live in `~/.local/share/omarchy-stock-hq/watchlists.json` (`0600`) and reload when you save the file.\n- **Export** and **Import** in Settings write verified private JSON files and will not overwrite a foreign or symlinked target.\n- **Gist sync** uses your signed-in `gh` CLI with a private gist. Payloads go over `stdin`, never `argv`. If both the gist and this machine have changes, the gist wins. The active list is remembered per machine and is not stored in the gist. Point at an existing gist with:\n  ```sh\n  omarchy bar set io.github.siygle.stock-hq gistId https://gist.github.com/<you>/<id>\n  ```\n- Limits: 50 lists, 200 symbols per list, 32-character symbols, 80-character list names, and 256 KB per file."
+      },
+      "metadataHash": "7c70df670e2192a064b9a4268e1b2dd0676524a3843c8bbc93bf49e52428a5c8",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.tcballard.omarchy-markets",
+      "typeId": "stock-quotes",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-stock-quotes",
+        "manage-stock-watchlist"
+      ],
+      "constraints": [
+        "Informational market view with up to eight named watchlists and no trading or portfolio tools; quotes use Yahoo Finance's unofficial endpoint."
+      ],
+      "reason": "Provides a bar market ticker and panel supporting up to eight editable watchlists where users add, remove, reorder and pin stocks, indices and crypto.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/tcballard/omarchy-markets/blob/4a3833fc442990e01cd56e1c84a46fbb73f93f07/README.md",
+        "revision": "4a3833fc442990e01cd56e1c84a46fbb73f93f07",
+        "path": "README.md",
+        "sha256": "775869ffdb634f2c80b3c2457ac8bd564c33a8ed1c0b9cd8f67ad0c4ffc590ba",
+        "evidence": "README.md lines 7-11:\n<p align=\"center\">Stocks, indices and crypto. A glance at the bar, a closer look when you need it.</p>\n\nKeep a watchlist moving across your Omarchy bar. Click to compare quotes,\nexplore price history or pin the instrument you care about. Start with a\nprofile and make it yours — no account or API key needed.\n\nREADME.md lines 28-36:\nStart with **Markets**, **Magnificent 7**, **Crypto**, **Meme Coins**,\n**AI & Semiconductors** or **UK Markets**. Add, remove and reorder symbols,\nthen choose which one stays pinned in the bar. Profiles are editable starting\npoints; the Meme Coins profile is labelled speculative.\n\nKeep up to eight named watchlists, with changes saved to the active list.\nUse **Manage** to create an empty list, save a copy, rename or delete it.\nSwitch lists above the quotes, then choose saved order, gainers or losers.\nYour sort order and chart visibility are remembered after restarting the shell.\n\nREADME.md lines 58-60:\nQuotes come from Yahoo Finance's unofficial endpoint and may be delayed or\nunavailable. Last-known values are labelled when stale. This is an\ninformational market view, with no trading or portfolio tools."
+      },
+      "metadataHash": "b801ea5056c7dfbe5c56b733c5a1709e793f9a8bfb33882df39f341120dfe35f",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "mn.markets",
+      "typeId": "stock-quotes",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-stock-quotes",
+        "manage-stock-watchlist"
+      ],
+      "constraints": [
+        "Stocks and indices come from Yahoo Finance without an API key; quote currency can cycle across configured fiat currencies."
+      ],
+      "reason": "Scrolls a persistent stock and crypto watchlist in the bar and lets users search Yahoo Finance to add, remove and drag-reorder symbols with charts.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/maxnorm/omarchy-markets/blob/ac6798d816ca60a502de5fd4bc0777576c6681a1/README.md",
+        "revision": "ac6798d816ca60a502de5fd4bc0777576c6681a1",
+        "path": "README.md",
+        "sha256": "dcc7d004f640016211705c941e675c5158a36ab3954b5a7da4379bd6190805a5",
+        "evidence": "README.md lines 5-12:\nA stock and crypto ticker with a watchlist for the Omarchy Quattro bar.\nThe tape scrolls your watchlist's symbols in the theme's green/red;\nclick it for a panel with sparklines, a detail chart with\nrange selector, key stats, and a currency switch.\n\nStocks and indices come from Yahoo Finance. Crypto prices use Binance spot\nwith Yahoo as fallback; CoinGecko provides market cap, circulating supply,\nand 24h data. No API key required.\n\nREADME.md lines 41-45:\n| panel | click a row | show that symbol's chart and stats |\n| panel | `×` on row hover | remove symbol from watchlist |\n| panel | drag the grip handle (or press and hold a row) | reorder the watchlist (bar ticker follows the new order) |\n| panel | `Add symbol…` | type to search Yahoo, click a result or press Enter to add |\n| panel | `Open on Binance/Yahoo ↗` | open the selected symbol on its price source (Binance for enriched crypto, Yahoo otherwise) |\n\nREADME.md lines 72-73:\nSymbols are managed through the panel UI, persisted in\n`watchlist.json` in `~/.local/state/omarchy/plugins/mn.markets/`."
+      },
+      "metadataHash": "a191dd906ef212776e5b180d3ad55f87eb7bc1818a663713fd6ff9624ba10262",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "mryll.tickerbar",
+      "typeId": "stock-quotes",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-stock-quotes",
+        "manage-stock-watchlist"
+      ],
+      "constraints": [
+        "Watchlist symbols are configured by editing ~/.config/tickerbar/config.toml (or CLI presets); optional Finnhub provider requires an API key."
+      ],
+      "reason": "Shows a multi-market bar strip and watchlist table for user-configured stock, index, commodity, forex and crypto assets using CNBC or optional Finnhub.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/mryll/tickerbar/blob/d77feacb821cc7d505970dd23a0eac94a3f4f7b1/README.md",
+        "revision": "d77feacb821cc7d505970dd23a0eac94a3f4f7b1",
+        "path": "README.md",
+        "sha256": "9e53ec51a699f286968da354ae4c732806e21f08d14d31fd61bdde203589cd74",
+        "evidence": "README.md lines 6-6:\nA multi-market price ticker for [Waybar](https://github.com/Alexays/Waybar) and the [Omarchy](https://omarchy.org) shell. It shows crypto, stocks, indices, commodities, forex and Treasury yields in one widget. Every default provider needs **no API key**. Finnhub is the one exception, and it is optional.\n\nREADME.md lines 33-33:\n- **Many markets, one widget, no API key.** Crypto comes from CoinGecko. Stocks, indices, commodities and Treasury yields come from CNBC. Forex comes from Frankfurter. Watch BTC, NVDA, the S&P 500, gold, the US 10Y and EUR/USD together.\n\nREADME.md lines 168-183:\nEach asset is one `[[asset]]` block with three parts:\n\n```toml\n[[asset]]\nlabel = \"BTC\"           # the text on the bar and in the table — your choice\nprovider = \"coingecko\"  # where the price comes from\nid = \"bitcoin\"          # the keys that provider needs\nquote = \"usd\"\n```\n\nFind your asset class in the first column. That row gives you the `provider` and the keys it needs. Every provider works with **no API key**, except `finnhub`.\n\n| To track | `provider` | Other keys | Accepted values |\n|---|---|---|---|\n| A stock | `cnbc` | `symbol` | A ticker: `AAPL`, `MSFT`. Outside the United States, see below. |\n| A crypto coin | `coingecko` | `id`, `quote` | A CoinGecko coin id (`bitcoin`) and any vs_currency (`usd`, `eur`, `ars`). |\n\nREADME.md lines 379-379:\nThe bar shows your list from `display.bar` as a compact strip with tinted prices, each one led by its asset-class mark. A click opens a themed panel. The panel starts with a header that gives the asset count and the number of markets that are open. Below the header, the full watchlist is a real table, grouped by asset class. The header also carries the watchlist average, which the panel shows by default. Use `summaryMode` to control it. A value of `hide` removes the average from the bar and from the panel. Closed markets are dim, and a footer gives the time of the last update. A middle click gets new data. The footer of the panel ends with a refresh control (󰑐), next to the time of the last update. The control stays disabled while a fetch runs."
+      },
+      "metadataHash": "545ad13d7b2320a0390553facc247574c94724ce86838fb0c3aacd70c3238659",
+      "contractVersion": 1
+    },
+    {
       "pluginId": "abdullahmansoor.omapodman",
       "typeId": "system-monitor",
       "contractVersion": 2,

@@ -1860,6 +1860,36 @@
           ]
         ]
       }
+    },
+    {
+      "id": "stock-quotes",
+      "name": "Stock Quotes & Watchlists",
+      "description": "Follow stock quotes in a user-configurable watchlist",
+      "include": [
+        "\\b(?:stock(?:s)? (?:watchlist|ticker|quotes?|market|app|etfs?)|ticker[- ]first[^.;]{0,45}\\bstocks?\\b|tileable stock|scroll through stocks|follow stocks|stocks,? (?:and |& )?(?:etfs?|crypto|indices|indexes))\\b",
+        "\\b(?:watchlists?,? quotes|stock & crypto ticker|crypto, stocks and etfs|stock, etf, and crypto|brazilian b3 stocks|multi-market price ticker)\\b",
+        "\\b(?:currency, stocks|stocks, indices)\\b"
+      ],
+      "nameInclude": [
+        "\\b(?:stocks?|stonks|omastocks|stock hq|quote b3|omarchy markets?|tickerbar)\\b",
+        "^Markets$"
+      ],
+      "exclude": [
+        "\\bstock (?:omarchy|bar|tray|clock|calendar|weather|ai|lock|pam|python|audio|media|volume|battery|network|theme|wallpaper|panel|widget|view|notification|launcher|menu|style|look|icon|agent|idle|screen|workspace|background|display|carousel|flow|preview|silence|image|system|curves?|screenshot)\\b",
+        "\\b(?:medications?|doses and stock|stockinette|stockfish|marketplace|plugin market|market stats)\\b"
+      ],
+      "exclusionScope": "clause",
+      "task": "Follow stock quotes in a user-configurable watchlist. Reading stock quotes and choosing or managing watched symbols are required. Charts, extended-hours quotes, financials and multi-asset support are optional extras; regional exchange limits or asset caps belong in constraints.",
+      "contract": {
+        "version": 1,
+        "outcome": "Follow stock quotes in a user-configurable watchlist",
+        "capabilitySets": [
+          [
+            "read-stock-quotes",
+            "manage-stock-watchlist"
+          ]
+        ]
+      }
     }
   ],
   "overrides": {

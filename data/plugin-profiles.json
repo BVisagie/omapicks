@@ -1228,6 +1228,32 @@
         }
       ]
     },
+    "donnes.tinycast": {
+      "repository": "https://github.com/codemode-studio/tinycast-omarchy",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4.5+ and a Rust toolchain (cargo); first start builds its helper from core/ into ~/.cache/tinycast and downloads crates in core/Cargo.lock.",
+        "Uses open.er-api.com for exchange rates and Yahoo Finance for stock/crypto queries on demand; Quick AI requires an installed local agent CLI."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/codemode-studio/tinycast-omarchy/blob/6528660bfbf890ba04143a7c244abebf4096f845/README.md",
+          "revision": "6528660bfbf890ba04143a7c244abebf4096f845",
+          "path": "README.md",
+          "sha256": "7884518db9529b9922b1ef179d82ee4aa0c00f985e3ac45882906f944fccf32c",
+          "evidence": "README.md lines 71-83:\n## Install\n\nRequires Omarchy 4.5+ and a Rust toolchain (`cargo`):\n\n```sh\nomarchy plugin add https://github.com/codemode-studio/tinycast-omarchy --enable\n```\n\nThe first time it starts, Tinycast builds its helper from `core/` into `~/.cache/tinycast`. That\ntakes about a minute and downloads the crates in `core/Cargo.lock`; a notification says when it\nis ready. Tinycast checks its git origin for a new commit once a day and shows \"Update available\"\nin the corner. Check for Updates, in the menu or the search, names the new commit. Install Update\nopens Omarchy's plugin updater, which shows the changes and installs them only if you confirm.\n\nREADME.md lines 103-106:\nExchange rates come from open.er-api.com (cached locally for 12 hours); stock and crypto quotes\ncome from Yahoo Finance only when a search asks for them. The Weather and Stocks widgets are off\nby default; once placed, they fetch from Open-Meteo and Yahoo Finance while the launcher is open. Quick AI talks to your agent CLIs\ndirectly, and chats are saved in `~/.local/state/tinycast/chats.json`."
+        }
+      ],
+      "installationMode": "manual",
+      "installationSource": {
+        "url": "https://github.com/codemode-studio/tinycast-omarchy/blob/6528660bfbf890ba04143a7c244abebf4096f845/README.md",
+        "revision": "6528660bfbf890ba04143a7c244abebf4096f845",
+        "path": "README.md",
+        "sha256": "7884518db9529b9922b1ef179d82ee4aa0c00f985e3ac45882906f944fccf32c",
+        "evidence": "README.md lines 71-83:\n## Install\n\nRequires Omarchy 4.5+ and a Rust toolchain (`cargo`):\n\n```sh\nomarchy plugin add https://github.com/codemode-studio/tinycast-omarchy --enable\n```\n\nThe first time it starts, Tinycast builds its helper from `core/` into `~/.cache/tinycast`. That\ntakes about a minute and downloads the crates in `core/Cargo.lock`; a notification says when it\nis ready. Tinycast checks its git origin for a new commit once a day and shows \"Update available\"\nin the corner. Check for Updates, in the menu or the search, names the new commit. Install Update\nopens Omarchy's plugin updater, which shows the changes and installs them only if you confirm."
+      }
+    },
     "drace3000.bottom-dock": {
       "repository": "https://github.com/EZ-Attendance/EZ-bottom-dock",
       "requirementsStatus": "reviewed",
@@ -1422,6 +1448,23 @@
           "path": "README.md",
           "sha256": "8c58970ca24c87a19e5dbf9cc887a2568c01a9badb802bcd83f372401e90015e",
           "evidence": "README.md lines 7-7:\nCenter-bar gallery for **[bjarneo/omarchy-themes](https://bjarneo.github.io/omarchy-themes/)** — 3,000+ wallpapers, each with five theme variants (Palette · Warm · Cool · Material · Aether).\n\nREADME.md lines 9-9:\nBrowse, search and preview like on the website, then apply any variant as a native Omarchy theme in one click. Lives in the center of the bar right after the weather widget (🖼️).\n\nREADME.md lines 13-16:\n- **Search** (path + title + tags, debounced, same as site)\n- **Filters with live counts**: tone (`dark`/`light`), color (9 hues), resolution tier range `≥`/`≤` (720p → 8K+)\n- **4× grid** of thumbnails (throttled, async) with palette dots\n- **Detail**: large preview + extracted palette + tags + 5 variants with 16-color ANSI ramps → **Apply** per variant\n\nREADME.md lines 54-56:\n- **Omarchy** (shell with `omarchy` CLI — `omarchy plugin`, `omarchy theme`, `omarchy-shell` IPC)\n- **Python 3.11+** (system `python3`, only stdlib — `urllib`, `json`, `subprocess`, `tempfile`, `tomllib`)\n- **A Nerd Font** for the bar icon (🖼️ is a FontAwesome glyph, `JetBrainsMono Nerd Font` on Omarchy)\n\nREADME.md lines 58-58:\nNo other runtime dependencies; the QML side uses only Quickshell + `qs.Commons`/`qs.Ui` shipped with the shell."
+        }
+      ]
+    },
+    "grvc.stonks": {
+      "repository": "https://github.com/gmchande/omarchy-stonks",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4.0.6+ and standard tools shipped with Omarchy (curl, wl-clipboard, PipeWire pw-play/pw-cat for optional sounds, coreutils) with HTTPS access to Yahoo Finance and Robinhood; no account or API key required."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/gmchande/omarchy-stonks/blob/40e9f2bf2890321e297c274c7495ebe85dd26a07/README.md",
+          "revision": "40e9f2bf2890321e297c274c7495ebe85dd26a07",
+          "path": "README.md",
+          "sha256": "71a52ae3e7095979de90f968929cdb60cdf8d476e995b3178c93431b01eb64d7",
+          "evidence": "README.md lines 10-10:\nStonks is free. You don't need an account or API key.\n\nREADME.md lines 16-16:\nStonks runs on Omarchy 4.0.6 and later.\n\nREADME.md lines 384-406:\n**Commands**, all of which Omarchy ships:\n\n- `curl` for every request, with a time limit and a size cap, and `stdbuf`\n  with `head` to stop what it hands on at that cap.\n- `sh`, `mkdir`, `chmod`, `stat`, `readlink`, `mktemp`, `ln`, `mv` and `rm`,\n  to make and save its files readable only by you and confirm your lists\n  file hasn't changed while replacing it.\n- `sh` with `dd` (and `stat` and `readlink` for your lists), to read\n  your lists, the last prices, your theme's colours and the settings it reads\n  from Omarchy and Omasnap: only an ordinary file, and only up to a size cap\n  far above what a real one holds.\n- `timeout`, to stop every command that should end if it hangs, and\n  `setpriv`, so that if the shell stops a command outright, what the\n  command started stops with it.\n- When you paste into search or a list's name: `bash` with `wl-paste` and\n  `head`, to read what you copied. A paste over 4 KB, or one that takes\n  over 2 seconds, pastes nothing. When you select text there with the\n  pointer, `wl-copy`, so a middle-click elsewhere pastes it.\n- With sounds on: `pw-play` for each sound; `pw-cat` playing silence while\n  you move along the chart, so each chime plays at once; as the bell is\n  due, `bash` with `omarchy-shell notifications isDnd` and `pw-dump`, to\n  check Do Not Disturb and that no app is recording; and `sh` with\n  `md5sum` and `head`, once a run, to check its saved sounds.\n\nREADME.md lines 420-444:\n**Sites**, and nothing else:\n\n- `query1.finance.yahoo.com` for prices and charts. When the shell starts,\n  Stonks asks for a price for each row. With only the pill on screen,\n  it then checks just that stock every minute while its market trades,\n  every 5 minutes\n  before and after the session, and every 15 minutes while it's closed.\n  With the panel or the window open, it also asks for the rest of All, the\n  rows in sight first: every minute while a row's market trades and every\n  5 minutes before and after the session, but every minute for the stock\n  on show, and never for a row whose market hasn't traded since its last\n  price. After that first fetch, with no pill in a bar, it asks nothing until you open the panel\n  or the window. It also asks for a search result you pause on. To change\n  \"every minute\", set `\"refreshIntervalSec\"` in\n  `~/.config/omarchy/grvc.stonks.json` to a number of seconds from 30 to\n  900. Stonks asks for market cap, P/E and sales only when you view a\n  stock's chart. It keeps those figures in memory for a day.\n- `query2.finance.yahoo.com` for search as you type, asking for each word\n  once while search is open.\n- `fc.yahoo.com` for the anonymous cookie Yahoo requires for market\n  cap, P/E and sales. Stonks asks when it first needs the cookie, then\n  again if Yahoo rejects it or the request fails. It keeps the cookie\n  in memory until the shell restarts.\n- `api.robinhood.com` for overnight prices, and for trades that fill a\n  stretch Yahoo left empty. For US stocks in sight (or the stock the pill"
         }
       ]
     },
@@ -1671,6 +1714,23 @@
         }
       ]
     },
+    "io.github.alvmarrod.stocks": {
+      "repository": "https://github.com/alvmarrod/omarchy-stocks",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy Quattro, curl, xdg-open (for TradingView links) and network access to Yahoo Finance; no API key required."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/alvmarrod/omarchy-stocks/blob/dfcd24387b830b8dde0bfba14815e7daee1fde71/README.md",
+          "revision": "dfcd24387b830b8dde0bfba14815e7daee1fde71",
+          "path": "README.md",
+          "sha256": "080a01d4cce9394c6d741be50472035a88a291b75919c6f18adda3e4c1381562",
+          "evidence": "README.md lines 7-7:\nQuotes, charts and search come from Yahoo Finance. No API key.\n\nREADME.md lines 11-16:\n## Requirements\n\n- Omarchy Quattro.\n- `curl` for quotes, charts and search.\n- `xdg-open` for the TradingView link.\n- Network access to Yahoo Finance."
+        }
+      ]
+    },
     "io.github.amitcpatel.elgato-control": {
       "repository": "https://github.com/amitcpatel/omarchy-elgato-control",
       "requirementsStatus": "reviewed",
@@ -1736,6 +1796,24 @@
           "path": "README.md",
           "sha256": "0f5a79fa3431a2ffdf3fc739e7347c3a4d4e6f64f3ed801debd06b7df1a4b307",
           "evidence": "README.md lines 17-18:\nOmarchy 4 (Quattro) and its Quickshell bar. Everything the plugin calls ships\nwith Omarchy's base install, so there is nothing extra to package:\n\nREADME.md lines 22-25:\n| `hyprpicker` | the picker itself. `pick.sh` runs it and reads its output. |\n| `wl-clipboard` | `wl-copy`, for putting a color back on the clipboard. `hyprpicker -a` needs it too. |\n| `hyprctl` | registers the two keybindings at shell start, through `hyprctl eval`. |\n| `omarchy-shell` | the plugin host, and how the keybinding reaches the panel. |\n\nREADME.md lines 27-28:\nBeyond those, `pick.sh` uses only `pkill`, `grep`, `tail` and `date`. There are\nno bundled binaries, no network access, and no runtime downloads.\n\nREADME.md lines 56-59:\nThe restart matters: the keybindings live in Hyprland's runtime, not on disk, so\n`SUPER+PRINT` keeps running the plugin's `pick.sh` until the shell comes back\nand stops re-registering it. After the restart your own config is authoritative\nagain and `SUPER+PRINT` returns to whatever it was before.\n\nREADME.md lines 128-134:\nThe plugin registers its two binds through `hyprctl eval` when the shell\nstarts, rather than editing `~/.config/hypr/bindings.lua`. (`hyprctl keyword`\nis refused under Omarchy's Lua config parser — \"keyword can't work with\nnon-legacy parsers\" — and it exits 0 while refusing, so anything built on it\nfails silently.) Nothing is written to your config,\nand removing the plugin needs no cleanup — but the binds do stay live until the\nnext shell restart after you disable it.\n\nREADME.md lines 136-139:\nIt does take `SUPER+PRINT` over from Omarchy's default color-picker binding —\nthat is the point, since that binding is what records a pick — but it does so in\nHyprland's runtime only. No file of yours is edited, and a shell restart after\nremoval hands the key straight back."
+        }
+      ]
+    },
+    "io.github.aronbohl.popout-stocks": {
+      "repository": "https://github.com/aronbohl/popout-stocks",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4 with Python 3, a Nerd Font, hyprctl and network access to Yahoo Finance; no API keys or accounts needed for the default provider.",
+        "Optional Schwab provider requires an Individual Trader API app, a private Python venv with schwab-py and periodic authorization renewal."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/aronbohl/popout-stocks/blob/6a3e2d89545114c787a567e03eb7d0afd87f68c6/README.md",
+          "revision": "6a3e2d89545114c787a567e03eb7d0afd87f68c6",
+          "path": "README.md",
+          "sha256": "b39df10b51426dd29139ea24e3f20812d9187567e7bf9a9e3371a19b864faebd",
+          "evidence": "README.md lines 59-63:\n## Requirements and network access\n\nBuilt for Omarchy 4 (tested on 4.0.6). Everything else it uses ships with\nOmarchy: Python 3, a Nerd Font for the glyphs, `hyprctl`, and your browser for\nnews links. No API keys or accounts with the default provider.\n\nREADME.md lines 137-148:\n## Optional Schwab Provider\n\nSchwab integration is intended for personal use with an Individual Trader API\napplication. It does not enable trading and never requests account or order\ndata. Schwab authorization normally needs to be renewed about every seven days.\n\nCreate a private Python environment and install `schwab-py`:\n\n```sh\npython -m venv \"$HOME/.local/share/popout-stocks/venv\"\n\"$HOME/.local/share/popout-stocks/venv/bin/pip\" install schwab-py\n```"
         }
       ]
     },
@@ -2023,6 +2101,41 @@
         }
       ]
     },
+    "io.github.dmitry-solomadin.omastocks": {
+      "repository": "https://github.com/dmitry-solomadin/omastocks",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy Quickshell, Python 3.10+, tzdata and standard shell tools (bash, coreutils, cmp, flock, git) with public internet access to market feeds; no API keys needed.",
+        "Optional AI research features require an already installed and signed-in Claude Code, Codex or OpenCode (V2) CLI."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/dmitry-solomadin/omastocks/blob/f63b5733060849217e52d578bff820b29004a9a8/README.md",
+          "revision": "f63b5733060849217e52d578bff820b29004a9a8",
+          "path": "README.md",
+          "sha256": "46da46427bf7c6b70b433c217923ca91b0e7bbe00334bbd2890c498265ad480b",
+          "evidence": "README.md lines 5-6:\ntheme, fonts and scaling. Market data needs no API keys or Python dependencies.\nOptional AI analysis uses your installed agent's existing account and model.\n\nREADME.md lines 14-16:\nRequires **Omarchy's Quickshell-based shell**, Python **3.10+**, and `tzdata`.\nThe launcher helpers use Bash, coreutils, diffutils (`cmp`) and util-linux\n(`flock`), supplied by Omarchy. Git is required by the plugin manager.\n\nREADME.md lines 45-51:\nIn **Settings → AI**, choose **Claude Code** (the default), **Codex**, or **Use\nOmarchy default**, which runs the agent set by `omarchy default agent` when it is\nClaude Code, Codex or OpenCode (V2). Install and sign in to the chosen agent first\nand configure its web search. Set a default model in that agent's config: OpenCode\nwithout one falls back to an arbitrary catalog model that may not complete the\nresearch. Stocks invokes that agent locally; it does not collect subscription\ncredentials or require its own API key. Agent usage counts toward the account/plan\n\nREADME.md lines 155-158:\nPublic feeds from **Yahoo Finance, Nasdaq, NYSE, TradingView, CNN, FINRA, Google News,\nStocktwits and ApeWisdom** supply the data. Prices may be delayed, earnings dates\nmay be estimates, and coverage varies. Missing values stay **—**; failed refreshes\nretain saved data. Manual refresh respects provider rate limits."
+        }
+      ]
+    },
+    "io.github.dpr.omarchy-market": {
+      "repository": "https://github.com/DPRC137/omarchy-market",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy Quattro, Quickshell 0.3+, Qt 6.8+, Node.js 22.4+ (24/26 supported) and public internet access to Yahoo Finance, Binance, Coinbase and Hyperliquid; no accounts or API keys required."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/DPRC137/omarchy-market/blob/127ab2766f91b2d77077700205fda6ac6de4e232/README.md",
+          "revision": "127ab2766f91b2d77077700205fda6ac6de4e232",
+          "path": "README.md",
+          "sha256": "e66528068269d0a0c22a9d7c0c90939e60c69eb8ae2b0e42541008f20b491bb6",
+          "evidence": "README.md lines 4-4:\nNo accounts, API keys or background daemons. The WebSocket client ships in the checkout.\n\nREADME.md lines 96-105:\n## Requirements\n\n- Omarchy Quattro, Quickshell **0.3+**, Qt **6.8+**.\n- Node.js **22.4+** (24/26 also supported).\n- Public internet access to provider APIs. Yahoo's endpoints are unofficial;\n  availability, limits, delays and coverage may change without notice.\n\nBinance/Coinbase streams use child Node processes owned by the plugin; those\nstop when unwatched or disabled. Hyperliquid uses HTTP polling. Stock-only\nwatchlists start no crypto bridges. No extra service or systemd unit is installed."
+        }
+      ]
+    },
     "io.github.dragosol.better-displays-pro": {
       "repository": "https://github.com/dragosol/omarchy-better-displays",
       "requirementsStatus": "reviewed",
@@ -2169,6 +2282,23 @@
         "sha256": "9e1c366a167e55411115ef893f46b65e03356e373a50a45903001e0475ddc143",
         "evidence": "README.md lines 53-62:\n### Install on Omarchy\n\nHyprCapture ships as an [Omarchy](https://omarchy.org/) shell plugin. Add and enable it with:\n\n```sh\nomarchy plugin add https://github.com/gfhdhytghd/HyprCapture.git --enable\n```\n\nOn first enable a terminal opens, installs any missing build dependencies with `pacman` (it asks for your password), and compiles the plugin and its helper against the Hyprland you are running. The build lives in `~/.cache/io.github.gfhdhytghd.hyprcapture/`; nothing is installed system-wide. The build includes [HDR support](#hdr-support): native HDR preview and editing, and gain-map HEIC export built from checksum-verified libultrahdr/libheif sources. Optional AEC runtime/model installation runs in the background and does not block capture when offline or unsupported. Its progress is logged to `~/.cache/io.github.gfhdhytghd.hyprcapture/aec-install.log`; rerun setup to retry. The same terminal asks whether HyprCapture should handle the **Screenshot** and **Screenrecord** entries of the Omarchy menu. If you agree, a clearly marked block is added to `~/.config/omarchy/extensions/omarchy-menu.jsonc`; it is removed again when the plugin is disabled or removed. Change your answer later with `~/.config/omarchy/plugins/io.github.gfhdhytghd.hyprcapture/omarchy/plugin menu on` (or `off`).\n\n\nREADME.md lines 75-75:\nAfter a Hyprland update, a notification offers to rebuild. `omarchy plugin update` pulls new versions and asks for a rebuild only when the native code changed. If you previously installed HyprCapture with `hyprpm`, run `hyprpm disable hyprcapture` first so only one copy is loaded. The optional DTLN echo canceller is prepared in the background; failure leaves normal capture available.\n\nREADME.md lines 102-113:\n### Install with `hyprpm`\n\nInstall the [dependencies](#dependencies) before running `hyprpm`; it builds the plugin but does not install missing system packages. On Arch Linux, start with [Install on Arch Linux](#install-on-arch-linux), including its dependency command.\n\nUse `hyprpm` for the compositor plugin:\n\n```sh\nhyprpm update\nhyprpm add https://github.com/gfhdhytghd/HyprCapture\nhyprpm enable hyprcapture\nhyprpm reload\n```"
       }
+    },
+    "io.github.giuliano-sn.quote-b3": {
+      "repository": "https://github.com/Giuliano-sn/omarchy-quote-b3",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires curl, pw-play (PipeWire) or paplay for alert chimes, omarchy-notification-send (all present on Omarchy) and keyless HTTPS access to Yahoo Finance."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/Giuliano-sn/omarchy-quote-b3/blob/ca2d6dc4821818803e47c2d79b6d284be603fd46/README.md",
+          "revision": "ca2d6dc4821818803e47c2d79b6d284be603fd46",
+          "path": "README.md",
+          "sha256": "ff91f6dabeebb709fcfeb49ed59dcfd7ef3588e8f0c9c1f4ee801b8d9b408230",
+          "evidence": "README.md lines 54-59:\n### Dependencies\n\nOnly `curl`, plus `pw-play` (PipeWire) or `paplay` for the alert chime and\n`omarchy-notification-send` for notifications, all already present on every\nOmarchy install. No services,\ninstallers, background daemons or elevated privileges.\n\nREADME.md lines 151-152:\n- Prices and search suggestions come from **Yahoo Finance**\n  (`https://query1.finance.yahoo.com`), using its public, keyless endpoints."
+        }
+      ]
     },
     "io.github.grichard99.omaproton-vpn": {
       "repository": "https://github.com/grichard99/omaproton-vpn",
@@ -2832,6 +2962,24 @@
         }
       ]
     },
+    "io.github.siygle.stock-hq": {
+      "repository": "https://github.com/siygle/omarchy-stock-hq",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Standalone with no API keys required; uses Yahoo Finance (and TWSE/TPEx OpenAPIs in zh-TW).",
+        "Optional GitHub Gist watchlist sync requires an authenticated gh CLI, and optional AI quick takes / prompt watchlists require a local Claude, Codex or custom CLI."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/siygle/omarchy-stock-hq/blob/56f44acceaa637f78c21843cc6a882ab9186fc83/README.md",
+          "revision": "56f44acceaa637f78c21843cc6a882ab9186fc83",
+          "path": "README.md",
+          "sha256": "be088bcd07f80e4a40537aea0f16a12b9671e609b612053d3ae076f94db7e911",
+          "evidence": "README.md lines 7-7:\n**A stock ticker tape, dense quotes table, and symbol research panel for the Omarchy bar.** The plugin is standalone and needs no API keys.\n\nREADME.md lines 64-67:\nOptional tools:\n\n- An authenticated [`gh`](https://cli.github.com) CLI (`gh auth login`): GitHub Gist watchlist sync\n- A local AI CLI (`claude`, `codex`, or custom): symbol quick takes and prompt-generated watchlists\n\nREADME.md lines 146-146:\n- In `zh-TW`, `.TW` and `.TWO` symbols show official short names fetched at most once a day from the TWSE and TPEx OpenAPIs into `~/.local/state/omarchy-stock-hq/tw-names.json` (`0600`). Stored data, Gist sync, and AI `{name}` placeholders keep Yahoo's original names."
+        }
+      ]
+    },
     "io.github.smoothpixels.lock-designs": {
       "requirementsStatus": "reviewed",
       "requirements": [
@@ -2904,6 +3052,23 @@
           "path": "README.md",
           "sha256": "5385221d49a8f74d64719c5aa2ead6ad8214cf288ac03c841c001fb4bb57a52e",
           "evidence": "README.md lines 54-76:\n## Requirements\n\n- Omarchy with the Quattro shell (`omarchy-shell`).\n- `gpu-screen-recorder` (recommended) or `wf-recorder`, and `ffmpeg` (which\n  provides `ffprobe`). Without `gpu-screen-recorder`, Reel records with\n  `wf-recorder` on the CPU: pause, portal capture, and resolution limits are\n  unavailable on that path.\n- Omarchy's `omarchy-capture-region` picker and `slurp` for selection.\n- `grim` for still previews.\n- `mpv` for history playback and the webcam overlay.\n- `wl-clipboard` for the history path-copy action and bounded pastes in the\n  name fields.\n- LocalSend for sharing takes through `omarchy share`.\n- Optional: `omacut` for cutting takes.\n- Linux x86_64 for the prebuilt engine. Other architectures must build from\n  source; see [Development](docs/development.md).\n\nInstall these with Omarchy's package installer: `gpu-screen-recorder`,\n`wf-recorder` (the CPU fallback), `ffmpeg`, `grim`, `slurp`, `mpv`, and\n`wl-clipboard`.\n\n`omacut` is optional: takes still open in `mpv` without it, but the Cut action\nneeds it.\n\nREADME.md lines 87-95:\n**Run `install.sh` after installing if you want the optional Hyprland\nkeybindings:**\n\n```sh\n~/.config/omarchy/plugins/io.github.tahadx.reel/install.sh\n```\n\nThe installer also checks the core dependencies. It asks before adding the\nshortcuts; `--yes` adds them and `--no-binds` skips them.\n\nREADME.md lines 323-325:\nThat needs read access to `/dev/input`; add your user to the `input` group and\nlog in again. If the devices cannot be read, the take still records without\npointer telemetry.\n\nREADME.md lines 363-364:\nfocus or clicks. It needs Hyprland 0.57+ with Lua events; without it the take\nstill records normally, just without the card."
+        }
+      ]
+    },
+    "io.github.tcballard.omarchy-markets": {
+      "repository": "https://github.com/tcballard/omarchy-markets",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4 / Quattro, Python 3.10+ and network access to Yahoo Finance's unofficial endpoint; no account or API key required."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/tcballard/omarchy-markets/blob/4a3833fc442990e01cd56e1c84a46fbb73f93f07/README.md",
+          "revision": "4a3833fc442990e01cd56e1c84a46fbb73f93f07",
+          "path": "README.md",
+          "sha256": "775869ffdb634f2c80b3c2457ac8bd564c33a8ed1c0b9cd8f67ad0c4ffc590ba",
+          "evidence": "README.md lines 11-11:\nprofile and make it yours — no account or API key needed.\n\nREADME.md lines 17-17:\nRequires **Omarchy 4 / Quattro** with shell-plugin support and **Python 3.10+**.\n\nREADME.md lines 58-60:\nQuotes come from Yahoo Finance's unofficial endpoint and may be delayed or\nunavailable. Last-known values are labelled when stale. This is an\ninformational market view, with no trading or portfolio tools."
         }
       ]
     },
@@ -3436,6 +3601,23 @@
         }
       ]
     },
+    "mn.markets": {
+      "repository": "https://github.com/maxnorm/omarchy-markets",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy Quattro, python3 and xdg-open from the base system with keyless network access to Yahoo Finance, Binance and CoinGecko."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/maxnorm/omarchy-markets/blob/ac6798d816ca60a502de5fd4bc0777576c6681a1/README.md",
+          "revision": "ac6798d816ca60a502de5fd4bc0777576c6681a1",
+          "path": "README.md",
+          "sha256": "dcc7d004f640016211705c941e675c5158a36ab3954b5a7da4379bd6190805a5",
+          "evidence": "README.md lines 87-92:\n### Dependencies\n\nNetwork access to Yahoo Finance, Binance, and CoinGecko (all keyless).\n`python3` (atomic watchlist writes) and `xdg-open` (external links) from the\nbase system. No config is overwritten: settings live on the widget's\n`shell.json` entry, state in `~/.local/state/omarchy/plugins/mn.markets/`."
+        }
+      ]
+    },
     "more-time": {
       "repository": "https://github.com/T-The-Coder/more-time",
       "requirementsStatus": "reviewed",
@@ -3495,6 +3677,32 @@
         "path": "README.md",
         "sha256": "57abab12de205ded3ea8da3eba3b032fafae741ca6059df687226ef0e12bc01b",
         "evidence": "README.md lines 63-72:\n### Omarchy\n\nOn [Omarchy](https://omarchy.org), the complete installation is two commands:\n\n```bash\nyay -S meteobar-bin\nomarchy plugin add https://github.com/mryll/meteobar.git --enable\n```\n\nThe first command installs the prebuilt binary. The second command installs the bar widget and enables it. Refer to [Omarchy shell plugin](#omarchy-shell-plugin) for the panel and its settings.\n\nREADME.md lines 248-260:\n### Install the plugin\n\nFrom the marketplace, or from this repository directly:\n\n```bash\nomarchy plugin add https://github.com/mryll/meteobar.git --enable\n```\n\nThat clones the repository into `~/.config/omarchy/plugins/mryll.meteobar` and\nvalidates the manifest before it is enabled. To remove it later:\n`omarchy plugin remove mryll.meteobar`.\n\nThe plugin runs the `meteobar` binary from your PATH, so install that too — from the AUR (`yay -S meteobar-bin`) or with `make install PREFIX=~/.local`."
+      }
+    },
+    "mryll.tickerbar": {
+      "repository": "https://github.com/mryll/tickerbar",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires installing the tickerbar binary on PATH (AUR tickerbar-bin or tickerbar, or make install from source), a monospace Nerd Font (unless icons = \"ascii\"), and ~/.config/tickerbar/config.toml.",
+        "Default providers (CoinGecko, CNBC, Frankfurter, data912, dolarapi) need no API key; optional Finnhub provider requires a free API key."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/mryll/tickerbar/blob/d77feacb821cc7d505970dd23a0eac94a3f4f7b1/README.md",
+          "revision": "d77feacb821cc7d505970dd23a0eac94a3f4f7b1",
+          "path": "README.md",
+          "sha256": "9e53ec51a699f286968da354ae4c732806e21f08d14d31fd61bdde203589cd74",
+          "evidence": "README.md lines 6-6:\nA multi-market price ticker for [Waybar](https://github.com/Alexays/Waybar) and the [Omarchy](https://omarchy.org) shell. It shows crypto, stocks, indices, commodities, forex and Treasury yields in one widget. Every default provider needs **no API key**. Finnhub is the one exception, and it is optional.\n\nREADME.md lines 50-53:\n## Requirements\n\n- [Waybar](https://github.com/Alexays/Waybar), or the [Omarchy](https://omarchy.org) shell for the native widget\n- A **monospace** [Nerd Font](https://www.nerdfonts.com/) for the glyphs and for the tooltip's columns. Set `icons = \"ascii\"` if you do not have one. Refer to [Tooltip font](#tooltip-font).\n\nREADME.md lines 410-410:\nThe plugin runs the `tickerbar` binary from your PATH, so install that too — from the AUR (`yay -S tickerbar-bin`) or with `make install PREFIX=~/.local`."
+        }
+      ],
+      "installationMode": "manual",
+      "installationSource": {
+        "url": "https://github.com/mryll/tickerbar/blob/d77feacb821cc7d505970dd23a0eac94a3f4f7b1/README.md",
+        "revision": "d77feacb821cc7d505970dd23a0eac94a3f4f7b1",
+        "path": "README.md",
+        "sha256": "9e53ec51a699f286968da354ae4c732806e21f08d14d31fd61bdde203589cd74",
+        "evidence": "README.md lines 55-67:\n## Installation\n\n### Omarchy\n\nOn [Omarchy](https://omarchy.org), the complete installation is two commands, plus the watchlist:\n\n```bash\nyay -S tickerbar-bin\nomarchy plugin add https://github.com/mryll/tickerbar.git --enable\n```\n\nThe first command installs the prebuilt binary. The second command installs the bar widget and enables it. Then create your watchlist — refer to [Quick start](#quick-start). For the panel and its settings, refer to [Omarchy shell plugin](#omarchy-shell-plugin).\n\n\nREADME.md lines 98-105:\n## Quick start\n\n```bash\nmkdir -p ~/.config/tickerbar\ntickerbar --preset starter > ~/.config/tickerbar/config.toml\ntickerbar\n```\n\n\nREADME.md lines 398-410:\n### Install the plugin\n\nFrom the marketplace, or from this repository directly:\n\n```bash\nomarchy plugin add https://github.com/mryll/tickerbar.git --enable\n```\n\nThat clones the repository into `~/.config/omarchy/plugins/mryll.tickerbar` and\nvalidates the manifest before it is enabled. To remove it later:\n`omarchy plugin remove mryll.tickerbar`.\n\nThe plugin runs the `tickerbar` binary from your PATH, so install that too — from the AUR (`yay -S tickerbar-bin`) or with `make install PREFIX=~/.local`."
       }
     },
     "narbs.betterstack": {
