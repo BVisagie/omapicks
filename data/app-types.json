@@ -1866,9 +1866,10 @@
       "name": "Stock Quotes & Watchlists",
       "description": "Follow stock quotes in a user-configurable watchlist",
       "include": [
-        "\\b(?:stock(?:s)? (?:watchlist|ticker|quotes?|market|app|etfs?)|ticker[- ]first[^.;]{0,45}\\bstocks?\\b|tileable stock|scroll through stocks|follow stocks|stocks,? (?:and |& )?(?:etfs?|crypto|indices|indexes))\\b",
+        "\\b(?:stock(?:s)? (?:prices?|watchlists?|tickers?|quotes?|markets?|apps?|etfs?)|ticker[- ]first[^.;]{0,45}\\bstocks?\\b|tileable stock|scroll through stocks|follow stocks|stocks,? (?:and |& )?(?:etfs?|crypto|indices|indexes))\\b",
         "\\b(?:watchlists?,? quotes|stock & crypto ticker|crypto, stocks and etfs|stock, etf, and crypto|brazilian b3 stocks|multi-market price ticker)\\b",
-        "\\b(?:currency, stocks|stocks, indices)\\b"
+        "\\b(?:currency, stocks|stocks, indices)\\b",
+        "\\b(?:track|follow|monitor|watch)\\w*[^.;]{0,35}\\bstock(?:s)? (?:prices?|quotes?|watchlists?|tickers?)\\b"
       ],
       "nameInclude": [
         "\\b(?:stocks?|stonks|omastocks|stock hq|quote b3|omarchy markets?|tickerbar)\\b",
@@ -1896,7 +1897,7 @@
       "name": "Cryptocurrency Prices",
       "description": "Follow cryptocurrency prices for user-selected coins in a persistent watchlist",
       "include": [
-        "\\b(?:crypto(?:currenc(?:y|ies))? (?:prices?|tracker|ticker|watchlist|market|playbooks?)|bitcoin (?:price|cash price)|btc price|coingecko|stock & crypto ticker|crypto, stocks and etfs|stock, etf, and crypto|indexes and crypto|multi-market price ticker|fx rates and crypto|watch of crypto addresses|live wallpapers for btc)\\b"
+        "\\b(?:crypto(?:currenc(?:y|ies))? (?:prices?|trackers?|tickers?|watchlists?|markets?|playbooks?)|bitcoin (?:price|cash price)|btc price|coingecko|stock & crypto ticker|stocks,? (?:and |& )?crypto|crypto, stocks and etfs|stock, etf, and crypto|indexes,? and crypto|multi-market price ticker|fx rates and crypto|watch of crypto addresses|live wallpapers for btc)\\b"
       ],
       "nameInclude": [
         "^Crypto$",
@@ -1923,7 +1924,7 @@
       "name": "Currency Conversion",
       "description": "Convert a user-entered amount between user-selected currencies using exchange rates",
       "include": [
-        "\\b(?:convert(?:s|ing)? currencies|currency conversion|calculator[^.;]{0,70}\\bcurrenc(?:y|ies)\\b|sums, units, currency|units, speeds, currencies|argentine dollar rates|exchange rate you check|fx rates and crypto)\\b"
+        "\\b(?:convert(?:s|ing)? currenc(?:y|ies)|currenc(?:y|ies) (?:converter|conversion)|calculator[^.;]{0,70}\\bcurrenc(?:y|ies)\\b|sums, units, currency|units, speeds, currencies|argentine dollar rates|exchange rate you check|fx rates and crypto)\\b"
       ],
       "nameInclude": [
         "\\b(?:currency(?: ticker| converter)?|d[oó]lar)\\b"
@@ -3293,10 +3294,28 @@
         "reason": "The workspace-aware bar lists live agent sessions and resume. Retain this ambiguous coding-agent research lead explicitly; source review must confirm task controls."
       },
       {
+        "pluginId": "io.github.alvmarrod.stocks",
+        "typeId": "crypto-prices",
+        "listingSha256": "551596693488f74f651f9b0918357888249f42984eb1af741ff84e31e2a137aa",
+        "reason": "The listing describes Yahoo Finance watchlists without naming crypto, while the pinned README explicitly documents adding crypto symbols such as BTC-USD to persistent watchlists."
+      },
+      {
+        "pluginId": "io.github.atomosdovini.dolar-real",
+        "typeId": "crypto-prices",
+        "listingSha256": "534e2e5c93468b12b8e14871972f61cd66d0917ce6c480410023d4c02f86a48f",
+        "reason": "The listing describes currency pairs without naming crypto, while the pinned README explicitly documents persistent user-selected crypto pairs such as BTC-USD via AwesomeAPI."
+      },
+      {
         "pluginId": "io.github.dayruke.dashbots",
         "typeId": "agent-monitoring",
         "listingSha256": "40404aa5e8651adab2b4d8d9737a471890dd58040983e4bc43f58ac37c2c6547",
         "reason": "A bar marker per live-agent session is an explicit research lead; coding-agent scope and focus controls still need source review."
+      },
+      {
+        "pluginId": "io.github.simonschubert.crypto-market",
+        "typeId": "currency-conversion",
+        "listingSha256": "d34b37afa96c5cd600b7bb7ff9f08ae4c8739a0d0bde48831a7a015a266cbeb0",
+        "reason": "The listing mentions a converter alongside coin pages; include explicitly so the coin-to-currency converter is adjudicated against the currency-conversion contract."
       },
       {
         "pluginId": "io.github.tcballard.omarchy-markets",

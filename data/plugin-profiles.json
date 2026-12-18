@@ -2498,7 +2498,8 @@
       "repository": "https://github.com/itsgg/omarchy-nodi",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires Omarchy 4; optional Ask and selected-text AI actions require a signed-in local agent (Claude Code, Codex, OpenCode, Pi or Agy) plus Node.js 22+ and npm (Node.js 20+ for Codex) to install locked ACP adapters on first question."
+        "Requires Omarchy 4 and HTTPS access to open.er-api.com for daily cached exchange rates (retrying every 10 minutes on failure).",
+        "Optional Ask and selected-text AI actions require a signed-in local agent (Claude Code, Codex, OpenCode, Pi or Agy) plus Node.js 22+ and npm (Node.js 20+ for Codex) to install locked ACP adapters on first question."
       ],
       "reviewedAt": "2026-12-18",
       "sources": [
@@ -2508,6 +2509,13 @@
           "path": "README.md",
           "sha256": "298d09b1609245fdc6d32b14a42b63aba6f168f6ee04f30202a11f8b3c2a0b0a",
           "evidence": "README.md lines 24-32:\n## Requirements\n\nOmarchy 4. For `ask` and the actions on selected text, a signed-in coding\nagent: [Claude Code](https://claude.com/claude-code), or the `codex`,\n`opencode`, `pi` or `agy` command ([Ask](docs/ask.md)). Claude, Pi and Agy\nneed Node.js 22 and npm; Codex needs Node.js 20 and npm. Codex also needs a\nseparate sign-in for Nodi's profile.\nThe first question installs Claude's, Codex's, Pi's or Agy's ACP adapter\nfrom npm, at the versions `lib/adapters` locks, with no install scripts."
+        },
+        {
+          "url": "https://github.com/itsgg/omarchy-nodi/blob/abfbd4dd5a4e4a56066a95435052c0dafec34c26/docs/privacy.md",
+          "revision": "abfbd4dd5a4e4a56066a95435052c0dafec34c26",
+          "path": "docs/privacy.md",
+          "sha256": "02396d09dd69996f53f2a31b54f688785e9a4a88624939b17c22b156e844cedf",
+          "evidence": "docs/privacy.md lines 107-109:\n- It goes online for exchange rates (open.er-api.com, once the service\n  says its next rates are due, daily in practice, or every ten minutes\n  while that fails), for `prs` (through `gh`), to describe apps, if"
         }
       ]
     },

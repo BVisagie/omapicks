@@ -1405,6 +1405,21 @@
     },
     {
       "pluginId": "costafot.markets",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Live ticker strip and panel with search and watchlist for stocks and crypto.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Stocks, crypto and currencies in the bar: a live ticker strip plus a keyboard-driven panel with search, watchlist"
+        }
+      ],
+      "listingSha256": "b3bafd94c99e694bc8cd94c05b07120b2c0a2be0dbcb35a8f51ebade2e6d33d0"
+    },
+    {
+      "pluginId": "costafot.markets",
       "typeId": "stock-quotes",
       "expectedTargets": [
         "stock-quotes"
@@ -2768,6 +2783,21 @@
         }
       ],
       "listingSha256": "7512e7929ffdede770b0c569888c1aa11a72b23a2c46511b5bfd6f30e6461b16"
+    },
+    {
+      "pluginId": "grvc.stonks",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Follows stocks, ETFs, indexes and crypto in configurable bar watchlists.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Stocks, ETFs, indexes, and crypto from around the world"
+        }
+      ],
+      "listingSha256": "0f79d3939a785049a592a0434c6c2c3d231a3dce579f8fc5a807a56a2e39c09e"
     },
     {
       "pluginId": "grvc.stonks",
@@ -7406,6 +7436,21 @@
         {
           "field": "description",
           "quote": "CoinGecko as an app: the top 100 to 1,000 coins"
+        }
+      ],
+      "listingSha256": "d34b37afa96c5cd600b7bb7ff9f08ae4c8739a0d0bde48831a7a015a266cbeb0"
+    },
+    {
+      "pluginId": "io.github.simonschubert.crypto-market",
+      "typeId": "currency-conversion",
+      "expectedTargets": [
+        "currency-conversion"
+      ],
+      "reason": "Source-backed discoveryInclude lead: README documents a coin-to-currency converter adjudicated as related.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "a converter and a portfolio with profit and loss"
         }
       ],
       "listingSha256": "d34b37afa96c5cd600b7bb7ff9f08ae4c8739a0d0bde48831a7a015a266cbeb0"

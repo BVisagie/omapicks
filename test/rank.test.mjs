@@ -1345,3 +1345,16 @@ test("theme support alone does not make a plugin a theme manager", () => {
     ).includes("themes-appearance")
   );
 });
+
+test("finance and market discovery rules match fresh-ID task claims without overrides", () => {
+  const rulesOnly = prepareTaxonomy({ ...productionSource, overrides: {} });
+  const freshTypes = (description) => classifyPlugin(plugin("fresh.market-case", { name: "Widget", description }), rulesOnly);
+  assert.ok(freshTypes("Track stock prices in a watchlist").includes("stock-quotes"));
+  assert.ok(freshTypes("Track cryptocurrency prices in a watchlist").includes("crypto-prices"));
+  assert.ok(freshTypes("Stocks, crypto and currencies in the bar: a live ticker strip plus a watchlist.").includes("stock-quotes"));
+  assert.ok(freshTypes("Stocks, crypto and currencies in the bar: a live ticker strip plus a watchlist.").includes("crypto-prices"));
+  assert.ok(freshTypes("A currency converter for the bar").includes("currency-conversion"));
+  assert.ok(freshTypes("Convert currency between USD and EUR").includes("currency-conversion"));
+  assert.ok(!freshTypes("Restyles the stock Omarchy bar without replacing it.").includes("stock-quotes"));
+  assert.ok(!freshTypes("Currency rain as a live desktop wallpaper.").includes("currency-conversion"));
+});

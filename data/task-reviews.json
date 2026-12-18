@@ -1708,6 +1708,31 @@
       "contractVersion": 1
     },
     {
+      "pluginId": "io.github.alvmarrod.stocks",
+      "typeId": "crypto-prices",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "read-crypto-prices",
+        "select-crypto-assets"
+      ],
+      "constraints": [
+        "Primarily a Yahoo Finance stock watchlist app that also accepts crypto ticker symbols such as BTC-USD in persistent watchlists; starts with no default symbols."
+      ],
+      "reason": "Natively searches, adds and persists cryptocurrency tickers such as BTC-USD in saved watchlists alongside stocks, displaying live prices and charts from Yahoo Finance.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/alvmarrod/omarchy-stocks/blob/dfcd24387b830b8dde0bfba14815e7daee1fde71/README.md",
+        "revision": "dfcd24387b830b8dde0bfba14815e7daee1fde71",
+        "path": "README.md",
+        "sha256": "080a01d4cce9394c6d741be50472035a88a291b75919c6f18adda3e4c1381562",
+        "evidence": "README.md lines 3-7:\nA small stocks app for the Omarchy bar. The bar shows the selected ticker's\nlast price and day change; clicking it opens a two-pane panel with searchable\nwatchlists on the left and a chart, range selector and key stats on the right.\n\nQuotes, charts and search come from Yahoo Finance. No API key.\n\nREADME.md lines 34-41:\n- Type a symbol or company name in the search field to add a ticker. Enter\n  adds the first match; a plain symbol such as `AAPL` or `BTC-USD` also works.\n- Click a ticker to show it in the detail pane and the bar.\n- `+` creates a watchlist. `Rename` and `Delete` manage the current one. The\n  last watchlist cannot be deleted.\n- The `×` on a ticker removes it, after which the next ticker is selected.\n- Range chips (1D/5D/1M/6M/1Y) and the currency chip are saved with the rest\n  of the app state.\n\nREADME.md lines 77-80:\nWatchlists, the selected symbol, chart range and display currency live in:\n\n```\n~/.local/state/omarchy/stocks/state.json"
+      },
+      "metadataHash": "769fee52c2c556504f0b1e827d31cff000d3e789ff5cd2818ed5a6c6cd7a4524",
+      "contractVersion": 1
+    },
+    {
       "pluginId": "io.github.aronbohl.popout-stocks",
       "typeId": "crypto-prices",
       "decision": "qualified",
@@ -1733,6 +1758,31 @@
       "contractVersion": 1
     },
     {
+      "pluginId": "io.github.atomosdovini.dolar-real",
+      "typeId": "crypto-prices",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "read-crypto-prices",
+        "select-crypto-assets"
+      ],
+      "constraints": [
+        "Primarily an exchange-rate ticker limited to up to 8 configured pairs; crypto pairs (such as BTC-USD) depend on AwesomeAPI coverage and the ECB fallback covers fiat pairs only."
+      ],
+      "reason": "Lets users configure and persist up to 8 currency and cryptocurrency pairs (such as BTC-USD) in shell.json and follow live rates and daily trends in the bar via AwesomeAPI.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/atomosdovini/omarchy-dolar-real/blob/5ffa5deb9d69f66db78aa9c1bb85fcbc4764a75d/README.md",
+        "revision": "5ffa5deb9d69f66db78aa9c1bb85fcbc4764a75d",
+        "path": "README.md",
+        "sha256": "090cad65cc2eb5213b40d2fb28138a91709bfccf1ff1f75038c9f6a5348d5ab3",
+        "evidence": "README.md lines 3-4:\nThe exchange rate you keep checking, always in your Omarchy bar. Dollar, euro,\nyen, pound, real, bitcoin and more: pick one pair and follow it at a glance.\n\nREADME.md lines 28-40:\n## Choose your currency\n\nPairs are `BASE-QUOTE` currency codes: `USD-BRL` is how many reais one dollar\ncosts. Set your list (up to 8) and the one to show first:\n\n```bash\nomarchy bar set io.github.atomosdovini.dolar-real pairs \"USD-BRL,EUR-USD,BTC-USD\"\nomarchy bar set io.github.atomosdovini.dolar-real main \"USD-BRL\"\n```\n\nWithout any setting it shows `USD/EUR` and lets you switch to `USD/GBP`,\n`USD/JPY`, `USD/BRL` and `BTC/USD`. Your pick is remembered. The settings live in\n`~/.config/omarchy/shell.json` and apply within a few seconds, no restart.\n\nREADME.md lines 48-50:\n| Live rates (AwesomeAPI) | Fallback (ECB reference) |\n|---|---|\n| Any pair [AwesomeAPI](https://docs.awesomeapi.com.br/api-de-moedas) lists, including crypto such as `BTC-USD` | Fiat pairs among the ~30 currencies the ECB publishes (`EUR`, `USD`, `GBP`, `JPY`, `BRL`, `CAD`, `INR`, ...), crossed through USD |"
+      },
+      "metadataHash": "7f63ddc31c1381f6ae544535a2b5418f62fb80ded19f87625be47b81a9b1d5c5",
+      "contractVersion": 1
+    },
+    {
       "pluginId": "io.github.dpr.omarchy-market",
       "typeId": "crypto-prices",
       "decision": "qualified",
@@ -1742,9 +1792,9 @@
         "select-crypto-assets"
       ],
       "constraints": [
-        "Supports up to 20 watched instruments; crypto headlines use Binance USDT spot, Coinbase streams or Hyperliquid HYPE perpetuals."
+        "Supports up to 20 watched instruments; crypto headline prices use Binance USDT spot (last trade) and Hyperliquid HYPE USDC perpetual (mark price), with Coinbase available as a comparison/stream provider."
       ],
-      "reason": "Streams live crypto prices and historical charts in a searchable, persistent watchlist of up to 20 instruments alongside stocks and ETFs.",
+      "reason": "Streams live crypto prices and historical charts in a searchable, persistent watchlist of up to 20 instruments using Binance USDT spot and Hyperliquid HYPE USDC perpetual headlines.",
       "reviewedAt": "2026-12-18",
       "provenance": "repository-evidence",
       "source": {
@@ -1752,8 +1802,24 @@
         "revision": "127ab2766f91b2d77077700205fda6ac6de4e232",
         "path": "README.md",
         "sha256": "e66528068269d0a0c22a9d7c0c90939e60c69eb8ae2b0e42541008f20b491bb6",
-        "evidence": "README.md lines 72-85:\nClick the bar ticker to open that instrument’s chart directly. Back shows compact\nwatchlist rows. Select any row for source-labelled\nprices, regular-session equity metrics or rolling 24-hour crypto metrics, native\nCanvas history, and an expandable Spot/Perp comparison. Back returns to the list.\nFilter the watchlist by symbol, name or category; cycle Sort to compare movement\nwithout changing the saved order. Manage searches the local catalog and Yahoo\nstocks/ETFs; arrows and Enter add results, and removed rows have Undo. Each row’s\nEdit actions provide move, pin and remove controls; Alt+Up/Down reorders from Edit.\nUp to 20 instruments are supported; existing watchlists migrate in place.\n\nHeadlines and history share one explicit instrument: Binance **USDT spot**,\nYahoo equities in their **reported currency**, or Hyperliquid **HYPE USDC perpetual**.\nUSD and USDT are distinguished; sources are never averaged or silently replaced\nwith perpetual prices. HYPE's headline is mark price; its candle closes are trades.\n\nREADME.md lines 103-105:\nBinance/Coinbase streams use child Node processes owned by the plugin; those\nstop when unwatched or disabled. Hyperliquid uses HTTP polling. Stock-only\nwatchlists start no crypto bridges. No extra service or systemd unit is installed."
+        "evidence": "README.md lines 72-85:\nClick the bar ticker to open that instrument’s chart directly. Back shows compact\nwatchlist rows. Select any row for source-labelled\nprices, regular-session equity metrics or rolling 24-hour crypto metrics, native\nCanvas history, and an expandable Spot/Perp comparison. Back returns to the list.\nFilter the watchlist by symbol, name or category; cycle Sort to compare movement\nwithout changing the saved order. Manage searches the local catalog and Yahoo\nstocks/ETFs; arrows and Enter add results, and removed rows have Undo. Each row’s\nEdit actions provide move, pin and remove controls; Alt+Up/Down reorders from Edit.\nUp to 20 instruments are supported; existing watchlists migrate in place.\n\nHeadlines and history share one explicit instrument: Binance **USDT spot**,\nYahoo equities in their **reported currency**, or Hyperliquid **HYPE USDC perpetual**.\nUSD and USDT are distinguished; sources are never averaged or silently replaced\nwith perpetual prices. HYPE's headline is mark price; its candle closes are trades."
       },
+      "sources": [
+        {
+          "url": "https://github.com/DPRC137/omarchy-market/blob/127ab2766f91b2d77077700205fda6ac6de4e232/README.md",
+          "revision": "127ab2766f91b2d77077700205fda6ac6de4e232",
+          "path": "README.md",
+          "sha256": "e66528068269d0a0c22a9d7c0c90939e60c69eb8ae2b0e42541008f20b491bb6",
+          "evidence": "README.md lines 72-85:\nClick the bar ticker to open that instrument’s chart directly. Back shows compact\nwatchlist rows. Select any row for source-labelled\nprices, regular-session equity metrics or rolling 24-hour crypto metrics, native\nCanvas history, and an expandable Spot/Perp comparison. Back returns to the list.\nFilter the watchlist by symbol, name or category; cycle Sort to compare movement\nwithout changing the saved order. Manage searches the local catalog and Yahoo\nstocks/ETFs; arrows and Enter add results, and removed rows have Undo. Each row’s\nEdit actions provide move, pin and remove controls; Alt+Up/Down reorders from Edit.\nUp to 20 instruments are supported; existing watchlists migrate in place.\n\nHeadlines and history share one explicit instrument: Binance **USDT spot**,\nYahoo equities in their **reported currency**, or Hyperliquid **HYPE USDC perpetual**.\nUSD and USDT are distinguished; sources are never averaged or silently replaced\nwith perpetual prices. HYPE's headline is mark price; its candle closes are trades."
+        },
+        {
+          "url": "https://github.com/DPRC137/omarchy-market/blob/127ab2766f91b2d77077700205fda6ac6de4e232/docs/SEMANTICS.md",
+          "revision": "127ab2766f91b2d77077700205fda6ac6de4e232",
+          "path": "docs/SEMANTICS.md",
+          "sha256": "237c90e2d52f77c5c1aa0d9ae42749bd5ccbdf4534fecedf33aa195fd6bd75ad",
+          "evidence": "docs/SEMANTICS.md lines 6-10:\n| Asset | Source | Instrument | Quote unit | Headline price |\n| --- | --- | --- | --- | --- |\n| Crypto except HYPE | Binance | `ASSETUSDT` Spot | USDT | Last trade |\n| HYPE | Hyperliquid | HYPE Perp | USDC | Mark |\n| Equities / ETFs | Yahoo | Exact Yahoo symbol | Metadata currency, case preserved | Regular-session last |\n\ndocs/SEMANTICS.md lines 15-18:\nUSD and USDT are distinct. There is no price averaging, currency conversion,\nprovider failover, or Spot-to-Perp substitution. Comparison rows are independent\nand labelled Spot / Perp / Equity. Hyperliquid candle closes are **trade prices**;\nthe HYPE headline is explicitly **mark price**, not an execution price."
+        }
+      ],
       "metadataHash": "5b243de5e9e81a38556d438a36d73c56edc3c2c90cc89081b7894ecb88a04cec",
       "contractVersion": 1
     },
@@ -2012,9 +2078,9 @@
         "convert-currency"
       ],
       "constraints": [
-        "Replaces the stock Omarchy menu; fiat exchange rates come from open.er-api.com (cached 12 hours) and crypto rates from Yahoo Finance."
+        "Replaces the stock Omarchy menu; fiat exchange rates come from open.er-api.com (cached 12 hours) while stock and crypto conversions query Yahoo Finance on demand."
       ],
-      "reason": "Converts natural-language amounts between currencies (such as '100 bucks in reais' or '0.5 btc in brl') natively in its launcher calculator using cached open.er-api.com rates.",
+      "reason": "Converts natural-language amounts between currencies (such as '100 bucks in reais' using 12-hour cached open.er-api.com fiat rates, and '0.5 btc in brl' using Yahoo Finance) natively in its launcher calculator.",
       "reviewedAt": "2026-12-18",
       "provenance": "repository-evidence",
       "source": {
@@ -2108,18 +2174,34 @@
         "convert-currency"
       ],
       "constraints": [
-        "Part of a broader command bar; uses daily cached offline currency rates ported from Command Bar."
+        "Part of a broader command bar; refreshes daily exchange rates from open.er-api.com and caches them for offline use."
       ],
-      "reason": "Converts typed currency amounts natively in the Nodi command bar using daily offline exchange rates.",
+      "reason": "Converts user-entered amounts between selected currencies (such as '100 usd to eur') natively in the Nodi command bar using daily offline-cached exchange rates from open.er-api.com.",
       "reviewedAt": "2026-12-18",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/itsgg/omarchy-nodi/blob/abfbd4dd5a4e4a56066a95435052c0dafec34c26/README.md",
+        "url": "https://github.com/itsgg/omarchy-nodi/blob/abfbd4dd5a4e4a56066a95435052c0dafec34c26/docs/finding.md",
         "revision": "abfbd4dd5a4e4a56066a95435052c0dafec34c26",
-        "path": "README.md",
-        "sha256": "298d09b1609245fdc6d32b14a42b63aba6f168f6ee04f30202a11f8b3c2a0b0a",
-        "evidence": "README.md lines 14-14:\n- Math sums, unit conversions, daily offline currency rates, time zones, dates and dictionary definitions\n\nREADME.md lines 74-74:\n| `$50`, `3pm to tokyo` | convert currency, compare time zones |\n\nREADME.md lines 106-109:\nThe calculator, units, currency, time zones, dates, emoji, processes and\nthe matching of windows and apps began as ports from Saikomantisu's\n[Command Bar](https://github.com/Saikomantisu/omarchy-commandbar) (MIT),\nwhose copyright [LICENSE](LICENSE) carries too."
+        "path": "docs/finding.md",
+        "sha256": "4a4b4c4654324ec15d063793d4d1aaff686390bef4cc4ad38ef80996c1dca1bd",
+        "evidence": "docs/finding.md lines 76-82:\n### Currency\n\nDaily exchange rates, saved for offline use.\n\n- `100 usd to eur`\n- `$50`\n- `50 eur`"
       },
+      "sources": [
+        {
+          "url": "https://github.com/itsgg/omarchy-nodi/blob/abfbd4dd5a4e4a56066a95435052c0dafec34c26/docs/finding.md",
+          "revision": "abfbd4dd5a4e4a56066a95435052c0dafec34c26",
+          "path": "docs/finding.md",
+          "sha256": "4a4b4c4654324ec15d063793d4d1aaff686390bef4cc4ad38ef80996c1dca1bd",
+          "evidence": "docs/finding.md lines 76-82:\n### Currency\n\nDaily exchange rates, saved for offline use.\n\n- `100 usd to eur`\n- `$50`\n- `50 eur`"
+        },
+        {
+          "url": "https://github.com/itsgg/omarchy-nodi/blob/abfbd4dd5a4e4a56066a95435052c0dafec34c26/README.md",
+          "revision": "abfbd4dd5a4e4a56066a95435052c0dafec34c26",
+          "path": "README.md",
+          "sha256": "298d09b1609245fdc6d32b14a42b63aba6f168f6ee04f30202a11f8b3c2a0b0a",
+          "evidence": "README.md lines 14-14:\n- Math sums, unit conversions, daily offline currency rates, time zones, dates and dictionary definitions\n\nREADME.md lines 74-74:\n| `$50`, `3pm to tokyo` | convert currency, compare time zones |"
+        }
+      ],
       "metadataHash": "8cbfd203d16b7a67c9a082ddf25e1a495468b13cfade6a3fd78b18e7a218e64f",
       "contractVersion": 1
     },
@@ -2169,6 +2251,30 @@
         "evidence": "README.md lines 8-10:\n  <b>A Spotlight-style command bar for Omarchy.</b><br>\n  Open apps, switch windows, find files, do maths, convert currencies and units, check time zones,\n  find emoji and symbols, quit processes and ask your AI agent, all from <b>Super + Period</b>.\n\nREADME.md lines 43-43:\n| Currency | `100 usd to eur` |\n\nREADME.md lines 74-74:\n  \"currency\": { \"home\": \"EUR\", \"favorites\": [\"USD\", \"GBP\"] }\n\nREADME.md lines 85-85:\n- The only network request is for exchange rates, at most once a day. What you type isn't sent anywhere, except web keyword searches like `g` and prompts you give your agent with `ai`."
       },
       "metadataHash": "8b77cef852e787b4fed2502a6b564bbc11b8d24a286b89801fe03f29996c0da8",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.simonschubert.crypto-market",
+      "typeId": "currency-conversion",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [
+        "convert-crypto-currency"
+      ],
+      "constraints": [
+        "Converts a selected cryptocurrency to and from one of 15 display currencies on each coin page rather than converting arbitrary user-selected fiat currencies."
+      ],
+      "reason": "Provides a bidirectional coin-to-currency converter across 15 display currencies on individual CoinGecko coin pages, rather than general user-selected currency-to-currency conversion.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/SimonSchubert/omarchy-crypto-market/blob/cfe789e683f1f868dc18e36a950c41c345b02cca/README.md",
+        "revision": "cfe789e683f1f868dc18e36a950c41c345b02cca",
+        "path": "README.md",
+        "sha256": "41a76d3a7a00feaeff9251913f4bec8915855687e0c95e7f06d19f7ac8ba1de6",
+        "evidence": "README.md lines 29-32:\n- **Converter**: coin to currency and back, on every coin page.\n- **Portfolio**: record buys and sells to see today's value, the 24h change,\n  profit and loss per coin, and an allocation bar.\n- **15 currencies**, including BTC, ETH and sats."
+      },
+      "metadataHash": "c4a57c7e1eba970ef80c40471a860f98792a8ef7ee9d13da75fbffe114610475",
       "contractVersion": 1
     },
     {

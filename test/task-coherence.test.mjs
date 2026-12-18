@@ -48,7 +48,8 @@ test("popular specialist features cannot displace the complete common task", () 
     ["stock-quotes", "grvc.stonks", "donnes.tinycast"],
     ["crypto-prices", "io.github.victorrangel10.crypto-watch", "gpatkinson.btc-price"],
     ["crypto-prices", "io.github.victorrangel10.crypto-watch", "bch-crypto-panel"],
-    ["currency-conversion", "forcey.reckon", "io.github.atomosdovini.dolar-real"]
+    ["currency-conversion", "forcey.reckon", "io.github.atomosdovini.dolar-real"],
+    ["currency-conversion", "forcey.reckon", "io.github.simonschubert.crypto-market"]
   ];
   for (const [typeId, complete, specialist] of counterexamples) {
     const result = scopedRanking(typeId, [complete, specialist], specialist);
