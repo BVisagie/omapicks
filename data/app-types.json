@@ -1890,6 +1890,33 @@
           ]
         ]
       }
+    },
+    {
+      "id": "crypto-prices",
+      "name": "Cryptocurrency Prices",
+      "description": "Follow cryptocurrency prices for user-selected coins in a persistent watchlist",
+      "include": [
+        "\\b(?:crypto(?:currenc(?:y|ies))? (?:prices?|tracker|ticker|watchlist|market|playbooks?)|bitcoin (?:price|cash price)|btc price|coingecko|stock & crypto ticker|crypto, stocks and etfs|stock, etf, and crypto|indexes and crypto|multi-market price ticker|fx rates and crypto|watch of crypto addresses|live wallpapers for btc)\\b"
+      ],
+      "nameInclude": [
+        "^Crypto$",
+        "\\b(?:crypto(?: watch| market| panel| playbook|tickbar| ticker| marquee| prices?)|btc price|bare bitcoin|coinpaper|blockwatch|satscope)\\b"
+      ],
+      "exclude": [
+        "\\b(?:no crypto in the plugin|cryptograph(?:y|ic)|cryptomator|encrypted folders?|christmas|gif search|freelance worklog|chargekeeper)\\b"
+      ],
+      "exclusionScope": "clause",
+      "task": "Follow cryptocurrency prices for user-selected coins in a persistent watchlist. Live crypto prices and persistent coin selection are required. Single-coin Bitcoin-only trackers, temporary search-only pills, wallet address monitors, live wallpapers and trading-playbook generators are related specialists.",
+      "contract": {
+        "version": 1,
+        "outcome": "Follow cryptocurrency prices for user-selected coins in a persistent watchlist",
+        "capabilitySets": [
+          [
+            "read-crypto-prices",
+            "select-crypto-assets"
+          ]
+        ]
+      }
     }
   ],
   "overrides": {
@@ -3245,6 +3272,12 @@
         "typeId": "agent-monitoring",
         "listingSha256": "40404aa5e8651adab2b4d8d9737a471890dd58040983e4bc43f58ac37c2c6547",
         "reason": "A bar marker per live-agent session is an explicit research lead; coding-agent scope and focus controls still need source review."
+      },
+      {
+        "pluginId": "io.github.tcballard.omarchy-markets",
+        "typeId": "crypto-prices",
+        "listingSha256": "f9d707de17ddfb3881ea1945faaa60db5f929b44c3987e5811bc399c8889fbf4",
+        "reason": "The listing describes a Stocks-inspired market scanner without naming crypto, while the pinned README documents native Crypto and Meme Coins watchlists alongside stocks."
       },
       {
         "pluginId": "rickom1.agent-status",
