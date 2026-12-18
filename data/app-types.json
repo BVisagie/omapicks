@@ -1860,6 +1860,89 @@
           ]
         ]
       }
+    },
+    {
+      "id": "stock-quotes",
+      "name": "Stock Quotes & Watchlists",
+      "description": "Follow stock quotes in a user-configurable watchlist",
+      "include": [
+        "\\b(?:stock(?:s)? (?:prices?|watchlists?|tickers?|quotes?|markets?|apps?|etfs?)|ticker[- ]first[^.;]{0,45}\\bstocks?\\b|tileable stock|scroll through stocks|follow stocks|stocks,? (?:and |& )?(?:etfs?|crypto|indices|indexes))\\b",
+        "\\b(?:watchlists?,? quotes|stock & crypto ticker|crypto, stocks and etfs|stock, etf, and crypto|brazilian b3 stocks|multi-market price ticker)\\b",
+        "\\b(?:currency, stocks|stocks, indices)\\b",
+        "\\b(?:track|follow|monitor|watch)\\w*[^.;]{0,35}\\bstock(?:s)? (?:prices?|quotes?|watchlists?|tickers?)\\b"
+      ],
+      "nameInclude": [
+        "\\b(?:stocks?|stonks|omastocks|stock hq|quote b3|omarchy markets?|tickerbar)\\b",
+        "^Markets$"
+      ],
+      "exclude": [
+        "\\bstock (?:omarchy|bar|tray|clock|calendar|weather|ai|lock|pam|python|audio|media|volume|battery|network|theme|wallpaper|panel|widget|view|notification|launcher|menu|style|look|icon|agent|idle|screen|workspace|background|display|carousel|flow|preview|silence|image|system|curves?|screenshot)\\b",
+        "\\b(?:medications?|doses and stock|stockinette|stockfish|marketplace|plugin market|market stats)\\b"
+      ],
+      "exclusionScope": "clause",
+      "task": "Follow stock quotes in a user-configurable watchlist. Reading stock quotes and choosing or managing watched symbols are required. Charts, extended-hours quotes, financials and multi-asset support are optional extras; regional exchange limits or asset caps belong in constraints.",
+      "contract": {
+        "version": 1,
+        "outcome": "Follow stock quotes in a user-configurable watchlist",
+        "capabilitySets": [
+          [
+            "read-stock-quotes",
+            "manage-stock-watchlist"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "crypto-prices",
+      "name": "Cryptocurrency Prices",
+      "description": "Follow cryptocurrency prices for user-selected coins in a persistent watchlist",
+      "include": [
+        "\\b(?:crypto(?:currenc(?:y|ies))? (?:prices?|trackers?|tickers?|watchlists?|markets?|playbooks?)|bitcoin (?:price|cash price)|btc price|coingecko|stock & crypto ticker|stocks,? (?:and |& )?crypto|crypto, stocks and etfs|stock, etf, and crypto|indexes,? and crypto|multi-market price ticker|fx rates and crypto|watch of crypto addresses|live wallpapers for btc)\\b"
+      ],
+      "nameInclude": [
+        "^Crypto$",
+        "\\b(?:crypto(?: watch| market| panel| playbook|tickbar| ticker| marquee| prices?)|btc price|bare bitcoin|coinpaper|blockwatch|satscope)\\b"
+      ],
+      "exclude": [
+        "\\b(?:no crypto in the plugin|cryptograph(?:y|ic)|cryptomator|encrypted folders?|christmas|gif search|freelance worklog|chargekeeper)\\b"
+      ],
+      "exclusionScope": "clause",
+      "task": "Follow cryptocurrency prices for user-selected coins in a persistent watchlist. Live crypto prices and persistent coin selection are required. Single-coin Bitcoin-only trackers, temporary search-only pills, wallet address monitors, live wallpapers and trading-playbook generators are related specialists.",
+      "contract": {
+        "version": 1,
+        "outcome": "Follow cryptocurrency prices for user-selected coins in a persistent watchlist",
+        "capabilitySets": [
+          [
+            "read-crypto-prices",
+            "select-crypto-assets"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "currency-conversion",
+      "name": "Currency Conversion",
+      "description": "Convert a user-entered amount between user-selected currencies using exchange rates",
+      "include": [
+        "\\b(?:convert(?:s|ing)? currenc(?:y|ies)|currenc(?:y|ies) (?:converter|conversion)|calculator[^.;]{0,70}\\bcurrenc(?:y|ies)\\b|sums, units, currency|units, speeds, currencies|argentine dollar rates|exchange rate you check|fx rates and crypto)\\b"
+      ],
+      "nameInclude": [
+        "\\b(?:currency(?: ticker| converter)?|d[oó]lar)\\b"
+      ],
+      "exclude": [
+        "\\b(?:currency rain|euro and currency signs|currency symbols?|each price stays in its own currency|in your own currency|configurable currencies)\\b"
+      ],
+      "exclusionScope": "clause",
+      "task": "Convert a user-entered amount between user-selected currencies using exchange rates. Native amount conversion between user-selected currencies is required. Read-only exchange-rate tickers, regional single-currency rate monitors and currency symbol pickers do not qualify.",
+      "contract": {
+        "version": 1,
+        "outcome": "Convert a user-entered amount between user-selected currencies using exchange rates",
+        "capabilitySets": [
+          [
+            "convert-currency"
+          ]
+        ]
+      }
     }
   ],
   "overrides": {
@@ -3211,10 +3294,34 @@
         "reason": "The workspace-aware bar lists live agent sessions and resume. Retain this ambiguous coding-agent research lead explicitly; source review must confirm task controls."
       },
       {
+        "pluginId": "io.github.alvmarrod.stocks",
+        "typeId": "crypto-prices",
+        "listingSha256": "551596693488f74f651f9b0918357888249f42984eb1af741ff84e31e2a137aa",
+        "reason": "The listing describes Yahoo Finance watchlists without naming crypto, while the pinned README explicitly documents adding crypto symbols such as BTC-USD to persistent watchlists."
+      },
+      {
+        "pluginId": "io.github.atomosdovini.dolar-real",
+        "typeId": "crypto-prices",
+        "listingSha256": "534e2e5c93468b12b8e14871972f61cd66d0917ce6c480410023d4c02f86a48f",
+        "reason": "The listing describes currency pairs without naming crypto, while the pinned README explicitly documents persistent user-selected crypto pairs such as BTC-USD via AwesomeAPI."
+      },
+      {
         "pluginId": "io.github.dayruke.dashbots",
         "typeId": "agent-monitoring",
         "listingSha256": "40404aa5e8651adab2b4d8d9737a471890dd58040983e4bc43f58ac37c2c6547",
         "reason": "A bar marker per live-agent session is an explicit research lead; coding-agent scope and focus controls still need source review."
+      },
+      {
+        "pluginId": "io.github.simonschubert.crypto-market",
+        "typeId": "currency-conversion",
+        "listingSha256": "d34b37afa96c5cd600b7bb7ff9f08ae4c8739a0d0bde48831a7a015a266cbeb0",
+        "reason": "The listing mentions a converter alongside coin pages; include explicitly so the coin-to-currency converter is adjudicated against the currency-conversion contract."
+      },
+      {
+        "pluginId": "io.github.tcballard.omarchy-markets",
+        "typeId": "crypto-prices",
+        "listingSha256": "f9d707de17ddfb3881ea1945faaa60db5f929b44c3987e5811bc399c8889fbf4",
+        "reason": "The listing describes a Stocks-inspired market scanner without naming crypto, while the pinned README documents native Crypto and Meme Coins watchlists alongside stocks."
       },
       {
         "pluginId": "rickom1.agent-status",

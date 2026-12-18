@@ -27,6 +27,9 @@ Desktop Clocks uses sentence-scoped context so commas and semicolons do not deta
 | Clipboard | Browse/reuse clipboard history or manage snippets | Reading/copying clipboard content; cross-device transport |
 | Plugin Manager | Discover/install/update/remove plugins | Merely mentioning the plugin ecosystem |
 | Read Aloud | Speak text the user selects, copies or pastes | Reading notifications, an assistant's replies or the app's own content; dictation |
+| Stock Quotes & Watchlists | Fetch stock quotes in a user-configurable watchlist | On-demand quote lookups without a configurable watchlist; fixed/hard-coded baskets; crypto-only or commodity-only tickers |
+| Cryptocurrency Prices | Follow live cryptocurrency prices for persistently selected coins | Single-coin Bitcoin-only trackers; temporary coin search that resets on close; wallet address monitors; live wallpapers; trading-playbook generators |
+| Currency Conversion | Convert a user-entered amount between user-selected currencies using exchange rates | Read-only FX rate tickers; regional single-currency rate monitors; currency symbol pickers; decorative currency wallpapers |
 
 Other boundaries are expressed by their contracts and fixtures. Hosting another plugin's popup does not inherit its task. A wider plugin with complete native controls can qualify; category-specific limitations belong in `constraints`; installation requirements belong in the shared `data/plugin-profiles.json` profile and are shown beside every recommendation for that plugin.
 

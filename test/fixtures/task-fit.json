@@ -1641,5 +1641,206 @@
       "read-aloud"
     ],
     "source": "https://github.com/Shirak-Semonian/bibletales-omarchy-plugin"
+  },
+  {
+    "name": "stonks multi-asset stock and crypto watchlist matches both market categories",
+    "plugin": {
+      "id": "grvc.stonks",
+      "name": "Stonks",
+      "description": "Scroll through stocks in the bar. Click the ticker to see your watchlist and a chart. Follow stocks, ETFs, indexes and crypto on markets around the world, with pre-market, after-hours and overnight quotes for US stocks and ETFs. Each price stays in its own currency. Late prices show the time of the trade. Free, with no account or API key. Data from Yahoo Finance and Robinhood.",
+      "category": "Widgets",
+      "tags": [
+        "bar",
+        "quickshell",
+        "finance"
+      ],
+      "kind": "Bar widget"
+    },
+    "accepted": [
+      "stock-quotes",
+      "crypto-prices"
+    ],
+    "rejected": [
+      "currency-conversion"
+    ],
+    "source": "https://github.com/gmchande/omarchy-stonks"
+  },
+  {
+    "name": "stock Omarchy bar phrasing does not match stock-quotes",
+    "plugin": {
+      "id": "io.github.jcarcinogen.rice-bar",
+      "name": "Rice Bar",
+      "description": "A live style gallery for the stock Omarchy bar: 15 choices including Glass, Pixel, Bevel, and Ribbon.",
+      "category": "Appearance",
+      "tags": [
+        "bar",
+        "quickshell"
+      ],
+      "kind": "Bar widget"
+    },
+    "accepted": [],
+    "rejected": [
+      "stock-quotes"
+    ],
+    "source": "https://github.com/jcarcinogen/omarchy-rice-bar"
+  },
+  {
+    "name": "medication stock tracker does not match stock-quotes",
+    "plugin": {
+      "id": "saigkill.meds",
+      "name": "Medication tracker",
+      "description": "Track medications, doses and stock with reminder popups",
+      "category": "Widgets",
+      "tags": [
+        "bar"
+      ],
+      "kind": "Bar widget"
+    },
+    "accepted": [],
+    "rejected": [
+      "stock-quotes"
+    ],
+    "source": "https://github.com/saigkill/omarchy-medical"
+  },
+  {
+    "name": "quote-b3 regional stock widget matches stock-quotes",
+    "plugin": {
+      "id": "io.github.giuliano-sn.quote-b3",
+      "name": "Quote B3",
+      "description": "Live prices for up to 3 Brazilian B3 stocks, BRL currency pairs or the Ibovespa in the bar, with trend arrows and optional high/low price alerts. Defaults to USDBRL and EURBRL.",
+      "category": "Widgets",
+      "tags": [
+        "bar",
+        "quickshell",
+        "finance"
+      ],
+      "kind": "Bar widget"
+    },
+    "accepted": [
+      "stock-quotes"
+    ],
+    "rejected": [
+      "crypto-prices",
+      "currency-conversion"
+    ],
+    "source": "https://github.com/Giuliano-sn/omarchy-quote-b3"
+  },
+  {
+    "name": "crypto-watch dedicated multi-coin tracker matches crypto-prices only",
+    "plugin": {
+      "id": "io.github.victorrangel10.crypto-watch",
+      "name": "Crypto Watch",
+      "description": "Crypto prices in the bar: click for a panel with your coins, 1h/24h/7d change, and in-panel add/remove",
+      "category": "Widgets",
+      "tags": [
+        "bar",
+        "finance"
+      ],
+      "kind": "Bar widget"
+    },
+    "accepted": [
+      "crypto-prices"
+    ],
+    "rejected": [
+      "stock-quotes",
+      "currency-conversion"
+    ],
+    "source": "https://github.com/victorrangel10/omarchy-crypto-watch"
+  },
+  {
+    "name": "vault client disclaiming cryptography does not match crypto-prices",
+    "plugin": {
+      "id": "ianm.aegis",
+      "name": "omarchy-aegis",
+      "description": "Search the Aegis vault and copy logins from the Omarchy bar. Client of the native aegis CLI — no crypto in the plugin.",
+      "category": "Security",
+      "tags": [
+        "bar"
+      ],
+      "kind": "Bar widget"
+    },
+    "accepted": [],
+    "rejected": [
+      "crypto-prices"
+    ],
+    "source": "https://github.com/imcmurray/omarchy-aegis"
+  },
+  {
+    "name": "encrypted notes named Crypto Notes does not match crypto-prices",
+    "plugin": {
+      "id": "ghpo.quicknote",
+      "name": "Crypto Notes",
+      "description": "Encrypted local scratchpad for private notes.",
+      "category": "Productivity",
+      "tags": [
+        "notes"
+      ],
+      "kind": "Bar widget"
+    },
+    "accepted": [],
+    "rejected": [
+      "crypto-prices"
+    ],
+    "source": "https://plugins.omarchy.org/plugin.html?id=ghpo.quicknote"
+  },
+  {
+    "name": "reckon calculator with currency conversion matches currency-conversion",
+    "plugin": {
+      "id": "forcey.reckon",
+      "name": "Reckon",
+      "description": "A pop-up answer box: calculator, unit and currency conversion, time zones, and small dev utilities (uuid, password, sha256, base64, urlencode, epoch). Opens from a bar button or a hotkey. Forked from dzhibas.menu.",
+      "category": "Productivity",
+      "tags": [
+        "bar",
+        "quickshell"
+      ],
+      "kind": "Bar widget"
+    },
+    "accepted": [
+      "currency-conversion"
+    ],
+    "rejected": [
+      "stock-quotes",
+      "crypto-prices"
+    ],
+    "source": "https://github.com/forcey/omarchy-reckon"
+  },
+  {
+    "name": "decorative currency rain wallpaper does not match currency-conversion",
+    "plugin": {
+      "id": "io.github.mfaizey.omoney",
+      "name": "omoney",
+      "description": "Currency rain as a live desktop wallpaper — dollar, euro, pound and yen signs falling in green with golden heads.",
+      "category": "Appearance",
+      "tags": [
+        "quickshell",
+        "finance",
+        "hyprland"
+      ],
+      "kind": "Wallpaper"
+    },
+    "accepted": [],
+    "rejected": [
+      "currency-conversion"
+    ],
+    "source": "https://github.com/mfaizey/omarchy-omoney"
+  },
+  {
+    "name": "symbol picker mentioning euro and currency signs does not match currency-conversion",
+    "plugin": {
+      "id": "jeffrey.glyphs",
+      "name": "Glyphs",
+      "description": "Tabbed picker for symbols, Nerd Font icons and emojis: euro and currency signs, accented letters, math, arrows and more, typed straight into the focused app",
+      "category": "Productivity",
+      "tags": [
+        "quickshell"
+      ],
+      "kind": "Bar widget"
+    },
+    "accepted": [],
+    "rejected": [
+      "currency-conversion"
+    ],
+    "source": "https://github.com/CornillieJ/omarchy-glyphs"
   }
 ]
