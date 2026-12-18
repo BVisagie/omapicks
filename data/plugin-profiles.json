@@ -1417,6 +1417,23 @@
         }
       ]
     },
+    "forcey.reckon": {
+      "repository": "https://github.com/forcey/omarchy-reckon",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy Quattro and standard Omarchy tools (wl-clipboard, curl, perl, timedatectl/date), plus keyless HTTPS access to open.er-api.com on first currency conversion."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/forcey/omarchy-reckon/blob/cc818dfc24115e0e34e6183654fe7b7bd765913d/README.md",
+          "revision": "cc818dfc24115e0e34e6183654fe7b7bd765913d",
+          "path": "README.md",
+          "sha256": "5ff9e8d9ccc25f203b7a32dd0ab97278eb01d15902e1dc2ef45a06a51cac58ae",
+          "evidence": "README.md lines 19-28:\n## Requirements\n\nOmarchy with the Quickshell-based shell (Quattro). Everything else Reckon runs\nships with Omarchy: `wl-clipboard` (copy and paste), `curl` (currency rates),\n`perl` (reading the rate cache), and `timedatectl` / `date` (time zones).\n\nThe only network access is the currency rate fetch from\n[open.er-api.com](https://open.er-api.com), made the first time a currency\nconversion is typed and about once a day after that. Nothing else leaves the\nmachine."
+        }
+      ]
+    },
     "gdeyoung.weather": {
       "repository": "https://github.com/gdeyoung/omarchy-weather",
       "requirementsStatus": "reviewed",
@@ -1902,6 +1919,23 @@
         }
       ]
     },
+    "io.github.atomosdovini.dolar-real": {
+      "repository": "https://github.com/atomosdovini/omarchy-dolar-real",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4 (omarchy-shell), curl and keyless HTTPS access to economia.awesomeapi.com.br (with api.frankfurter.dev fallback)."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/atomosdovini/omarchy-dolar-real/blob/5ffa5deb9d69f66db78aa9c1bb85fcbc4764a75d/README.md",
+          "revision": "5ffa5deb9d69f66db78aa9c1bb85fcbc4764a75d",
+          "path": "README.md",
+          "sha256": "090cad65cc2eb5213b40d2fb28138a91709bfccf1ff1f75038c9f6a5348d5ab3",
+          "evidence": "README.md lines 66-76:\n## Dependencies and network\n\n- Requires Omarchy 4 (omarchy-shell) and `curl`.\n- Makes one HTTPS request per hour (per monitor), plus one per refresh, to\n  `https://economia.awesomeapi.com.br/json/last/<your pairs>` (one request covers\n  all your pairs). Data by\n  [AwesomeAPI](https://docs.awesomeapi.com.br/api-de-moedas), a third-party\n  service not affiliated with this plugin.\n- Only if that request fails, it also asks\n  `https://api.frankfurter.dev/v1/latest?base=USD`\n  ([Frankfurter](https://frankfurter.dev), European Central Bank reference rates)."
+        }
+      ]
+    },
     "io.github.bmontythe3rd.display-manager": {
       "repository": "https://github.com/Bmontythe3rd/omarchy-display-manager",
       "requirementsStatus": "reviewed",
@@ -1952,6 +1986,31 @@
           "evidence": "README.md lines 3-6:\nA single Omarchy bar pill that **replaces** the built-in `omarchy.weather`\nwidget. Click it for today's remaining-hour forecast and a ten-day outlook\n(compact strip by default; optional mouse-spinnable orbit).\n**Open radar** launches a saved radar website in your default browser.\n\nREADME.md lines 8-9:\nNamed to sit next to stock Weather, Weathering, and Weather Radar without\ncolliding. Plugin id stays `io.github.calebhat.weather`.\n\nREADME.md lines 11-11:\nNo API key. Location is the same file Omarchy already uses.\n\nREADME.md lines 17-20:\nOmarchy's stock weather pill shows current conditions and a short outlook.\n[Weathering](https://github.com/howdyitskyle/weathering-omarchy-plugin) is a\nricher forecast panel. [Weather Radar](https://github.com/eduardodallecort/omarchy-weather-radar)\nis a separate radar pill.\n\nREADME.md lines 22-25:\nThis plugin is the stock header replacement: a richer forecast, peek at\nanother city without changing home, and **Open radar** to a website you\nchoose (RainViewer, NOAA, Windy, Weather Underground, or a custom https\nURL). There is no in-panel radar map — public tile APIs no longer offer\n\nREADME.md lines 231-231:\nMIT — [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).\n\nREADME.md lines 233-236:\nNo extra packages and no pip. No sudo or pkexec is required. Runtime\nnetwork only: Open-Meteo, api.weather.gov (US locations, and only while storm\nalerts are on), wttr.in, and the user-chosen radar website (opened in the\ndefault browser). Location is written through `omarchy-weather-location`.\n\nREADME.md lines 238-238:\nWith storm alerts off — the default — api.weather.gov is never contacted."
         }
       ]
+    },
+    "io.github.camerontucker.omaquickcalc": {
+      "repository": "https://github.com/camerontucker/omaquickcalc",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy Quattro plus python, libqalculate and wl-clipboard (first launch checks and offers to install missing packages via omarchy pkg add); Qalculate uses network access only to refresh exchange rates, with no account or API key."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/camerontucker/omaquickcalc/blob/8f601ff06404e68c3447ee2cdc1860c32050de23/README.md",
+          "revision": "8f601ff06404e68c3447ee2cdc1860c32050de23",
+          "path": "README.md",
+          "sha256": "45b0b571925d19f7f6f41126d6fe247bbe7fca15cd1660a52864ca191ea94dec",
+          "evidence": "README.md lines 69-83:\nOmaQuickCalc requires **Omarchy Quattro**. Install and enable it with the native\nplugin command:\n\n```bash\nomarchy plugin add https://github.com/camerontucker/omaquickcalc.git --enable\n```\n\nOn first launch, a dedicated setup step checks `python`, `libqalculate`, and\n`wl-clipboard`, lists anything missing, and offers to install it in a centered\nfloating terminal. Shortcut setup follows only after those tools are ready. To\ninstall them yourself:\n\n```bash\nomarchy pkg add python libqalculate wl-clipboard\n```\n\nREADME.md lines 100-102:\nCalculations are local, with no account, telemetry, ads, or API key. Qalculate\nmay access the network only to refresh exchange rates. History can be\npersistent, session-only, or disabled."
+        }
+      ],
+      "installationMode": "manual",
+      "installationSource": {
+        "url": "https://github.com/camerontucker/omaquickcalc/blob/8f601ff06404e68c3447ee2cdc1860c32050de23/README.md",
+        "revision": "8f601ff06404e68c3447ee2cdc1860c32050de23",
+        "path": "README.md",
+        "sha256": "45b0b571925d19f7f6f41126d6fe247bbe7fca15cd1660a52864ca191ea94dec",
+        "evidence": "README.md lines 67-87:\n## Install\n\nOmaQuickCalc requires **Omarchy Quattro**. Install and enable it with the native\nplugin command:\n\n```bash\nomarchy plugin add https://github.com/camerontucker/omaquickcalc.git --enable\n```\n\nOn first launch, a dedicated setup step checks `python`, `libqalculate`, and\n`wl-clipboard`, lists anything missing, and offers to install it in a centered\nfloating terminal. Shortcut setup follows only after those tools are ready. To\ninstall them yourself:\n\n```bash\nomarchy pkg add python libqalculate wl-clipboard\n```\n\nLaunch from `Super + Space`. On first use, choose whether to replace Omacalc's\nshortcut, set another, or skip. Nothing changes without confirmation.\n"
+      }
     },
     "io.github.cempack.proton-pass": {
       "repository": "https://github.com/cempack/ProtonPassPlugin",
@@ -2432,6 +2491,23 @@
           "path": "README.md",
           "sha256": "760544d3be81ef4d0022a4cd9d32df0a1dfa2ec380bf97b9b4f1c3da36391875",
           "evidence": "README.md lines 139-139:\nomarchy plugin add https://github.com/omarchy-QOL/syncshell.git --enable\n\nREADME.md lines 142-145:\nOpen the widget and expand **More**. If Syncthing is missing, select **Install\nSyncthing** to install the package and start the user service. On Omarchy, this\nuses `omarchy pkg add`, the same mechanism that manual package installation\nwould normally use. Existing installations are detected automatically.\n\nREADME.md lines 147-148:\nIf UFW is enabled, run `sudo ufw allow syncthing` to allow [device discovery and\nsynchronization][firewall].\n\nREADME.md lines 150-154:\nThe plugin supports Omarchy on Linux x86_64 and aarch64, including Apple Silicon\nM1/M2 Macs running Omarchy (stable). Alpha adapters for DankMaterialShell,\nIllogical Impulse, Caelestia, and Waybar are under development; they are not\nofficially released and WIP, but can be tested via manual installation on those\nsystems: see the `hosts/...` in the source. Daemon mode remains future work."
+        }
+      ]
+    },
+    "io.github.itsgg.nodi": {
+      "repository": "https://github.com/itsgg/omarchy-nodi",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4; optional Ask and selected-text AI actions require a signed-in local agent (Claude Code, Codex, OpenCode, Pi or Agy) plus Node.js 22+ and npm (Node.js 20+ for Codex) to install locked ACP adapters on first question."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/itsgg/omarchy-nodi/blob/abfbd4dd5a4e4a56066a95435052c0dafec34c26/README.md",
+          "revision": "abfbd4dd5a4e4a56066a95435052c0dafec34c26",
+          "path": "README.md",
+          "sha256": "298d09b1609245fdc6d32b14a42b63aba6f168f6ee04f30202a11f8b3c2a0b0a",
+          "evidence": "README.md lines 24-32:\n## Requirements\n\nOmarchy 4. For `ask` and the actions on selected text, a signed-in coding\nagent: [Claude Code](https://claude.com/claude-code), or the `codex`,\n`opencode`, `pi` or `agy` command ([Ask](docs/ask.md)). Claude, Pi and Agy\nneed Node.js 22 and npm; Codex needs Node.js 20 and npm. Codex also needs a\nseparate sign-in for Nodi's profile.\nThe first question installs Claude's, Codex's, Pi's or Agy's ACP adapter\nfrom npm, at the versions `lib/adapters` locks, with no install scripts."
         }
       ]
     },
@@ -2943,6 +3019,23 @@
         }
       ]
     },
+    "io.github.saikomantisu.commandbar": {
+      "repository": "https://github.com/Saikomantisu/omarchy-commandbar",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires only tools shipped with Omarchy (including fd for file search) and daily HTTPS exchange-rate fetches; optional AI prompts invoke your installed Omarchy agent with auto-approve."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/Saikomantisu/omarchy-commandbar/blob/8772190ab54183e0d18adb8fa0672b3e3fa55c94/README.md",
+          "revision": "8772190ab54183e0d18adb8fa0672b3e3fa55c94",
+          "path": "README.md",
+          "sha256": "3df7d342695044a2ce06d63036b8993d5ad17918953726578b6bc9dac72ec575",
+          "evidence": "README.md lines 36-36:\nThen press **Super + Period** to open it. Everything it needs comes with Omarchy.\n\nREADME.md lines 61-61:\nOmarchy already has an emoji picker, a calculator and an agent picker, each on its own key. I wanted one key for all of that, plus currency, time zones, units, windows and killing processes. Command Bar is that key. It sits on Super + Period, leaves the menu on Super + Space alone and needs nothing Omarchy doesn't already ship.\n\nREADME.md lines 80-86:\n> [!WARNING]\n> `ai` starts your Omarchy agent with its auto-approve setting, so the agent runs commands without asking. The row says so before you press Enter.\n\n## Privacy\n\n- The only network request is for exchange rates, at most once a day. What you type isn't sent anywhere, except web keyword searches like `g` and prompts you give your agent with `ai`.\n- File search and browsing run `fd` only while files are on screen. They read file names, not their contents. Searching by name covers your home folder and leaves out hidden files; browsing lists the folder you type."
+        }
+      ]
+    },
     "io.github.salemsayed.omaprayers": {
       "repository": "https://github.com/salemsayed/omaprayers",
       "requirementsStatus": "reviewed",
@@ -3256,6 +3349,23 @@
           "path": "README.md",
           "sha256": "ebb497cfca3be1552df5a0c41ca363a169cb62ca5f10ee32bc091923ab6eb490",
           "evidence": "README.md lines 116-116:\nEvery path it touches, and when:\n\nREADME.md lines 118-118:\n| Path | When |\n\nREADME.md lines 120-124:\n| `~/.local/state/omarchy/omascratch/notes.txt` | written as you type (debounced ~0.4s); read at startup and when it changes on disk |\n| `~/.local/state/omarchy/omascratch/settings.json` | written when you change a setting; read at startup |\n| `~/.config/hypr/bindings.lua` | **only** when you click Apply or Clear in the settings view |\n| `~/.config/omarchy/shell.json` | read only, at startup and when it changes (to know which edge the bar is on) |\n| `~/.local/state/omarchy/toggles/bar-off` | existence checked only, to know whether the bar is hidden |\n\nREADME.md lines 126-133:\nThe plugin itself runs `python3`, `mkdir` and `test` through Quickshell's\n`Process`, plus `bash` to run `omascratch-ctl.sh`. `python3` is what reads the\nnotes, the settings and the bar configuration back off disk: it opens each one\nrefusing symlinks and anything that is not a plain file, refuses to wait on a\npipe, and reports a file it would not read rather than returning it empty.\nReads stop at a ceiling — 4 MB for the notes, 256 KB for the settings, 1 MB for\n`shell.json` — so an oversized file arrives refused rather than held in the\nshell.\n\nREADME.md lines 135-139:\n`omascratch-ctl.sh` runs only when you apply or clear a keybind, and it runs\n`realpath`, `dirname`, `stat`, `grep`, `mktemp`, `cp`, `chmod`, `awk`, `mv`,\n`head` and `hyprctl`. All of these are standard on an Omarchy install. Every\ncommand the plugin runs is listed above, each one exits immediately, and every\npath it touches is in the table above.\n\nREADME.md lines 141-142:\n**The keybind picker in Settings modifies `~/.config/hypr/bindings.lua`.**\nOmascratch keeps its shortcut in a block of its own, between two marker"
+        }
+      ]
+    },
+    "io.github.xymbol.dolar": {
+      "repository": "https://github.com/xymbol/omarchy-dolar",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4.6+ and keyless HTTPS access to dolarapi.com and argentinadatos.com; no API key or account needed."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/xymbol/omarchy-dolar/blob/64cef3cb1c3c9fc04d0d26d868961b57182ae3f0/README.md",
+          "revision": "64cef3cb1c3c9fc04d0d26d868961b57182ae3f0",
+          "path": "README.md",
+          "sha256": "66bebe5b6776df770ba6419527e130be2f172060234e28fb23c1e039d3a9c577",
+          "evidence": "README.md lines 9-10:\nNo API key, no account, nothing to configure to start. The panel follows the\nshell's language, in English or Spanish.\n\nREADME.md lines 18-18:\nNeeds Omarchy 4.6 or later. Move the pill with\n\nREADME.md lines 69-73:\n## Data\n\nRates from [dolarapi.com](https://dolarapi.com) and history from\n[argentinadatos.com](https://argentinadatos.com), free services this plugin\nis not affiliated with."
         }
       ]
     },
@@ -4746,6 +4856,23 @@
           "path": "README.md",
           "sha256": "c11b8a58e40d55bf5fd3ea22b6d570545ad91d39b9d29af27da896edb147106e",
           "evidence": "README.md lines 5-5:\nA native Yandex Music player in your [Omarchy](https://omarchy.org/) bar. Music plays in the background through `mpv`; the browser is only needed to sign in.\n\nREADME.md lines 9-9:\nFor **Omarchy 4.x**. A Yandex Music subscription may be required for full tracks.\n\nREADME.md lines 15-19:\nThe first launch sets up the Python environment and background service automatically. No manual clone or `sudo`; allow a moment for setup.\n\n1. Click the player in the bar and choose **Sign in with Yandex**.\n2. Copy the code, open the authorization page, and enter it in your browser.\n3. Start **My Wave** or choose a track in **Library**. You can close the browser.\n\nREADME.md lines 24-24:\nInternet access, Python 3 (`python`), `mpv`, `curl`, `wl-clipboard` (`wl-paste`), `jq`, `util-linux` (`flock`) and `coreutils` (`sha256sum`).\n\nREADME.md lines 132-132:\nLyrics use Yandex first, with [LRCLIB](https://lrclib.net) as a fallback that receives the track title, artist and, for exact lookup, duration—not your Yandex token. Untimed Yandex responses do not block this fallback. Automatic current/next-track loading runs only while bar lyrics are enabled; opening the popup's Lyrics tab also requests lyrics explicitly. Disabling bar lyrics cancels automatic loads, but an already-running Yandex SDK call may finish before its result is discarded. Explicit popup loads remain available. The wave is decorative, not an audio spectrum or a detector of vocal pauses."
+        }
+      ]
+    },
+    "vova.arch-menu": {
+      "repository": "https://github.com/VovaStelmashchuk/VovaArchMenu",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy with stock /usr/share/omarchy/shell/plugins/menu (replaces omarchy.menu), wl-clipboard, curl and jq (all shipped with Omarchy), plus keyless HTTPS access to open.er-api.com for exchange rates."
+      ],
+      "reviewedAt": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://github.com/VovaStelmashchuk/VovaArchMenu/blob/c64df0f874ca510e48351e00868ca66fd4aa7ead/README.md",
+          "revision": "c64df0f874ca510e48351e00868ca66fd4aa7ead",
+          "path": "README.md",
+          "sha256": "5f4a49e078df765155a5d9cb2ac279cfe123889514fa958d37745ded25ec61b8",
+          "evidence": "README.md lines 33-38:\nVovaArchMenu is a drop-in replacement for `omarchy.menu`: enabling it turns\nthe stock menu off, and the bar's menu button opens VovaArchMenu instead.\nSuper+Space and the other menu shortcuts keep working as before.\n\n**Requirements:** `wl-clipboard` (for Enter to copy), `curl` and `jq` (for\nexchange rates). All three ship with Omarchy.\n\nREADME.md lines 50-56:\n- **It builds on the stock menu.** VovaArchMenu loads the menu that ships\n  in `/usr/share/omarchy/shell/plugins/menu` and adds to it, so it picks up\n  Omarchy's menu updates for free. A large change to that menu in a future\n  Omarchy release could break it until the plugin is updated.\n- **One network request.** Currency conversion downloads USD exchange rates\n  from open.er-api.com (see [Currency conversion](#currency-conversion)).\n  Nothing else leaves your machine."
         }
       ]
     },

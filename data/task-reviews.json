@@ -2004,6 +2004,222 @@
       "contractVersion": 1
     },
     {
+      "pluginId": "donnes.tinycast",
+      "typeId": "currency-conversion",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "convert-currency"
+      ],
+      "constraints": [
+        "Replaces the stock Omarchy menu; fiat exchange rates come from open.er-api.com (cached 12 hours) and crypto rates from Yahoo Finance."
+      ],
+      "reason": "Converts natural-language amounts between currencies (such as '100 bucks in reais' or '0.5 btc in brl') natively in its launcher calculator using cached open.er-api.com rates.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/codemode-studio/tinycast-omarchy/blob/6528660bfbf890ba04143a7c244abebf4096f845/README.md",
+        "revision": "6528660bfbf890ba04143a7c244abebf4096f845",
+        "path": "README.md",
+        "sha256": "7884518db9529b9922b1ef179d82ee4aa0c00f985e3ac45882906f944fccf32c",
+        "evidence": "README.md lines 35-40:\n**Natural-language calculator.** Math, units, currency, percentages, time zones and dates:\n`100 bucks in reais`, `15% off 80`, `10am pt in london`, `days until christmas`.\n\n<p align=\"center\"><img src=\"docs/calculator.png\" alt=\"Currency conversion\"></p>\n\n**Stocks and crypto.** `$AAPL`, `apple stock`, `0.5 btc in brl`.\n\nREADME.md lines 103-104:\nExchange rates come from open.er-api.com (cached locally for 12 hours); stock and crypto quotes\ncome from Yahoo Finance only when a search asks for them. The Weather and Stocks widgets are off\n\nREADME.md lines 125-125:\n| Inline calculator | ✅ | Plus units, currency, time zones, dates, stocks and crypto |"
+      },
+      "metadataHash": "1bf39ec617d1da63a3313ca521102925b10a96b4a9848efad33b5f2c86aed352",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "forcey.reckon",
+      "typeId": "currency-conversion",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "convert-currency"
+      ],
+      "constraints": [
+        "Fiat currencies only (166 currencies, no crypto); rates come from open.er-api.com on first conversion and refresh roughly once per day."
+      ],
+      "reason": "Converts user-entered amounts and calculator expressions across 166 fiat currencies by code, symbol or name using daily cached exchange rates from open.er-api.com.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/forcey/omarchy-reckon/blob/cc818dfc24115e0e34e6183654fe7b7bd765913d/README.md",
+        "revision": "cc818dfc24115e0e34e6183654fe7b7bd765913d",
+        "path": "README.md",
+        "sha256": "5ff9e8d9ccc25f203b7a32dd0ab97278eb01d15902e1dc2ef45a06a51cac58ae",
+        "evidence": "README.md lines 140-163:\n### Currency conversion\n\n| Type | Get |\n| --- | --- |\n| `123 eur to usd` | `143.31 USD` · `123 EUR at 1.1651 · 28 Aug` |\n| `123USD to eur` | `105.57 EUR` |\n| `$120 to eur` | `102.99 EUR` |\n| `50 euros to dollars` | `58.26 USD` |\n| `(20+5) eur to usd` | `29.13 USD` |\n| `eur to usd` | Today's rate for one unit |\n\n\n166 currencies, any pair. Codes, symbols (`$ € £ ¥ ₹ ₽ ₴ zł`) and names all\nwork, and the amount can be any expression the calculator understands.\n\nRates come from [exchangerate-api's free daily\nendpoint](https://open.er-api.com/v6/latest/EUR) — no API key — and are cached\nat `~/.cache/omarchy/reckon-exchange-rates.json`. **The fetch happens the first\ntime you actually type a conversion**, so a box never used as a converter\nnever touches the network; after that it refreshes about once a day. Offline,\nthe row says so rather than showing a stale number without warning.\n\nAmounts take thousands separators the same way the calculator does\n(`$1,200 to eur`). Crypto is not supported — the rate source is fiat only."
+      },
+      "metadataHash": "0ff7a33355a1aec790544904991841274a2dc8f1ee617e8c5ce3ed33cc42836f",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.atomosdovini.dolar-real",
+      "typeId": "currency-conversion",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [
+        "read-exchange-rates"
+      ],
+      "constraints": [
+        "Displays live unit exchange rates for up to 8 configured currency pairs in the bar without converting arbitrary user-entered amounts."
+      ],
+      "reason": "Monitors live unit exchange rates for user-selected currency pairs in the bar via AwesomeAPI with ECB fallback, but does not convert user-entered amounts between currencies.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/atomosdovini/omarchy-dolar-real/blob/5ffa5deb9d69f66db78aa9c1bb85fcbc4764a75d/README.md",
+        "revision": "5ffa5deb9d69f66db78aa9c1bb85fcbc4764a75d",
+        "path": "README.md",
+        "sha256": "090cad65cc2eb5213b40d2fb28138a91709bfccf1ff1f75038c9f6a5348d5ab3",
+        "evidence": "README.md lines 3-14:\nThe exchange rate you keep checking, always in your Omarchy bar. Dollar, euro,\nyen, pound, real, bitcoin and more: pick one pair and follow it at a glance.\n\n![USD/BRL 5.766 up 0.49% next to the clock](preview.png)\n\n- **One rate, front and center:** `USD/BRL 5.766 ▲ 0.49%`, green when it is up\n  today, red when it is down.\n- **Keep a short list** of pairs and switch the one on the bar with a click or\n  the mouse wheel. Hover to see all of them with their day's low and high.\n- Refreshed hourly (middle click to refresh now). No API key, no account, no AI.\n- If the live service refuses a request (for example its quota), it falls back\n  to the daily ECB reference rates, marked `ECB`, so the bar is never empty.\n\nREADME.md lines 30-36:\nPairs are `BASE-QUOTE` currency codes: `USD-BRL` is how many reais one dollar\ncosts. Set your list (up to 8) and the one to show first:\n\n```bash\nomarchy bar set io.github.atomosdovini.dolar-real pairs \"USD-BRL,EUR-USD,BTC-USD\"\nomarchy bar set io.github.atomosdovini.dolar-real main \"USD-BRL\"\n```"
+      },
+      "metadataHash": "7f63ddc31c1381f6ae544535a2b5418f62fb80ded19f87625be47b81a9b1d5c5",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.camerontucker.omaquickcalc",
+      "typeId": "currency-conversion",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "convert-currency"
+      ],
+      "constraints": [
+        "Part of a modal calculator backed by libqalculate; Qalculate accesses the network to refresh exchange rates."
+      ],
+      "reason": "Converts typed or selected amounts between currencies natively in a modal calculator (including Transform in Place conversions like '100 CAD' in USD) using Qalculate exchange rates.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/camerontucker/omaquickcalc/blob/8f601ff06404e68c3447ee2cdc1860c32050de23/README.md",
+        "revision": "8f601ff06404e68c3447ee2cdc1860c32050de23",
+        "path": "README.md",
+        "sha256": "45b0b571925d19f7f6f41126d6fe247bbe7fca15cd1660a52864ca191ea94dec",
+        "evidence": "README.md lines 17-20:\nOmaQuickCalc is the calculator you summon, not switch to. Type math or\nplain-language conversions into a focused floating palette and get a live,\ncopy-ready answer. When the result belongs in the app you came from, Transform\nin Place can put it there.\n\nREADME.md lines 32-34:\n**Currency conversion**\n\n![100 Canadian dollars converted to 72.61 US dollars with the current rate date](assets/readme-currency-conversion.png)\n\nREADME.md lines 49-50:\nHighlight `100 CAD`, summon OmaQuickCalc, and type `in USD`. Press `Enter` to\nreplace the original selection with `$72.61`, or `Ctrl+Enter` to copy instead.\n\nREADME.md lines 100-102:\nCalculations are local, with no account, telemetry, ads, or API key. Qalculate\nmay access the network only to refresh exchange rates. History can be\npersistent, session-only, or disabled."
+      },
+      "metadataHash": "6037581fb5414ecdd35036de7a15c8d5c44994f7865181cbcde2333a486ae2ba",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.itsgg.nodi",
+      "typeId": "currency-conversion",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "convert-currency"
+      ],
+      "constraints": [
+        "Part of a broader command bar; uses daily cached offline currency rates ported from Command Bar."
+      ],
+      "reason": "Converts typed currency amounts natively in the Nodi command bar using daily offline exchange rates.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/itsgg/omarchy-nodi/blob/abfbd4dd5a4e4a56066a95435052c0dafec34c26/README.md",
+        "revision": "abfbd4dd5a4e4a56066a95435052c0dafec34c26",
+        "path": "README.md",
+        "sha256": "298d09b1609245fdc6d32b14a42b63aba6f168f6ee04f30202a11f8b3c2a0b0a",
+        "evidence": "README.md lines 14-14:\n- Math sums, unit conversions, daily offline currency rates, time zones, dates and dictionary definitions\n\nREADME.md lines 74-74:\n| `$50`, `3pm to tokyo` | convert currency, compare time zones |\n\nREADME.md lines 106-109:\nThe calculator, units, currency, time zones, dates, emoji, processes and\nthe matching of windows and apps began as ports from Saikomantisu's\n[Command Bar](https://github.com/Saikomantisu/omarchy-commandbar) (MIT),\nwhose copyright [LICENSE](LICENSE) carries too."
+      },
+      "metadataHash": "8cbfd203d16b7a67c9a082ddf25e1a495468b13cfade6a3fd78b18e7a218e64f",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.medden.prices",
+      "typeId": "currency-conversion",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [
+        "read-exchange-rates"
+      ],
+      "constraints": [
+        "Displays live FX pair quotes and 24h/7d charts configured via shell.json without an interactive amount converter."
+      ],
+      "reason": "Shows live FX pair exchange rates and price charts in the bar from Yahoo Finance and Frankfurter, but does not convert user-entered amounts between currencies.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/medden/omarchy-prices/blob/d980b146d16c9f06a83faa6d09c0844cca323d5f/README.md",
+        "revision": "d980b146d16c9f06a83faa6d09c0844cca323d5f",
+        "path": "README.md",
+        "sha256": "baf6b43d5ef6fefe25792810a760dc04dff73954e844ee0ba745cb9a71feb60a",
+        "evidence": "README.md lines 3-9:\nAn [Omarchy](https://omarchy.org) bar widget that shows FX rates and crypto prices.\n\n![Prices widget in the Omarchy bar](preview.png)\n\n- **Crypto** prices from [CoinGecko](https://www.coingecko.com), with the 24h change in the tooltip.\n- **FX** rates live from Yahoo Finance, falling back to European Central Bank reference rates (via [Frankfurter](https://frankfurter.dev)) for any pair Yahoo can't supply. Any currency pair works.\n- **Charts**: click the widget for a 24-hour or 7-day price chart of any ticker. Hover the chart to read the price at a point in time.\n\nREADME.md lines 65-65:\n| `fxPairs` | `EUR/USD,GBP/USD` | `BASE/QUOTE` pairs, comma-separated. `\"\"` hides FX. |"
+      },
+      "metadataHash": "e7ee9e88fcab4bf3e79f6e19f322f790dac7147ebc0a050e9297b807e144cb66",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.saikomantisu.commandbar",
+      "typeId": "currency-conversion",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "convert-currency"
+      ],
+      "constraints": [
+        "Part of a broader Spotlight-style command bar; refreshes exchange rates at most once per day."
+      ],
+      "reason": "Converts user-entered amounts between selected currencies (such as '100 usd to eur') natively in the command bar with configurable home and favorite currencies.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/Saikomantisu/omarchy-commandbar/blob/8772190ab54183e0d18adb8fa0672b3e3fa55c94/README.md",
+        "revision": "8772190ab54183e0d18adb8fa0672b3e3fa55c94",
+        "path": "README.md",
+        "sha256": "3df7d342695044a2ce06d63036b8993d5ad17918953726578b6bc9dac72ec575",
+        "evidence": "README.md lines 8-10:\n  <b>A Spotlight-style command bar for Omarchy.</b><br>\n  Open apps, switch windows, find files, do maths, convert currencies and units, check time zones,\n  find emoji and symbols, quit processes and ask your AI agent, all from <b>Super + Period</b>.\n\nREADME.md lines 43-43:\n| Currency | `100 usd to eur` |\n\nREADME.md lines 74-74:\n  \"currency\": { \"home\": \"EUR\", \"favorites\": [\"USD\", \"GBP\"] }\n\nREADME.md lines 85-85:\n- The only network request is for exchange rates, at most once a day. What you type isn't sent anywhere, except web keyword searches like `g` and prompts you give your agent with `ai`."
+      },
+      "metadataHash": "8b77cef852e787b4fed2502a6b564bbc11b8d24a286b89801fe03f29996c0da8",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.xymbol.dolar",
+      "typeId": "currency-conversion",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [
+        "read-exchange-rates"
+      ],
+      "constraints": [
+        "Displays Argentine dollar rates (blue, official, card, MEP, CCL, crypto and wholesale) and gap vs official rate without general currency conversion."
+      ],
+      "reason": "Tracks Argentine USD/ARS exchange rates and 30-day history in the bar via dolarapi.com, rather than converting user-entered amounts across user-selected currencies.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/xymbol/omarchy-dolar/blob/64cef3cb1c3c9fc04d0d26d868961b57182ae3f0/README.md",
+        "revision": "64cef3cb1c3c9fc04d0d26d868961b57182ae3f0",
+        "path": "README.md",
+        "sha256": "66bebe5b6776df770ba6419527e130be2f172060234e28fb23c1e039d3a9c577",
+        "evidence": "README.md lines 3-5:\nArgentine dollar rates in the Omarchy bar. A pill shows the rate you follow;\nclick it for the last month of that rate, every other rate, and the gap\nagainst the official one.\n\nREADME.md lines 59-63:\n| `market` | `\"blue\"` | The rate the pill starts on: `blue`, `oficial`, `tarjeta`, `bolsa` (MEP), `contadoconliqui` (CCL), `cripto` or `mayorista`. |\n| `showSide` | `\"venta\"` | `venta`, `compra`, or `ambos` for both. |\n| `refreshSeconds` | `300` | Seconds between refreshes, at least 60. `0` refreshes only when you open the panel or middle click. |\n| `showBrecha` | `true` | Show the gap against the official rate. |\n| `markets` | all | Rates to list in the panel, in order, such as `[\"blue\", \"tarjeta\"]`. |\n\nREADME.md lines 71-73:\nRates from [dolarapi.com](https://dolarapi.com) and history from\n[argentinadatos.com](https://argentinadatos.com), free services this plugin\nis not affiliated with."
+      },
+      "metadataHash": "ace01ea0f09ed8835f2823e1ae9b3a280d150a6e58cd810cc7a8cbcfd9e690aa",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "vova.arch-menu",
+      "typeId": "currency-conversion",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "convert-currency"
+      ],
+      "constraints": [
+        "Replaces the stock Omarchy menu (omarchy.menu); uses daily USD exchange rates from open.er-api.com across ~160 ISO currency codes."
+      ],
+      "reason": "Converts typed amounts and mixed-currency sums across about 160 ISO currencies by code, symbol or word inside the menu search bar using cached open.er-api.com rates.",
+      "reviewedAt": "2026-12-18",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/VovaStelmashchuk/VovaArchMenu/blob/c64df0f874ca510e48351e00868ca66fd4aa7ead/README.md",
+        "revision": "c64df0f874ca510e48351e00868ca66fd4aa7ead",
+        "path": "README.md",
+        "sha256": "5f4a49e078df765155a5d9cb2ac279cfe123889514fa958d37745ded25ec61b8",
+        "evidence": "README.md lines 5-9:\nVovaArchMenu replaces the stock Omarchy menu. It keeps everything the\nstock menu does (apps, settings, search) and turns the search line into a\ncalculator that understands **units, speeds, currencies, dates and clock\ntimes**. Type an expression and the answer appears as the first result.\n**Enter** copies it to the system clipboard.\n\nREADME.md lines 14-14:\n100 usd to uah              →  4544.65 UAH        1 USD = 45.45 UAH · rates 2026-11-13\n\nREADME.md lines 113-128:\n### Currency conversion\n\n| Input | Result | Second line |\n|---|---|---|\n| `100 usd to uah` | `4544.65 UAH` | `1 USD = 45.45 UAH · rates 2026-11-13` |\n| `1000 грн to €` | `19.88 EUR` | `1 EUR = 50.30 UAH · rates 2026-11-13` |\n| `$100 to ₴` | `4544.65 UAH` | |\n| `50 eur + 20 usd to uah` | `3423.98 UAH` | |\n\n- **Codes:** about 160 ISO codes, any case.\n- **Symbols:** `$ € £ ₴ ¥ ₽ ₺ ₹ zł`, before or after the amount.\n- **Words:** `dollars euros pounds грн гривня hryvnia zloty yen`.\n- **Results:** two decimals, and Enter copies just the number.\n- **Rates source:** [open.er-api.com](https://open.er-api.com). It's free, needs no key and updates daily; the request is only \"USD rates\", nothing else.\n- **Cache:** rates are saved in `~/.cache/vova.arch-menu/rates-usd.json`, so conversion works offline with the last rates.\n- **Refresh:** checked when the menu opens, once the provider's next update time has passed, at most once every 10 minutes."
+      },
+      "metadataHash": "3ded85f3f12b8af811f487fec1ea23e9e848881fb6fdb65afeb6270d5a07439e",
+      "contractVersion": 1
+    },
+    {
       "pluginId": "io.github.guiestrela.omarchy-google-calendar-clock",
       "typeId": "desktop-clocks",
       "contractVersion": 1,

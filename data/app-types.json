@@ -1917,6 +1917,31 @@
           ]
         ]
       }
+    },
+    {
+      "id": "currency-conversion",
+      "name": "Currency Conversion",
+      "description": "Convert a user-entered amount between user-selected currencies using exchange rates",
+      "include": [
+        "\\b(?:convert(?:s|ing)? currencies|currency conversion|calculator[^.;]{0,70}\\bcurrenc(?:y|ies)\\b|sums, units, currency|units, speeds, currencies|argentine dollar rates|exchange rate you check|fx rates and crypto)\\b"
+      ],
+      "nameInclude": [
+        "\\b(?:currency(?: ticker| converter)?|d[oó]lar)\\b"
+      ],
+      "exclude": [
+        "\\b(?:currency rain|euro and currency signs|currency symbols?|each price stays in its own currency|in your own currency|configurable currencies)\\b"
+      ],
+      "exclusionScope": "clause",
+      "task": "Convert a user-entered amount between user-selected currencies using exchange rates. Native amount conversion between user-selected currencies is required. Read-only exchange-rate tickers, regional single-currency rate monitors and currency symbol pickers do not qualify.",
+      "contract": {
+        "version": 1,
+        "outcome": "Convert a user-entered amount between user-selected currencies using exchange rates",
+        "capabilitySets": [
+          [
+            "convert-currency"
+          ]
+        ]
+      }
     }
   ],
   "overrides": {
