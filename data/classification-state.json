@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "classificationVersion": 3,
-  "generatedAt": "2026-12-17T06:29:03.407Z",
-  "taxonomyHash": "96d2399df3af3dd0ba55bd476bab42cece9cb371dd4895e588f4635e86ed515c",
+  "generatedAt": "2026-12-18T10:41:37.877Z",
+  "taxonomyHash": "bd2cf6b22cb1a8be783d261fbd3c169aad78e086e8532c99ec76558625e66eee",
   "plugins": [
     {
       "id": "07dcolem.appimages",
@@ -34,7 +34,7 @@
     {
       "id": "0xbreadguy.mood",
       "name": "mood",
-      "metadataHash": "7991643958f7d995689b99a02ec80564369ead8f3f2fffd49ac215f8c5d814e6",
+      "metadataHash": "a3f711d3de671902b78a9a6fbe9b4af28ba2552b3c02b7157487fe8b90c88bd5",
       "types": []
     },
     {
@@ -2047,7 +2047,9 @@
       "id": "bch-crypto-panel",
       "name": "BCH Crypto Panel",
       "metadataHash": "b4d788fd4eb5a7186c1338873b3f1dc985a15db7ae78d8f23dc0866a332b8bcd",
-      "types": []
+      "types": [
+        "crypto-prices"
+      ]
     },
     {
       "id": "bcosta19.vim-sudoku",
@@ -3335,7 +3337,9 @@
       "id": "cjkaufman.omascale",
       "name": "OmaScale",
       "metadataHash": "cc1f5cbe00294a449ed6c740c6ff53583b4648123ce797343979b9322a1e6c6c",
-      "types": []
+      "types": [
+        "network-diagnostics"
+      ]
     },
     {
       "id": "cjkaufman.runescape",
@@ -5896,7 +5900,9 @@
       "name": "Tinycast",
       "metadataHash": "024012aa3adfde0f1ad4bb9a6e12f607ec3607cd81c06e20bf4f87da13e7af5f",
       "types": [
-        "world-clocks"
+        "world-clocks",
+        "stock-quotes",
+        "currency-conversion"
       ]
     },
     {
@@ -7352,7 +7358,8 @@
       "name": "Reckon",
       "metadataHash": "bf748aaa51e5c382e8ede3a76f4c1f192ad24f4ba02a06f60216465ebff9a1b4",
       "types": [
-        "world-clocks"
+        "world-clocks",
+        "currency-conversion"
       ]
     },
     {
@@ -7922,6 +7929,14 @@
       ]
     },
     {
+      "id": "github.nicolasdb.gpunpu",
+      "name": "GPU and NPU",
+      "metadataHash": "073621ef4fcff42905bbcc2773ab063793a725e487d29b67e3c8faa56e6c179f",
+      "types": [
+        "system-monitor"
+      ]
+    },
+    {
       "id": "gittyio.onedrive",
       "name": "OneDrive",
       "metadataHash": "4bcd4de702081bdf2dd947f8b16e9ecaf050cce6407fe1c2f292defa6c9b9b21",
@@ -7930,7 +7945,7 @@
     {
       "id": "gittyio.sessions",
       "name": "Agent Sessions",
-      "metadataHash": "4c4a65d4332693d7809d88bd9f8a68f823521b8ba8c75830e3b4ba5220eb38a1",
+      "metadataHash": "902f869620f51699e08427a506af67ad8fbe5e9e87c53a935304c2564b6b0f6a",
       "types": []
     },
     {
@@ -8155,7 +8170,9 @@
       "id": "gpatkinson.btc-price",
       "name": "BTC Price",
       "metadataHash": "fe69e19854a5159ebc8c487d5d5471850b74b3d6bf33753f293c54b4ed77ee80",
-      "types": []
+      "types": [
+        "crypto-prices"
+      ]
     },
     {
       "id": "grainfire.privacy-spotlight",
@@ -8307,7 +8324,10 @@
       "id": "grvc.stonks",
       "name": "Stonks",
       "metadataHash": "fdf7c11e0eff3b146586cc47422b147dbcb9b2037a3dd8a1966c79b2ca054c43",
-      "types": []
+      "types": [
+        "stock-quotes",
+        "crypto-prices"
+      ]
     },
     {
       "id": "gshulga.dashboard",
@@ -9932,7 +9952,7 @@
     {
       "id": "io.github.ahmedhass349.instant-search",
       "name": "Instant Search",
-      "metadataHash": "f6b46511976c5b882c2cfbea077bc00813ebefe1c0ee487d99e16dd934d209af",
+      "metadataHash": "a799303058648b599f452d78f5e42e46613c271252d5f1f9ded13d7a405fda5b",
       "types": []
     },
     {
@@ -10197,7 +10217,10 @@
       "id": "io.github.alvmarrod.stocks",
       "name": "Stocks",
       "metadataHash": "a50b69add7b82040ff07eafbeccb9ab1d1e3526c99eb61f2636ea1c8f2e531e7",
-      "types": []
+      "types": [
+        "stock-quotes",
+        "crypto-prices"
+      ]
     },
     {
       "id": "io.github.alxwolfenstein97.chroma",
@@ -10260,8 +10283,10 @@
     {
       "id": "io.github.alxwolfenstein97.omaweb",
       "name": "OmaWeb",
-      "metadataHash": "80301802117676fd77277983354b8e1a616f708ec72717ea90516e88543ff6ef",
-      "types": []
+      "metadataHash": "fa68cbd53a1762e7a7cd613d68dad4ddda3367486a871545ac7a62ceba7cc987",
+      "types": [
+        "themes-appearance"
+      ]
     },
     {
       "id": "io.github.amergrgic.opencode-usage",
@@ -10565,7 +10590,10 @@
       "id": "io.github.aronbohl.popout-stocks",
       "name": "Popout Stocks",
       "metadataHash": "a72b2a35bd1e22c80542735302416bb8ab6237df440767fe38d171f90ad46d31",
-      "types": []
+      "types": [
+        "stock-quotes",
+        "crypto-prices"
+      ]
     },
     {
       "id": "io.github.aronbohl.popout-weather",
@@ -10681,7 +10709,10 @@
       "id": "io.github.atomosdovini.dolar-real",
       "name": "Currency Ticker",
       "metadataHash": "44c10308f2062ed1792545216356c5bf0c5eab6645745de60166287bebbc30b5",
-      "types": []
+      "types": [
+        "crypto-prices",
+        "currency-conversion"
+      ]
     },
     {
       "id": "io.github.atoslins.whatsapp",
@@ -11084,7 +11115,9 @@
       "id": "io.github.berrimi.omaram",
       "name": "omaram",
       "metadataHash": "0488efab3f7626be3299f3e4b4a2c0ee260707cecc52acce3c3171a4a9de4d67",
-      "types": []
+      "types": [
+        "system-monitor"
+      ]
     },
     {
       "id": "io.github.bethropolis.kcd",
@@ -11566,7 +11599,8 @@
       "name": "OmaQuickCalc",
       "metadataHash": "b9fabe3c3a8bfc637b40fa0b6047185cd16fd34a387443f4c7fbd1511b6bca1a",
       "types": [
-        "world-clocks"
+        "world-clocks",
+        "currency-conversion"
       ]
     },
     {
@@ -11910,6 +11944,18 @@
       "id": "io.github.cl-ali.quibbit",
       "name": "Quibbit",
       "metadataHash": "ba4b7856f69506859c9de29ad919c6db53423f932389609eaa8cdbb04022dffb",
+      "types": []
+    },
+    {
+      "id": "io.github.clarkesp.files-double-doc",
+      "name": "Files Double Doc",
+      "metadataHash": "84bdaed102fb7db3a1e8b4ba0c83f2a6ba959ff4caeb917e5b1be4d17786792c",
+      "types": []
+    },
+    {
+      "id": "io.github.clarkesp.omarchy-everything",
+      "name": "Omarchy Everything",
+      "metadataHash": "89faa840ae9c02d985056112592393808e2ba7dd553ccf20fc7528b961356332",
       "types": []
     },
     {
@@ -12935,7 +12981,9 @@
       "id": "io.github.dmitry-solomadin.omastocks",
       "name": "Omastocks",
       "metadataHash": "475890e0153039dffeebeff57ea469c49ff2346efef9c99583585ab2f0d76aff",
-      "types": []
+      "types": [
+        "stock-quotes"
+      ]
     },
     {
       "id": "io.github.dmkenney.keylight-usb",
@@ -13049,7 +13097,10 @@
       "id": "io.github.dpr.omarchy-market",
       "name": "Omarchy Market",
       "metadataHash": "07e0a5d48cd135ac3c2b5a7c15e5641956d81dd33b0486cd606f141e5bb61cd4",
-      "types": []
+      "types": [
+        "stock-quotes",
+        "crypto-prices"
+      ]
     },
     {
       "id": "io.github.dpshde.the-bible",
@@ -13441,7 +13492,9 @@
       "id": "io.github.ekollof.blockwatch",
       "name": "Blockwatch",
       "metadataHash": "7e0f93cc1f7f648e689352ddb34b596527b732a1b8afb6dc4b299bdf494bd3e5",
-      "types": []
+      "types": [
+        "crypto-prices"
+      ]
     },
     {
       "id": "io.github.ekollof.piperoute",
@@ -13495,6 +13548,12 @@
       "id": "io.github.elliotalien.tide",
       "name": "Tide",
       "metadataHash": "403fc4073278dc266eca77f96a584226a198251dd3944672c74f3dc3f8bd7d91",
+      "types": []
+    },
+    {
+      "id": "io.github.elwoodradley.deadkeys",
+      "name": "Dead Keys",
+      "metadataHash": "08ef1932addcfb26ce05c862e19ae8a5bb2e48f283ae9185aeaa8ec347508710",
       "types": []
     },
     {
@@ -14353,7 +14412,9 @@
       "id": "io.github.giuliano-sn.quote-b3",
       "name": "Quote B3",
       "metadataHash": "d8683609a76263529e8aed7f1f23991f00d3c6fca629d29f84f8ad07b45f6c77",
-      "types": []
+      "types": [
+        "stock-quotes"
+      ]
     },
     {
       "id": "io.github.glacierhubab.den-agents",
@@ -15441,7 +15502,9 @@
       "id": "io.github.itsgg.nodi",
       "name": "Nodi",
       "metadataHash": "df10ea7f64050f78af5b377c4b89848fd51306ea855a8ff3b9203c8c11574a0e",
-      "types": []
+      "types": [
+        "currency-conversion"
+      ]
     },
     {
       "id": "io.github.itsmoorgrove.protoncalendar",
@@ -15701,6 +15764,15 @@
       "name": "Omarchy ZapFast",
       "metadataHash": "76812207a341255525ada7d29969fc4c56f0278fb95af33716c110fb5b324da9",
       "types": []
+    },
+    {
+      "id": "io.github.jeffcortez23.vibez",
+      "name": "Omarchy Vibez",
+      "metadataHash": "c13bfc50be00dc816f3f02a27ce636b762391b97ef62255961e8f843c16630da",
+      "types": [
+        "music",
+        "music-players"
+      ]
     },
     {
       "id": "io.github.jeffsauer.appetizer",
@@ -16542,7 +16614,7 @@
     {
       "id": "io.github.kamusis.smart-calendar",
       "name": "Smart Calendar",
-      "metadataHash": "f6754221a3eb181259a26b0c4dc22bd947aa0cff611a2d2abd3c41eae99529fb",
+      "metadataHash": "fe10269c27dc3098301eea618ed79fcb4324036cac952e0c215e39ffd5386845",
       "types": [
         "calendar"
       ]
@@ -16610,7 +16682,9 @@
       "id": "io.github.katla50.barebitcoin",
       "name": "Bare Bitcoin Price",
       "metadataHash": "032627b3d202bff2b49e00177d9b6dc7ddef845cb320f9ed8a3a838bd1129b65",
-      "types": []
+      "types": [
+        "crypto-prices"
+      ]
     },
     {
       "id": "io.github.katla50.nordpool-widget",
@@ -17935,6 +18009,12 @@
       "types": []
     },
     {
+      "id": "io.github.marceloid.kb-autolayout",
+      "name": "Keyboard auto layout",
+      "metadataHash": "2af7913cb739824b32a57487c9dd5b2b03aa0730bd1e64c40b03279c4182731b",
+      "types": []
+    },
+    {
       "id": "io.github.marcosconci1.omarchy-focus",
       "name": "omarchy-focus",
       "metadataHash": "57ed88ce8a037f85eefdbfdff0d74a59ff4855db202681ec41b1bf3d3e66a9b5",
@@ -18198,7 +18278,10 @@
       "id": "io.github.medden.prices",
       "name": "Prices",
       "metadataHash": "81c74a468b5a6418150aab58fc872ad249083efd01ef9a231ae68ed4ef4de4a5",
-      "types": []
+      "types": [
+        "crypto-prices",
+        "currency-conversion"
+      ]
     },
     {
       "id": "io.github.megabyte0x.key-promoter",
@@ -18992,6 +19075,18 @@
       "name": "Control Center",
       "metadataHash": "988df0cdc0b4c91778ce57996f754dc5f89b49fce15b683c2202e72eb664e86c",
       "types": []
+    },
+    {
+      "id": "io.github.nhatsondinh.dynamic-island",
+      "name": "Dynamic Island",
+      "metadataHash": "14bd75e6238d446f50201d0672303c0861839bdc5ded60276ee8c9dd342bcad1",
+      "types": [
+        "system-monitor",
+        "music",
+        "weather",
+        "notifications",
+        "calendar"
+      ]
     },
     {
       "id": "io.github.nicholasladwig.pianobar-pandora-widget",
@@ -20728,6 +20823,14 @@
       ]
     },
     {
+      "id": "io.github.rlimapro.notification-center",
+      "name": "Notification Center",
+      "metadataHash": "087c47aa60ab1589a1ca55196e46598184a79c6eef22d434b4a9f2fec6d7a142",
+      "types": [
+        "notifications"
+      ]
+    },
+    {
       "id": "io.github.rma131.borealis-atlas",
       "name": "Borealis Atlas",
       "metadataHash": "da170dbc5a837c05424758040ea725a348e1d5a01e2fc568713530846cd2f69c",
@@ -21067,7 +21170,12 @@
       "id": "io.github.saikomantisu.commandbar",
       "name": "Command Bar",
       "metadataHash": "aff1d36462969b07e567f58259e96ac4f452a7badbd52c7ff9849801ebca2202",
-      "types": []
+      "types": [
+        "launcher",
+        "world-clocks",
+        "file-search",
+        "currency-conversion"
+      ]
     },
     {
       "id": "io.github.saikomantisu.dino",
@@ -21303,9 +21411,7 @@
       "id": "io.github.scrambletoolsdev.bar-contrast",
       "name": "Bar contrast",
       "metadataHash": "4259bfcf7d66740661476bd9954afe3e68558cec7cc13b9a05e7975e31b8af04",
-      "types": [
-        "wallpaper"
-      ]
+      "types": []
     },
     {
       "id": "io.github.sebas200702.wallhub",
@@ -21673,7 +21779,10 @@
       "id": "io.github.simonschubert.crypto-market",
       "name": "Crypto Market",
       "metadataHash": "730926e2ae44164c05c3e6a09773302755a55196aa9faf2979947cfd1d185f2f",
-      "types": []
+      "types": [
+        "crypto-prices",
+        "currency-conversion"
+      ]
     },
     {
       "id": "io.github.simonschubert.omalauncher",
@@ -21739,7 +21848,9 @@
       "id": "io.github.siygle.stock-hq",
       "name": "Stock HQ",
       "metadataHash": "98aec27e7d148d76bfeb62ec4383ae28070f94bc578f1c68653bfcad5ab8a5f3",
-      "types": []
+      "types": [
+        "stock-quotes"
+      ]
     },
     {
       "id": "io.github.sjmaquina.netdrives",
@@ -22583,7 +22694,10 @@
       "id": "io.github.tcballard.omarchy-markets",
       "name": "Omarchy Markets",
       "metadataHash": "012686904df5ff898109c91e40b2d43a2036edf0f6eac18937d323917e4ce846",
-      "types": []
+      "types": [
+        "stock-quotes",
+        "crypto-prices"
+      ]
     },
     {
       "id": "io.github.tcballard.orb",
@@ -22909,7 +23023,9 @@
       "id": "io.github.titanicruby.snake",
       "name": "Snake",
       "metadataHash": "ef966baf7fb975c1dc79aeb7137a0840441652cb41d9c4b8bb5ae15e1e2a5522",
-      "types": []
+      "types": [
+        "mini-games"
+      ]
     },
     {
       "id": "io.github.tl-kls.standby",
@@ -22970,8 +23086,10 @@
     {
       "id": "io.github.tonciz.agents-budget",
       "name": "Agents Budget",
-      "metadataHash": "b1f886fa1e7a28f5a1eb2c6fbf3f369ccf030af1aefa4e4da301cb742bf29392",
-      "types": []
+      "metadataHash": "e41263a3b6ffd22d9abde5ad74782d616fc354a289cc5855d3e41e935cea4aeb",
+      "types": [
+        "agent-monitoring"
+      ]
     },
     {
       "id": "io.github.tonciz.housekeeping",
@@ -23033,7 +23151,9 @@
       "id": "io.github.tug-benson.openvpn",
       "name": "Omarchy OpenVPN Connect",
       "metadataHash": "4ab77d661995e79c448510ab3077dc529fb35511a96d9faf54e8234b97f5f348",
-      "types": []
+      "types": [
+        "vpn"
+      ]
     },
     {
       "id": "io.github.tug-benson.patchmon",
@@ -23355,7 +23475,9 @@
       "id": "io.github.victorrangel10.crypto-watch",
       "name": "Crypto Watch",
       "metadataHash": "57536459ad95fba1b31d2e7bd44bdf92564cf13db6183af06a106bc390101bc2",
-      "types": []
+      "types": [
+        "crypto-prices"
+      ]
     },
     {
       "id": "io.github.viganogabriele.agent-usage-plus",
@@ -23775,7 +23897,7 @@
     {
       "id": "io.github.xavanish.finarchy",
       "name": "Finarchy",
-      "metadataHash": "633bd164c711409af14c9bfcd3a72c32c51a996aea1b7dd2ccbbd97d473e2315",
+      "metadataHash": "d045f66c0df14f01f8a6b3a78d13979d3ab2174900c38e2910d2459308deb13c",
       "types": [
         "music-players"
       ]
@@ -23844,7 +23966,9 @@
       "id": "io.github.xymbol.dolar",
       "name": "Dólar",
       "metadataHash": "24b3599dafe87b00d3000277b15fa05875b62e00ff47ff1aa5fe6a69e4e4fd0c",
-      "types": []
+      "types": [
+        "currency-conversion"
+      ]
     },
     {
       "id": "io.github.yadav-prakhar.omafan",
@@ -26520,6 +26644,15 @@
       "types": []
     },
     {
+      "id": "kernlux.omarchy-store",
+      "name": "Omarchy Store",
+      "metadataHash": "6bbdf55e1d53d419bb2dcea87101a595e0bea4ca3813e2a016e1d60bab060d6b",
+      "types": [
+        "themes-appearance",
+        "plugin-manager"
+      ]
+    },
+    {
       "id": "kevano.local-ai-dashboard",
       "name": "Local AI Dashboard",
       "metadataHash": "700455d33c2bf36b9aac0f5c2c38537f2ad164736cf161337be3dab855cab81a",
@@ -27064,6 +27197,12 @@
       "id": "ky.seerr-requests",
       "name": "Seerr Requests",
       "metadataHash": "61e9b14bc0868f64dbd97acbf7d96ca1940a75fc2160123a06509e9e3d60c5b2",
+      "types": []
+    },
+    {
+      "id": "kyza.notification-sounds",
+      "name": "Notification Sounds",
+      "metadataHash": "2f824a738203b5fca81189e9e8ea72d3615a7bfb1a5fcf0acbb04abdc100ec81",
       "types": []
     },
     {
@@ -28031,6 +28170,12 @@
       "types": []
     },
     {
+      "id": "madmasx.crosshair",
+      "name": "Crosshair Dot",
+      "metadataHash": "463b2d4999279faede32e34d4999a432613d77ef749156dabf7e321f3ac31abf",
+      "types": []
+    },
+    {
       "id": "madmasx.hermes-pets",
       "name": "Hermes Pets",
       "metadataHash": "961bc950190339cd21bf45d58a703ebe69cd92b82334cd80ec27e05fd8f0d968",
@@ -28503,6 +28648,14 @@
       "name": "Subsystem for Windows",
       "metadataHash": "6bd6e119d3d4248ddf4641cc26b794e64cd52e578dc65a6b139ac4cdd7150826",
       "types": []
+    },
+    {
+      "id": "maximilian-maag.thunderbird",
+      "name": "Thunderbird",
+      "metadataHash": "9104ff0b45b32970b935b716421924ddd051a6601f1c8904853fe6764c750f64",
+      "types": [
+        "mail"
+      ]
     },
     {
       "id": "maximxmoroz.win11-dock",
@@ -29092,7 +29245,10 @@
       "id": "mn.markets",
       "name": "Markets",
       "metadataHash": "314c72f4073e0e872b0ca53afbf36455caa366162636ae544a44d9a828039fe1",
-      "types": []
+      "types": [
+        "stock-quotes",
+        "crypto-prices"
+      ]
     },
     {
       "id": "mo.habits",
@@ -29389,7 +29545,10 @@
       "id": "mryll.tickerbar",
       "name": "Tickerbar",
       "metadataHash": "960483d253aba0b3646688393e29625e76255b50d643b61ebc784b49f121ef5f",
-      "types": []
+      "types": [
+        "stock-quotes",
+        "crypto-prices"
+      ]
     },
     {
       "id": "msi.gp66-fan-control",
@@ -29709,7 +29868,10 @@
       "id": "navjottomer.sysmon",
       "name": "System monitor",
       "metadataHash": "4f1f246f851f5c9fc074f2ed801dceb3a84fc7127dbabc9678e4a8d241c01cc1",
-      "types": []
+      "types": [
+        "system-monitor",
+        "network-diagnostics"
+      ]
     },
     {
       "id": "nazk.calculator-in-menu",
@@ -29949,7 +30111,7 @@
     {
       "id": "netmojo.omdrop",
       "name": "Omdrop - AirDrop for Omarchy",
-      "metadataHash": "ea2bc962bcade67fd30ebb918f1e70f2790f8ff2890d0864c5b71e480610987a",
+      "metadataHash": "ae6679bbd65dc3c04e31028d3edd202abe2df376ff318867283b7a97c2f32d97",
       "types": []
     },
     {
@@ -30447,6 +30609,40 @@
       "types": [
         "wallpaper"
       ]
+    },
+    {
+      "id": "notta.estilo-mac-dock",
+      "name": "Estilo Mac Dock",
+      "metadataHash": "8ca247acae5ad8439920bf24a1f658174fb11197ead5165e05380f08921d03f1",
+      "types": [
+        "docks"
+      ]
+    },
+    {
+      "id": "notta.estilo-mac-esquinas",
+      "name": "Estilo Mac Frame",
+      "metadataHash": "3e8608b833ecb58538ef56a48f62e520d7b32895ae25d2a8b5b267fdbb231a7c",
+      "types": []
+    },
+    {
+      "id": "notta.estilo-mac-media",
+      "name": "Estilo Mac Media",
+      "metadataHash": "00eee4bf620c46f4cf6ae3086fe7773ccbdecab01d4937093832ece5c2e9273f",
+      "types": [
+        "music"
+      ]
+    },
+    {
+      "id": "notta.estilo-mac-notifications",
+      "name": "Estilo Mac Notifications",
+      "metadataHash": "f0b9654dcb797406d676be93ab5137b8e1ebd6f7c622c449393f75da7619ee52",
+      "types": []
+    },
+    {
+      "id": "notta.estilo-mac-tray",
+      "name": "Estilo Mac Tray",
+      "metadataHash": "1d2c2e453c686e4dc9a21e8e168a058506cb1c494282b6f0df8a3bb372c5dc87",
+      "types": []
     },
     {
       "id": "novuon.tableau",
@@ -31827,7 +32023,9 @@
       "id": "org.dusec.coinpaper",
       "name": "Coinpaper Live",
       "metadataHash": "2cfa874028c79d2f0f9c708cbb58871c9fd5be727ba615359821d785baf8b397",
-      "types": []
+      "types": [
+        "crypto-prices"
+      ]
     },
     {
       "id": "org.dusec.sstp-manager",
@@ -32939,6 +33137,12 @@
       "types": []
     },
     {
+      "id": "prasquier.t3-inbox",
+      "name": "T3 Inbox",
+      "metadataHash": "08f88caa11cf222b91ec02a915c18422f556330c18bfaee866c89d03424e0d89",
+      "types": []
+    },
+    {
       "id": "praxis-dev.language-switcher",
       "name": "Language switcher",
       "metadataHash": "a741eb5002f0d985bc6cfc1a5320caee7850a13e6a035cff4e2d26665a5b8ec0",
@@ -33969,6 +34173,12 @@
       ]
     },
     {
+      "id": "rndiaz.users",
+      "name": "Users",
+      "metadataHash": "842987601e4890a6ba3b7978401345964baedbcfc7ff334e8107e2fc61810971",
+      "types": []
+    },
+    {
       "id": "rob.scratchpad",
       "name": "Scratchpad",
       "metadataHash": "d259a00844b40115c44627c87db0d85158bbc1e18979ec1a955d7bad34ad228b",
@@ -33979,6 +34189,15 @@
       "name": "Power Menu",
       "metadataHash": "e3c84c8a63b3cdbf9342b8c39f4e01b8939405f45d9bcbae270cc8b0c0342532",
       "types": []
+    },
+    {
+      "id": "robbie.siliscope",
+      "name": "Siliscope",
+      "metadataHash": "31a4caa8edfc44c37f713b262778478dc905b1424f7eddfbb0d80789a2cac914",
+      "types": [
+        "system-monitor",
+        "network-diagnostics"
+      ]
     },
     {
       "id": "robertlindomar.omarchy-ptbr.polkit",
@@ -36546,6 +36765,14 @@
       "types": []
     },
     {
+      "id": "tcballard.noop",
+      "name": "NOOP",
+      "metadataHash": "ffecd80b2a86f4c364ae75f6334e2069f5dabf8b7a98645d7f08f73e62fae085",
+      "types": [
+        "battery"
+      ]
+    },
+    {
       "id": "tcballard.surfacecheck",
       "name": "SurfaceCheck",
       "metadataHash": "c557ad09a7c95e8c86a47a901f761d503a5d0f5cd8285a78584c781128c335b2",
@@ -38222,7 +38449,9 @@
       "id": "vova.arch-menu",
       "name": "VovaArchMenu",
       "metadataHash": "ccab4681cc8196c935665e8faed8c89a42e4cfd53c72a64868bd70db091a4951",
-      "types": []
+      "types": [
+        "currency-conversion"
+      ]
     },
     {
       "id": "voxel",
@@ -38534,7 +38763,9 @@
       "id": "windong.cryptoplaybook",
       "name": "Crypto Playbook",
       "metadataHash": "6844eb1509fe62092ed3ae28448453889774cbd8eadcd5017c436d4690238dbb",
-      "types": []
+      "types": [
+        "crypto-prices"
+      ]
     },
     {
       "id": "winston.radio-sg",
@@ -38748,7 +38979,9 @@
       "id": "xyzlab.alienware",
       "name": "Alienware",
       "metadataHash": "38d2b20b0d3dcb97df5a606e032fd4c773fdfc7909049e26aa7e2aeacde93fe8",
-      "types": []
+      "types": [
+        "power-menu"
+      ]
     },
     {
       "id": "xyzlab.alienware-battery",
@@ -38808,6 +39041,12 @@
       "id": "yamz8.omanki",
       "name": "omanki",
       "metadataHash": "12f75305cc37ff68133d2e15bdaed4160767e48fde2016f4b5e646dd400363b0",
+      "types": []
+    },
+    {
+      "id": "yamz8.runpod",
+      "name": "Runpod",
+      "metadataHash": "001edf401c47e5e1ce179a8480cb32edb0a0e08467d8adf083c99a8f5a215551",
       "types": []
     },
     {
@@ -38995,7 +39234,7 @@
     {
       "id": "yu.slack-inbox",
       "name": "Slack Unreads",
-      "metadataHash": "db53aedc769efbfb4629ce1314276a7bdd662ec79cda390c1134daf633a4dd5a",
+      "metadataHash": "396a7d6c66395e600b18971122ca25ac5472bfafb9150b9524e5bea90a0e6efc",
       "types": []
     },
     {

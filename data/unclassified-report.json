@@ -1,383 +1,22 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T06:29:03.407Z",
-  "catalogCount": 5958,
-  "eligibleClassifiedCount": 1568,
-  "classificationAssignments": 2006,
-  "qualifiedAssignments": 115,
-  "pendingAssignments": 1870,
-  "uniqueUnclassifiedCount": 1733,
+  "generatedAt": "2026-12-18T10:41:37.877Z",
+  "catalogCount": 5980,
+  "eligibleClassifiedCount": 1609,
+  "classificationAssignments": 2072,
+  "qualifiedAssignments": 140,
+  "pendingAssignments": 1900,
+  "uniqueUnclassifiedCount": 1729,
   "excluded": {
     "suite": 2,
-    "omarchy-incompatible": 2553,
+    "omarchy-incompatible": 2532,
     "compatibility-unchecked": 40,
-    "compatibility-failed": 10,
-    "repository-unreachable": 6,
+    "compatibility-failed": 11,
+    "repository-unreachable": 11,
     "not-installable": 1,
     "built-in": 45
   },
-  "excludedIncumbents": [
-    {
-      "typeId": "system-monitor",
-      "typeName": "System Monitor",
-      "place": "champion",
-      "id": "harshith.system-monitor",
-      "name": "System Monitor",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "vpn",
-      "typeName": "VPN",
-      "place": "runner-up",
-      "id": "jkoestinger.vpn",
-      "name": "VPN",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "mail",
-      "typeName": "Inbox & Mail Status",
-      "place": "runner-up",
-      "id": "37signals.hey",
-      "name": "HEY",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "music",
-      "typeName": "Media Controls",
-      "place": "runner-up",
-      "id": "io.github.qempexe.omaudix",
-      "name": "Omaudix",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "music-players",
-      "typeName": "Music Players",
-      "place": "champion",
-      "id": "io.github.jeremylanger.omaspotify",
-      "name": "OmaSpotify",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "weather",
-      "typeName": "Weather Forecasts",
-      "place": "champion",
-      "id": "io.github.calebhat.weather",
-      "name": "Detailed Weather",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "clipboard",
-      "typeName": "Clipboard",
-      "place": "champion",
-      "id": "io.github.vuhuy.clipboard-manager",
-      "name": "Clipboard Manager",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "docks",
-      "typeName": "Application Docks",
-      "place": "champion",
-      "id": "io.github.claudsondouglas.arcdock",
-      "name": "Arc Dock",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "network",
-      "typeName": "Network Connections",
-      "place": "champion",
-      "id": "angeeeld.omaltbar",
-      "name": "Omaltbar",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "bluetooth",
-      "typeName": "Bluetooth",
-      "place": "champion",
-      "id": "angeeeld.omaltbar",
-      "name": "Omaltbar",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "audio",
-      "typeName": "System Audio",
-      "place": "champion",
-      "id": "videinfra.omaudiopanel",
-      "name": "omaudiopanel",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "brightness",
-      "typeName": "Screen Brightness",
-      "place": "runner-up",
-      "id": "angeeeld.omaltbar",
-      "name": "Omaltbar",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "night-light",
-      "typeName": "Night Light",
-      "place": "champion",
-      "id": "io.github.deunnis.lacquer",
-      "name": "Omarchy Lacquer",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "lock-screen",
-      "typeName": "Lock Screen Appearance",
-      "place": "champion",
-      "id": "io.github.smoothpixels.lock-designs",
-      "name": "Lock Designs",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "idle-sleep",
-      "typeName": "Idle & Sleep Settings",
-      "place": "runner-up",
-      "id": "lgse.sandman",
-      "name": "Sandman",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "keep-awake",
-      "typeName": "Keep Awake",
-      "place": "runner-up",
-      "id": "halmylyseas.ristretto",
-      "name": "Ristretto",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "calendar",
-      "typeName": "Calendar",
-      "place": "champion",
-      "id": "promaa.clock",
-      "name": "Chronica",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "timers-alarms",
-      "typeName": "Countdown Timers",
-      "place": "champion",
-      "id": "omarchy-dynamic-island",
-      "name": "Dynamic Island",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "timers-alarms",
-      "typeName": "Countdown Timers",
-      "place": "runner-up",
-      "id": "io.github.pjgeutjens.clockwork",
-      "name": "Clockwork",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "focus",
-      "typeName": "Focus Sessions",
-      "place": "runner-up",
-      "id": "io.github.pjgeutjens.clockwork",
-      "name": "Clockwork",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "tasks",
-      "typeName": "Task Lists",
-      "place": "champion",
-      "id": "io.github.aryan-techie.todoist",
-      "name": "Todoist",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "tasks",
-      "typeName": "Task Lists",
-      "place": "runner-up",
-      "id": "luca.obsidian-daily",
-      "name": "Obsidian Daily",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "screen-time",
-      "typeName": "Screen Time",
-      "place": "champion",
-      "id": "agx.screen-time",
-      "name": "Screen Time",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "screen-time",
-      "typeName": "Screen Time",
-      "place": "runner-up",
-      "id": "rimuru.screentime",
-      "name": "Screen Time",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "screenshots",
-      "typeName": "Screen Capture",
-      "place": "champion",
-      "id": "glasschan.oma-swiss",
-      "name": "OmaSwiss",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "screen-recording",
-      "typeName": "Screen Recording",
-      "place": "champion",
-      "id": "glasschan.oma-swiss",
-      "name": "OmaSwiss",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "ocr",
-      "typeName": "Screen Text Extraction",
-      "place": "champion",
-      "id": "glasschan.oma-swiss",
-      "name": "OmaSwiss",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "ocr",
-      "typeName": "Screen Text Extraction",
-      "place": "runner-up",
-      "id": "io.github.diyaclanker.omacapture",
-      "name": "Omacapture",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "wallpaper",
-      "typeName": "Wallpaper",
-      "place": "champion",
-      "id": "io.github.deunnis.lacquer",
-      "name": "Omarchy Lacquer",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "themes-appearance",
-      "typeName": "Themes & Appearance",
-      "place": "runner-up",
-      "id": "pretty.omagen",
-      "name": "Omagen",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "agent-monitoring",
-      "typeName": "Agent Monitoring",
-      "place": "champion",
-      "id": "io.github.fabean.herdr",
-      "name": "Herdr",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "gaming",
-      "typeName": "Gaming Mode",
-      "place": "runner-up",
-      "id": "glasschan.oma-swiss",
-      "name": "OmaSwiss",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "mini-games",
-      "typeName": "Mini-Games",
-      "place": "runner-up",
-      "id": "io.github.ejuro.blow-off-some-steam",
-      "name": "Blow off some steam",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "shortcut-guides",
-      "typeName": "Shortcut Learning",
-      "place": "champion",
-      "id": "fkcodes.key-promoter",
-      "name": "Omarchy Key Promoter",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "shortcut-guides",
-      "typeName": "Shortcut Learning",
-      "place": "runner-up",
-      "id": "huacnlee.which-key",
-      "name": "Which Key",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "dictionary",
-      "typeName": "Word Definitions",
-      "place": "champion",
-      "id": "tristonarmstrong.dictionary",
-      "name": "Dictionary",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "keyboard-lighting",
-      "typeName": "Keyboard Lighting",
-      "place": "runner-up",
-      "id": "tedwester.legion",
-      "name": "Legion Toolkit",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "keyboard-layouts",
-      "typeName": "Keyboard Layout Switching",
-      "place": "champion",
-      "id": "jesusarchive.keyboard-layout-switcher",
-      "name": "Keyboard Layout Switcher",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "file-sync",
-      "typeName": "File Synchronization",
-      "place": "champion",
-      "id": "io.github.vitorpacheco.mega",
-      "name": "MEGA Sync",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "feed-readers",
-      "typeName": "RSS & News Readers",
-      "place": "champion",
-      "id": "io.github.sanjyay.rss-reeder",
-      "name": "RSS-Reeder",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "sports-scores",
-      "typeName": "Sports Scores",
-      "place": "champion",
-      "id": "devbook.futbar",
-      "name": "FutBar",
-      "reason": "compatibility-unchecked"
-    },
-    {
-      "typeId": "service-status",
-      "typeName": "Service Status & Incidents",
-      "place": "champion",
-      "id": "bottelet.is-it-down",
-      "name": "Is It Down?",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "power-menu",
-      "typeName": "Power & Session",
-      "place": "champion",
-      "id": "io.github.edgarsilva.power-button",
-      "name": "Power Button",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "dev-ports",
-      "typeName": "Dev Ports",
-      "place": "runner-up",
-      "id": "io.github.mich-nduka.omaports",
-      "name": "Omaports",
-      "reason": "omarchy-incompatible"
-    },
-    {
-      "typeId": "phone-integration",
-      "typeName": "Phone Integration",
-      "place": "champion",
-      "id": "omaconnect",
-      "name": "OmaConnect",
-      "reason": "omarchy-incompatible"
-    }
-  ],
+  "excludedIncumbents": [],
   "builtInWarnings": [],
   "sharedRepositories": [],
   "unclassified": [
@@ -520,11 +159,6 @@
       "id": "aweiward.omaqbt",
       "name": "OmaqBT",
       "category": "System"
-    },
-    {
-      "id": "gpatkinson.btc-price",
-      "name": "BTC Price",
-      "category": "Widgets"
     },
     {
       "id": "yordanbuilds.rig",
@@ -815,11 +449,6 @@
       "id": "nosignal.omasend",
       "name": "Omasend",
       "category": "System"
-    },
-    {
-      "id": "io.github.dpr.omarchy-market",
-      "name": "Omarchy Market",
-      "category": "Widgets"
     },
     {
       "id": "bibek.ytdl",
@@ -1137,11 +766,6 @@
       "category": "Widgets"
     },
     {
-      "id": "mryll.tickerbar",
-      "name": "Tickerbar",
-      "category": "Widgets"
-    },
-    {
       "id": "io.github.zharinov.super-w-wait",
       "name": "SUPER + W... wait",
       "category": "Desktop"
@@ -1197,6 +821,11 @@
       "category": "System"
     },
     {
+      "id": "yamz8.omanki",
+      "name": "omanki",
+      "category": "Productivity"
+    },
+    {
       "id": "patrickfanella.superproductivity",
       "name": "Super Productivity",
       "category": "Productivity"
@@ -1222,11 +851,6 @@
       "category": "Other"
     },
     {
-      "id": "io.github.victorrangel10.crypto-watch",
-      "name": "Crypto Watch",
-      "category": "Widgets"
-    },
-    {
       "id": "io.github.azcoov.unified-desks",
       "name": "Unified Desks",
       "category": "Desktop"
@@ -1235,6 +859,11 @@
       "id": "taufderl.octoprint",
       "name": "OctoPrint",
       "category": "Hardware"
+    },
+    {
+      "id": "yamz8.npichy",
+      "name": "npichy",
+      "category": "Productivity"
     },
     {
       "id": "io.github.chip-davis.omabongo",
@@ -1572,6 +1201,11 @@
       "category": "Developer Tools"
     },
     {
+      "id": "cjkaufman.google-tasks",
+      "name": "Google Tasks",
+      "category": "Productivity"
+    },
+    {
       "id": "io.github.tbraxa.orderbell",
       "name": "OrderBell",
       "category": "Productivity"
@@ -1705,11 +1339,6 @@
       "id": "io.github.aswenia.omacord",
       "name": "omacord",
       "category": "Appearance"
-    },
-    {
-      "id": "io.github.tcballard.omarchy-markets",
-      "name": "Omarchy Markets",
-      "category": "Widgets"
     },
     {
       "id": "io.github.fchtngr.background-display",
@@ -2597,6 +2226,11 @@
       "category": "Productivity"
     },
     {
+      "id": "io.github.onemohsen.gh-trending",
+      "name": "GitHub Trending",
+      "category": "Developer Tools"
+    },
+    {
       "id": "io.github.sumanthmukkala.hot-corners",
       "name": "Hot Corners",
       "category": "Desktop"
@@ -2644,11 +2278,6 @@
     {
       "id": "io.github.boricuatec.dexcomg7",
       "name": "Dexcom G7",
-      "category": "Widgets"
-    },
-    {
-      "id": "io.github.katla50.barebitcoin",
-      "name": "Bare Bitcoin Price",
       "category": "Widgets"
     },
     {
@@ -2992,11 +2621,6 @@
       "category": "Appearance"
     },
     {
-      "id": "io.github.dmitry-solomadin.omastocks",
-      "name": "Omastocks",
-      "category": "Productivity"
-    },
-    {
       "id": "lidr",
       "name": "Lidr",
       "category": "Widgets"
@@ -3070,11 +2694,6 @@
       "id": "community.omachi-pet",
       "name": "Omachi Pet",
       "category": "Desktop"
-    },
-    {
-      "id": "io.github.simonschubert.crypto-market",
-      "name": "Crypto Market",
-      "category": "Widgets"
     },
     {
       "id": "nzkritik.pause-ai",
@@ -3525,6 +3144,11 @@
       "id": "petrzpav.trello",
       "name": "Trello",
       "category": "Productivity"
+    },
+    {
+      "id": "techluddite.pxe-dust",
+      "name": "Luddite PXE Dust",
+      "category": "System"
     },
     {
       "id": "io.github.tymurbogach.replicant",
@@ -4037,11 +3661,6 @@
       "category": "Productivity"
     },
     {
-      "id": "io.github.itsgg.nodi",
-      "name": "Nodi",
-      "category": "Productivity"
-    },
-    {
       "id": "io.github.p-clements.omaseiton",
       "name": "Omaseiton",
       "category": "System"
@@ -4282,11 +3901,6 @@
       "category": "Widgets"
     },
     {
-      "id": "io.github.siygle.stock-hq",
-      "name": "Stock HQ",
-      "category": "Widgets"
-    },
-    {
       "id": "barefront.launcher",
       "name": "BareFront",
       "category": "Desktop"
@@ -4487,11 +4101,6 @@
       "category": "Productivity"
     },
     {
-      "id": "io.github.medden.prices",
-      "name": "Prices",
-      "category": "Widgets"
-    },
-    {
       "id": "statick.gentle-dot",
       "name": "Gentle Dot for Omarchy",
       "category": "System"
@@ -4525,6 +4134,11 @@
       "id": "oldjobobo.theme-report",
       "name": "Theme Report",
       "category": "Appearance"
+    },
+    {
+      "id": "jmcanana.blood-pressure",
+      "name": "Blood Pressure",
+      "category": "Hardware"
     },
     {
       "id": "camera-effects",
@@ -4575,11 +4189,6 @@
       "id": "gothe92.omatap",
       "name": "Omatap",
       "category": "Productivity"
-    },
-    {
-      "id": "grvc.stonks",
-      "name": "Stonks",
-      "category": "Widgets"
     },
     {
       "id": "daniel-marr.omafilee",
@@ -4640,6 +4249,11 @@
       "id": "lcryolite.clipper",
       "name": "Clipper",
       "category": "Productivity"
+    },
+    {
+      "id": "lb6eh.cw-quest",
+      "name": "CW Quest",
+      "category": "Widgets"
     },
     {
       "id": "mmb.rainnowcast",
@@ -5007,11 +4621,6 @@
       "category": "Productivity"
     },
     {
-      "id": "io.github.tonciz.agents-budget",
-      "name": "Agents Budget",
-      "category": "Widgets"
-    },
-    {
       "id": "io.github.spalencsar.omarchy-files",
       "name": "Omarchy Files",
       "category": "System"
@@ -5145,6 +4754,11 @@
       "id": "phi0x.sennheiser",
       "name": "Sennheiser Control",
       "category": "Hardware"
+    },
+    {
+      "id": "io.github.jeffcortez23.omarchy-zapfast",
+      "name": "Omarchy ZapFast",
+      "category": "Widgets"
     },
     {
       "id": "smorg.timemachine",
@@ -5452,11 +5066,6 @@
       "category": "Hardware"
     },
     {
-      "id": "io.github.aronbohl.popout-stocks",
-      "name": "Popout Stocks",
-      "category": "Widgets"
-    },
-    {
       "id": "io.github.pch.omafeed",
       "name": "Omafeed",
       "category": "Widgets"
@@ -5570,11 +5179,6 @@
       "id": "io.github.nomanur.dotsync",
       "name": "Omarchy DotSync",
       "category": "System"
-    },
-    {
-      "id": "io.github.alvmarrod.stocks",
-      "name": "Stocks",
-      "category": "Widgets"
     },
     {
       "id": "io.github.herunan.simple-magic-trackpad",
@@ -5882,11 +5486,6 @@
       "category": "Developer Tools"
     },
     {
-      "id": "io.github.alxwolfenstein97.omaweb",
-      "name": "OmaWeb",
-      "category": "Appearance"
-    },
-    {
       "id": "jespermakes.bambu-printer",
       "name": "Bambu printer",
       "category": "Hardware"
@@ -6105,11 +5704,6 @@
       "id": "local.snow",
       "name": "Snowfall",
       "category": "Appearance"
-    },
-    {
-      "id": "vova.arch-menu",
-      "name": "VovaArchMenu",
-      "category": "Productivity"
     },
     {
       "id": "io.github.i4w7w4a.water-click",
@@ -6387,11 +5981,6 @@
       "category": "Desktop"
     },
     {
-      "id": "windong.cryptoplaybook",
-      "name": "Crypto Playbook",
-      "category": "Widgets"
-    },
-    {
       "id": "jobhunt.app",
       "name": "JobHunt",
       "category": "Productivity"
@@ -6494,11 +6083,6 @@
     {
       "id": "jmihbay.nerd-active-window",
       "name": "Nerd Font Active App",
-      "category": "Widgets"
-    },
-    {
-      "id": "io.github.giuliano-sn.quote-b3",
-      "name": "Quote B3",
       "category": "Widgets"
     },
     {
@@ -6914,11 +6498,6 @@
     {
       "id": "codytolene.b33k33p3r",
       "name": "B33K33P3R",
-      "category": "Widgets"
-    },
-    {
-      "id": "io.github.ekollof.blockwatch",
-      "name": "Blockwatch",
       "category": "Widgets"
     },
     {
@@ -7772,11 +7351,6 @@
       "category": "Productivity"
     },
     {
-      "id": "io.github.xymbol.dolar",
-      "name": "Dólar",
-      "category": "Widgets"
-    },
-    {
       "id": "osean.audio-visualizer",
       "name": "Audio Visualizer",
       "category": "Appearance"
@@ -8372,11 +7946,6 @@
       "category": "Desktop"
     },
     {
-      "id": "bch-crypto-panel",
-      "name": "BCH Crypto Panel",
-      "category": "Widgets"
-    },
-    {
       "id": "io.github.kamachif05.basalt",
       "name": "Basalt Monitor",
       "category": "Developer Tools"
@@ -8742,11 +8311,6 @@
       "category": "Desktop"
     },
     {
-      "id": "org.dusec.coinpaper",
-      "name": "Coinpaper Live",
-      "category": "Desktop"
-    },
-    {
       "id": "bjl.omaword",
       "name": "OmaWord",
       "category": "Productivity"
@@ -8805,11 +8369,6 @@
       "id": "io.github.minimo-io.offline-manual",
       "name": "Offline Manual",
       "category": "System"
-    },
-    {
-      "id": "io.github.atomosdovini.dolar-real",
-      "name": "Currency Ticker",
-      "category": "Widgets"
     },
     {
       "id": "alexr1712.live-dictation",
@@ -9044,6 +8603,66 @@
     {
       "id": "clumzeez.taperecorder",
       "name": "Tape Recorder",
+      "category": "Widgets"
+    },
+    {
+      "id": "kyza.notification-sounds",
+      "name": "Notification Sounds",
+      "category": "System"
+    },
+    {
+      "id": "yamz8.runpod",
+      "name": "Runpod",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.clarkesp.files-double-doc",
+      "name": "Files Double Doc",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.marceloid.kb-autolayout",
+      "name": "Keyboard auto layout",
+      "category": "System"
+    },
+    {
+      "id": "io.github.clarkesp.omarchy-everything",
+      "name": "Omarchy Everything",
+      "category": "System"
+    },
+    {
+      "id": "io.github.elwoodradley.deadkeys",
+      "name": "Dead Keys",
+      "category": "Kids"
+    },
+    {
+      "id": "madmasx.crosshair",
+      "name": "Crosshair Dot",
+      "category": "Widgets"
+    },
+    {
+      "id": "rndiaz.users",
+      "name": "Users",
+      "category": "System"
+    },
+    {
+      "id": "prasquier.t3-inbox",
+      "name": "T3 Inbox",
+      "category": "Widgets"
+    },
+    {
+      "id": "notta.estilo-mac-esquinas",
+      "name": "Estilo Mac Frame",
+      "category": "Appearance"
+    },
+    {
+      "id": "notta.estilo-mac-notifications",
+      "name": "Estilo Mac Notifications",
+      "category": "Widgets"
+    },
+    {
+      "id": "notta.estilo-mac-tray",
+      "name": "Estilo Mac Tray",
       "category": "Widgets"
     }
   ]

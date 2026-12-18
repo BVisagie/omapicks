@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "week": "2026-W51",
-  "generatedAt": "2026-12-17T06:29:03.407Z",
+  "generatedAt": "2026-12-18T10:41:37.877Z",
   "changes": [
     {
       "typeId": "system-monitor",
@@ -807,6 +807,61 @@
         "name": "OMAConnect"
       },
       "reason": "omarchy-incompatible"
+    },
+    {
+      "typeId": "screen-recording",
+      "typeName": "Screen Recording",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.tahadx.reel",
+        "name": "Reel"
+      },
+      "current": {
+        "id": "io.github.gfhdhytghd.hyprcapture",
+        "name": "HyprCapture"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "ai-api-usage",
+      "typeName": "AI & API Usage",
+      "kind": "vacated",
+      "previous": {
+        "id": "akitaonrails.ai-usagebar",
+        "name": "AI Usage"
+      },
+      "current": null,
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "stock-quotes",
+      "typeName": "Stock Quotes & Watchlists",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "io.github.dmitry-solomadin.omastocks",
+        "name": "Omastocks"
+      }
+    },
+    {
+      "typeId": "crypto-prices",
+      "typeName": "Cryptocurrency Prices",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "grvc.stonks",
+        "name": "Stonks"
+      }
+    },
+    {
+      "typeId": "currency-conversion",
+      "typeName": "Currency Conversion",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "io.github.saikomantisu.commandbar",
+        "name": "Command Bar"
+      }
     }
   ],
   "runnerUpChanges": [
@@ -1489,6 +1544,46 @@
       },
       "current": null,
       "reason": "retired"
+    },
+    {
+      "typeId": "screen-recording",
+      "typeName": "Screen Recording",
+      "kind": "vacated",
+      "previous": {
+        "id": "io.github.gfhdhytghd.hyprcapture",
+        "name": "HyprCapture"
+      },
+      "current": null
+    },
+    {
+      "typeId": "stock-quotes",
+      "typeName": "Stock Quotes & Watchlists",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "grvc.stonks",
+        "name": "Stonks"
+      }
+    },
+    {
+      "typeId": "crypto-prices",
+      "typeName": "Cryptocurrency Prices",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.alvmarrod.stocks",
+        "name": "Stocks"
+      }
+    },
+    {
+      "typeId": "currency-conversion",
+      "typeName": "Currency Conversion",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.itsgg.nodi",
+        "name": "Nodi"
+      }
     }
   ],
   "categoryChanges": [],
