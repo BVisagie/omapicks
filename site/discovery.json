@@ -410,6 +410,32 @@
       "block app internet",
       "outbound connections",
       "snitch"
+    ],
+    "stock-quotes": [
+      "stocks",
+      "stock ticker",
+      "watchlist",
+      "etf",
+      "markets",
+      "finance",
+      "yahoo finance"
+    ],
+    "crypto-prices": [
+      "crypto",
+      "cryptocurrency",
+      "bitcoin",
+      "btc",
+      "ethereum",
+      "coingecko",
+      "finance"
+    ],
+    "currency-conversion": [
+      "currency",
+      "currency converter",
+      "exchange rate",
+      "forex",
+      "fx",
+      "finance"
     ]
   },
   "domains": [
@@ -536,7 +562,7 @@
     {
       "id": "home-life",
       "title": "Home, Leisure & Life",
-      "description": "Weather, smart home, phones, gaming, feeds, sports and daily schedules.",
+      "description": "Weather, smart home, phones, gaming, feeds, sports, markets and daily schedules.",
       "types": [
         "weather",
         "weather-radar",
@@ -546,7 +572,10 @@
         "mini-games",
         "feed-readers",
         "sports-scores",
-        "prayer-times"
+        "prayer-times",
+        "stock-quotes",
+        "crypto-prices",
+        "currency-conversion"
       ]
     }
   ],
@@ -670,7 +699,10 @@
       "sports-scores",
       "prayer-times",
       "night-light",
-      "timers-alarms"
+      "timers-alarms",
+      "stock-quotes",
+      "crypto-prices",
+      "currency-conversion"
     ],
     [
       "notes",
@@ -760,6 +792,11 @@
       "endpoint-monitoring",
       "service-status",
       "ai-chat"
+    ],
+    [
+      "stock-quotes",
+      "crypto-prices",
+      "currency-conversion"
     ]
   ]
 }

@@ -44,7 +44,11 @@ test("popular specialist features cannot displace the complete common task", () 
     ["containers", "io.github.majkelll.omarchy-docker", "io.github.randazraik.xray"],
     ["containers", "io.github.majkelll.omarchy-docker", "devgtv.docker"],
     ["timers-alarms", "io.github.pjgeutjens.clockwork", "pnkm0nk.omodoro"],
-    ["firewall", "io.github.sahzudin.omawall", "io.github.chris.snitch"]
+    ["firewall", "io.github.sahzudin.omawall", "io.github.chris.snitch"],
+    ["stock-quotes", "grvc.stonks", "donnes.tinycast"],
+    ["crypto-prices", "io.github.victorrangel10.crypto-watch", "gpatkinson.btc-price"],
+    ["crypto-prices", "io.github.victorrangel10.crypto-watch", "bch-crypto-panel"],
+    ["currency-conversion", "forcey.reckon", "io.github.atomosdovini.dolar-real"]
   ];
   for (const [typeId, complete, specialist] of counterexamples) {
     const result = scopedRanking(typeId, [complete, specialist], specialist);
@@ -109,7 +113,10 @@ test("the stricter contracts reject generic labels and incomplete operations", (
     ["plugin-manager", ["manage-installed-plugins"]],
     ["world-clocks", ["read-time"]],
     ["keep-awake", ["configure-idle-timeouts", "configure-idle-actions"]],
-    ["app-network-blocking", ["inspect-app-connections"]]
+    ["app-network-blocking", ["inspect-app-connections"]],
+    ["stock-quotes", ["read-stock-quotes"]],
+    ["crypto-prices", ["read-crypto-prices"]],
+    ["currency-conversion", ["read-exchange-rates"]]
   ];
   const template = reviews.assignments.find((review) => review.provenance === "repository-evidence" && review.decision === "qualified");
   for (const [typeId, capabilities] of partialClaims) {

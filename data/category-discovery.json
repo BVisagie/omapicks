@@ -547,6 +547,62 @@
         "github.com/outcrop-labs/skal-bar",
         "github.com/thepixelgardener-create/barcraft"
       ]
+    },
+    {
+      "id": "editorial:stock-quotes",
+      "status": "accepted",
+      "reason": "Accepted Stock Quotes & Watchlists after Methodology 2.0.0 eligibility and pinned repository source review (triggered by issue #56). Ten qualified repositories across ten owners follow stock quotes in a user-configurable watchlist; Tinycast is recorded as related. Explicit editorial addition, not automatic lexical promotion; see docs/classification.md.",
+      "repositories": [
+        "github.com/alvmarrod/omarchy-stocks",
+        "github.com/aronbohl/popout-stocks",
+        "github.com/codemode-studio/tinycast-omarchy",
+        "github.com/dmitry-solomadin/omastocks",
+        "github.com/dprc137/omarchy-market",
+        "github.com/giuliano-sn/omarchy-quote-b3",
+        "github.com/gmchande/omarchy-stonks",
+        "github.com/maxnorm/omarchy-markets",
+        "github.com/mryll/tickerbar",
+        "github.com/siygle/omarchy-stock-hq",
+        "github.com/tcballard/omarchy-markets"
+      ]
+    },
+    {
+      "id": "editorial:crypto-prices",
+      "status": "accepted",
+      "reason": "Accepted Cryptocurrency Prices after Methodology 2.0.0 eligibility and pinned repository source review. Nine qualified repositories across nine owners follow cryptocurrency prices for persistently selected coins; single-coin Bitcoin trackers, temporary-search pills, wallet monitors, live wallpapers and playbook generators are recorded as related. Explicit editorial addition, not automatic lexical promotion; see docs/classification.md.",
+      "repositories": [
+        "github.com/aronbohl/popout-stocks",
+        "github.com/dprc137/omarchy-market",
+        "github.com/dusec82/omarchy-coinpaper",
+        "github.com/ekollof/blockwatch",
+        "github.com/erwinpagulong/playbook",
+        "github.com/fran-dv/bch-crypto-panel-omarchy",
+        "github.com/gmchande/omarchy-stonks",
+        "github.com/gpatkinson/btc-price",
+        "github.com/katla50/barebitcoin-omarchy",
+        "github.com/maxnorm/omarchy-markets",
+        "github.com/medden/omarchy-prices",
+        "github.com/mryll/tickerbar",
+        "github.com/simonschubert/omarchy-crypto-market",
+        "github.com/tcballard/omarchy-markets",
+        "github.com/victorrangel10/omarchy-crypto-watch"
+      ]
+    },
+    {
+      "id": "editorial:currency-conversion",
+      "status": "accepted",
+      "reason": "Accepted Currency Conversion after Methodology 2.0.0 eligibility and pinned repository source review. Six qualified repositories across six owners natively convert user-entered amounts between user-selected currencies; read-only FX rate tickers and regional rate monitors are recorded as related. Explicit editorial addition, not automatic lexical promotion; see docs/classification.md.",
+      "repositories": [
+        "github.com/atomosdovini/omarchy-dolar-real",
+        "github.com/camerontucker/omaquickcalc",
+        "github.com/codemode-studio/tinycast-omarchy",
+        "github.com/forcey/omarchy-reckon",
+        "github.com/itsgg/omarchy-nodi",
+        "github.com/medden/omarchy-prices",
+        "github.com/saikomantisu/omarchy-commandbar",
+        "github.com/vovastelmashchuk/vovaarchmenu",
+        "github.com/xymbol/omarchy-dolar"
+      ]
     }
   ]
 }

@@ -54,7 +54,7 @@ const preparedProduction = prepareTaxonomy(productionSource);
 const typesOf = (values) => classifyPlugin(plugin(values.id, values), preparedProduction);
 
 test("the production taxonomy is valid and covers focused tasks", () => {
-  assert.equal(preparedProduction.types.length, 73);
+  assert.equal(preparedProduction.types.length, 76);
   assert.equal(new Set(preparedProduction.types.map((type) => type.id)).size, preparedProduction.types.length);
 });
 

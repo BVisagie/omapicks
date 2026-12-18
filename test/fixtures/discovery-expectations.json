@@ -606,6 +606,21 @@
       "listingSha256": "a29257b2ff7a8c4b4a5049bd292caa3768d056148fffe06d1abb79427c62be24"
     },
     {
+      "pluginId": "ber.omacoins",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Crypto watchlist and coin prices in the bar.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Crypto watchlist and portfolio: coin prices, 24h movement"
+        }
+      ],
+      "listingSha256": "d187386414b14eeed32552d5ba5aa3b9b905debf3c141546ee8748a79a0a7f04"
+    },
+    {
       "pluginId": "berat.analog-clock",
       "typeId": "clock-timer",
       "expectedTargets": [
@@ -747,6 +762,36 @@
         }
       ],
       "listingSha256": "191500931907068f17bb116ed5b0706e0a28c83141a038df1f5ea9615db0a9e6"
+    },
+    {
+      "pluginId": "bonavr.omafolio",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Tracks crypto prices and a watchlist in the bar.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Prices for US stocks, ETFs, mutual funds and crypto in your bar"
+        }
+      ],
+      "listingSha256": "bf135f0de4923b8eeddabfe2722f6e773672e2dc98c1623521a54d2a78691b1c"
+    },
+    {
+      "pluginId": "bonavr.omafolio",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Tracks US stock and ETF prices and a watchlist in the bar.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Prices for US stocks, ETFs, mutual funds and crypto in your bar"
+        }
+      ],
+      "listingSha256": "bf135f0de4923b8eeddabfe2722f6e773672e2dc98c1623521a54d2a78691b1c"
     },
     {
       "pluginId": "bottelet.focus-modes",
@@ -1359,6 +1404,21 @@
       "listingSha256": "57305b747d264bfa865cd3fb5e7026aa321e9c1abf97a9f21be0ddd99d882497"
     },
     {
+      "pluginId": "costafot.markets",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Live ticker strip and panel with search and watchlist for stocks.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Stocks, crypto and currencies in the bar: a live ticker strip plus a keyboard-driven panel with search, watchlist"
+        }
+      ],
+      "listingSha256": "b3bafd94c99e694bc8cd94c05b07120b2c0a2be0dbcb35a8f51ebade2e6d33d0"
+    },
+    {
       "pluginId": "crazybadger.split-clock",
       "typeId": "clock-timer",
       "expectedTargets": [
@@ -1392,6 +1452,21 @@
         }
       ],
       "listingSha256": "418a8a66e58105e6fc1c7c8fc29908e997d92a42d2cb54f76e3487c866b1ee19"
+    },
+    {
+      "pluginId": "crueber.omacoin",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "CoinGecko crypto tracker with tracked coins and trend lines.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "CoinGecko crypto tracker: primary coin price in the bar, popup with tracked coins"
+        }
+      ],
+      "listingSha256": "8b40bf6cda2118da68c482237f3f4e91ba4123f901fd560669e222eae0679c6a"
     },
     {
       "pluginId": "cucu0628.dashboard",
@@ -1681,6 +1756,21 @@
       "listingSha256": "b934b39e3c2d41af9a160fc7b378a25f63e7b95f78998824297d6045eb9c9086"
     },
     {
+      "pluginId": "dchristensen8.stock-ticker",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Real-time stock price ticker with interactive chart.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Real-time stock price ticker with interactive chart"
+        }
+      ],
+      "listingSha256": "f5c20378fe571b78d5992c6243a8d45ea9d122beae9d00d23363f61374ed4577"
+    },
+    {
       "pluginId": "de.gransoftware.jumpy",
       "typeId": "window-management",
       "expectedTargets": [
@@ -1694,6 +1784,21 @@
         }
       ],
       "listingSha256": "b0ecc44ea94fe753ef9b57843d5912928115701a7a0f97f3d481625c1fd62543"
+    },
+    {
+      "pluginId": "derekross.bitcoin",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Bitcoin price and on-chain status in the bar (single-coin specialist lead).",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Bitcoin price, sats per dollar, block height, and fees on the bar"
+        }
+      ],
+      "listingSha256": "b3d96a80abdd36e717431285a9cdc7397198d36c9ccbeb8af8a790aa1c627643"
     },
     {
       "pluginId": "derekross.calendar",
@@ -1924,6 +2029,36 @@
         }
       ],
       "listingSha256": "a2cb73c7a97d49ed4fb9886493935de0ec755bb43fb77c5a7f3f0975c3367bed"
+    },
+    {
+      "pluginId": "dzhibas.menu",
+      "typeId": "currency-conversion",
+      "expectedTargets": [
+        "currency-conversion"
+      ],
+      "reason": "Command menu with built-in currency conversion.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "a calculator, and currency conversion"
+        }
+      ],
+      "listingSha256": "a2cb73c7a97d49ed4fb9886493935de0ec755bb43fb77c5a7f3f0975c3367bed"
+    },
+    {
+      "pluginId": "e.bitcoin",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Bitcoin price and 24-hour direction (single-coin specialist lead).",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Bitcoin price, 24-hour direction, and Crypto Fear & Greed"
+        }
+      ],
+      "listingSha256": "17fefe751ed8f3a6c424c712d8d07541459f2179667bddc6ff2e1b433af407e3"
     },
     {
       "pluginId": "ecylmz.spaceview",
@@ -2199,6 +2334,21 @@
       "listingSha256": "4e08986bc6fb2054ce8cc387cfc7b9dd274cd3349a948dbf228e380570ce152c"
     },
     {
+      "pluginId": "forcey.reckon",
+      "typeId": "currency-conversion",
+      "expectedTargets": [
+        "currency-conversion"
+      ],
+      "reason": "Pop-up calculator with unit and currency conversion.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "calculator, unit and currency conversion"
+        }
+      ],
+      "listingSha256": "4e08986bc6fb2054ce8cc387cfc7b9dd274cd3349a948dbf228e380570ce152c"
+    },
+    {
       "pluginId": "fred.clock",
       "typeId": "clock-timer",
       "expectedTargets": [
@@ -2467,6 +2617,21 @@
       "listingSha256": "20fc6297bbd5672bbd31cdbe2ea1c3f10a793ed4f131db5ee3818abd8ab37e51"
     },
     {
+      "pluginId": "gpatkinson.btc-price",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Live Bitcoin price in USD via CoinGecko (single-coin specialist lead).",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Live Bitcoin price in USD for the Omarchy bar"
+        }
+      ],
+      "listingSha256": "bec6f17818259bf126a65739020a8ba3cc22494ae5e05876530cb43351308daa"
+    },
+    {
       "pluginId": "grantabell.lock-fingerprint-on-enter",
       "typeId": "lock-idle",
       "expectedTargets": [
@@ -2605,6 +2770,21 @@
       "listingSha256": "7512e7929ffdede770b0c569888c1aa11a72b23a2c46511b5bfd6f30e6461b16"
     },
     {
+      "pluginId": "grvc.stonks",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Bar stock watchlist with charts and lists.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "A stock watchlist for your bar"
+        }
+      ],
+      "listingSha256": "0f79d3939a785049a592a0434c6c2c3d231a3dce579f8fc5a807a56a2e39c09e"
+    },
+    {
       "pluginId": "h-dong.idle",
       "typeId": "lock-idle",
       "expectedTargets": [
@@ -2741,6 +2921,36 @@
         }
       ],
       "listingSha256": "95ab1a4466fd66fbee2a70457e203b6bc4cf6d0ab51a919cb45917e289c91768"
+    },
+    {
+      "pluginId": "hector.currency",
+      "typeId": "currency-conversion",
+      "expectedTargets": [
+        "currency-conversion"
+      ],
+      "reason": "Converts currencies in a launcher-style bar.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Convert currencies in a launcher-style bar"
+        }
+      ],
+      "listingSha256": "6393df480a2054b9dc941a3c920fa15f96ac0a1de14335922d3b64011a3d35a1"
+    },
+    {
+      "pluginId": "hegjon.coingecko",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Cryptocurrency prices from CoinGecko for every coin you follow.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Cryptocurrency prices from CoinGecko in the Omarchy bar"
+        }
+      ],
+      "listingSha256": "f77a5b165f164458682395232297ef3ef78f7dac13677e88900d61eb1b49cb50"
     },
     {
       "pluginId": "hehh2001.lunar-clock",
@@ -2950,6 +3160,21 @@
       "listingSha256": "82dc089534aa23a93500a6085cc3deee65d395dd8d84b03bfc2e8754bfe9ef1b"
     },
     {
+      "pluginId": "ikozzz.converter",
+      "typeId": "currency-conversion",
+      "expectedTargets": [
+        "currency-conversion"
+      ],
+      "reason": "Converts currencies, physical units and time.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Convert currencies, physical units and time"
+        }
+      ],
+      "listingSha256": "f4ef25e6f5a8eea881ed6ca7380ab2d89453aba78e62242c027d7c7784db498d"
+    },
+    {
       "pluginId": "illegalstudio.omarchy-firewall",
       "typeId": "firewall",
       "expectedTargets": [
@@ -2963,6 +3188,21 @@
         }
       ],
       "listingSha256": "4339889fc2e160f1604954ddcf93bcad8dfd9cdff92eb00b87bdcb8d0081ed36"
+    },
+    {
+      "pluginId": "impaler.stocks",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Bar stock watchlist with live quotes and sparklines.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Watchlist, live quotes, sparklines and price alerts in the bar"
+        }
+      ],
+      "listingSha256": "c8fa4272f201160978b67fa91f8105b54bb359b70708b685f9a297cbf6ab1014"
     },
     {
       "pluginId": "indie.herdr-hud",
@@ -3075,6 +3315,21 @@
         }
       ],
       "listingSha256": "4eb7c67895ef11e4149500da506dde63c13f2232e4a9be540a2a7a9a168f2a35"
+    },
+    {
+      "pluginId": "io.github.5d0tal1gat0r.stocks",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Stock ticker pill with quotes panel via Yahoo Finance.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Stock ticker pill with a quotes panel for the Omarchy bar"
+        }
+      ],
+      "listingSha256": "49b2eab4c5f3aa9ef03e1560967797f9bea6b93832b7eaad32c2845d7bc78ab6"
     },
     {
       "pluginId": "io.github.5h3rd1l.omasearch",
@@ -3696,6 +3951,21 @@
       "listingSha256": "e7fad2b63b334491b3e79a89bb6fa4b14ab832aadd64cd09ff78f2578dcb3a80"
     },
     {
+      "pluginId": "io.github.camerontucker.omaquickcalc",
+      "typeId": "currency-conversion",
+      "expectedTargets": [
+        "currency-conversion"
+      ],
+      "reason": "Modal calculator with live math and currency conversion.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "A fast modal calculator for Omarchy with live math, local tax reports, currencies"
+        }
+      ],
+      "listingSha256": "e7fad2b63b334491b3e79a89bb6fa4b14ab832aadd64cd09ff78f2578dcb3a80"
+    },
+    {
       "pluginId": "io.github.captainawesomedi.omaclock",
       "typeId": "clock-timer",
       "expectedTargets": [
@@ -4080,6 +4350,21 @@
       "listingSha256": "43129608f66696cd1fc5f2472083ac5210821a2bb59f1805772fa337a3bac9b4"
     },
     {
+      "pluginId": "io.github.devbrsa.crypto-marquee",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Live Binance cryptocurrency price marquee with config popup.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Live Binance price marquee over WebSocket"
+        }
+      ],
+      "listingSha256": "36f32e95679aa4e30a0b73cb0adcd1f3cd0caba4f25d16de35afeb5a2838f289"
+    },
+    {
       "pluginId": "io.github.dharmapurikar.otter",
       "typeId": "ai-assistant",
       "expectedTargets": [],
@@ -4218,6 +4503,51 @@
         }
       ],
       "listingSha256": "9b96c4395d5e2ca41b7b7b362e25a9b503d53fdfb2c81006376bb3d2fdf757d7"
+    },
+    {
+      "pluginId": "io.github.dmitry-solomadin.omastocks",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Tileable stock watchlist with charts and optional favorites ticker.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "A tileable stock watchlist with comparison charts"
+        }
+      ],
+      "listingSha256": "16ec39375ddcbe5878cdb8d1608952666bed4265ec6e36c17e9f6a10a2a5ee2b"
+    },
+    {
+      "pluginId": "io.github.dpr.omarchy-market",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Tracks crypto, stocks and ETFs with native charts and searchable watchlist.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Crypto, stocks and ETFs on your Omarchy desktop: native charts, date-window stats and a searchable watchlist"
+        }
+      ],
+      "listingSha256": "120b3d816246ed39df3f1e2f4980d34c76dba03d66673eb0fdd56f52c14bc32f"
+    },
+    {
+      "pluginId": "io.github.dpr.omarchy-market",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Tracks stocks, ETFs and crypto with native charts and searchable watchlist.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Crypto, stocks and ETFs on your Omarchy desktop: native charts, date-window stats and a searchable watchlist"
+        }
+      ],
+      "listingSha256": "120b3d816246ed39df3f1e2f4980d34c76dba03d66673eb0fdd56f52c14bc32f"
     },
     {
       "pluginId": "io.github.dreed47.tempest-weather",
@@ -4643,6 +4973,21 @@
       "listingSha256": "720ff790fceb4b77848d444e48cc3a5b259aacd49ee7d5298fa23414633774de"
     },
     {
+      "pluginId": "io.github.guettoblasterr.crypto-market-pulse",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Crypto and DeFi market pulse widget.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "A compact crypto, DeFi sentiment, and U.S. Treasury market pulse"
+        }
+      ],
+      "listingSha256": "d6be939ebee3d190e8e56c7a17c2a0056329a4a5a1a928ebf29ef6a581781c73"
+    },
+    {
       "pluginId": "io.github.guiestrela.omarchy-google-calendar-clock",
       "typeId": "clock-timer",
       "expectedTargets": [
@@ -4974,6 +5319,21 @@
       "listingSha256": "0618802ad9f24bff0033e0e7ea7928cb569241bd1fdca764d67645d2ecc3fce3"
     },
     {
+      "pluginId": "io.github.ismyhc.bitfinex-ticker",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Live Bitcoin price streamed from Bitfinex (single-coin specialist lead).",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Live Bitcoin price in the bar, streamed from Bitfinex"
+        }
+      ],
+      "listingSha256": "f509df941ef6c220a2e423e1ff8f22e90c2f79f1065d58c017dab3689b4b82ee"
+    },
+    {
       "pluginId": "io.github.itsgg.headset",
       "typeId": "audio",
       "expectedTargets": [],
@@ -4985,6 +5345,21 @@
         }
       ],
       "listingSha256": "d4e905b03f2d672ae3cee96503ba9e981565918fd6e5a0dc51fea1bfbb0e186f"
+    },
+    {
+      "pluginId": "io.github.itsgg.nodi",
+      "typeId": "currency-conversion",
+      "expectedTargets": [
+        "currency-conversion"
+      ],
+      "reason": "Command bar with sums, units and currency conversion.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "sums, units, currency, time, emoji, clipboard and files"
+        }
+      ],
+      "listingSha256": "cd9c2ec57a8b8734e62e371a7dfd2df9c27a279462d4ddf7903ba3dfddae9e90"
     },
     {
       "pluginId": "io.github.jagrat7.omarchy-tts-local",
@@ -5264,6 +5639,21 @@
       "listingSha256": "ee49368a9157c397e1ea91538789a22303bddea7099d8afbb15a2a655a10c643"
     },
     {
+      "pluginId": "io.github.katla50.barebitcoin",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "BTC price in NOK with threshold alerts (single-coin specialist lead).",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "BTC price in NOK from Bare Bitcoin's public endpoint in the bar"
+        }
+      ],
+      "listingSha256": "962f8a109efdeb0725f7c863ea3819481ebb948a6dbbcb0da1abae9885c62720"
+    },
+    {
       "pluginId": "io.github.keithnyc.omanetwatch",
       "typeId": "uptime-monitoring",
       "expectedTargets": [
@@ -5377,6 +5767,21 @@
         }
       ],
       "listingSha256": "cafda21b7d96bc0ab48d884e6ca294e3ed37b2a2087d7477783fd76243c2aaac"
+    },
+    {
+      "pluginId": "io.github.lekonidus.currency",
+      "typeId": "currency-conversion",
+      "expectedTargets": [
+        "currency-conversion"
+      ],
+      "reason": "Converts currencies from the bar using ECB rates.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Convert currencies from the bar using ECB rates"
+        }
+      ],
+      "listingSha256": "149f55cfd610399082928803c35871efda9c0f3a031378a660e0bdd70c75f104"
     },
     {
       "pluginId": "io.github.leofle.cleanlock",
@@ -5786,6 +6191,36 @@
         }
       ],
       "listingSha256": "b95a3a90cee15876b02bff8f19f8d3d47dc34e52a60f4a3fcccb3946903c5340"
+    },
+    {
+      "pluginId": "io.github.medden.prices",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Shows crypto prices and charts in the bar.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "FX rates and crypto prices in the bar, with a click-to-open price chart"
+        }
+      ],
+      "listingSha256": "f1bfe4c4c04e6708937724e19a8b83afc655f9c358a7222f256b640163993e00"
+    },
+    {
+      "pluginId": "io.github.medden.prices",
+      "typeId": "currency-conversion",
+      "expectedTargets": [
+        "currency-conversion"
+      ],
+      "reason": "Shows FX rates in the bar (read-only FX rate ticker lead).",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "FX rates and crypto prices in the bar, with a click-to-open price chart"
+        }
+      ],
+      "listingSha256": "f1bfe4c4c04e6708937724e19a8b83afc655f9c358a7222f256b640163993e00"
     },
     {
       "pluginId": "io.github.mewset.omajuice",
@@ -6640,6 +7075,21 @@
       "listingSha256": "f3dcfc4dad7f48b99df6e01f0c66a34117382cc9a0831550f7547f2fc489dcea"
     },
     {
+      "pluginId": "io.github.rookepoole.market-pulse",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Live IEX stock quotes backed by a searchable Alpaca watchlist.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Three live IEX stock quotes in the Omarchy bar, backed by a searchable Alpaca watchlist"
+        }
+      ],
+      "listingSha256": "3f76b95627aaac321e85d048472bf06f784cfd9dac5708f0b075e65b586bc295"
+    },
+    {
       "pluginId": "io.github.rookepoole.omarchy-codex",
       "typeId": "ai-assistant",
       "expectedTargets": [],
@@ -6760,6 +7210,21 @@
         {
           "field": "description",
           "quote": "currency, time zones, date maths"
+        }
+      ],
+      "listingSha256": "3ea1b4a59aa2d953aafff305035d5c68eb43602c16a1c65e2134a3af3fc21178"
+    },
+    {
+      "pluginId": "io.github.saikomantisu.commandbar",
+      "typeId": "currency-conversion",
+      "expectedTargets": [
+        "currency-conversion"
+      ],
+      "reason": "Command bar with calculator and currency conversion.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "calculator, currency, time zones, date maths"
         }
       ],
       "listingSha256": "3ea1b4a59aa2d953aafff305035d5c68eb43602c16a1c65e2134a3af3fc21178"
@@ -6931,6 +7396,21 @@
       "listingSha256": "821b3ce2e0f2a73de757f3c15053e09fd6373c9ec45a9272dbc49a60501c35f6"
     },
     {
+      "pluginId": "io.github.simonschubert.crypto-market",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "CoinGecko app with coin prices, charts and watchlist.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "CoinGecko as an app: the top 100 to 1,000 coins"
+        }
+      ],
+      "listingSha256": "d34b37afa96c5cd600b7bb7ff9f08ae4c8739a0d0bde48831a7a015a266cbeb0"
+    },
+    {
       "pluginId": "io.github.sir-francisdrake.game-launcher",
       "typeId": "gaming",
       "expectedTargets": [],
@@ -6972,6 +7452,21 @@
         }
       ],
       "listingSha256": "f0ed77073a10efebdb28df4f3bb88980851529baf816aba4ef53111bf17d09ae"
+    },
+    {
+      "pluginId": "io.github.siygle.stock-hq",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Stock ticker tape with quotes table, charts and synced watchlist.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Stock ticker tape with a dense quotes table, per-symbol charts"
+        }
+      ],
+      "listingSha256": "4965453993ea71b671aaee9bfe6c6daf4fe1a5d3524a4f5482c87c68e98baeca"
     },
     {
       "pluginId": "io.github.sjmaquina.ssh-desk",
@@ -7141,6 +7636,36 @@
         }
       ],
       "listingSha256": "18c28fce40f625334a3d137718fdf75491281de768f381421690280666cb9441"
+    },
+    {
+      "pluginId": "io.github.tcballard.omarchy-markets",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Source-backed discoveryInclude lead: README documents Crypto and Meme Coins watchlists alongside stocks.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "A ticker-first, macOS Stocks-inspired market scanner for the Omarchy bar"
+        }
+      ],
+      "listingSha256": "f9d707de17ddfb3881ea1945faaa60db5f929b44c3987e5811bc399c8889fbf4"
+    },
+    {
+      "pluginId": "io.github.tcballard.omarchy-markets",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Ticker-first Stocks-inspired market scanner for the bar.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "A ticker-first, macOS Stocks-inspired market scanner for the Omarchy bar"
+        }
+      ],
+      "listingSha256": "f9d707de17ddfb3881ea1945faaa60db5f929b44c3987e5811bc399c8889fbf4"
     },
     {
       "pluginId": "io.github.tecknozic.skybrief",
@@ -7367,6 +7892,21 @@
         }
       ],
       "listingSha256": "66afac1b51193c8b35a09f08336ce160ea0cab443c3e76e41f3d387c3ad3b408"
+    },
+    {
+      "pluginId": "io.github.victorrangel10.crypto-watch",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Crypto prices in the bar with in-panel add/remove coin watchlist.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Crypto prices in the bar: click for a panel with your coins"
+        }
+      ],
+      "listingSha256": "584723dbc596af1a15978530e5e8310db86576d53cc37a12eaf631129f314f08"
     },
     {
       "pluginId": "io.github.viganogabriele.agent-usage-plus",
@@ -7841,6 +8381,21 @@
         }
       ],
       "listingSha256": "fcbc07ff0ec871c808d3a7d085d2f79b6fa2cf42d8f762932761b2974d29e4f9"
+    },
+    {
+      "pluginId": "kaduxo.cryptotickbar",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Bottom crypto ticker with CoinGecko markets and charts.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Unofficial Omarchy bottom crypto ticker with CoinGecko markets and charts"
+        }
+      ],
+      "listingSha256": "b649765ca73309f6e4188ef8fba3bc176559919046560bf86d12485f31607981"
     },
     {
       "pluginId": "kaktyc.liquid-widgets",
@@ -8606,6 +9161,21 @@
       "listingSha256": "8190f0e9d274d6d9f462e38e91c9648752e7f74088c87e63f1105767732ab10a"
     },
     {
+      "pluginId": "maurice.bitcoin",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Bitcoin price and sparkline in the bar (single-coin specialist lead).",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Bitcoin at a glance: price and sparkline in the bar"
+        }
+      ],
+      "listingSha256": "af385ad87686b6ee17c75663f69473956a71d3773b80ff91797bc63b976e3aef"
+    },
+    {
       "pluginId": "mechurisr.media-search",
       "typeId": "music",
       "expectedTargets": [
@@ -8705,6 +9275,36 @@
         }
       ],
       "listingSha256": "a4d74546566db40e605df5f7f3c462ae89a164bd6c04a375fa87bf69af9b3db7"
+    },
+    {
+      "pluginId": "mn.markets",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Stock and crypto ticker with watchlist via Binance and CoinGecko.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Stock & crypto ticker with watchlist for the Omarchy bar"
+        }
+      ],
+      "listingSha256": "b9677ae29a430f825d61ad7aa8beb957122ac7facdbb3da5cb58b2106a3ab3b1"
+    },
+    {
+      "pluginId": "mn.markets",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Stock and crypto ticker with watchlist via Yahoo Finance.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Stock & crypto ticker with watchlist for the Omarchy bar"
+        }
+      ],
+      "listingSha256": "b9677ae29a430f825d61ad7aa8beb957122ac7facdbb3da5cb58b2106a3ab3b1"
     },
     {
       "pluginId": "moorgrove.overview",
@@ -8838,6 +9438,36 @@
         }
       ],
       "listingSha256": "6289af21f1665991123b63c17cd8d4b369a824f535958cc4da87cf76a1788fb6"
+    },
+    {
+      "pluginId": "mryll.tickerbar",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Multi-market price ticker including crypto in the bar.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Multi-market price ticker (crypto, stocks, indices, commodities, forex, rates) in the Omarchy bar"
+        }
+      ],
+      "listingSha256": "9c08904e3dd742a741910c40a9971c2da274e12b9804c5ae23edffe99f145bfb"
+    },
+    {
+      "pluginId": "mryll.tickerbar",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Multi-market price ticker including stocks in the bar.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Multi-market price ticker (crypto, stocks, indices, commodities, forex, rates) in the Omarchy bar"
+        }
+      ],
+      "listingSha256": "9c08904e3dd742a741910c40a9971c2da274e12b9804c5ae23edffe99f145bfb"
     },
     {
       "pluginId": "murankar.eso-server-status",
@@ -9583,6 +10213,21 @@
         }
       ],
       "listingSha256": "41959a82620d16b760ce8b66bbcee85f4ba8738158c0a211ce480316b41abb3a"
+    },
+    {
+      "pluginId": "omastockticker",
+      "typeId": "stock-quotes",
+      "expectedTargets": [
+        "stock-quotes"
+      ],
+      "reason": "Watchlist of stock tickers with live prices.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Watchlist of stock tickers with live prices, like the macOS Stocks widget"
+        }
+      ],
+      "listingSha256": "26db05170733aa72703adbf3eeba9f7f6dbe28c053502881e62907cb3ec91900"
     },
     {
       "pluginId": "omayap.read-aloud",
@@ -11088,6 +11733,21 @@
         }
       ],
       "listingSha256": "25643466c6cd5177c3087030dcc6b745af6fbd9bb79f8abd2171218c17ac40e6"
+    },
+    {
+      "pluginId": "thales.crypto",
+      "typeId": "crypto-prices",
+      "expectedTargets": [
+        "crypto-prices"
+      ],
+      "reason": "Bitcoin and favorite crypto prices in the bar.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Bitcoin and favorite crypto prices in the Omarchy bar"
+        }
+      ],
+      "listingSha256": "c5a9ac010d04445876cb6b71859ef4cc3d4c8ee6b539e4ee28b82235e3b66915"
     },
     {
       "pluginId": "thealejandro.island",
