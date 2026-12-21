@@ -1,22 +1,39 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T10:41:37.877Z",
-  "catalogCount": 5980,
-  "eligibleClassifiedCount": 1609,
-  "classificationAssignments": 2072,
-  "qualifiedAssignments": 140,
-  "pendingAssignments": 1900,
-  "uniqueUnclassifiedCount": 1729,
+  "generatedAt": "2026-12-21T15:39:38.843Z",
+  "catalogCount": 6072,
+  "eligibleClassifiedCount": 1678,
+  "classificationAssignments": 2163,
+  "qualifiedAssignments": 127,
+  "pendingAssignments": 2005,
+  "uniqueUnclassifiedCount": 1795,
   "excluded": {
     "suite": 2,
-    "omarchy-incompatible": 2532,
-    "compatibility-unchecked": 40,
+    "omarchy-incompatible": 2483,
+    "compatibility-unchecked": 45,
     "compatibility-failed": 11,
-    "repository-unreachable": 11,
     "not-installable": 1,
+    "repository-unreachable": 12,
     "built-in": 45
   },
-  "excludedIncumbents": [],
+  "excludedIncumbents": [
+    {
+      "typeId": "network-diagnostics",
+      "typeName": "Network Traffic",
+      "place": "runner-up",
+      "id": "davedes.omcontrol",
+      "name": "OmaControl",
+      "reason": "compatibility-unchecked"
+    },
+    {
+      "typeId": "lock-screen",
+      "typeName": "Lock Screen Appearance",
+      "place": "champion",
+      "id": "io.github.sirjul1337.lock-explorer",
+      "name": "Lock Screen Explorer",
+      "reason": "compatibility-unchecked"
+    }
+  ],
   "builtInWarnings": [],
   "sharedRepositories": [],
   "unclassified": [
@@ -94,6 +111,11 @@
       "id": "crmne.active-window",
       "name": "Active Window + Icon",
       "category": "Widgets"
+    },
+    {
+      "id": "mdick.cloudflare",
+      "name": "Cloudflare",
+      "category": "Developer Tools"
     },
     {
       "id": "ky.kodi-remote",
@@ -328,6 +350,11 @@
     {
       "id": "scttymn.scrolling-columns",
       "name": "Scrolling Columns",
+      "category": "Widgets"
+    },
+    {
+      "id": "dailen.omartfy",
+      "name": "Omartfy",
       "category": "Widgets"
     },
     {
@@ -706,6 +733,11 @@
       "category": "Desktop"
     },
     {
+      "id": "io.github.jeffcortez23.omarchy-projector-cast",
+      "name": "Projector & Cast",
+      "category": "Widgets"
+    },
+    {
       "id": "rafaelsieber.curl-check",
       "name": "Curl Check",
       "category": "System"
@@ -1016,6 +1048,11 @@
       "category": "System"
     },
     {
+      "id": "costafot.clippy",
+      "name": "Inappropriate Clippy",
+      "category": "Desktop"
+    },
+    {
       "id": "topmass.airtype",
       "name": "AirType",
       "category": "Productivity"
@@ -1124,6 +1161,11 @@
       "id": "io.github.tlun0911.stopwatch",
       "name": "Stopwatch",
       "category": "Productivity"
+    },
+    {
+      "id": "cinco.5bars",
+      "name": "5bars",
+      "category": "Desktop"
     },
     {
       "id": "jobo.omatype",
@@ -1486,6 +1528,11 @@
       "category": "Desktop"
     },
     {
+      "id": "io.github.techluddite.gestures",
+      "name": "Luddite Gestures",
+      "category": "System"
+    },
+    {
       "id": "io.github.gokivego.antigravity-usage",
       "name": "Antigravity Usage",
       "category": "Developer Tools"
@@ -1631,6 +1678,11 @@
       "category": "Widgets"
     },
     {
+      "id": "ninepointlabs.barkeep",
+      "name": "Barkeep",
+      "category": "System"
+    },
+    {
       "id": "person1873.hypr-dwm-land",
       "name": "hypr-dwm-land",
       "category": "Desktop"
@@ -1764,6 +1816,11 @@
       "id": "io.github.dishnicons.plugin-doctor",
       "name": "Plugin Doctor",
       "category": "System"
+    },
+    {
+      "id": "bibek.menu",
+      "name": "Better Menu",
+      "category": "Productivity"
     },
     {
       "id": "connor.videodevices",
@@ -1991,6 +2048,11 @@
       "category": "Hardware"
     },
     {
+      "id": "brenoperucchi.omasession",
+      "name": "OmaSession",
+      "category": "System"
+    },
+    {
       "id": "nosignal.omafont",
       "name": "omafont",
       "category": "Productivity"
@@ -2059,6 +2121,11 @@
       "id": "io.github.ruegen.video-to-dvd",
       "name": "Video to DVD",
       "category": "Hardware"
+    },
+    {
+      "id": "spuder.protondrive",
+      "name": "Proton Drives",
+      "category": "System"
     },
     {
       "id": "io.github.elberacasa.omalogi",
@@ -2201,9 +2268,19 @@
       "category": "Widgets"
     },
     {
+      "id": "io.github.hominluo.google-drive",
+      "name": "Google Drive",
+      "category": "Productivity"
+    },
+    {
       "id": "jocahdj.omaspace",
       "name": "OmaSpace",
       "category": "Productivity"
+    },
+    {
+      "id": "io.github.hominluo.podcast",
+      "name": "Podcast",
+      "category": "Widgets"
     },
     {
       "id": "vincentritter.tinytray",
@@ -2357,7 +2434,7 @@
     },
     {
       "id": "io.github.dfrost90.edge-strip",
-      "name": "Oma Edge",
+      "name": "Edge Strip",
       "category": "Desktop"
     },
     {
@@ -2686,8 +2763,18 @@
       "category": "Developer Tools"
     },
     {
+      "id": "io.github.alxwolfenstein97.omaboot",
+      "name": "OmaBoot",
+      "category": "Appearance"
+    },
+    {
       "id": "io.github.alxwolfenstein97.omaobs",
       "name": "OmaOBS",
+      "category": "Appearance"
+    },
+    {
+      "id": "io.github.alxwolfenstein97.omavt",
+      "name": "OmaVT",
       "category": "Appearance"
     },
     {
@@ -3161,6 +3248,11 @@
       "category": "Productivity"
     },
     {
+      "id": "io.github.anat0lius.nanoleaf",
+      "name": "Nanoleaf",
+      "category": "Hardware"
+    },
+    {
       "id": "saigkill.network-check",
       "name": "Network check",
       "category": "Desktop"
@@ -3311,11 +3403,6 @@
       "category": "Hardware"
     },
     {
-      "id": "io.github.nixfred.tailscale-host-monitor",
-      "name": "Tailscale Host Monitor",
-      "category": "Widgets"
-    },
-    {
       "id": "io.github.jondkinney.omapop",
       "name": "Omapop",
       "category": "Productivity"
@@ -3364,6 +3451,11 @@
       "id": "dominikzajac.appspace",
       "name": "AppSpace",
       "category": "Desktop"
+    },
+    {
+      "id": "maurice.daily-verse",
+      "name": "Daily Verse",
+      "category": "Widgets"
     },
     {
       "id": "raavail.mise-manager",
@@ -3641,6 +3733,11 @@
       "category": "Appearance"
     },
     {
+      "id": "io.github.bmaltais.startbar",
+      "name": "StartBar",
+      "category": "Desktop"
+    },
+    {
       "id": "io.github.gillmania.display-setups",
       "name": "Display Setups",
       "category": "System"
@@ -3801,6 +3898,11 @@
       "category": "Developer Tools"
     },
     {
+      "id": "macondo.quickshare",
+      "name": "Quick Share",
+      "category": "System"
+    },
+    {
       "id": "com.eldtechnologies.unifi-protect",
       "name": "UniFi Protect",
       "category": "Widgets"
@@ -3899,6 +4001,11 @@
       "id": "cosmergon.shikigon",
       "name": "Shikigon",
       "category": "Widgets"
+    },
+    {
+      "id": "grbrum.easymath",
+      "name": "Easy Math Books",
+      "category": "Kids"
     },
     {
       "id": "barefront.launcher",
@@ -4239,6 +4346,11 @@
       "id": "andean-bridge.quick-apps",
       "name": "Quick Apps",
       "category": "Desktop"
+    },
+    {
+      "id": "questflow.omatrade",
+      "name": "Omatrade",
+      "category": "Widgets"
     },
     {
       "id": "syndicalt.abus",
@@ -4791,6 +4903,11 @@
       "category": "Productivity"
     },
     {
+      "id": "fbaroni.oma-hevy",
+      "name": "Omahevy",
+      "category": "Widgets"
+    },
+    {
       "id": "jovibe.screen-mirror",
       "name": "Screen Mirror",
       "category": "System"
@@ -4931,11 +5048,6 @@
       "category": "Appearance"
     },
     {
-      "id": "io.github.lutzlstein.paperclip",
-      "name": "Paperclip AI",
-      "category": "Developer Tools"
-    },
-    {
       "id": "io.github.sanayscripts.candela-mystic-light",
       "name": "Candela for MSI Mystic Light",
       "category": "Hardware"
@@ -5046,6 +5158,11 @@
       "category": "Desktop"
     },
     {
+      "id": "io.github.hominluo.lid",
+      "name": "Laptop Lid",
+      "category": "System"
+    },
+    {
       "id": "io.github.noobyco.keycount",
       "name": "Keycount",
       "category": "Widgets"
@@ -5063,6 +5180,11 @@
     {
       "id": "io.github.jeremiahjohnston.omanaga",
       "name": "Omanaga",
+      "category": "Hardware"
+    },
+    {
+      "id": "io.github.hominluo.airpods",
+      "name": "Bluetooth Headphones",
       "category": "Hardware"
     },
     {
@@ -5326,11 +5448,6 @@
       "category": "Widgets"
     },
     {
-      "id": "kagi-search",
-      "name": "Kagi for Omarchy",
-      "category": "Productivity"
-    },
-    {
       "id": "io.github.johnandante.cursor-dye",
       "name": "Cursor Dye",
       "category": "Appearance"
@@ -5401,6 +5518,11 @@
       "category": "Widgets"
     },
     {
+      "id": "io.github.luisalgomez111.mimusica",
+      "name": "Mi música",
+      "category": "Widgets"
+    },
+    {
       "id": "myouboku.omaseerr",
       "name": "OmaSeerr",
       "category": "Productivity"
@@ -5413,11 +5535,6 @@
     {
       "id": "mvolz.librenms",
       "name": "LibreNMS",
-      "category": "Widgets"
-    },
-    {
-      "id": "io.github.shaggyrs6-netizen.omanova",
-      "name": "OMANOVA",
       "category": "Widgets"
     },
     {
@@ -5484,6 +5601,11 @@
       "id": "io.github.themridul.deadbeat",
       "name": "Deadbeat",
       "category": "Developer Tools"
+    },
+    {
+      "id": "io.github.alxwolfenstein97.omaweb",
+      "name": "OmaWeb",
+      "category": "Appearance"
     },
     {
       "id": "jespermakes.bambu-printer",
@@ -5698,11 +5820,6 @@
     {
       "id": "raiden-meixelysia.omaicon",
       "name": "OmaIcon",
-      "category": "Appearance"
-    },
-    {
-      "id": "local.snow",
-      "name": "Snowfall",
       "category": "Appearance"
     },
     {
@@ -8664,6 +8781,236 @@
       "id": "notta.estilo-mac-tray",
       "name": "Estilo Mac Tray",
       "category": "Widgets"
+    },
+    {
+      "id": "io.github.ancelik.facets",
+      "name": "Facets",
+      "category": "Desktop"
+    },
+    {
+      "id": "madmasx.looknfeel",
+      "name": "Look & Feel",
+      "category": "Appearance"
+    },
+    {
+      "id": "oxidiu.omapowerdraw",
+      "name": "Power Draw",
+      "category": "System"
+    },
+    {
+      "id": "simayon.notch",
+      "name": "Notch",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.elwoodradley.byte-scouts",
+      "name": "Byte Scouts",
+      "category": "Kids"
+    },
+    {
+      "id": "io.github.barcellos-pedro.snap",
+      "name": "Omarchy Snap",
+      "category": "Desktop"
+    },
+    {
+      "id": "io.github.xxtj1xx.model-scout",
+      "name": "Model Scout",
+      "category": "Developer Tools"
+    },
+    {
+      "id": "makunin.omadeploy",
+      "name": "OmaDeploy",
+      "category": "Developer Tools"
+    },
+    {
+      "id": "io.github.thedave94.camera-controls",
+      "name": "Camera Controls",
+      "category": "Hardware"
+    },
+    {
+      "id": "smetak13.omadive",
+      "name": "Omadive",
+      "category": "Productivity"
+    },
+    {
+      "id": "community.osticket",
+      "name": "osTicket",
+      "category": "Productivity"
+    },
+    {
+      "id": "community.phpipam-search",
+      "name": "phpIPAM Search",
+      "category": "System"
+    },
+    {
+      "id": "community.zabbix-problems",
+      "name": "Zabbix Problems",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.taatzone.sleepreport",
+      "name": "Sleep Report",
+      "category": "Hardware"
+    },
+    {
+      "id": "io.github.robbieuk1.optimouse",
+      "name": "OptiMouse",
+      "category": "Appearance"
+    },
+    {
+      "id": "io.github.themridul.leash",
+      "name": "Leash",
+      "category": "Hardware"
+    },
+    {
+      "id": "ck2nb.breather",
+      "name": "Breather",
+      "category": "Productivity"
+    },
+    {
+      "id": "joao.secscan",
+      "name": "Security Scan",
+      "category": "System"
+    },
+    {
+      "id": "io.github.clarkesp.listen-to-me-man",
+      "name": "Listen to Me Man",
+      "category": "Productivity"
+    },
+    {
+      "id": "mattlaughter.wayflow",
+      "name": "Wayflow",
+      "category": "Desktop"
+    },
+    {
+      "id": "io.github.taatzone.shutdownreport",
+      "name": "Shutdown Report",
+      "category": "System"
+    },
+    {
+      "id": "auxxed.folder",
+      "name": "Folder",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.xxtj1xx.plugin-matchmaker",
+      "name": "Plugin Matchmaker",
+      "category": "Hardware"
+    },
+    {
+      "id": "viper1d.systemop",
+      "name": "SystemOP",
+      "category": "System"
+    },
+    {
+      "id": "io.github.rafi-sama.sleep-doctor",
+      "name": "Sleep Doctor",
+      "category": "System"
+    },
+    {
+      "id": "io.github.lokeeee00.librelink",
+      "name": "LibreLink Up",
+      "category": "System"
+    },
+    {
+      "id": "mbito.drive-browser",
+      "name": "Drive Browser",
+      "category": "Hardware"
+    },
+    {
+      "id": "sumoward.release-notes",
+      "name": "Release Notes",
+      "category": "System"
+    },
+    {
+      "id": "sumoward.profile-lock-guard",
+      "name": "Profile Lock Guard",
+      "category": "System"
+    },
+    {
+      "id": "telchar-works.paper",
+      "name": "Paper",
+      "category": "Appearance"
+    },
+    {
+      "id": "spaghetticodez.8bitdo-retro",
+      "name": "8BitDo Retro",
+      "category": "Hardware"
+    },
+    {
+      "id": "io.github.dfrost90.discord-music",
+      "name": "Discord Music Status",
+      "category": "Widgets"
+    },
+    {
+      "id": "auxxed.previously",
+      "name": "Previously On",
+      "category": "Desktop"
+    },
+    {
+      "id": "dev.volent.omarchy",
+      "name": "VOLENT",
+      "category": "Developer Tools"
+    },
+    {
+      "id": "io.github.zachcantcode1.quick-ask",
+      "name": "Quick Ask",
+      "category": "Productivity"
+    },
+    {
+      "id": "selessi.omapet",
+      "name": "Omapet",
+      "category": "Desktop"
+    },
+    {
+      "id": "io.github.atomosdovini.ricekit",
+      "name": "RiceKit",
+      "category": "Appearance"
+    },
+    {
+      "id": "io.github.blizl.habitgrid",
+      "name": "HabitGrid",
+      "category": "Productivity"
+    },
+    {
+      "id": "teriannet.rgblights",
+      "name": "RGB Lights",
+      "category": "Hardware"
+    },
+    {
+      "id": "ilyaas.alien-lights",
+      "name": "Alien Lights",
+      "category": "Hardware"
+    },
+    {
+      "id": "io.github.il00k.omakeel",
+      "name": "OmaKeel",
+      "category": "System"
+    },
+    {
+      "id": "io.github.elemri.watameen",
+      "name": "Watameen",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.mspori.tresorit",
+      "name": "Tresorit",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.weissi29.window-menu",
+      "name": "Window Menu",
+      "category": "Desktop"
+    },
+    {
+      "id": "io.github.shidesheng.omarchy-airplay-xiaomitv",
+      "name": "AirPlay Mirror",
+      "category": "Hardware"
+    },
+    {
+      "id": "ubruckhaus.quick-starter",
+      "name": "Quick Starter",
+      "category": "Productivity"
     }
   ]
 }
