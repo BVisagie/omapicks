@@ -88,7 +88,7 @@ if (gallery.length) {
 const rows = qsa("[data-catalog-row]");
 let records = rows.map((row) => JSON.parse(row.dataset.record));
 let match = records.length ? createSearch(records) : null;
-const suggestions = rows.filter((row) => row.hasAttribute("data-suggested")).map((row) => row.dataset.typeId);
+const categoryIcons = qs("#category-icons").content;
 const finder = qs("#search");
 const input = qs("#pick-filter");
 const hits = qs("#finder-results");
@@ -98,10 +98,7 @@ function find() {
   active = -1;
   const typed = !!input.value.trim();
   const results = typed ? match(input.value) : [];
-  const defaults = suggestions.length ? suggestions : ["notes", "screenshots", "system-monitor", "music", "vpn"];
-  const list = results.length
-    ? results
-    : defaults.map((id) => ({ t: records.find((t) => t.id === id), picks: [] })).filter((r) => r.t);
+  const list = results.length ? results : records.filter((t) => t.suggested).map((t) => ({ t, picks: [] }));
   qs("[data-empty]").hidden = !input.value;
   qs(".matches").textContent = results.length
     ? results.length + " matching " + (results.length === 1 ? "category" : "categories")
@@ -113,16 +110,24 @@ function find() {
   function link(t, label, meta, p) {
     const a = qs("#result").content.firstElementChild.cloneNode(true);
     a.href = "/picks/" + encodeURIComponent(t.id) + "/" + (p ? "#" + p.target : "");
+    if (!p) {
+      const symbol = Array.from(categoryIcons.children).find((node) => node.dataset.symbol === t.symbol);
+      if (symbol) qs(".miniIcon", a).replaceChildren(symbol.firstElementChild.cloneNode(true));
+    }
     qs("b", a).textContent = label;
     qs("small", a).textContent = meta;
     return a;
   }
   for (const { t, picks, priority, exact, approximate, context } of list) {
-    const controls = t.id === "music" && typed && results.length && /spotify/i.test(input.value);
+    const spotify = results.length && /spotify/i.test(input.value);
+    const controls = spotify && t.id === "music";
+    const note = context || (approximate ? "Close match" : priority === 11 ? "Related task" : "Category");
     const category = link(
       t,
       controls ? "Control Spotify playback via MPRIS" : t.title,
-      (context || (approximate ? "Close match" : priority === 11 ? "Related task" : "Category")) + " · " + t.status
+      spotify && t.noSpotifyClient
+        ? "Broader category · No Spotify client qualifies"
+        : (controls ? t.title : note) + " · " + t.status
     );
     if (t.caution) qs("small", category).classList.add("warn");
     const options = picks
@@ -231,7 +236,9 @@ if (qs("#catalog")) {
       row.hidden = false;
       qs(".match", row).textContent =
         (approximate ? "Close match · " : "") +
-        (context || picks.map(({ p }) => p.name + " · " + p.author).join(", ") || labels.get(t.id));
+        (t.noSpotifyClient && /spotify/i.test(filter.value)
+          ? "No qualified Spotify client"
+          : context || picks.map(({ p }) => p.name + " · " + p.author).join(", ") || labels.get(t.id));
       qs(".catalog").append(row);
     }
     if (
@@ -306,6 +313,14 @@ function followFragment() {
     }
     if (browse) qs("#catalog").focus({ preventScroll: true });
   }
+}
+// A second visit to the same option doesn't fire hashchange.
+for (const link of qsa('.glance-table a[href^="#details-"]')) {
+  link.addEventListener("click", (event) => {
+    if (link.hash === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      followFragment();
+    }
+  });
 }
 window.addEventListener("hashchange", followFragment);
 followFragment();

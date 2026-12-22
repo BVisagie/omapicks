@@ -410,10 +410,16 @@ function optionId(candidate) {
   return `option-${encodeURIComponent(candidate.id)}`;
 }
 
-function availabilitySuffix(candidate) {
-  const state = candidate?.availability?.status;
-  return state === "unavailable" ? " · Currently unavailable" : state === "unknown" ? " · Availability unknown" : "";
+// Marketplace authors can include a contact address after their display name.
+function authorDisplay(candidate) {
+  return String(candidate.author ?? "").replace(/\s*<[^<>]*@[^<>]*>/g, "").trim() || "Unknown author";
 }
+
+const domainIcons = {
+  "desktop-windowing": "grid", "appearance-display": "image", "system-power": "pulse",
+  "network-security": "layers", "productivity-time": "clock", "capture-language": "capture",
+  "developer-ai": "terminal", "media-audio": "play", "home-life": "sun"
+};
 
 // Expose only published choices and search terms, never research leads or raw evidence.
 function published(type) {
@@ -431,10 +437,11 @@ function setupState(candidate, method) {
   return "Availability unknown";
 }
 
-function searchRecord(type, method) {
+function searchRecord(type, method, suggested) {
+  const group = domainForType(type.id).id;
   const picks = published(type).map((candidate) => ({
     name: candidate.name,
-    author: candidate.author || "Unknown author",
+    author: authorDisplay(candidate),
     focus: candidate.normalized?.focus,
     state: setupState(candidate, method),
     blocked: !canShowInstallControl(candidate, method),
@@ -452,7 +459,12 @@ function searchRecord(type, method) {
   return {
     id: type.id,
     title: type.name,
-    group: domainForType(type.id).id,
+    group,
+    symbol: domainIcons[group] ?? "grid",
+    suggested,
+    // Limit this guidance to the reviewed shortlist it describes.
+    noSpotifyClient: type.id === "music-players" && type.eligibleCount === picks.length &&
+      published(type).every(p => p.id === "vornashev.yandex-music") || undefined,
     aliases: DISCOVERY.aliases[type.id] ?? [],
     desc: [...new Set([type.description, type.taskContract?.outcome].filter(Boolean))].join(" · "),
     built: (type.builtIns ?? []).map((b) => b.name),
@@ -646,6 +658,8 @@ function nav(pathname) {
     <input id="pick-filter" type="search" aria-label="Search tasks, plugins or authors" placeholder="Try “copy text from an image”" autocomplete="off" spellcheck="false" maxlength="160" autofocus aria-controls="finder-results">
     <button data-empty hidden aria-label="Clear search">${icon("close")}</button></div>
     <div class="matches" role="status"></div><div class="hitlist" id="finder-results"></div>
+    <template id="category-icons">${Object.values(domainIcons).map(key =>
+      `<span data-symbol="${key}">${icon(key)}</span>`).join("")}</template>
     <template id="result"><a><span class="miniIcon">${icon("layers")}</span><div><b></b><small></small></div>${icon("arrow", 17)}</a></template>
     <small class="keys"><kbd aria-hidden="true">↑↓</kbd> Move <kbd aria-hidden="true">↵</kbd> Open <kbd aria-hidden="true">Esc</kbd> Close</small>`
   )}`;
@@ -787,7 +801,7 @@ function popularityComparison(type, week, signals, method = METHODOLOGY) {
     </ol>
     <p class="popularity-note">${isV2 ? "Combined quality and adoption score for this category and week; not a safety audit or installation test." : "Relative popularity for this category and week; not a quality rating or success percentage."}</p>
     <details class="popularity-details">
-      <summary>Why this order?</summary>
+      <summary>Why this order? ${icon("down")}</summary>
       <p>The index is the combined score multiplied by 100 and rounded for display. Ordering uses full scores; exact ties are broken by ${isV2 ? "base quality, hearts, GitHub stars, then plugin ID" : "install-command copies, hearts, GitHub stars, then plugin ID"}. Equal displayed numbers can hide small score differences.</p>
       <p>Stored scores: ${candidates.map((candidate) => `${escapeHtml(candidate.name)} <code>${Number.isFinite(candidate.score) ? candidate.score : "unavailable"}</code>`).join("; ")}.</p>
       <p>${isV2 ? `Signals are anchored against compatible marketplace listings with zero-preserving damping. Scores describe the whole plugin, not measured use of its ${escapeHtml(type.name.toLowerCase())} capability.` : `Signals are normalized within this week's qualified category. Scores describe the whole plugin, not measured use of its ${escapeHtml(type.name.toLowerCase())} capability, and should not be compared across categories or weeks.`}</p>
@@ -854,7 +868,7 @@ function releaseLabels(candidate) {
 }
 
 function byline(candidate) {
-  return [candidate.author || "Unknown author", ...releaseLabels(candidate), candidate.license || "license unknown"]
+  return [authorDisplay(candidate), ...releaseLabels(candidate), candidate.license || "license unknown"]
     .map(escapeHtml)
     .join(" · ");
 }
@@ -916,7 +930,7 @@ function authorBadge(type, week, method) {
   const label = pickLabels(method).first.toLowerCase();
   const badgeMarkdown = `[![OmaPicks ${type.name} ${label}](${ORIGIN}${badgePath})](${ORIGIN}/picks/${type.id}/)`;
   return `<details class="badge-embed">
-    <summary>For plugin authors · README badge</summary>
+    <summary>For plugin authors · README badge ${icon("down")}</summary>
     <p>Copy this markdown into your README to ${reviewedPresentation(method) ? "identify this dated reviewed selection" : "show that you won this category this week"}.</p>
     <div class="badge-preview">
       <img src="${badgePath}" alt="OmaPicks ${escapeHtml(type.name)} ${label}: ${escapeHtml(candidate.name)}" loading="lazy">
@@ -1056,25 +1070,32 @@ function grade(candidate) {
 
 function distinctName(type, candidate) {
   return published(type).some((p) => p !== candidate && p.name.toLowerCase() === candidate.name.toLowerCase())
-    ? `${candidate.name} by ${candidate.author || "Unknown author"}`
+    ? `${candidate.name} by ${authorDisplay(candidate)}`
     : candidate.name;
 }
 
 function rationale(type, method) {
   if (method.scoring?.model !== "v2" || !type.runnerUp) return "";
   const lead = type.winner;
-  const reasons = displayedOptions(type, method)
-    .slice(1)
-    .map((other) => {
-      const [key, gap] = Object.keys(measures)
-        .map((key) => [key, (lead.contributions?.[key] ?? 0) - (other.contributions?.[key] ?? 0)])
-        .sort((a, b) => b[1] - a[1])[0];
-      const name = distinctName(type, other);
-      if (!lead.contributions || !other.contributions || !(gap >= 0.0005) || lead.score === other.score)
-        return `See the full scoring and tie-break rules for the comparison with ${name}.`;
-      return `${measures[key]} gave ${lead.name} its largest advantage over ${name} (${points(gap)} points).`;
-    });
-  return `<aside class="rationale"><b>${icon("pulse")} Why ${escapeHtml(distinctName(type, lead))} leads</b>
+  const leadName = distinctName(type, lead);
+  const reasons = [];
+  const advantages = new Map();
+  for (const other of displayedOptions(type, method).slice(1)) {
+    const [key, gap] = Object.keys(measures)
+      .map(key => [key, (lead.contributions?.[key] ?? 0) - (other.contributions?.[key] ?? 0)])
+      .sort((a, b) => b[1] - a[1])[0];
+    const name = distinctName(type, other);
+    if (!lead.contributions || !other.contributions || !(gap >= 0.0005) || lead.score === other.score) {
+      reasons.push(`See the full scoring and tie-break rules for the comparison with ${name}.`);
+      continue;
+    }
+    if (!advantages.has(key)) advantages.set(key, []);
+    advantages.get(key).push(`${points(gap)} more points than ${name}`);
+  }
+  for (const [key, gaps] of advantages) {
+    reasons.push(`${measures[key]} gave ${leadName} ${gaps.join(" and ")}.`);
+  }
+  return `<aside class="rationale"><b>${icon("pulse")} Why ${escapeHtml(leadName)} leads</b>
     <p>${escapeHtml(reasons.join(" "))} <a href="/methodology/">Scoring rules</a></p></aside>`;
 }
 
@@ -1118,7 +1139,7 @@ function comparisonData(candidate, summary, facts) {
       value: candidateInstallMode(candidate) === "manual" ? "Manual setup" : (metrics.copies ?? "Unknown")
     },
     { label: "GitHub stars", value: metrics.stars ?? "Unknown" },
-    { label: "Author", value: candidate.author || "Unknown author" }
+    { label: "Author", value: authorDisplay(candidate) }
   ];
 }
 
@@ -1143,6 +1164,7 @@ function compareDialog(type, rankings) {
 
 function optionCards(type, candidates, method, rankings, start = 1) {
   const all = published(type);
+  const hasPreview = candidates.some(candidate => safeLocalImage(candidate.localImage) !== "/assets/placeholder.svg");
   const common =
     all.length > 1
       ? cardFacts(all[0], method).filter(({ value }, i) =>
@@ -1168,19 +1190,11 @@ function optionCards(type, candidates, method, rankings, start = 1) {
           <span${setup.warn ? ' class="warn"' : ""}>${!setup.warn && common.some((c) => c.label === setup.label) ? "Reviewed option" : escapeHtml(setup.value)}</span></div>
           ${score === null ? "" : `<span class="score" aria-label="Weekly score ${score} out of 100">${score}<small>/100</small></span>`}</div>
         <div class="opBody"><div class="name"><${heading} class="pluginName">${escapeHtml(candidate.name)}</${heading}>
-          <small>${escapeHtml(candidate.author || "Unknown author")}${candidate.version ? ` · v${escapeHtml(String(candidate.version).replace(/^v/, ""))}` : ""}</small></div>
-          ${picture(candidate)}
-          <div class="use">${
-            setup.warn
-              ? `<p class="warn">${
-                  candidate.taskFit?.evidenceStatus === "recheck-pending"
-                    ? "Repository changes need a new review."
-                    : "Check the latest listing and repository before choosing this option."
-                }</p>`
-              : ""
-          }${unique.length ? `<div class="flags">${unique.map(fact).join("")}</div>` : ""}
+          <small>${escapeHtml(authorDisplay(candidate))}${candidate.version ? ` · v${escapeHtml(String(candidate.version).replace(/^v/, ""))}` : ""}</small></div>
+          ${hasPreview ? picture(candidate) : ""}
+          <div class="use">${setup.warn ? `<p class="warn">${escapeHtml(setupWarning(candidate))}</p>` : ""}${unique.length ? `<div class="flags">${unique.map(fact).join("")}</div>` : ""}
             <${sub} class="purpose">${escapeHtml(summary.title)}</${sub}>${summary.note ? `<p>${escapeHtml(summary.note)}</p>` : ""}</div></div>
-        <details class="inspect" id="details-${optionId(candidate)}"><summary>${setup.warn ? "Review evidence" : "Details &amp; setup"}${icon("down", 17)}</summary>
+        <details class="inspect" id="details-${optionId(candidate)}"><summary>${setup.warn ? "Review evidence" : "Details &amp; setup"}${icon("down")}</summary>
           <div class="detail">${statusPill(candidate)}<p class="byline">${byline(candidate)}</p>${listingAge(candidate, rankings.generatedAt)}
           ${taskFitNote(candidate, method)}${availabilityNote(candidate)}
           <div class="sources">${outboundLink(candidate.repository, escapeHtml(safeUrl(candidate.repository, "").replace(/^https:\/\//, "") || "Repository"))}${outboundLink(candidate.detailUrl, "Original listing")}</div>
@@ -1209,6 +1223,19 @@ function optionCards(type, candidates, method, rankings, start = 1) {
       .join("")}</div>`;
 }
 
+function setupWarning(candidate) {
+  const observation = candidate.availability;
+  if (observation?.status === "unavailable") {
+    return AVAILABILITY_REASONS[observation.reason]
+      ? AVAILABILITY_REASONS[observation.reason] + "."
+      : "This plugin is unavailable in the latest marketplace check.";
+  }
+  if (candidate.taskFit?.evidenceStatus === "recheck-pending") return "Repository changes need a new review.";
+  if (observation?.reason === "revision-changed") return "The repository has changed since review.";
+  if (observation?.status === "available") return "The reviewed setup could not be confirmed.";
+  return "Current compatibility with Omarchy is unconfirmed.";
+}
+
 function installActionControl(candidate, method) {
   if (canShowInstallControl(candidate, method)) {
     if (candidateInstallMode(candidate) === "manual") {
@@ -1223,6 +1250,12 @@ function installActionControl(candidate, method) {
   }
   if (candidate.taskFit?.evidenceStatus === "recheck-pending") {
     return `<p class="install-unavailable">Install action is paused while updated repository code awaits re-review. Inspect the upstream repository directly.</p>`;
+  }
+  if (observation?.reason === "revision-changed") {
+    return `<p class="install-unavailable">Setup is withheld because the repository revision changed after review. The new revision has not been reviewed.</p>`;
+  }
+  if (observation?.status === "available") {
+    return `<p class="install-unavailable">Setup is withheld because the current installation details could not be confirmed.</p>`;
   }
   return `<p class="install-unavailable">Current Omarchy compatibility has not been confirmed in this observation. Recheck the original listing before installing.</p>`;
 }
@@ -1327,7 +1360,7 @@ function taskFitNote(candidate, method) {
   return `<div class="task-fit-note">${taskSummary(fit, modern)}
     ${modern ? `${fit.requirementsStatus === "reviewed" ? '<p class="requirements-status">Known installation requirements reviewed.</p>' : ""}
     <p class="task-fit-source">${tier} · Reviewed ${escapeHtml(fit.reviewedAt)}${fit.lastValidatedAt ? ` · Evidence checked ${escapeHtml(dateLabel(fit.lastValidatedAt) ?? fit.lastValidatedAt)}` : ""}. Installation and task completion have not been tested.</p>
-    ${sources.length ? `<details class="capability-evidence"><summary>Read the supporting evidence</summary>${[
+    ${sources.length ? `<details class="capability-evidence"><summary>Read the supporting evidence ${icon("down")}</summary>${[
       ...sources.map(source => ({ source, label: "Capability evidence" })),
       ...(fit.profileSources ?? []).map(source => ({ source, label: "Requirements evidence" }))
     ].map(({ source, label }) => `<div>${evidenceSourceLink(source, label)}<p class="task-fit-source">${escapeHtml(source.path ?? "Source")} · Revision <code>${escapeHtml(source.revision)}</code></p><blockquote>${escapeHtml(source.evidence)}</blockquote></div>`).join("")}</details>` : ""}` :
@@ -1367,7 +1400,7 @@ function snapshotNotice(rankings) {
     ? `<p class="snapshot-status" data-snapshot-at="${escapeHtml(rankings.generatedAt)}" hidden></p>` : "";
 }
 
-function showdownEntry(candidate, place, href, method) {
+function showdownEntry(type, candidate, place, href, method) {
   const labels = pickLabels(method);
   if (!candidate) {
     return `<div class="glass card showdown-entry empty"><p class="rank">02 ${labels.second}</p><p>${reviewedPresentation(method) ? "No additional reviewed option this week." : "No runner-up this week."}</p></div>`;
@@ -1378,8 +1411,8 @@ function showdownEntry(candidate, place, href, method) {
     <a class="media feature-media" href="${href}" tabindex="-1">${mediaImage(candidate)}</a>
     <div class="card-body">
       <h3><a href="${href}">${escapeHtml(candidate.name)}</a></h3>
-      <p class="byline">By ${escapeHtml(candidate.author || "Unknown author")}</p>
-      <p class="lede">${escapeHtml(candidate.description)}</p>
+      <p class="byline">By ${escapeHtml(authorDisplay(candidate))}</p>
+      <p class="lede">${escapeHtml(cardSummary(type, candidate).title)}</p>
       ${availabilityNote(candidate)}
       <p class="card-foot"><a class="pill" href="${href}">${labels.compare} →</a></p>
     </div>
@@ -1408,8 +1441,8 @@ function showdownSection(type, slot = 0, method) {
       <p class="showdown-note">A different category each day. Rankings refresh Monday.</p>
     </header>
     <div class="showdown-pair${modern && !type.runnerUp ? " single-option" : ""}">
-      <div class="reveal">${showdownEntry(type.winner, "winner", href, method)}</div>
-      ${modern && !type.runnerUp ? "" : `<div class="reveal" style="--d: 120ms">${showdownEntry(type.runnerUp, "runner-up", href, method)}</div>`}
+      <div class="reveal">${showdownEntry(type, type.winner, "winner", href, method)}</div>
+      ${modern && !type.runnerUp ? "" : `<div class="reveal" style="--d: 120ms">${showdownEntry(type, type.runnerUp, "runner-up", href, method)}</div>`}
     </div>
     <div class="showdown-gap reveal" data-animate>
       ${gap && !modern ? `<div class="signal"><span class="delta">${gap}</span>${share !== null ? `<div class="meter" role="img" aria-label="${escapeHtml(type.winner.name)} holds ${share}% of the combined score"><span style="--v: ${share}%"></span></div>
@@ -1425,14 +1458,14 @@ function featureArticle(type, slot = 0, method) {
   const winner = type.winner;
   const href = `/picks/${encodeURIComponent(type.id)}/`;
   const runner = type.runnerUp?.name
-    ? ` · ${reviewedPresentation(method) ? "alternative" : "runner-up"} ${type.runnerUp.name} by ${type.runnerUp.author || "Unknown author"}`
+    ? ` · ${reviewedPresentation(method) ? "alternative" : "runner-up"} ${type.runnerUp.name} by ${authorDisplay(type.runnerUp)}`
     : "";
   return `<div class="support-wrap reveal" data-slot="${slot}" style="--d: ${slot * 90}ms"><a class="glass tilt parallax feature support" href="${href}" data-feature data-slot="${slot}">
     <span class="media feature-media">${mediaImage(winner, { decorative: true })}<span class="badge">${statusPill(winner)}</span></span>
     <div class="support-copy">
       <p class="kicker">${escapeHtml(type.name)}</p>
       <h3>${escapeHtml(winner.name)}</h3>
-      <p class="support-meta">${labels.first} by ${escapeHtml(winner.author || "Unknown author")}${escapeHtml(runner)}</p>
+      <p class="support-meta">${labels.first} by ${escapeHtml(authorDisplay(winner))}${escapeHtml(runner)}</p>
       ${winner.availability?.status === "unavailable" ? '<p class="install-unavailable">Currently unavailable</p>' : ""}
       <p class="feature-action pill">${labels.compare} →</p>
     </div>
@@ -1440,15 +1473,11 @@ function featureArticle(type, slot = 0, method) {
 }
 
 function catalogRow(type, method, suggested) {
-  const record = searchRecord(type, method);
-  const symbol =
-    ["grid", "image", "pulse", "layers", "clock", "capture", "terminal", "play", "sun"][
-      DOMAINS.findIndex((d) => d.id === record.group)
-    ] ?? "grid";
+  const record = searchRecord(type, method, suggested);
   const first = record.picks[0];
   return `<a class="catalog-row" href="/picks/${encodeURIComponent(type.id)}/" data-catalog-row data-type-id="${escapeHtml(type.id)}" data-domain="${escapeHtml(record.group)}" data-record="${escapeHtml(JSON.stringify(record))}"${suggested ? " data-suggested" : ""}>
-    <span class="miniIcon">${icon(symbol, 19)}</span><b class="type">${escapeHtml(type.name)}</b>
-    <span class="match">${first ? escapeHtml(first.name + " · " + first.author + availabilitySuffix(type.winner)) : "No reviewed pick yet"}</span>
+    <span class="miniIcon">${icon(record.symbol, 19)}</span><b class="type">${escapeHtml(type.name)}</b>
+    <span class="match">${first ? escapeHtml(first.name + " · " + first.author) : "No reviewed pick yet"}</span>
     <small class="${record.caution ? "warn" : ""}">${escapeHtml(record.status)}</small>${icon("arrow", 17)}
   </a>`;
 }
@@ -1457,6 +1486,7 @@ function catalog(types, suggested, method) {
   const groups = groupCatalogByDomain(types).map(({ domain, types }) => ({ ...domain, count: types.length }));
   const filters = [{ id: "", title: "All categories", count: types.length }, ...groups];
   return `<section class="wrap page" id="catalog" tabindex="-1" aria-labelledby="catalog-heading">
+    <a class="link back" href="/">${icon("back", 16)} Home</a>
     <h2 id="catalog-heading">Browse categories</h2>
     <p class="intro">${types.length} ${types.length === 1 ? "task" : "tasks"} across ${groups.length} ${groups.length === 1 ? "group" : "groups"}.</p>
     <div class="filters" hidden><div class="field">${icon("filter")}
@@ -1572,10 +1602,11 @@ function categoryNavigation(type, rankings) {
     .sort((a, b) => proximity(a) - proximity(b) || byCategoryName(a, b)).slice(0, 6);
   return `<section class="category-directory" aria-labelledby="other-categories-heading">
     <div class="category-directory-head">
-      <h2 id="other-categories-heading">Explore more categories</h2>
-      <a href="/#catalog">Browse all categories</a>
+      <details class="more-categories"><summary id="other-categories-heading">Related categories ${icon("down")}</summary>
+        <div class="category-grid">${others.map((candidate) => otherCategoryLink(candidate)).join("")}</div>
+      </details>
+      <a class="link" href="/#catalog">Browse all categories ${icon("arrow")}</a>
     </div>
-    <div class="category-grid">${others.map((candidate) => otherCategoryLink(candidate)).join("")}</div>
     <nav class="category-pagination" aria-label="Adjacent categories">
       ${previous ? `<a rel="prev" href="/picks/${encodeURIComponent(previous.id)}/"><span>Previous</span><strong>${escapeHtml(previous.name)}</strong></a>` : "<span></span>"}
       ${next ? `<a rel="next" href="/picks/${encodeURIComponent(next.id)}/"><span>Next</span><strong>${escapeHtml(next.name)}</strong></a>` : "<span></span>"}
@@ -1634,62 +1665,53 @@ function weeklyChanges(rankings, history) {
   return { previous, current, baseline, changes };
 }
 
-function weeklySummary(rankings, { previous, current, baseline, changes }) {
+function weeklySummary(rankings, { previous, current, changes }) {
   const modern = reviewedPresentation(snapshotMethodology(rankings));
   const count = changes.length;
   const summary = !previous && !current
     ? "The first weekly snapshot is ready to explore."
     : count ? `${count} ${count === 1 ? "category has" : "categories have"} a ${modern ? "leading-option" : "champion"} change in this snapshot.`
       : modern ? "The leading reviewed options are unchanged in this snapshot." : "No champion changes in this snapshot. The current picks kept their titles.";
-  return `<section class="glass tile weekly-summary" aria-labelledby="weekly-summary-heading">
-    <p class="kicker">${escapeHtml(rankings.week ?? "Latest snapshot")}</p>
+  return `<section class="weekly-summary" aria-labelledby="weekly-summary-heading">
     <h2 id="weekly-summary-heading">What changed this week</h2>
     <p class="summary">${summary}</p>
-    ${publicationBaselineNote(baseline)}
     ${(rankings.categoryChanges ?? current?.categoryChanges ?? []).length ? '<p class="category-update-note">Category boundaries or descriptions were updated in this publication. <a href="/changelog/">Read the category corrections</a> before comparing selections across snapshots.</p>' : ""}
     ${count ? `<ol class="changes">${changes.slice(0, 3).map((change, index) => `<li><span class="n">${String(index + 1).padStart(2, "0")}</span><span><a href="/picks/${encodeURIComponent(change.typeId)}/">${escapeHtml(change.typeName)}</a>: ${change.current ? `<b>${escapeHtml(change.current.name)}</b> <em>${change.reason === "task-definition-changed" ? "is selected under the updated task definition" : change.previous ? `replaces ${escapeHtml(change.previous.name)}` : modern ? "takes the leading place" : "takes the champion spot"}.</em>` : `<em>${modern ? "has no leading reviewed option" : "the champion spot is vacant"}${change.reason === "task-definition-changed" ? " under the updated task definition" : ""}.</em>`}</span></li>`).join("")}</ol>` : ""}
-    ${newListingsNote(rankings)}
+    <div class="split week-actions"><a class="link" href="/changelog/">See all weekly changes ${icon("arrow")}</a>
     ${shareLinks("This week's Omarchy plugin rankings, independently scored from Omarchy Plugins.", `${ORIGIN}/`, "Share this week on X")}
-    <p class="tile-foot"><span>Snapshot ${escapeHtml(dateLabel(rankings.generatedAt) ?? rankings.week ?? "pending")}</span><span><a href="/changelog/">See all weekly changes</a> · <a href="/feed/">Subscribe with RSS</a></span></p>
-  </section>`;
-}
-
-function statTile(label, value, { accent = false, delay = 0 } = {}) {
-  const number = Number(value);
-  return `<div class="b-stat reveal"${delay ? ` style="--d: ${delay}ms"` : ""}><dl class="glass tile stat${accent ? " accent" : ""}"><dt>${escapeHtml(label)}</dt><dd data-count="${escapeHtml(number)}">${escapeHtml(number.toLocaleString("en-US"))}</dd></dl></div>`;
-}
-
-// Weekly statistics and starter collections stay available without JavaScript.
-function bentoBand(rankings, history, { categoryCount, eligibleEntries, method }) {
-  const modern = reviewedPresentation(method);
-  const weekly = weeklyChanges(rankings, history);
-  return `<section class="bento" aria-labelledby="glance-heading">
-    <h2 id="glance-heading" class="visually-hidden">This week at a glance</h2>
-    ${statTile("Categories", categoryCount)}
-    ${statTile(method.eligibility.reviewedTaskEvidence ? "Reviewed category entries" : "Category entries", eligibleEntries, { delay: 60 })}
-    ${statTile(modern ? "Leading-option changes" : "Champion changes", weekly.changes.length, { accent: true, delay: 120 })}
-    <div class="b-changed reveal" style="--d: 180ms">${weeklySummary(rankings, weekly)}</div>
-    <div class="b-links reveal" style="--d: 240ms">
-      <nav class="glass tile links" aria-label="Learn more">
-        <a href="/methodology/"><span>How rankings work</span><span aria-hidden="true">→</span></a>
-        <a href="/feed/"><span>Subscribe with RSS</span><span aria-hidden="true">→</span></a>
-        <a href="/changelog/"><span>All weekly changes</span><span aria-hidden="true">→</span></a>
-        <p class="entry-note">Plugins in multiple categories count once in each.</p>
-      </nav>
     </div>
-    <div class="b-newcomer reveal" style="--d: 300ms">${starterCollections(rankings)}</div>
   </section>`;
+}
+
+function weeklyDetails(rankings, weekly, method) {
+  const count = rankings.types?.length ?? 0;
+  const entries = (rankings.types ?? []).reduce((sum, type) => sum + Number(type.eligibleCount || 0), 0);
+  const stat = (label, value) => `<div class="glass stat"><dt>${label}</dt><dd data-count="${value}">${value.toLocaleString("en-US")}</dd></div>`;
+  return `<details class="week-data"><summary>Weekly totals and new listings ${icon("down")}</summary>
+    <dl class="bento">
+      ${stat("Categories", count)}
+      ${stat(method.eligibility.reviewedTaskEvidence ? "Reviewed category entries" : "Category entries", entries)}
+      ${stat(reviewedPresentation(method) ? "Leading-option changes" : "Champion changes", weekly.changes.length)}
+    </dl>
+    <p class="entry-note">Plugins in multiple categories count once in each.</p>
+    ${publicationBaselineNote(weekly.baseline)}
+    ${newListingsNote(rankings)}
+    <div class="split"><a class="link" href="/methodology/">How rankings work</a>
+    <a class="link" href="/feed/">Subscribe with RSS</a></div>
+  </details>`;
+}
+
+function suggestedIdsFor(rankings, featured) {
+  return new Set(suggestedTypes(rankings, featured, 5).map(type => type.id));
 }
 
 function homePage(rankings, history = []) {
   const method = snapshotMethodology(rankings);
   const modern = reviewedPresentation(method);
   const types = rankings.types ?? [];
-  const categoryCount = types.length;
-  const eligibleEntries = types.reduce((sum, type) => sum + Number(type.eligibleCount || 0), 0);
+  const weekly = weeklyChanges(rankings, history);
   const featured = featuredTypes(rankings, 5);
-  const suggested = suggestedTypes(rankings, featured, 5);
-  const suggestedIds = new Set(suggested.map((type) => type.id));
+  const suggestedIds = suggestedIdsFor(rankings, featured);
   const catalogTypes = types.slice().sort(byCategoryName);
   const date = dateLabel(rankings.generatedAt) ? new Date(rankings.generatedAt).toLocaleDateString("en-GB",
     {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}) : "";
@@ -1702,10 +1724,11 @@ function homePage(rankings, history = []) {
   </div></section>
   <div class="wrap front">${front(types)}
   ${currentAvailabilityNotice(rankings)}
-  ${bentoBand(rankings, history, { categoryCount, eligibleEntries, method })}
+  ${weeklySummary(rankings, weekly)}
+  ${weeklyDetails(rankings, weekly, method)}
   ${
     featured.length
-      ? `<section class="showcase" aria-label="Featured picks">
+      ? `<details class="showcase"><summary>Today’s featured picks ${icon("down")}</summary>
     ${featured.map((type, slot) => showdownSection(type, slot, method)).join("")}
     ${
       featured.length > 1
@@ -1714,9 +1737,10 @@ function homePage(rankings, history = []) {
     </div>`
         : ""
     }
-  </section>`
+  </details>`
       : ""
   }
+  <details class="collections"><summary>New to Omarchy? Explore starter collections ${icon("down")}</summary>${starterCollections(rankings)}</details>
   <div class="outro"><div><h2>How are picks chosen?</h2><p>We check task evidence and requirements before scoring each plugin. No sponsorships or paid placements.</p></div><a class="link" href="/methodology/">Read the method ${icon("arrow")}</a></div>
   </div></div>
   ${catalog(catalogTypes, suggestedIds, method)}`;
@@ -1780,6 +1804,11 @@ function typePage(type, rankings) {
   const pending = Number(type.pendingCount ?? 0);
   const podiumClass = modern && !type.runnerUp ? " single-option" : third ? " three-options" : "";
   const count = published(type).length;
+  const howWePick = `<aside class="method-note reveal">
+      <h2>How we pick</h2>
+      <p>${escapeHtml(methodologyCopy(method).note)} <a href="/methodology/">Full scoring notes</a></p>
+    </aside>`;
+  const scores = scoreComparison(type, method, rankings.week);
   const body = `<nav class="split crumb breadcrumbs" aria-label="Breadcrumb"><a class="link back" href="/#catalog">${icon("back",16)} Browse categories</a>
       <span class="micro">${escapeHtml(dateLabel(rankings.generatedAt) ?? rankings.week)}</span></nav>
     <section class="type-intro">
@@ -1801,7 +1830,7 @@ function typePage(type, rankings) {
       ${legacyCandidateCard(type.winner, "winner", { runnerUp: type.runnerUp, topScorer: type.topScorer, method, generatedAt: rankings.generatedAt })}
       ${scoreboard(type, method)}
       ${legacyCandidateCard(type.runnerUp, "runner-up", { method, generatedAt: rankings.generatedAt })}
-      ${third ? candidateCard(third, "third", { method, generatedAt: rankings.generatedAt }) : ""}
+      ${third ? legacyCandidateCard(third, "third", { method, generatedAt: rankings.generatedAt }) : ""}
     </div>`}
     ${modern ? moreTaskChoices(type, method, rankings) : ""}
     ${currentAvailabilityNotice(rankings)}
@@ -1809,9 +1838,10 @@ function typePage(type, rankings) {
     ${modern ? `<details class="review-coverage"><summary>Review scope ${icon("down")}</summary>
       ${outcome && outcome !== type.description ? `<p class="task-outcome"><strong>Shared task:</strong> ${escapeHtml(outcome)}.</p>` : ""}
       <p>${pending} pending research ${pending === 1 ? "lead" : "leads"}. Pending matches have not been established as suitable alternatives. This is a reviewed shortlist, not an assessment of every marketplace listing.</p>
-      ${type.runnerUp ? `<p>${isV2 ? "Quality and adoption scores order the reviewed options." : "Popularity orders the reviewed options."}</p>` : ""}</details>` : ""}
+      ${type.runnerUp ? `<p>${isV2 ? "Quality and adoption scores order the reviewed options." : "Popularity orders the reviewed options."}</p>` : ""}
+      ${howWePick}</details>` : ""}
     ${modern && type.runnerUp ? `<details><summary>Side-by-side summary ${icon("down")}</summary>${atAGlanceTable(type,method)}</details>` : ""}
-    ${scoreComparison(type, method, rankings.week)}
+    ${isV2 && scores ? `<details class="score-review"><summary>Scores and marketplace signals ${icon("down")}</summary>${scores}</details>` : scores}
     ${modern ? "" : moreTaskChoices(type, method, rankings)}
     ${authorBadge(type, rankings.week, method)}
     ${
@@ -1824,10 +1854,7 @@ function typePage(type, rankings) {
           )
         : ""
     }
-    <aside class="method-note reveal">
-      <h2>How we pick</h2>
-      <p>${escapeHtml(methodologyCopy(method).note)} <a href="/methodology/">Full scoring notes</a></p>
-    </aside>
+    ${modern ? "" : howWePick}
     ${categoryNavigation(type, rankings)}`;
   return shell({
     title: `${type.name} plugins for Omarchy`,
@@ -1864,7 +1891,7 @@ function categoryBridgePage(change, rankings) {
     description: `${change.from.name} now has separate recommendations for distinct tasks.`,
     pathname: `/picks/${change.from.id}/`,
     image: socialImage(),
-    body: `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">All picks</a> / ${escapeHtml(change.from.name)}</nav>
+    body: `<nav class="split crumb breadcrumbs" aria-label="Breadcrumb"><a class="link back" href="/#catalog">${icon("back", 16)} Browse categories</a></nav>
       <section class="page-section category-bridge">
         <p class="eyebrow">Category update</p>
         <h1>${escapeHtml(change.from.name)} now has separate tasks</h1>
@@ -1894,7 +1921,7 @@ function methodologyPage(rankings) {
       <li><a href="#weights">${isV2 ? "Quality and adoption scores" : "Popularity scores"}</a> order the qualifying options using <a href="#data-sources">public data</a> about each plugin.</li>
       <li><a href="#safety">Marketplace verification</a> covers a past snapshot. We haven’t tested installation or audited the code for safety.</li>
     </ol>
-    <details><summary>How the signals work together</summary><p>${escapeHtml(copy.lede)}</p></details>` : `<p class="page-lede">${escapeHtml(copy.lede)}</p>`}
+    <details><summary>How the signals work together ${icon("down")}</summary><p>${escapeHtml(copy.lede)}</p></details>` : `<p class="page-lede">${escapeHtml(copy.lede)}</p>`}
     <p>OmaPicks refreshes its rankings once per ISO week. Your browser never calls the source APIs. ${reviewedPresentation(method) ? "Current availability is checked separately and can suppress an install action without changing the dated ranking." : "Each page is built from that week’s published snapshot."}</p>
     <p class="pullout">${isV2 ? "Task evidence establishes scope. Compatibility and requirements establish suitability. Quality and adoption scores order the reviewed options." : reviewedPresentation(method) ? "Task evidence establishes scope. Requirements establish suitability. Popularity orders the reviewed options." : "A plugin can win on evidence, not on being first to the registry."}</p>
     <h2 id="qualification">${reviewedPresentation(method) ? "Which options qualify" : "Who can compete"}</h2>
@@ -2040,7 +2067,7 @@ function changelogPage(history) {
     <h1>What changed</h1>
     <p class="page-lede">${modern ? "Changes are listed in the order recorded for each selection. A place can change hands more than once during the week. Historical entries keep the terminology and rules used when they were published." : "When a champion is replaced, the previous week stays on disk. This page is built from those snapshots."}</p>
     ${weeks.length ? `<details class="publication-index">
-      <summary>Jump to a publication</summary>
+      <summary>Jump to a publication ${icon("down")}</summary>
       <nav class="chips" aria-label="Publications">${weeks.map(entry =>
         `<a class="chip" href="#${entry.anchor}">${escapeHtml(entry.week)} · ${escapeHtml(dateLabel(entry.generatedAt) ?? entry.generatedAt ?? entry.week)}${entry.superseded ? " · Superseded" : ""}</a>`
       ).join("")}</nav>
@@ -2329,7 +2356,11 @@ export async function render({ root = ROOT } = {}) {
   try { availability = JSON.parse(await readFile(path.join(ROOT, "data", "availability.json"), "utf8")); }
   catch (error) { if (error.code !== "ENOENT") throw error; }
   const currentRankings = withAvailability(rankings, availability);
-  await write("assets/catalog.json", JSON.stringify(currentRankings.types.map(t => searchRecord(t,snapshotMethodology(rankings)))));
+  const searchMethod = snapshotMethodology(currentRankings);
+  const suggestions = suggestedIdsFor(currentRankings, featuredTypes(currentRankings, 5));
+  const index = currentRankings.types.slice().sort(byCategoryName)
+    .map(type => searchRecord(type, searchMethod, suggestions.has(type.id)));
+  await write("assets/catalog.json", JSON.stringify(index));
   const retiredCategories = retiredCategoryChanges(rankings);
   const entries = feedEntries(history);
   await write("index.html", homePage(currentRankings, history));
@@ -2396,7 +2427,7 @@ export async function render({ root = ROOT } = {}) {
     // Cloudflare merges the headers of every matching rule rather than picking the most
     // specific one, so these patterns must not overlap: a broad /assets/* rule here would
     // attach a second Cache-Control to the immutable fingerprinted files.
-    `/assets/styles-*.css\n  Cache-Control: public, max-age=31536000, immutable\n/assets/search-*.js\n  Cache-Control: public, max-age=31536000, immutable\n/assets/app-*.js\n  Cache-Control: public, max-age=31536000, immutable\n/assets/plugins/*\n  Cache-Control: public, max-age=604800\n/assets/icon.svg\n  Cache-Control: public, max-age=604800\n/assets/icon-*.png\n  Cache-Control: public, max-age=604800\n/assets/placeholder.svg\n  Cache-Control: public, max-age=604800\n/favicon.ico\n  Cache-Control: public, max-age=604800\n/apple-touch-icon.png\n  Cache-Control: public, max-age=604800\n/og/*\n  Cache-Control: public, max-age=86400\n/badges/*\n  Cache-Control: public, max-age=31536000, immutable\n/*.xml\n  Content-Type: application/xml; charset=utf-8\n`
+    `/assets/styles-*.css\n  Cache-Control: public, max-age=31536000, immutable\n/assets/search-*.js\n  Cache-Control: public, max-age=31536000, immutable\n/assets/app-*.js\n  Cache-Control: public, max-age=31536000, immutable\n/assets/day.png\n  Cache-Control: public, max-age=604800\n/assets/night.png\n  Cache-Control: public, max-age=604800\n/assets/plugins/*\n  Cache-Control: public, max-age=604800\n/assets/icon.svg\n  Cache-Control: public, max-age=604800\n/assets/icon-*.png\n  Cache-Control: public, max-age=604800\n/assets/placeholder.svg\n  Cache-Control: public, max-age=604800\n/favicon.ico\n  Cache-Control: public, max-age=604800\n/apple-touch-icon.png\n  Cache-Control: public, max-age=604800\n/og/*\n  Cache-Control: public, max-age=86400\n/badges/*\n  Cache-Control: public, max-age=31536000, immutable\n/*.xml\n  Content-Type: application/xml; charset=utf-8\n`
   );
   await write("_routes.json", `${JSON.stringify(FUNCTION_ROUTES, null, 2)}\n`);
   await write(

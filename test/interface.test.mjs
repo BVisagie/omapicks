@@ -26,7 +26,7 @@ function token(selector, name) {
 }
 
 function customProperties(source) {
-  return Object.fromEntries([...source.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
+  return Object.fromEntries([...source.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim().replace(/\s+/g, " ")]));
 }
 
 function fixtureRankings() {

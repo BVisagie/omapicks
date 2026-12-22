@@ -247,7 +247,7 @@ test("homepage client script filters the finder and catalog without touching fea
   const js = await readFile(new URL("../site/app.js", import.meta.url), "utf8");
   assert.match(js, /createSearch/);
   assert.match(js, /data-catalog-row/);
-  assert.match(js, /data-suggested/);
+  assert.match(js, /t\.suggested/);
   assert.doesNotMatch(js, /data-pick-section/);
 });
 
@@ -320,7 +320,7 @@ test("type rendering explains the ranking in plain language", () => {
   assert.doesNotMatch(html, /Winner badge/);
   assert.doesNotMatch(html, /href="#winner-badge"/);
   assert.doesNotMatch(html, /href="\/badges\/[^"]+"/);
-  assert.match(html, /Explore more categories/);
+  assert.match(html, /Related categories/);
   assert.match(
     html,
     /<a href="https:\/\/plugins\.omarchy\.org\/plugin\.html\?id=safe\.plugin" target="_blank" rel="noopener noreferrer">Winner<\/a>/
@@ -472,6 +472,12 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   const index = JSON.parse(await readFile(new URL("../dist/assets/catalog.json", import.meta.url), "utf8"));
   assert.deepEqual(index.map(t => escapeHtml(t.title)).sort(), expectedNames.slice().sort());
   assert.equal(new Set(index.map(t => t.group)).size, 9);
+  assert.deepEqual(index.filter(t => t.suggested).map(t => t.id).sort(), suggested.map(t => t.id).sort());
+  assert.ok(index.every(t => t.symbol));
+  assert.ok(index.every(t => t.picks.every(p => !/<[^>]*@[^>]*>/.test(p.author))));
+  for (const asset of ["day.png", "night.png"]) {
+    assert.ok(headers.includes(`/assets/${asset}\n  Cache-Control: public, max-age=604800`));
+  }
   assert.deepEqual(catalogNames(home), expectedNames);
   if (featured.length) assert.ok(home.includes(`alt="${escapeHtml(featured[0].winner.name)} preview"`));
   assert.match(home, /og:image" content="https:\/\/omapicks\.com\/og\/terminal\.jpg"/);

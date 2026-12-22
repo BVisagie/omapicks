@@ -11,7 +11,7 @@ no deployment workflow in between, so a merge reaches the live site.
 | --- | --- |
 | `build/` | Ranking, methodology, weekly refresh and the static site renderer |
 | `data/` | Published snapshots and editorial decisions |
-| `site/` | Styles, the browser script, icons and `discovery.json` |
+| `site/` | Styles, browser scripts, icons, landscapes, `card-copy.json` and `discovery.json` |
 | `functions/`, `workers/` | The Worker that serves `dist/` and records page views |
 | `scripts/` | Review, discovery, publication and the private site report |
 | `test/`, `e2e/` | Node tests and Playwright browser tests |

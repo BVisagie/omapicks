@@ -8,6 +8,8 @@ OmaPicks is not affiliated with Omarchy, 37signals or omarchyplugins.com.
 
 ## Finding a plugin
 
+The homepage shows the first three weekly changes. Expand the sections below them for weekly totals, new listings, daily picks and starter collections.
+
 Search from any page by task, alias, plugin or author. Ctrl+K or Command+K opens the same finder. Use the arrow keys to move between results, Enter to follow a link and Escape to close the dialog. In the catalog, filter across nine task domains without persisting anything to browser storage. Searches stay in the page.
 
 On a task page, check the built-in tools and compare any two published options. Choose **Details & setup** to inspect evidence and requirements before copying an available command or following reviewed manual setup instructions. Without JavaScript, the alphabetical catalog, preview links, static comparison tables, disclosures and selectable commands still work.
@@ -37,7 +39,7 @@ The exact weights and tie-breaks live in `build/methodology.mjs` and are publish
 | --- | --- |
 | `build/` | Ranking, classification, the feed refresh and the static site renderer |
 | `data/` | Taxonomy, review decisions, published rankings, history and availability |
-| `site/` | The stylesheet, script, icons and other static assets |
+| `site/` | The stylesheet, browser scripts, icons and other static assets |
 | `functions/`, `workers/` | The Cloudflare Worker that serves the site and counts visits |
 | `scripts/` | Research, review, publication and site report commands |
 | `test/`, `e2e/` | Node tests and Playwright browser tests |
