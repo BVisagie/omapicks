@@ -121,7 +121,9 @@ test("current availability suppresses only unavailable installs, without changin
   assert.match(html, /<code>omarchy plugin add https:\/\/github\.com\/example\/rain\.git<\/code>/);
   assert.match(html, /This plugin is no longer listed in the marketplace/);
   assert.match(html, /The marketplace could not reach the repository/);
-  assert.match(renderFixtureHome(current), /Forecast forecast · Example · Currently unavailable/);
+  const home = renderFixtureHome(current);
+  assert.match(home, /<span class="match">Forecast forecast · Example<\/span>/);
+  assert.match(home, /<small class="warn">[^<]*currently unavailable/);
 });
 
 test("availability producer reason codes render as readable explanations", () => {
@@ -388,4 +390,35 @@ test("card copy follows the reviewed plugin and falls back when its requirements
   const changed = renderFixtureType(type, rankings);
   assert.ok(!changed.includes(title));
   assert.ok(changed.includes(`<h3 class="purpose">${fit.reason}</h3><p>Needs new &lt;tools&gt;.</p>`));
+});
+
+test("updated repositories explain the withheld setup before and after expanding a card", () => {
+  const rankings = snapshot();
+  const type = rankings.types[0];
+  type.winner.availability = { status: "unknown", reason: "revision-changed" };
+  type.winner.author = "Reviewer <person@example.org>";
+  const html = renderFixtureType(type, rankings);
+  const card = html.split('id="option-forecast"')[1].split("</article>")[0];
+  assert.match(card.split('<details class="inspect"')[0], /The repository has changed since review/);
+  assert.match(card, /Setup is withheld because the repository revision changed after review/);
+  assert.doesNotMatch(card, /Current Omarchy compatibility has not been confirmed|data-install-copy/);
+  assert.match(card, /<small>Reviewer<\/small>/);
+  assert.doesNotMatch(html + renderFixtureHome(rankings), /person@example.org/);
+});
+
+test("omit empty image rows and combine shared scoring advantages", () => {
+  const rankings = { ...snapshot(), methodologyVersion: "2.0.0" };
+  const type = rankings.types[0];
+  const third = type.alternatives[0];
+  type.winner.contributions = { hearts: 0.3 };
+  type.runnerUp.contributions = { hearts: 0.2 };
+  third.contributions = { hearts: 0.15 };
+  third.score = 0.6;
+  type.alternatives.push(candidate("wind"), candidate("clouds"));
+  type.eligibleCount = 5;
+  type.winner.localImage = "assets/plugins/forecast.webp";
+  const html = renderFixtureType(type, rankings);
+  assert.equal(html.match(/class="noPreview"/g).length, 2);
+  assert.doesNotMatch(html.split("More choices for this task")[1], /class="noPreview"/);
+  assert.match(html, /Marketplace hearts gave Forecast forecast 10.0 more points than Forecast rain and 15.0 more points than Forecast snow/);
 });

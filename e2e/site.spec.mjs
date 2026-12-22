@@ -30,6 +30,9 @@ test("RSS navigation opens the HTML feed and keeps the XML subscription link", a
   await expect(page.getByRole("heading", { name: snapshotMethodology(snapshot).eligibility.repositoryEvidence ? "Weekly selection changes" : "Weekly champion changes" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "RSS", exact: true })).toHaveAttribute("aria-current", "page");
   const firstEntry = page.locator(".feed-entries article").first().getByRole("link");
+  await expect(firstEntry).toHaveCSS("text-decoration-line", "none");
+  await firstEntry.hover();
+  await expect(firstEntry).toHaveCSS("text-decoration-line", "underline");
   await expect(firstEntry).toHaveAttribute("href", /^\/changelog\/#(?:publication|week)-/);
   const target = new URL(await firstEntry.getAttribute("href"), page.url());
   const subscription = page.getByRole("link", { name: "https://omapicks.com/feed.xml" });
@@ -86,6 +89,8 @@ test("comparison tables expose headers and related navigation is bounded", async
   const maxDisplayed = snapshotMethodology(snapshot).selection?.displayedPicks ?? 2;
   const displayedCount = [contested.winner, contested.runnerUp, ...(maxDisplayed > 2 ? (contested.alternatives ?? []).slice(0, maxDisplayed - 2) : [])].filter(Boolean).length;
   await page.goto(`/picks/${contested.id}/`);
+  const scores = page.locator(".score-review > summary");
+  if (await scores.count()) await scores.click();
   const why = page.locator(".popularity-details > summary");
   if (await why.count()) await why.click();
   const table = page.getByRole("table", { name: "Marketplace signals by plugin" });
@@ -308,6 +313,29 @@ test("all published options can be paired and setup warnings survive differences
   await expect(page.locator(".option:target")).toBeInViewport();
 });
 
+test("comparison links reopen the same option after the reader closes it", async ({ page }) => {
+  const { rankings, winner } = weatherFixture();
+  const type = {
+    ...rankings.types[0], eligibleCount: 2,
+    runnerUp: { ...winner, id: "rain", name: "Rain Gauge", score: 0.72 }
+  };
+  await page.route("**/compare-links/", route => route.fulfill({
+    contentType: "text/html", body: renderFixtureType(type, { ...rankings, types: [type] })
+  }));
+  await page.goto("/compare-links/");
+  await page.locator("summary").filter({ hasText: "Side-by-side summary" }).click();
+  const link = page.locator(".glance-table a").last();
+  const details = page.locator("#details-option-rain");
+  await link.click();
+  await expect(page).toHaveURL(/#details-option-rain$/);
+  await expect(details).toHaveJSProperty("open", true);
+  await details.locator(":scope > summary").click();
+  await expect(details).toHaveJSProperty("open", false);
+  await link.press("Enter");
+  await expect(details).toHaveJSProperty("open", true);
+  await expect(details.locator(":scope > summary")).toBeInViewport();
+});
+
 test("fragment links land their heading below the sticky header", async ({ page }) => {
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -316,6 +344,28 @@ test("fragment links land their heading below the sticky header", async ({ page 
     const header = await page.locator(".site-header").boundingBox();
     expect(heading.y, `${width}px`).toBeGreaterThanOrEqual(header.y + header.height);
   }
+});
+
+test("system light theme preserves hero and starter artwork without JavaScript", async ({ browser }) => {
+  const appearance = async (javaScriptEnabled) => {
+    const page = await browser.newPage({ javaScriptEnabled, colorScheme: "light" });
+    try {
+      await page.goto("http://127.0.0.1:4173/");
+      const results = [];
+      for (const width of [390, 600, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        results.push(await page.evaluate(() => ({
+          sky: getComputedStyle(document.querySelector(".sky")).maskImage,
+          shadow: getComputedStyle(document.querySelector(".hero p")).textShadow,
+          sprites: [...document.querySelectorAll(".starters .pixel")].map(el => getComputedStyle(el).getPropertyValue("--tone"))
+        })));
+      }
+      return results;
+    } finally {
+      await page.close();
+    }
+  };
+  expect(await appearance(false)).toEqual(await appearance(true));
 });
 
 test("discovery and email remain usable without JavaScript", async ({ browser }) => {
@@ -327,6 +377,7 @@ test("discovery and email remain usable without JavaScript", async ({ browser })
   await page.locator(".heroSearch").click();
   await expect(page.locator(".catalog-row").first()).toBeVisible();
   await page.goBack();
+  await page.locator(".collections > summary").click();
   await expect(page.getByRole("heading", { name: "New to Omarchy?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Email", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeHidden();
@@ -446,7 +497,12 @@ for (const theme of ["dark", "light"]) {
       return image.decode();
     })));
     const checkFeaturedNoteGap = async (width) => {
-      if (!(await page.locator(".showdown:visible").count())) return;
+      if (!(await page.locator(".showcase").count())) return;
+      await page.locator(".showcase > summary").click();
+      await expect(page.locator(".showdown:visible")).toHaveCount(1);
+      const stretched = await page.locator(".showcase .media img:visible").evaluateAll(images =>
+        images.filter(image => Math.abs(image.clientWidth * 9 / 16 - image.clientHeight) > 1).length);
+      expect(stretched).toBe(0);
       // The featured heading wraps on phones; its note starts below the underlined link, whose
       // last line box reaches past the heading's own box.
       const gap = await page.locator(".showdown:visible").evaluate((showdown) => {
@@ -605,6 +661,47 @@ test("finder ranks task and option matches, links alternatives and clears a dism
   await close.click();
   await trigger.click();
   await expect(input).toHaveValue("");
+});
+
+test("the finder suggests the same categories and icons on secondary pages", async ({ page }) => {
+  await page.goto("/");
+  const suggestions = await page.locator("[data-suggested]").evaluateAll(rows => rows.map(row => ({
+    href: row.getAttribute("href"), icon: row.querySelector(".miniIcon svg").innerHTML
+  })));
+  expect(suggestions.length).toBeGreaterThan(0);
+  for (const path of ["/", "/privacy/"]) {
+    await page.goto(path);
+    await page.keyboard.press("Control+k");
+    await expect(page.locator(".hitlist a")).toHaveCount(suggestions.length);
+    expect(await page.locator(".hitlist a").evaluateAll(rows => rows.map(row => ({
+      href: row.getAttribute("href"), icon: row.querySelector(".miniIcon svg").innerHTML
+    })))).toEqual(suggestions);
+  }
+});
+
+test("Spotify results distinguish playback controls from a qualified client", async ({ page }) => {
+  const { rankings, winner } = weatherFixture();
+  const base = rankings.types[0];
+  const render = (id) => renderFixtureHome({ ...rankings, types: [
+    { ...base, id: "music", name: "Media Controls" },
+    { ...base, id: "music-players", name: "Music Players", winner: { ...winner, id, name: "Player" } }
+  ] });
+  for (const [id, qualified] of [["vornashev.yandex-music", false], ["another-player", true]]) {
+    await page.route("**/" + id + "/", r => r.fulfill({ contentType: "text/html", body: render(id) }));
+    await page.goto("/" + id + "/#catalog");
+    await page.locator("#filter").fill("spotify");
+    const players = page.locator('[data-type-id="music-players"] .match');
+    await expect(players).toBeVisible();
+    if (qualified) await expect(players).not.toContainText("No qualified Spotify client");
+    else await expect(players).toHaveText("No qualified Spotify client");
+    await page.keyboard.press("Control+k");
+    await page.locator("#pick-filter").fill("spotify");
+    await expect(page.locator('.hitlist a[href="/picks/music/"]')).toContainText("Media Controls");
+    const result = page.locator('.hitlist a[href="/picks/music-players/"]');
+    await expect(result).toBeVisible();
+    if (qualified) await expect(result).not.toContainText("No Spotify client qualifies");
+    else await expect(result).toContainText("Broader category · No Spotify client qualifies");
+  }
 });
 
 test("secondary pages search locally, including offline fallback to the catalog", async ({ page }) => {
@@ -779,6 +876,8 @@ test("featured showcase handles 0, 1, and multiple compatible categories with fi
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/featured-multi/");
+  await expect(page.locator(".showdown:visible")).toHaveCount(0);
+  await page.locator(".showcase > summary").click();
   await expect(page.locator(".showdown")).toHaveCount(2);
   await expect(page.locator(".support-wrap")).toHaveCount(2);
   for (const slot of [0, 1]) {
@@ -801,6 +900,7 @@ test("featured showcase handles 0, 1, and multiple compatible categories with fi
     const touchPage = await touchContext.newPage();
     await touchPage.route("**/featured-multi/", (r) => r.fulfill({ contentType: "text/html", body: multiHtml }));
     await touchPage.goto("http://127.0.0.1:4173/featured-multi/");
+    await touchPage.locator(".showcase > summary").click();
     const pill = touchPage.locator(".support:visible .feature-action").first();
     await pill.scrollIntoViewIfNeeded();
     await expect(pill).toHaveCSS("opacity", "1");
