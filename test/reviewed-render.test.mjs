@@ -216,7 +216,7 @@ test("reviewed popularity is compact, ranked and secondary to capabilities", () 
   assert.match(html, /class="popularity-value">78 <span>\/ 100/);
   assert.match(html, /aria-hidden="true"><span class="popularity-fill" style="width:94\.1225%"/);
   assert.match(html, /Relative popularity for this category and week; not a quality rating or success percentage/);
-  assert.match(html, /<details class="popularity-details">\s*<summary>Why this order\?<\/summary>/);
+  assert.match(html, /<details class="popularity-details">\s*<summary>Why this order\? <svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><\/summary>/);
   assert.match(html, /<code>0\.941225<\/code>/);
   assert.match(html, /<code>0\.779123<\/code>/);
   assert.match(html, /Install-command copies<\/th>/);

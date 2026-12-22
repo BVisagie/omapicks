@@ -1814,20 +1814,6 @@ main:has(#catalog:target) .landing {
   gap: 12px;
   color: var(--mint);
 }
-summary:not(:has(svg))::after {
-  content: "";
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin: -4px 5px 0 0;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg);
-}
-details[open] > summary:not(:has(svg))::after {
-  transform: rotate(225deg);
-  margin-top: 4px;
-}
 blockquote {
   padding-left: 12px;
   border-left: 2px solid var(--strong);
@@ -1944,7 +1930,7 @@ td {
 .choicePage .category-bridge {
   margin-top: 0;
 }
-.category-bridge .category-grid a:hover strong {
+.category-grid a:is(:hover, :focus-visible) strong {
   color: var(--mint);
 }
 .choicePage .more-categories > summary {
@@ -2085,7 +2071,7 @@ td {
 .starter-card a:hover,
 .newcomer a:hover,
 .category-pagination a:hover,
-.category-directory-head a:hover,
+.category-directory-head > a:hover,
 .fallback-banner a:hover {
   text-decoration: underline;
 }

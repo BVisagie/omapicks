@@ -801,7 +801,7 @@ function popularityComparison(type, week, signals, method = METHODOLOGY) {
     </ol>
     <p class="popularity-note">${isV2 ? "Combined quality and adoption score for this category and week; not a safety audit or installation test." : "Relative popularity for this category and week; not a quality rating or success percentage."}</p>
     <details class="popularity-details">
-      <summary>Why this order?</summary>
+      <summary>Why this order? ${icon("down")}</summary>
       <p>The index is the combined score multiplied by 100 and rounded for display. Ordering uses full scores; exact ties are broken by ${isV2 ? "base quality, hearts, GitHub stars, then plugin ID" : "install-command copies, hearts, GitHub stars, then plugin ID"}. Equal displayed numbers can hide small score differences.</p>
       <p>Stored scores: ${candidates.map((candidate) => `${escapeHtml(candidate.name)} <code>${Number.isFinite(candidate.score) ? candidate.score : "unavailable"}</code>`).join("; ")}.</p>
       <p>${isV2 ? `Signals are anchored against compatible marketplace listings with zero-preserving damping. Scores describe the whole plugin, not measured use of its ${escapeHtml(type.name.toLowerCase())} capability.` : `Signals are normalized within this week's qualified category. Scores describe the whole plugin, not measured use of its ${escapeHtml(type.name.toLowerCase())} capability, and should not be compared across categories or weeks.`}</p>
@@ -930,7 +930,7 @@ function authorBadge(type, week, method) {
   const label = pickLabels(method).first.toLowerCase();
   const badgeMarkdown = `[![OmaPicks ${type.name} ${label}](${ORIGIN}${badgePath})](${ORIGIN}/picks/${type.id}/)`;
   return `<details class="badge-embed">
-    <summary>For plugin authors · README badge</summary>
+    <summary>For plugin authors · README badge ${icon("down")}</summary>
     <p>Copy this markdown into your README to ${reviewedPresentation(method) ? "identify this dated reviewed selection" : "show that you won this category this week"}.</p>
     <div class="badge-preview">
       <img src="${badgePath}" alt="OmaPicks ${escapeHtml(type.name)} ${label}: ${escapeHtml(candidate.name)}" loading="lazy">
@@ -1194,7 +1194,7 @@ function optionCards(type, candidates, method, rankings, start = 1) {
           ${hasPreview ? picture(candidate) : ""}
           <div class="use">${setup.warn ? `<p class="warn">${escapeHtml(setupWarning(candidate))}</p>` : ""}${unique.length ? `<div class="flags">${unique.map(fact).join("")}</div>` : ""}
             <${sub} class="purpose">${escapeHtml(summary.title)}</${sub}>${summary.note ? `<p>${escapeHtml(summary.note)}</p>` : ""}</div></div>
-        <details class="inspect" id="details-${optionId(candidate)}"><summary>${setup.warn ? "Review evidence" : "Details &amp; setup"}${icon("down", 17)}</summary>
+        <details class="inspect" id="details-${optionId(candidate)}"><summary>${setup.warn ? "Review evidence" : "Details &amp; setup"}${icon("down")}</summary>
           <div class="detail">${statusPill(candidate)}<p class="byline">${byline(candidate)}</p>${listingAge(candidate, rankings.generatedAt)}
           ${taskFitNote(candidate, method)}${availabilityNote(candidate)}
           <div class="sources">${outboundLink(candidate.repository, escapeHtml(safeUrl(candidate.repository, "").replace(/^https:\/\//, "") || "Repository"))}${outboundLink(candidate.detailUrl, "Original listing")}</div>
@@ -1360,7 +1360,7 @@ function taskFitNote(candidate, method) {
   return `<div class="task-fit-note">${taskSummary(fit, modern)}
     ${modern ? `${fit.requirementsStatus === "reviewed" ? '<p class="requirements-status">Known installation requirements reviewed.</p>' : ""}
     <p class="task-fit-source">${tier} · Reviewed ${escapeHtml(fit.reviewedAt)}${fit.lastValidatedAt ? ` · Evidence checked ${escapeHtml(dateLabel(fit.lastValidatedAt) ?? fit.lastValidatedAt)}` : ""}. Installation and task completion have not been tested.</p>
-    ${sources.length ? `<details class="capability-evidence"><summary>Read the supporting evidence</summary>${[
+    ${sources.length ? `<details class="capability-evidence"><summary>Read the supporting evidence ${icon("down")}</summary>${[
       ...sources.map(source => ({ source, label: "Capability evidence" })),
       ...(fit.profileSources ?? []).map(source => ({ source, label: "Requirements evidence" }))
     ].map(({ source, label }) => `<div>${evidenceSourceLink(source, label)}<p class="task-fit-source">${escapeHtml(source.path ?? "Source")} · Revision <code>${escapeHtml(source.revision)}</code></p><blockquote>${escapeHtml(source.evidence)}</blockquote></div>`).join("")}</details>` : ""}` :
@@ -1602,7 +1602,7 @@ function categoryNavigation(type, rankings) {
     .sort((a, b) => proximity(a) - proximity(b) || byCategoryName(a, b)).slice(0, 6);
   return `<section class="category-directory" aria-labelledby="other-categories-heading">
     <div class="category-directory-head">
-      <details class="more-categories"><summary id="other-categories-heading">Related categories</summary>
+      <details class="more-categories"><summary id="other-categories-heading">Related categories ${icon("down")}</summary>
         <div class="category-grid">${others.map((candidate) => otherCategoryLink(candidate)).join("")}</div>
       </details>
       <a class="link" href="/#catalog">Browse all categories ${icon("arrow")}</a>
@@ -1687,7 +1687,7 @@ function weeklyDetails(rankings, weekly, method) {
   const count = rankings.types?.length ?? 0;
   const entries = (rankings.types ?? []).reduce((sum, type) => sum + Number(type.eligibleCount || 0), 0);
   const stat = (label, value) => `<div class="glass stat"><dt>${label}</dt><dd data-count="${value}">${value.toLocaleString("en-US")}</dd></div>`;
-  return `<details class="week-data"><summary>Weekly totals and new listings</summary>
+  return `<details class="week-data"><summary>Weekly totals and new listings ${icon("down")}</summary>
     <dl class="bento">
       ${stat("Categories", count)}
       ${stat(method.eligibility.reviewedTaskEvidence ? "Reviewed category entries" : "Category entries", entries)}
@@ -1728,7 +1728,7 @@ function homePage(rankings, history = []) {
   ${weeklyDetails(rankings, weekly, method)}
   ${
     featured.length
-      ? `<details class="showcase"><summary>Today’s featured picks</summary>
+      ? `<details class="showcase"><summary>Today’s featured picks ${icon("down")}</summary>
     ${featured.map((type, slot) => showdownSection(type, slot, method)).join("")}
     ${
       featured.length > 1
@@ -1740,7 +1740,7 @@ function homePage(rankings, history = []) {
   </details>`
       : ""
   }
-  <details class="collections"><summary>New to Omarchy? Explore starter collections</summary>${starterCollections(rankings)}</details>
+  <details class="collections"><summary>New to Omarchy? Explore starter collections ${icon("down")}</summary>${starterCollections(rankings)}</details>
   <div class="outro"><div><h2>How are picks chosen?</h2><p>We check task evidence and requirements before scoring each plugin. No sponsorships or paid placements.</p></div><a class="link" href="/methodology/">Read the method ${icon("arrow")}</a></div>
   </div></div>
   ${catalog(catalogTypes, suggestedIds, method)}`;
@@ -1841,7 +1841,7 @@ function typePage(type, rankings) {
       ${type.runnerUp ? `<p>${isV2 ? "Quality and adoption scores order the reviewed options." : "Popularity orders the reviewed options."}</p>` : ""}
       ${howWePick}</details>` : ""}
     ${modern && type.runnerUp ? `<details><summary>Side-by-side summary ${icon("down")}</summary>${atAGlanceTable(type,method)}</details>` : ""}
-    ${isV2 && scores ? `<details class="score-review"><summary>Scores and marketplace signals</summary>${scores}</details>` : scores}
+    ${isV2 && scores ? `<details class="score-review"><summary>Scores and marketplace signals ${icon("down")}</summary>${scores}</details>` : scores}
     ${modern ? "" : moreTaskChoices(type, method, rankings)}
     ${authorBadge(type, rankings.week, method)}
     ${
@@ -1921,7 +1921,7 @@ function methodologyPage(rankings) {
       <li><a href="#weights">${isV2 ? "Quality and adoption scores" : "Popularity scores"}</a> order the qualifying options using <a href="#data-sources">public data</a> about each plugin.</li>
       <li><a href="#safety">Marketplace verification</a> covers a past snapshot. We haven’t tested installation or audited the code for safety.</li>
     </ol>
-    <details><summary>How the signals work together</summary><p>${escapeHtml(copy.lede)}</p></details>` : `<p class="page-lede">${escapeHtml(copy.lede)}</p>`}
+    <details><summary>How the signals work together ${icon("down")}</summary><p>${escapeHtml(copy.lede)}</p></details>` : `<p class="page-lede">${escapeHtml(copy.lede)}</p>`}
     <p>OmaPicks refreshes its rankings once per ISO week. Your browser never calls the source APIs. ${reviewedPresentation(method) ? "Current availability is checked separately and can suppress an install action without changing the dated ranking." : "Each page is built from that week’s published snapshot."}</p>
     <p class="pullout">${isV2 ? "Task evidence establishes scope. Compatibility and requirements establish suitability. Quality and adoption scores order the reviewed options." : reviewedPresentation(method) ? "Task evidence establishes scope. Requirements establish suitability. Popularity orders the reviewed options." : "A plugin can win on evidence, not on being first to the registry."}</p>
     <h2 id="qualification">${reviewedPresentation(method) ? "Which options qualify" : "Who can compete"}</h2>
@@ -2067,7 +2067,7 @@ function changelogPage(history) {
     <h1>What changed</h1>
     <p class="page-lede">${modern ? "Changes are listed in the order recorded for each selection. A place can change hands more than once during the week. Historical entries keep the terminology and rules used when they were published." : "When a champion is replaced, the previous week stays on disk. This page is built from those snapshots."}</p>
     ${weeks.length ? `<details class="publication-index">
-      <summary>Jump to a publication</summary>
+      <summary>Jump to a publication ${icon("down")}</summary>
       <nav class="chips" aria-label="Publications">${weeks.map(entry =>
         `<a class="chip" href="#${entry.anchor}">${escapeHtml(entry.week)} · ${escapeHtml(dateLabel(entry.generatedAt) ?? entry.generatedAt ?? entry.week)}${entry.superseded ? " · Superseded" : ""}</a>`
       ).join("")}</nav>
