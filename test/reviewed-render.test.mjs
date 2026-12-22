@@ -69,7 +69,7 @@ test("reviewed shortlists foreground requirements, pinned evidence and honest co
   assert.match(html, /not a quality grade, confidence percentage, or measure of task success/);
   assert.doesNotMatch(html, /01 Champion|02 Runner-up|class="why-won"|It won mainly/);
   const home = renderFixtureHome(rankings);
-  assert.match(home, /Find an Omarchy plugin that fits your task/);
+  assert.match(home, /Find your next/);
   assert.match(home, /Reviewed options for/);
   assert.doesNotMatch(home, /Best <a|Compare champion and runner-up/);
   assert.match(renderFixtureMethodology(rankings), /Requirements establish suitability/);
@@ -219,8 +219,8 @@ test("reviewed popularity is compact, ranked and secondary to capabilities", () 
   assert.match(html, /<code>0\.779123<\/code>/);
   assert.match(html, /Install-command copies<\/th>/);
   assert.doesNotMatch(html, /class="dial"|scoreboard|score-num|score-apart|class="meter"|<script>bad/);
-  const champion = html.indexOf('pick-card champion"');
-  const other = html.indexOf('pick-card "');
+  const champion = html.indexOf('pick-card first champion"');
+  const other = html.indexOf('pick-card"');
   const comparison = html.indexOf('class="glass popularity-comparison"');
   assert.ok(champion > -1 && champion < other && other < comparison);
   assert.ok(html.indexOf("More choices for this task") < comparison);
@@ -348,7 +348,7 @@ test("methodology 2.0.0 renders 3 full cards, At a Glance table, manual setup, n
   assert.match(html, /Omarchy ready/);
   assert.match(html, /Manual setup required/);
   assert.match(html, /Non-material repository update auto-revalidated/);
-  assert.match(html, /See 1 more qualified option/);
+  assert.match(html, /More choices for this task/);
   assert.match(html, /Top 3 of 4 qualified options/);
   assert.match(html, /base quality, hearts, GitHub stars, then plugin ID/);
   // Strictly ONE #option-<id> anchor per weekly placement across summary/cards/alternatives.
@@ -369,4 +369,23 @@ test("methodology 2.0.0 renders 3 full cards, At a Glance table, manual setup, n
   brokenRunnerUp.types[0].runnerUp.availability = { status: "unavailable", reason: "omarchy-incompatible", checkedAt: "2026-12-16T07:00:00Z", compatibility: { status: "needs-fixes" } };
   const homeHtml = renderFixtureHome(brokenRunnerUp);
   assert.doesNotMatch(homeHtml, /class="showdown"/);
+});
+
+test("card copy follows the reviewed plugin and falls back when its requirements change", () => {
+  const rankings = snapshot();
+  const type = rankings.types[0];
+  type.id = "notes";
+  type.runnerUp = candidate("io.github.weedwhitesandwine.omascratch");
+  const fit = type.runnerUp.taskFit;
+  fit.reason = "Captures notes in an autosaving scratchpad and restores the saved text when reopened.";
+  fit.constraints = [];
+  fit.pluginRequirements = ["Uses standard Python and shell tools. Applying or clearing a shortcut writes a managed block in Hyprland bindings.lua."];
+  const html = renderFixtureType(type, rankings);
+  const title = '<h3 class="purpose">One autosaving scratchpad</h3>';
+  assert.ok(html.includes(title));
+  assert.ok(html.indexOf(title) > html.indexOf('id="option-io.github.weedwhitesandwine.omascratch"'));
+  fit.pluginRequirements = ["Needs new <tools>."];
+  const changed = renderFixtureType(type, rankings);
+  assert.ok(!changed.includes(title));
+  assert.ok(changed.includes(`<h3 class="purpose">${fit.reason}</h3><p>Needs new &lt;tools&gt;.</p>`));
 });

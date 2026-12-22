@@ -23,7 +23,7 @@ function lines(value, width, limit) {
 }
 
 // Site theme colours, mirrored from the dark tokens in site/styles.css (see PALETTE in render.mjs).
-export const SOCIAL_PALETTE = Object.freeze({ bg: "#0b0d14", ink: "#c0caf5", muted: "#8a93b8", accent: "#8bd5ca", violet: "#7aa2f7", line: "#c0caf5" });
+export const SOCIAL_PALETTE = Object.freeze({ bg: "#0b0e16", ink: "#edf0ff", muted: "#a9b5ce", accent: "#86e3cf", violet: "#b7a5ff", line: "#edf0ff" });
 
 export function socialSvg(type, week, { methodologyVersion } = {}) {
   const reviewed = methodologyFor(methodologyVersion).eligibility.repositoryEvidence === true;

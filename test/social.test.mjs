@@ -38,7 +38,7 @@ test("social and home images follow the site palette and the current hero copy",
   assert.match(svg, /rx="20"/);
   const home = readFileSync(new URL("../site/og-home.svg", import.meta.url), "utf8");
   assert.match(home, new RegExp(`fill="${PALETTE.bg}"`));
-  assert.match(home, /find an omarchy plugin<\/text>/);
-  assert.match(home, /that fits your task\.<\/text>/);
+  assert.match(home, /Find your next<\/text>/);
+  assert.match(home, /Omarchy plugin<\/text>/);
   assert.match(home, /reviewed shortlist per category/);
 });
