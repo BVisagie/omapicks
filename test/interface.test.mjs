@@ -58,19 +58,17 @@ test("site palette constants mirror the stylesheet tokens and drive theme-color"
   assert.match(html, new RegExp(`<meta name="theme-color" content="${PALETTE.lightBg}" media="\\(prefers-color-scheme: light\\)">`));
 });
 
-test("hero enhancements ship inert: plain heading, hidden radar, palette and triggers, finder intact", () => {
-  const html = renderFixtureHome(fixtureRankings());
-  assert.match(html, /<h1>Find an Omarchy plugin that fits your task\.<\/h1>/);
-  assert.doesNotMatch(html, /class="decode"/);
-  assert.match(html, /<div class="glass radar-panel" data-radar hidden>/);
-  assert.match(html, /<canvas class="radar" role="img" aria-label="Radar of 1 category\. Move the pointer over a node to read its leading reviewed option; click to open the category\.">/);
-  assert.match(html, /<div class="palette" role="dialog" aria-modal="true" aria-labelledby="finder-label" data-palette hidden>/);
-  assert.equal([...html.matchAll(/data-open-palette hidden/g)].length, 2);
-  assert.match(html, /<div class="hero-finder glass" role="search" id="finder">/);
-  assert.match(html, /<input id="pick-filter" type="search"[^>]*data-pick-filter>/);
-  // Non-home pages carry neither the palette nor its trigger.
-  assert.doesNotMatch(renderFixtureMethodology(fixtureRankings()), /data-palette|data-open-palette/);
+test("global search is progressively enhanced and the hero links to the static catalog", () => {
+  const home = renderFixtureHome(fixtureRankings());
+  assert.match(home, /<h1>Find your next<br> <em>Omarchy<\/em> plugin/);
+  assert.match(home, /id="finder" href="#catalog"/);
+  for (const html of [home, renderFixtureMethodology(fixtureRankings())]) {
+    assert.match(html, /<dialog class="search" id="search" aria-labelledby="search-heading">/);
+    assert.match(html, /data-open-palette hidden/);
+    assert.match(html, /<input id="pick-filter" type="search"/);
+  }
 });
+
 
 test("the signal meter appears only where the legacy delta does, with the winner's share of the pair", () => {
   const candidate = (id, score) => ({ id, name: id, description: "d", author: "a", repository: "https://github.com/x/y", detailUrl: "https://plugins.omarchy.org/plugin.html?id=" + id,
@@ -110,23 +108,15 @@ test("the no-JavaScript light palette matches the explicit light theme", () => {
 
 test("the finder triggers are named for assistive tech and the weekly tile keeps a short heading", () => {
   const html = renderFixtureHome(fixtureRankings());
-  assert.match(html, /<button class="finder-trigger" type="button" aria-label="Search categories and plugins" data-open-palette hidden>Search<kbd aria-hidden="true">Ctrl K<\/kbd><\/button>/);
+  assert.match(html, /class="finder" data-open-palette hidden aria-label="Search tasks, plugins or authors"/);
   assert.doesNotMatch(html, /<kbd>[^<]*<\/kbd>/, "every shortcut hint is decorative");
   assert.match(html, /<h2 id="weekly-summary-heading">What changed this week<\/h2>\s*<p class="summary">/);
 });
 
-test("the atmosphere paints above the opaque body background", () => {
-  // The fixed atmosphere layer sits at z-index -1. Without a stacking context on body it would be
-  // painted beneath body's opaque background and never show.
-  assert.match(block("body"), /isolation:\s*isolate;/);
-  assert.match(block(".atmosphere"), /z-index:\s*-1;/);
-});
-
-test("glass cards keep their lit edge, badges are opaque and the radar does not block scrolling", () => {
-  // The cursor-lit edge is a ::before at inset -1px; overflow: hidden on the card would clip it.
-  for (const selector of [".card", ".pick-card"]) assert.doesNotMatch(block(selector), /overflow:\s*hidden/, selector);
-  assert.doesNotMatch(block(".radar"), /touch-action/);
-  assert.match(block(".media .badge .status"), /background:\s*var\(--bg\);/);
+test("the landscape stays behind the text in the hero stacking context", () => {
+  assert.match(block(".hero"), /isolation:\s*isolate;/);
+  assert.match(block(".sky"), /z-index:\s*-1;/);
+  assert.match(block(".sky"), /var\(--art\)/);
 });
 
 // Splits at top-level separators only, so the commas and spaces inside minmax(), repeat(), calc()
@@ -191,7 +181,7 @@ test("card grids never size a column track from its content", () => {
   assert.deepEqual(subjectParts(".podium:not(:where(:has(.scoreboard)))"), [".podium", ":not"]);
   assert.deepEqual(subjectParts(".first-champions div"), ["div"]);
 
-  const cardGrids = [".showdown-pair", ".supporting", ".podium", ".first-champions"];
+  const cardGrids = [".showdown-pair", ".supporting", ".options", ".category-grid"];
   const declared = new Set();
   const checked = [];
   for (const [, prelude, body] of styles.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -207,7 +197,7 @@ test("card grids never size a column track from its content", () => {
     }
   }
   assert.deepEqual([...declared].sort(), [...cardGrids].sort());
-  assert.ok(checked.includes(".podium:not(:where(:has(.scoreboard)))"), "qualified selectors are checked");
+  assert.ok(checked.includes(".showdown-pair.single-option"), "qualified selectors are checked");
 });
 
 test("contrast-probed tokens stay opaque in both themes", () => {

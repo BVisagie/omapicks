@@ -1,3 +1,4 @@
+import { icon, sprite } from "./icons.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -37,11 +38,11 @@ const FUNCTION_ROUTES = {
 };
 // Site theme colours, mirrored from the tokens in site/styles.css (theme-color, manifest).
 export const PALETTE = Object.freeze({
-  bg: "#0b0d14",
-  lightBg: "#f4f1ea",
-  ink: "#c0caf5",
-  muted: "#8a93b8",
-  accent: "#8bd5ca"
+  bg: "#0b0e16",
+  lightBg: "#f8f6f0",
+  ink: "#edf0ff",
+  muted: "#a9b5ce",
+  accent: "#86e3cf"
 });
 // Badges are dated artifacts embedded in third-party READMEs and served immutable for a year,
 // so their colours are pinned here and never follow the site theme. A redesign would ship
@@ -72,6 +73,7 @@ function assetUrls() {
     createHash("sha256").update(readFileSync(path.join(ROOT, "site", file))).digest("hex").slice(0, 10);
   assetUrlCache = Object.freeze({
     styles: `/assets/styles-${digest("styles.css")}.css`,
+    search: `/assets/search-${digest("search.js")}.js`,
     app: `/assets/app-${digest("app.js")}.js`
   });
   return assetUrlCache;
@@ -413,17 +415,51 @@ function availabilitySuffix(candidate) {
   return state === "unavailable" ? " · Currently unavailable" : state === "unknown" ? " · Availability unknown" : "";
 }
 
-// Keep the index alongside the alphabetical finder items. No raw evidence or research leads.
-function searchIndex(type) {
-  const choices = [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean);
-  return escapeHtml(JSON.stringify({
-    aliases: DISCOVERY.aliases[type.id] ?? [],
-    task: [...new Set([type.description, type.taskContract?.outcome].filter(Boolean))].join(" · "),
-    choices: choices.map(candidate => ({
-      name: candidate.name, author: candidate.author, status: availabilitySuffix(candidate), target: optionId(candidate),
-      alternative: type.alternatives?.includes(candidate) || undefined
-    }))
+// Expose only published choices and search terms, never research leads or raw evidence.
+function published(type) {
+  return [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(Boolean);
+}
+
+function setupState(candidate, method) {
+  if (canShowInstallControl(candidate, method)) {
+    return candidateInstallMode(candidate) === "manual" ? "Manual setup" : "Install command";
+  }
+  if (candidate.availability?.status === "unavailable") return "Currently unavailable";
+  if (candidate.taskFit?.evidenceStatus === "recheck-pending") return "Install paused";
+  if (candidate.availability?.reason === "revision-changed") return "Setup withheld after update";
+  if (candidate.availability?.status === "available") return "Setup unconfirmed";
+  return "Availability unknown";
+}
+
+function searchRecord(type, method) {
+  const picks = published(type).map((candidate) => ({
+    name: candidate.name,
+    author: candidate.author || "Unknown author",
+    focus: candidate.normalized?.focus,
+    state: setupState(candidate, method),
+    blocked: !canShowInstallControl(candidate, method),
+    target: optionId(candidate)
   }));
+  const held = picks.filter((p) => p.blocked);
+  const warnings = new Map();
+  for (const candidate of held) {
+    const state = candidate.state.toLowerCase();
+    warnings.set(state, (warnings.get(state) ?? 0) + 1);
+  }
+  const status = type.eligibleCount
+    ? `${type.eligibleCount} ${reviewedPresentation(method) ? "qualified" : "competed"}`
+    : "No pick yet";
+  return {
+    id: type.id,
+    title: type.name,
+    group: domainForType(type.id).id,
+    aliases: DISCOVERY.aliases[type.id] ?? [],
+    desc: [...new Set([type.description, type.taskContract?.outcome].filter(Boolean))].join(" · "),
+    built: (type.builtIns ?? []).map((b) => b.name),
+    status: [status, ...Array.from(warnings, ([state, count]) => `${count} ${state}`)].join(" · "),
+    caution: !picks.length || held.length > 0,
+    picks
+  };
 }
 
 function byCategoryName(a, b) {
@@ -560,15 +596,9 @@ function featuredSlotStyle(count) {
 function themeBoot() {
   return `<script>
 (() => {
-  try {
-    const stored = localStorage.getItem("omapicks-theme");
-    const theme = stored === "light" || stored === "dark"
-      ? stored
-      : (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-    document.documentElement.dataset.theme = theme;
-  } catch {
-    document.documentElement.dataset.theme = "dark";
-  }
+  const preference = new URLSearchParams(location.search).get("theme");
+  document.documentElement.dataset.theme = ["light","dark"].includes(preference) ? preference
+    : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 })();
 </script>`;
 }
@@ -583,34 +613,42 @@ function brandMark() {
   return `<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="12" fill="var(--bg-2)"/><path d="m14 19 12 13-12 13" fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/><path d="M32 45h18" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-width="6"/></svg>`;
 }
 
-// Aurora, dot grid and grain sit behind every page; CSS only, disabled under reduced motion.
-function atmosphere() {
-  return `<div class="atmosphere" aria-hidden="true">
-    <div class="aurora aurora-a"></div>
-    <div class="aurora aurora-b"></div>
-    <div class="aurora aurora-c"></div>
-    <div class="dot-grid"></div>
-    <div class="grain"></div>
-  </div>`;
+function dialog(id, title, body) {
+  return `<dialog class="${id}" id="${id}" aria-labelledby="${id}-heading">
+    <div class="split dialogTitle"><h2 id="${id}-heading">${title}</h2>
+      <button class="square" data-close aria-label="Close">${icon("close")}</button></div>
+    ${body}</dialog>`;
 }
 
-function nav(pathname = "/") {
-  // The finder trigger only works with JavaScript (it opens the palette), so it ships hidden.
-  return `<header class="site-header">
-    <div class="page-wrap">
-      <a class="brand" href="/" aria-label="OmaPicks home">${brandMark()}OmaPicks</a>
-      <nav aria-label="Primary navigation">
-        ${navLink("/methodology/", "Method", pathname)}
-        ${navLink("/changelog/", "Changes", pathname)}
-        ${navLink("/feed/", "RSS", pathname)}
-        ${pathname === "/" ? `<button class="finder-trigger" type="button" aria-label="Search categories and plugins" data-open-palette hidden>Search<kbd aria-hidden="true">Ctrl K</kbd></button>` : navLink("/#finder", "Search", pathname)}
-        <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch to light theme" aria-pressed="true">
-          <span class="theme-label-dark" aria-hidden="true">Dark</span>
-          <span class="theme-label-light" aria-hidden="true">Light</span>
-        </button>
-      </nav>
+function nav(pathname) {
+  const links =
+    navLink("/#catalog", "Browse", pathname) +
+    navLink("/changelog/", "Changes", pathname) +
+    navLink("/methodology/", "Method", pathname) +
+    navLink("/feed/", "RSS", pathname);
+  const theme = `<button class="square theme" data-theme-toggle hidden aria-label="Switch theme">
+    ${icon("sun", 21)}${icon("moon", 21)}</button>`;
+  return `<header class="site-header"><div class="wrap bar">
+    <a class="brand" href="/" aria-label="OmaPicks home">${brandMark()}OmaPicks</a>
+    <nav aria-label="Primary navigation">${links}</nav>
+    <div class="tools">
+      <button class="finder" data-open-palette hidden aria-label="Search tasks, plugins or authors">${icon("search")}<span>Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+      ${theme}
+      <button class="square menu" data-open="menuDlg" hidden aria-label="Open menu">${icon("menu", 22)}</button>
     </div>
-  </header>`;
+  </div></header>
+  ${dialog("menuDlg", "Menu", `<nav aria-label="Mobile">${links}<a href="/privacy/">Privacy</a></nav><div class="split">Theme ${theme}</div>`)}
+  ${dialog("photo", "Plugin preview", "<p></p>")}
+  ${dialog(
+    "search",
+    "Find a task or plugin",
+    `<div class="field">${icon("search", 21)}
+    <input id="pick-filter" type="search" aria-label="Search tasks, plugins or authors" placeholder="Try “copy text from an image”" autocomplete="off" spellcheck="false" maxlength="160" autofocus aria-controls="finder-results">
+    <button data-empty hidden aria-label="Clear search">${icon("close")}</button></div>
+    <div class="matches" role="status"></div><div class="hitlist" id="finder-results"></div>
+    <template id="result"><a><span class="miniIcon">${icon("layers")}</span><div><b></b><small></small></div>${icon("arrow", 17)}</a></template>
+    <small class="keys"><kbd aria-hidden="true">↑↓</kbd> Move <kbd aria-hidden="true">↵</kbd> Open <kbd aria-hidden="true">Esc</kbd> Close</small>`
+  )}`;
 }
 
 function shell({ title, description, pathname, image, body, structuredData = null, headExtra = "" }) {
@@ -647,15 +685,16 @@ function shell({ title, description, pathname, image, body, structuredData = nul
   <meta name="twitter:image" content="${ogImage}">
   <meta name="twitter:image:alt" content="${escapeHtml(image.alt ?? "OmaPicks weekly Omarchy plugin rankings")}">
   ${structuredData ? `<script type="application/ld+json">${jsonLd(structuredData)}</script>` : ""}
+  <script src="${assetUrls().search}" defer></script>
   <script src="${assetUrls().app}" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  ${atmosphere()}
+  <a class="skip-link skip" href="#main">Skip to content</a>
   ${nav(pathname)}
   <div class="page-wrap">
-    <main id="main">${body}</main>
-    <footer>
+    <main id="main" tabindex="-1"${pathname === "/" ? "" : ` class="wrap page ${pathname.startsWith("/picks/") ? "choicePage" : "prose static"}"`}>${body}</main>
+    <footer class="wrap">
+      <div class="split"><a class="brand" href="/">${brandMark()}OmaPicks</a><nav aria-label="Footer"><a href="/#catalog">Browse</a><a href="/changelog/">Changes</a><a href="/methodology/">Method</a><a href="/feed/">RSS</a></nav></div>
       <p>Plugin metadata, engagement signals, and previews come from <a href="https://plugins.omarchy.org/?sort=copies">Omarchy Plugins</a>. OmaPicks calculates the rankings independently and is not affiliated with Omarchy, 37signals, or omarchyplugins.com.</p>
       <p><a href="/methodology/#data-sources">Data and methodology</a> · <a href="/privacy/">Privacy</a> · ${outboundLink("https://github.com/BVisagie/omapicks", "Open-source code")} · ${outboundLink("https://github.com/sponsors/BVisagie", "Sponsor on GitHub")}</p>
     </footer>
@@ -677,11 +716,11 @@ function statusPill(candidate) {
   return `<span class="status">Community</span>`;
 }
 
-function mediaImage(candidate, { decorative = false } = {}) {
+function mediaImage(candidate, { decorative = false, caption } = {}) {
   const src = safeLocalImage(candidate?.localImage);
   const width = candidate?.previewWidth || 720;
   const height = candidate?.previewHeight || 405;
-  const alt = decorative || !candidate?.name ? "" : `${candidate.name} preview`;
+  const alt = decorative || !candidate?.name ? "" : caption ?? `${candidate.name} preview`;
   return `<img src="${src}" alt="${escapeHtml(alt)}" width="${escapeHtml(width)}" height="${escapeHtml(height)}" loading="lazy">`;
 }
 
@@ -739,9 +778,7 @@ function popularityComparison(type, week, signals, method = METHODOLOGY) {
     <ol class="popularity-list" role="list">
       ${candidates.map((candidate, index) => {
         const value = Number.isFinite(candidate.score) ? clamp01(candidate.score) * 100 : null;
-        // Stored scores have six decimal places. Round from integer millionths so
-        // decimal half-points such as 0.145 do not fall below 14.5 in binary arithmetic.
-        const rounded = value === null ? null : Math.round(Math.round(clamp01(candidate.score) * 1_000_000) / 10_000);
+        const rounded = grade(candidate);
         return `<li class="popularity-row">
           <div class="popularity-label"><span class="popularity-name"><span class="popularity-position">#${index + 1}</span> ${escapeHtml(candidate.name)}</span><span class="popularity-value">${rounded === null ? "Unavailable" : `${rounded} <span>/ 100</span>`}</span></div>
           <span class="popularity-track" aria-hidden="true"><span class="popularity-fill" style="width:${value ?? 0}%"></span></span>
@@ -957,13 +994,12 @@ function atAGlanceTable(type, method) {
     ["Role", (c) => c.taskFit?.role === "substantial-secondary" ? "Substantial secondary" : "Core task"],
     ["Compatibility", (c) => glanceCompatibilityLabel(c)],
     ["Verification", (c) => glanceVerificationLabel(c)],
-    ["Install", (c) => candidateInstallMode(c) === "manual" ? "Manual setup" : "CLI command"],
+    ["Install", (c) => setupState(c, method)],
     ["Updated", (c) => glanceUpdatedLabel(c, method)],
     ["Signals", (c) => glanceSignalsLabel(c)],
     ["Requirements", (c) => glanceRequirementsLabel(c)]
   ];
   return `<section class="glass glance-section" aria-labelledby="glance-table-heading">
-    <p class="kicker">Side-by-side summary</p>
     <h2 id="glance-table-heading">At a glance</h2>
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="glance-table-heading">
       <table class="glance-table">
@@ -982,19 +1018,195 @@ function atAGlanceTable(type, method) {
   </section>`;
 }
 
-function optionSummary(type, method) {
-  if (!reviewedPresentation(method) || !type.winner) return "";
-  const displayed = displayedOptions(type, method);
-  const more = remainingAlternatives(type, method);
-  return `<section class="option-list" aria-label="Reviewed options">
-    ${displayed.map((candidate, index) => `<article class="glass option-summary" id="${optionId(candidate)}" data-option-rank="${index + 1}" data-option-id="${escapeHtml(candidate.id)}">
-      <p class="kicker">${rankLabel(index + 1, method)}${candidate.availability?.status === "available" ? " · Available" : availabilitySuffix(candidate)}</p>
-      <h2>${escapeHtml(candidate.name)}</h2>
-      ${candidate.taskFit?.qualified ? taskSummary(candidate.taskFit, true) : ""}
-      <a href="#details-${encodeURIComponent(optionId(candidate))}" aria-label="Preview and evidence for ${escapeHtml(candidate.name)}">Preview and evidence ↓</a>
-    </article>`).join("")}
-  </section>
-  ${more.length ? `<p><a href="#task-alternatives-heading">See ${more.length} more qualified ${more.length === 1 ? "option" : "options"} ↓</a></p>` : ""}`;
+const CARD_COPY = JSON.parse(readFileSync(new URL("../site/card-copy.json", import.meta.url), "utf8"));
+
+function cardSummary(type, candidate) {
+  const fit = candidate.taskFit;
+  const copy = CARD_COPY[`${type.id}/${candidate.id}`];
+  if (copy && fit?.qualified) {
+    const evidence = JSON.stringify([fit.reason, fit.pluginRequirements ?? [], fit.constraints ?? []]);
+    if (createHash("sha256").update(evidence).digest("hex").slice(0, 16) === copy.hash) return copy;
+  }
+  return {
+    title: fit?.reason || candidate.description || candidate.name,
+    note: fit?.pluginRequirements?.[0] || fit?.constraints?.[0] || ""
+  };
+}
+
+const measures = {
+  hearts: "Marketplace hearts",
+  freshness: "Maintenance",
+  verified: "Verification",
+  stars: "GitHub stars",
+  copies: "Command copies",
+  installRateLowerBound: "Copies per view",
+  manualEngagementPrior: "Manual setup baseline"
+};
+
+function points(value) {
+  return Number.isFinite(value) ? (value * 100).toFixed(1) : "Unknown";
+}
+
+// Round from integer millionths to preserve half-points such as 0.145.
+function grade(candidate) {
+  return Number.isFinite(candidate.score)
+    ? Math.round(Math.round(clamp01(candidate.score) * 1_000_000) / 10_000)
+    : null;
+}
+
+function distinctName(type, candidate) {
+  return published(type).some((p) => p !== candidate && p.name.toLowerCase() === candidate.name.toLowerCase())
+    ? `${candidate.name} by ${candidate.author || "Unknown author"}`
+    : candidate.name;
+}
+
+function rationale(type, method) {
+  if (method.scoring?.model !== "v2" || !type.runnerUp) return "";
+  const lead = type.winner;
+  const reasons = displayedOptions(type, method)
+    .slice(1)
+    .map((other) => {
+      const [key, gap] = Object.keys(measures)
+        .map((key) => [key, (lead.contributions?.[key] ?? 0) - (other.contributions?.[key] ?? 0)])
+        .sort((a, b) => b[1] - a[1])[0];
+      const name = distinctName(type, other);
+      if (!lead.contributions || !other.contributions || !(gap >= 0.0005) || lead.score === other.score)
+        return `See the full scoring and tie-break rules for the comparison with ${name}.`;
+      return `${measures[key]} gave ${lead.name} its largest advantage over ${name} (${points(gap)} points).`;
+    });
+  return `<aside class="rationale"><b>${icon("pulse")} Why ${escapeHtml(distinctName(type, lead))} leads</b>
+    <p>${escapeHtml(reasons.join(" "))} <a href="/methodology/">Scoring rules</a></p></aside>`;
+}
+
+function cardFacts(candidate, method) {
+  const compatibility = glanceCompatibilityLabel(candidate);
+  const verification = glanceVerificationLabel(candidate);
+  return [
+    { label: "Compatibility", value: compatibility, warn: compatibility !== "Omarchy ready" },
+    { label: "Verification", value: verification, warn: verification === "Update unverified" },
+    { label: "Setup", value: setupState(candidate, method), warn: !canShowInstallControl(candidate, method) }
+  ];
+}
+
+function fact({ value, warn }) {
+  const symbol = warn
+    ? "caution"
+    : value === "Install command"
+      ? "terminal"
+      : ["Manual setup", "Community"].includes(value)
+        ? "layers"
+        : "check";
+  return `<span${warn ? ' class="warn"' : ""}>${icon(symbol, 16)}${escapeHtml(value)}</span>`;
+}
+
+function comparisonData(candidate, summary, facts) {
+  const metrics = candidate.metrics ?? {};
+  return [
+    { label: "Choose for", value: summary.title },
+    { label: "Key consideration", value: summary.note || "None noted" },
+    ...facts,
+    {
+      label: "Last repository push",
+      value: (candidate.repositoryUpdatedAt && dateLabel(candidate.repositoryUpdatedAt)) || "Unknown"
+    },
+    { label: "Weekly score", value: grade(candidate) === null ? "Unavailable" : grade(candidate) + " / 100" },
+    { label: "Maintenance points", value: points(candidate.contributions?.freshness) },
+    { label: "Verification points", value: points(candidate.contributions?.verified) },
+    { label: "Hearts", value: metrics.hearts ?? "Unknown" },
+    {
+      label: "Install-command copies",
+      value: candidateInstallMode(candidate) === "manual" ? "Manual setup" : (metrics.copies ?? "Unknown")
+    },
+    { label: "GitHub stars", value: metrics.stars ?? "Unknown" },
+    { label: "Author", value: candidate.author || "Unknown author" }
+  ];
+}
+
+function compareDialog(type, rankings) {
+  const picks = published(type);
+  if (picks.length < 2) return "";
+  const selector = (side) => {
+    const label = (i) => `#${i + 1} ${escapeHtml(distinctName(type, picks[i]))}`;
+    return picks.length === 2
+      ? `<b class="lockedName">${label(side)}</b>`
+      : `<label class="picker"><b aria-hidden="true" class="pickerLabel"></b><span class="sr">Option ${side + 1}</span>
+        <select data-side="${side}">${picks.map((_, i) => `<option value="${i}"${i === side ? " selected" : ""}>${label(i)}</option>`).join("")}</select>${icon("down", 16)}</label>`;
+  };
+  return dialog(
+    "pair",
+    "Compare options",
+    `<div class="pairHead"><div class="two">${selector(0)}${selector(1)}</div>
+    <label class="toggle"><input type="checkbox" id="different" checked> Differences only</label></div>
+    <div class="pairBody" aria-live="polite"></div><small>Scores apply to the whole plugin. Setup is untested.</small>${currentAvailabilityNotice(rankings)}`
+  );
+}
+
+function optionCards(type, candidates, method, rankings, start = 1) {
+  const all = published(type);
+  const common =
+    all.length > 1
+      ? cardFacts(all[0], method).filter(({ value }, i) =>
+          all.every((p) => cardFacts(p, method)[i].value === value)
+        )
+      : [];
+  return `${start === 1 && common.length ? `<div class="facts">${common.map(fact).join("")}</div>` : ""}
+    <div class="options n${Math.min(3, candidates.length)}">${candidates
+      .map((candidate, index) => {
+        const rank = start + index;
+        const summary = cardSummary(type, candidate);
+        const facts = cardFacts(candidate, method);
+        const unique = facts.slice(0, 2).filter((f) => !common.some((c) => c.value === f.value));
+        const setup = facts[2];
+        const score = grade(candidate);
+        const manual = candidateInstallMode(candidate) === "manual";
+        const heading = start === 1 ? "h2" : "h3";
+        const sub = start === 1 ? "h3" : "h4";
+        return `<article class="option panel option-summary pick-card${rank === 1 ? " first champion" : ""}" id="${optionId(candidate)}" tabindex="-1" data-option-rank="${rank}" data-option-id="${escapeHtml(candidate.id)}"
+        ${all.length > 1 ? `data-comparison="${escapeHtml(JSON.stringify(comparisonData(candidate, summary, facts)))}"` : ""}>
+        <div class="topline"><div class="opTag"><span class="sr">${rankLabel(rank, method)}</span>
+          ${all.length > 1 ? `<strong aria-hidden="true">#${rank}</strong>` : ""}
+          <span${setup.warn ? ' class="warn"' : ""}>${!setup.warn && common.some((c) => c.label === setup.label) ? "Reviewed option" : escapeHtml(setup.value)}</span></div>
+          ${score === null ? "" : `<span class="score" aria-label="Weekly score ${score} out of 100">${score}<small>/100</small></span>`}</div>
+        <div class="opBody"><div class="name"><${heading} class="pluginName">${escapeHtml(candidate.name)}</${heading}>
+          <small>${escapeHtml(candidate.author || "Unknown author")}${candidate.version ? ` · v${escapeHtml(String(candidate.version).replace(/^v/, ""))}` : ""}</small></div>
+          ${picture(candidate)}
+          <div class="use">${
+            setup.warn
+              ? `<p class="warn">${
+                  candidate.taskFit?.evidenceStatus === "recheck-pending"
+                    ? "Repository changes need a new review."
+                    : "Check the latest listing and repository before choosing this option."
+                }</p>`
+              : ""
+          }${unique.length ? `<div class="flags">${unique.map(fact).join("")}</div>` : ""}
+            <${sub} class="purpose">${escapeHtml(summary.title)}</${sub}>${summary.note ? `<p>${escapeHtml(summary.note)}</p>` : ""}</div></div>
+        <details class="inspect" id="details-${optionId(candidate)}"><summary>${setup.warn ? "Review evidence" : "Details &amp; setup"}${icon("down", 17)}</summary>
+          <div class="detail">${statusPill(candidate)}<p class="byline">${byline(candidate)}</p>${listingAge(candidate, rankings.generatedAt)}
+          ${taskFitNote(candidate, method)}${availabilityNote(candidate)}
+          <div class="sources">${outboundLink(candidate.repository, escapeHtml(safeUrl(candidate.repository, "").replace(/^https:\/\//, "") || "Repository"))}${outboundLink(candidate.detailUrl, "Original listing")}</div>
+          ${
+            method.scoring?.model === "v2" && candidate.contributions
+              ? `<details><summary>Weekly score breakdown ${icon("down")}</summary>
+            ${Object.entries(measures)
+              .filter(([key]) => key in candidate.contributions)
+              .map(
+                ([key, label]) =>
+                  `<div class="scoreline">${label}<b>${points(candidate.contributions[key])}</b></div>`
+              )
+              .join("")}
+            <p>Points include the task focus multiplier of ${escapeHtml(candidate.normalized?.focus ?? 1)}. <a href="/methodology/">Full method</a></p></details>`
+              : ""
+          }
+          ${
+            setup.warn
+              ? installActionControl(candidate, method)
+              : `<details class="action"><summary>${manual ? "Manual setup" : "Review install command"} ${icon("down")}</summary>
+            <p class="install-disclaimer">Installation is untested. ${outboundLink(candidate.repository, "Inspect repository code")} before installing. <a href="/methodology/#safety">Safety note</a></p>
+            ${installActionControl(candidate, method)}</details>`
+          }
+          </div></details></article>`;
+      })
+      .join("")}</div>`;
 }
 
 function installActionControl(candidate, method) {
@@ -1015,21 +1227,20 @@ function installActionControl(candidate, method) {
   return `<p class="install-unavailable">Current Omarchy compatibility has not been confirmed in this observation. Recheck the original listing before installing.</p>`;
 }
 
-function candidateCard(candidate, place, { runnerUp = null, topScorer = null, method = METHODOLOGY, generatedAt = null } = {}) {
+function legacyCandidateCard(candidate, place, { runnerUp = null, topScorer = null, method = METHODOLOGY, generatedAt = null } = {}) {
   if (!candidate) return `<article class="glass pick-card empty"><p>${method.eligibility.reviewedTaskEvidence ? "No reviewed recommendation for this place yet." : "No eligible plugin this week."}</p></article>`;
-  const modern = reviewedPresentation(method);
   const slotNumber = place === "winner" ? 1 : place === "runner-up" ? 2 : 3;
   const rank = rankLabel(slotNumber, method);
-  const extras = [statusPill(candidate), modern ? "" : scoreDial(candidate)];
-  const reason = place === "winner" && !modern ? winningReason(candidate, runnerUp, topScorer, method) : "";
-  return `<article class="glass tilt pick-card ${place === "winner" ? "champion" : ""}" id="${modern ? "details-" : ""}${optionId(candidate)}" data-option-rank="${slotNumber}" data-option-id="${escapeHtml(candidate.id)}">
+  const extras = [statusPill(candidate), scoreDial(candidate)];
+  const reason = place === "winner" ? winningReason(candidate, runnerUp, topScorer, method) : "";
+  return `<article class="glass tilt pick-card ${place === "winner" ? "champion" : ""}" id="${optionId(candidate)}" data-option-rank="${slotNumber}" data-option-id="${escapeHtml(candidate.id)}">
     <div class="card-label"><span>${rank}</span><span class="card-flags">${extras.join("")}</span></div>
     ${previewFrame(candidate)}
     <div class="card-body">
       <h3>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</h3>
       <p class="byline">${byline(candidate)}</p>
       ${listingAge(candidate, generatedAt)}
-      ${taskFitNote(candidate, method, { summarized: modern })}
+      ${taskFitNote(candidate, method)}
       ${reason ? `<p class="why-won">${escapeHtml(reason)}</p>` : ""}
       <p>${escapeHtml(candidate.description)}</p>
       ${availabilityNote(candidate)}
@@ -1107,13 +1318,13 @@ function taskSummary(fit, modern) {
     ${fit.evidenceStatus && fit.evidenceStatus !== "current" ? `<p class="evidence-status">${({ changed: "Source evidence changed; re-review is pending.", unavailable: "Current source evidence could not be checked.", "metadata-reconciliation": "Listing metadata changed; reconciliation is pending.", "recheck-pending": "Re-check pending: the repository changed after review. The reviewed passages still appear in the new version.", "revalidated-non-material": "Non-material repository update auto-revalidated against the reviewed source." })[fit.evidenceStatus] ?? "Evidence requires review."}</p>` : ""}`;
 }
 
-function taskFitNote(candidate, method, { summarized = false } = {}) {
+function taskFitNote(candidate, method) {
   const fit = candidate.taskFit;
   const modern = reviewedPresentation(method);
   if (!fit?.qualified && !(modern && fit?.status === "related")) return "";
   const sources = fit.sources?.length ? fit.sources : fit.source ? [fit.source] : [];
   const tier = fit.provenance === "repository-evidence" ? "Repository evidence reviewed" : "Listing claim reviewed";
-  return `<div class="task-fit-note">${summarized ? "" : taskSummary(fit, modern)}
+  return `<div class="task-fit-note">${taskSummary(fit, modern)}
     ${modern ? `${fit.requirementsStatus === "reviewed" ? '<p class="requirements-status">Known installation requirements reviewed.</p>' : ""}
     <p class="task-fit-source">${tier} · Reviewed ${escapeHtml(fit.reviewedAt)}${fit.lastValidatedAt ? ` · Evidence checked ${escapeHtml(dateLabel(fit.lastValidatedAt) ?? fit.lastValidatedAt)}` : ""}. Installation and task completion have not been tested.</p>
     ${sources.length ? `<details class="capability-evidence"><summary>Read the supporting evidence</summary>${[
@@ -1136,7 +1347,7 @@ function moreTaskChoices(type, method, rankings) {
   };
   return `<section class="task-alternatives" aria-labelledby="task-alternatives-heading">
     <h2 id="task-alternatives-heading">${alternatives.length ? "More choices for this task" : "Related tools"}</h2>
-    ${alternatives.length ? `<ul>${alternatives.map((candidate, index) => `<li id="${optionId(candidate)}" data-option-rank="${startRank + index}" data-option-id="${escapeHtml(candidate.id)}"><h3>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</h3>${taskFitNote(candidate, method)}${availabilityNote(candidate)}</li>`).join("")}</ul>` : ""}
+    ${alternatives.length && reviewedPresentation(method) ? optionCards(type, alternatives, method, rankings, startRank) : alternatives.length ? `<ul>${alternatives.map((candidate, index) => `<li id="${optionId(candidate)}" data-option-rank="${startRank + index}" data-option-id="${escapeHtml(candidate.id)}"><h3>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</h3>${taskFitNote(candidate, method)}${availabilityNote(candidate)}</li>`).join("")}</ul>` : ""}
     ${related.length ? `${alternatives.length ? "<h3>Related tools with a narrower scope</h3>" : ""}<ul>${related.map((candidate) => `<li><strong>${outboundLink(candidate.detailUrl, escapeHtml(candidate.name))}</strong>${reviewedPresentation(method) ? taskFitNote(candidate, method) : `<p>${escapeHtml(candidate.taskFit.reason)}</p>
       ${candidate.taskFit.constraints.length ? `<p>${candidate.taskFit.constraints.map(escapeHtml).join(" ")}</p>` : ""}
       <p class="task-fit-source">${outboundLink(candidate.taskFit.source.url, "Capability evidence")}</p>`}${siblingLinks(candidate)}</li>`).join("")}</ul>` : ""}
@@ -1228,33 +1439,117 @@ function featureArticle(type, slot = 0, method) {
   </a></div>`;
 }
 
-function catalogRow(type, method, domainId = domainForType(type.id).id) {
-  const labels = pickLabels(method);
-  const winner = type.winner
-    ? `${type.winner.name} · ${type.winner.author || "Unknown author"}${availabilitySuffix(type.winner)}`
-    : "No pick yet";
-  const runnerUp = type.runnerUp
-    ? `${type.runnerUp.name} · ${type.runnerUp.author || "Unknown author"}${availabilitySuffix(type.runnerUp)}`
-    : "—";
-  const aria = `${type.name}: ${labels.first.toLowerCase()} ${winner}; ${labels.second.toLowerCase()} ${runnerUp}; ${reviewedPresentation(method) ? `${type.eligibleCount} qualified options` : competedLabel(type.eligibleCount)}`;
-  return `<a class="catalog-row" href="/picks/${encodeURIComponent(type.id)}/" aria-label="${escapeHtml(aria)}" data-catalog-row data-type-id="${escapeHtml(type.id)}" data-domain="${escapeHtml(domainId)}">
-    <span class="type">${escapeHtml(type.name)}</span>
-    <span class="champ"><span class="field-label">${labels.first}</span> ${escapeHtml(winner)}</span>
-    <span class="runner"><span class="field-label">${labels.second}</span> ${escapeHtml(runnerUp)}</span>
-    <span class="count" data-count-label="${reviewedPresentation(method) ? " qualified" : " competed"}">${type.eligibleCount}</span>
+function catalogRow(type, method, suggested) {
+  const record = searchRecord(type, method);
+  const symbol =
+    ["grid", "image", "pulse", "layers", "clock", "capture", "terminal", "play", "sun"][
+      DOMAINS.findIndex((d) => d.id === record.group)
+    ] ?? "grid";
+  const first = record.picks[0];
+  return `<a class="catalog-row" href="/picks/${encodeURIComponent(type.id)}/" data-catalog-row data-type-id="${escapeHtml(type.id)}" data-domain="${escapeHtml(record.group)}" data-record="${escapeHtml(JSON.stringify(record))}"${suggested ? " data-suggested" : ""}>
+    <span class="miniIcon">${icon(symbol, 19)}</span><b class="type">${escapeHtml(type.name)}</b>
+    <span class="match">${first ? escapeHtml(first.name + " · " + first.author + availabilitySuffix(type.winner)) : "No reviewed pick yet"}</span>
+    <small class="${record.caution ? "warn" : ""}">${escapeHtml(record.status)}</small>${icon("arrow", 17)}
   </a>`;
 }
 
-function finderItem(type, suggested) {
-  const champion = type.winner?.name ?? "No pick yet";
-  const suggestedAttr = suggested ? " data-suggested" : "";
-  const hiddenAttr = suggested ? "" : " hidden";
-  return `<li data-finder-item data-search="${searchIndex(type)}" data-type-id="${escapeHtml(type.id)}"${suggestedAttr}${hiddenAttr}>
-    <a href="/picks/${encodeURIComponent(type.id)}/">
-      <span>${escapeHtml(type.name)}</span>
-      <strong>${escapeHtml(champion)}${availabilitySuffix(type.winner)}</strong>
-    </a>
-  </li>`;
+function catalog(types, suggested, method) {
+  const groups = groupCatalogByDomain(types).map(({ domain, types }) => ({ ...domain, count: types.length }));
+  const filters = [{ id: "", title: "All categories", count: types.length }, ...groups];
+  return `<section class="wrap page" id="catalog" tabindex="-1" aria-labelledby="catalog-heading">
+    <h2 id="catalog-heading">Browse categories</h2>
+    <p class="intro">${types.length} ${types.length === 1 ? "task" : "tasks"} across ${groups.length} ${groups.length === 1 ? "group" : "groups"}.</p>
+    <div class="filters" hidden><div class="field">${icon("filter")}
+      <input id="filter" type="search" aria-label="Filter this catalog" placeholder="Filter this catalog…" maxlength="160" autocomplete="off">
+      <button data-clear hidden aria-label="Clear catalog filter">${icon("close")}</button></div>
+      <div class="groups" role="group" aria-label="Category groups">${filters
+        .map(
+          (d) => `<button data-group="${escapeHtml(d.id)}" aria-pressed="${!d.id}">${escapeHtml(d.title)}</button>`
+        )
+        .join("")}</div>
+      <label class="groupChoice">${icon("grid")}<select id="groupChoice" aria-label="Choose category group">${filters
+        .map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.title)} (${d.count})</option>`)
+        .join("")}</select>${icon("down")}</label>
+    </div>
+    <div id="results"><div class="split report" hidden><span role="status"></span><button class="link" data-group=""></button></div>
+      <div class="list catalog">${types.map((t) => catalogRow(t, method, suggested.has(t.id))).join("")}</div>
+      <div class="panel blank" hidden><h3>No matches here</h3><p>Clear the filter, or try “notes”, “screenshots” or “VPN”.</p><button class="btn" data-reset>Reset catalog</button></div>
+    </div></section>`;
+}
+
+// Captions and crops belong to these exact preview files. A replacement image
+// falls back to the card summary and the uncropped preview.
+const previewCaptions = new Map([
+  [
+    "assets/plugins/crmne.omastats-6881e2b244.webp",
+    "CPU history, per-core activity and memory usage in the panel."
+  ],
+  [
+    "assets/plugins/io.github.huligabuliga.omasticky-f8fda23e15.webp",
+    "Markdown notes pinned over the desktop wallpaper."
+  ],
+  ["assets/plugins/io.github.omashift.omashift-76bbfb7bb3.webp", "A workspace shortcut shown over the desktop."],
+  ["assets/plugins/mryll.meteobar-e6c42a0def.webp", "The forecast panel shows temperature and hourly conditions."],
+  [
+    "assets/plugins/io.github.yanntalhouarne.omarchy-snippet-cc8f7de33a.webp",
+    "Markup and redaction tools around a captured region."
+  ],
+  [
+    "assets/plugins/com.omastorm.radar-b49f25e626.webp",
+    "A city radar map alongside the live precipitation timeline."
+  ],
+  [
+    "assets/plugins/io.github.weedwhitesandwine.omascratch-526f751863.webp",
+    "The scratchpad is docked in the upper-right corner of the desktop."
+  ]
+]);
+
+function picture(candidate) {
+  const src = safeLocalImage(candidate.localImage);
+  if (src === "/assets/placeholder.svg")
+    return `<div class="noPreview">${icon("image", 26)} No preview available</div>`;
+  return `<a class="preview" data-image="${escapeHtml(previewCaptions.get(candidate.localImage) ?? "")}" href="${src}" aria-label="Enlarge ${escapeHtml(candidate.name)} preview">
+    ${mediaImage(candidate, { caption: previewCaptions.get(candidate.localImage) })}<span>${icon("expand", 16)}</span></a>`;
+}
+
+function front(types) {
+  const starters = [
+    ["screenshots", "capture", "Take a screenshot"],
+    ["notes", "note", "Jot down a note"],
+    ["system-monitor", "pulse", "Check CPU usage"]
+  ]
+    .map(([id, k, label]) => {
+      const t = types.find((type) => type.id === id);
+      if (!t) return "";
+      return `<a href="/picks/${id}/"><span class="pixel">${sprite(k)}</span><div><b>${label}</b>
+        <small>${t.eligibleCount} reviewed ${t.eligibleCount === 1 ? "option" : "options"}</small></div>${icon("arrow")}</a>`;
+    })
+    .join("");
+  const samples = [];
+  for (const id of ["system-monitor", "notes", "shortcut-guides", "weather", "screenshots", "weather-radar"]) {
+    const t = types.find((type) => type.id === id);
+    if (!t) continue;
+    const picks = published(t).filter(
+      (p) => isCandidateAvailable(p) && safeLocalImage(p.localImage) !== "/assets/placeholder.svg"
+    );
+    const p = picks.find((p) => p.name === { notes: "Omasticky", weather: "Meteobar" }[id]) ?? picks[0];
+    if (!p) continue;
+    samples.push(`<article class="sample panel">${picture(p)}<a href="/picks/${id}/#${optionId(p)}">
+      <small>${escapeHtml(t.name)}</small><b>${escapeHtml(p.name)} ${icon("arrow")}</b>
+      <span>${escapeHtml(previewCaptions.get(p.localImage) ?? cardSummary(t, p).title)}</span></a></article>`);
+  }
+  return `<div class="split taskhead"><h2>${starters ? "Start with a task" : "Explore the rankings"}</h2>
+    <a class="link" href="#catalog">${escapeHtml(browseLabel(types.length, { all: true }))} ${icon("arrow")}</a></div>
+    <div class="three starters">${starters}</div>
+    ${
+      samples.length
+        ? `<div class="split previews"><h2>Plugin previews</h2>
+      <div class="carousel" hidden><span class="count"></span>
+      <button aria-controls="gallery" data-slide="-1" aria-label="Previous previews">${icon("back")}</button>
+      <button aria-controls="gallery" data-slide="1" aria-label="Next previews">${icon("arrow")}</button></div></div>
+      <div class="three" id="gallery" aria-live="polite">${samples.join("")}</div>`
+        : ""
+    }`;
 }
 
 function otherCategoryLink(type) {
@@ -1364,8 +1659,7 @@ function statTile(label, value, { accent = false, delay = 0 } = {}) {
   return `<div class="b-stat reveal"${delay ? ` style="--d: ${delay}ms"` : ""}><dl class="glass tile stat${accent ? " accent" : ""}"><dt>${escapeHtml(label)}</dt><dd data-count="${escapeHtml(number)}">${escapeHtml(number.toLocaleString("en-US"))}</dd></dl></div>`;
 }
 
-// Podium's bento band on Signal's glass: three stat tiles, the weekly changes, quick links and
-// the starter collections. Everything here is also meaningful without scripts or motion.
+// Weekly statistics and starter collections stay available without JavaScript.
 function bentoBand(rankings, history, { categoryCount, eligibleEntries, method }) {
   const modern = reviewedPresentation(method);
   const weekly = weeklyChanges(rankings, history);
@@ -1390,8 +1684,6 @@ function bentoBand(rankings, history, { categoryCount, eligibleEntries, method }
 function homePage(rankings, history = []) {
   const method = snapshotMethodology(rankings);
   const modern = reviewedPresentation(method);
-  const isV2 = method.scoring?.model === "v2";
-  const labels = pickLabels(method);
   const types = rankings.types ?? [];
   const categoryCount = types.length;
   const eligibleEntries = types.reduce((sum, type) => sum + Number(type.eligibleCount || 0), 0);
@@ -1399,47 +1691,17 @@ function homePage(rankings, history = []) {
   const suggested = suggestedTypes(rankings, featured, 5);
   const suggestedIds = new Set(suggested.map((type) => type.id));
   const catalogTypes = types.slice().sort(byCategoryName);
-  const catalogGroups = groupCatalogByDomain(catalogTypes);
-  const showDomains = catalogGroups.length > 1;
-  const body = `<section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow command-prompt">
-        <span aria-hidden="true"><span class="prompt-mark">$</span> omapicks rank --week ${escapeHtml(rankings.week ?? "pending")}<span class="terminal-cursor"></span></span>
-        <span class="visually-hidden">${weekLabel(rankings.week, rankings.generatedAt)}</span>
-      </p>
-      <h1>${modern ? "Find an Omarchy plugin that fits your task." : "Find the best Omarchy plugin for the job."}</h1>
-      <p class="hero-lede">${isV2 ? "Compare compatible, source-reviewed options by task evidence, requirements and active maintenance. Weekly quality-and-adoption scores order each shortlist." : modern ? "Compare reviewed capabilities, requirements, and alternatives. Marketplace popularity orders the weekly shortlist." : `A champion and a runner-up in each category, ${method.eligibility.reviewedTaskEvidence ? "qualified by task evidence and " : ""}rescored every Monday from Omarchy Plugins.`}</p>
-      ${snapshotNotice(rankings)}
-      <div class="hero-finder glass" role="search" id="finder">
-        <button type="button" class="pill" data-palette-close hidden>Close</button>
-        <label id="finder-label" for="pick-filter">Find a category or plugin</label>
-        <div class="finder-command" hidden>
-          <span class="finder-prompt" aria-hidden="true">&gt;</span>
-          <input id="pick-filter" type="search" placeholder="Weather, Spotify…" autocomplete="off" spellcheck="false" aria-describedby="filter-status" aria-controls="finder-results" data-pick-filter>
-          <button type="button" class="text-link" data-clear hidden>Clear</button>
-          <span id="filter-status" data-filter-status data-total="${categoryCount}" aria-live="polite"></span>
-        </div>
-        <ul class="finder-results" id="finder-results" data-finder-results aria-label="Suggested categories">
-          ${catalogTypes.map((type) => finderItem(type, suggestedIds.has(type.id))).join("")}
-        </ul>
-        <p class="filter-empty" data-finder-empty hidden>No categories match.</p>
-        <p class="finder-hint" data-finder-hint hidden>↑↓ move · ↵ open · esc close</p>
-      </div>
-      <p class="hero-actions">
-        <a class="button" href="#catalog">${escapeHtml(browseLabel(categoryCount))}</a>
-        <a class="text-link" href="/methodology/">How rankings work</a>
-      </p>
-    </div>
-    <aside class="hero-aside">
-      <div class="glass radar-panel" data-radar hidden>
-        <p class="radar-head"><span class="live"><span class="live-dot" aria-hidden="true"></span>signal · ${categoryCount} ${categoryNoun(categoryCount)}</span><span>sweep ${escapeHtml(String(rankings.week ?? "pending").toLowerCase())}</span></p>
-        <canvas class="radar" role="img" aria-label="Radar of ${categoryCount} ${categoryNoun(categoryCount)}. Move the pointer over a node to read its ${escapeHtml(labels.first.toLowerCase())}; click to open the category."></canvas>
-        <p class="radar-readout" aria-live="polite"><span data-radar-category>hover a node</span><strong data-radar-pick>—</strong></p>
-      </div>
-      <p class="hero-trust"># no votes. no sponsorships. just a reproducible weekly snapshot from omarchy plugins.</p>
-      ${currentAvailabilityNotice(rankings)}
-    </aside>
-  </section>
+  const date = dateLabel(rankings.generatedAt) ? new Date(rankings.generatedAt).toLocaleDateString("en-GB",
+    {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}) : "";
+  const body = `<div class="landing"><section class="hero"><div class="sky"></div><div class="wrap">
+    <div class="eyebrow"><span class="dot"></span> Week ${escapeHtml(rankings.week?.split("-W")[1] ?? "pending")} <i>/</i> ${escapeHtml(date)}</div>
+    <h1>Find your next<br> <em>Omarchy</em> plugin<span class="cursor"></span></h1>
+    <p>Compare what plugins do, what they need and how they rank.</p>
+    ${snapshotNotice(rankings)}
+    <a class="heroSearch" id="finder" href="#catalog" data-open-palette>${icon("search",22)}<span>Search tasks, plugins or authors</span><kbd aria-hidden="true">Ctrl K</kbd></a>
+  </div></section>
+  <div class="wrap front">${front(types)}
+  ${currentAvailabilityNotice(rankings)}
   ${bentoBand(rankings, history, { categoryCount, eligibleEntries, method })}
   ${
     featured.length
@@ -1455,32 +1717,9 @@ function homePage(rankings, history = []) {
   </section>`
       : ""
   }
-  <section class="catalog" id="catalog" aria-labelledby="catalog-heading">
-    <div class="catalog-header reveal">
-      <div><p class="kicker">readout</p><h2 id="catalog-heading">${escapeHtml(browseLabel(categoryCount, { all: true }))}</h2></div>
-      <button class="button ghost" type="button" aria-label="Filter categories" data-open-palette hidden>Filter</button>
-    </div>
-    ${showDomains ? `<div class="domain-filters" role="group" aria-label="Filter categories by domain" data-domain-filters hidden>
-      <button type="button" class="domain-pill" data-domain-filter="" aria-pressed="true">All <span>${categoryCount}</span></button>
-      ${catalogGroups.map(({ domain, types: domainTypes }) => `<button type="button" class="domain-pill" data-domain-filter="${escapeHtml(domain.id)}" aria-pressed="false">${escapeHtml(domain.title)} <span>${domainTypes.length}</span></button>`).join("")}
-    </div>` : ""}
-    <p class="active-filter" hidden><span data-query></span> <button type="button" class="text-link" data-clear>Clear filter</button></p>
-    <div class="glass readout-panel reveal">
-      <div class="catalog-table">
-        <div class="catalog-head" aria-hidden="true" data-catalog-head><span>Category</span><span>${labels.first} · Author</span><span>${labels.second} · Author</span><span>${modern ? "Qualified" : "Competed"}</span></div>
-        ${showDomains ? catalogGroups.map(({ domain, types: domainTypes }) => `<div class="catalog-domain" data-domain-section="${escapeHtml(domain.id)}">
-          <h3 class="domain-heading" id="domain-${escapeHtml(domain.id)}">${escapeHtml(domain.title)} <span data-domain-count>${domainTypes.length}</span></h3>
-          ${domainTypes.map((type) => catalogRow(type, method, domain.id)).join("")}
-        </div>`).join("") : catalogTypes.map((type) => catalogRow(type, method)).join("")}
-      </div>
-      <p class="filter-empty" data-filter-empty hidden>No categories match.</p>
-    </div>
-  </section>
-  <!-- The palette is an overlay slot: app.js moves the hero finder into it on Ctrl/⌘ K and back on close. -->
-  <div class="palette" role="dialog" aria-modal="true" aria-labelledby="finder-label" data-palette hidden>
-    <div class="palette-backdrop" data-palette-close></div>
-    <div class="palette-panel" data-palette-slot></div>
-  </div>`;
+  <div class="outro"><div><h2>How are picks chosen?</h2><p>We check task evidence and requirements before scoring each plugin. No sponsorships or paid placements.</p></div><a class="link" href="/methodology/">Read the method ${icon("arrow")}</a></div>
+  </div></div>
+  ${catalog(catalogTypes, suggestedIds, method)}`;
   return shell({
     title: "OmaPicks",
     description: modern ? "Reviewed Omarchy plugin options with task evidence, requirements, and weekly popularity comparisons." : "Independent weekly rankings of Omarchy plugins, one champion and one runner-up per app type.",
@@ -1525,7 +1764,7 @@ function typePage(type, rankings) {
   const modern = reviewedPresentation(method);
   const isV2 = method.scoring?.model === "v2";
   const displayed = displayedOptions(type, method);
-  const third = displayed.length >= 3 ? displayed[2] : null;
+  const third = displayed[2];
   const description = modern
     ? type.runnerUp ? `Compare reviewed ${type.name.toLowerCase()} options for Omarchy, their task evidence and requirements.`
       : type.winner ? `Review the documented capabilities and requirements of ${type.winner.name} for ${type.name.toLowerCase()} on Omarchy.`
@@ -1540,37 +1779,38 @@ function typePage(type, rankings) {
   const outcome = method.eligibility.taskCoherence && type.taskContract?.outcome;
   const pending = Number(type.pendingCount ?? 0);
   const podiumClass = modern && !type.runnerUp ? " single-option" : third ? " three-options" : "";
-  const body = `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/#catalog">All picks</a> / ${escapeHtml(type.name)}</nav>
+  const count = published(type).length;
+  const body = `<nav class="split crumb breadcrumbs" aria-label="Breadcrumb"><a class="link back" href="/#catalog">${icon("back",16)} Browse categories</a>
+      <span class="micro">${escapeHtml(dateLabel(rankings.generatedAt) ?? rankings.week)}</span></nav>
     <section class="type-intro">
-      <div>
-        ${modern ? "" : `<p class="eyebrow">${weekLabel(rankings.week, rankings.generatedAt)}</p>`}
-        <h1>${escapeHtml(type.name)}</h1>
-        <p>${escapeHtml(type.description)}.${modern ? "" : ` ${competedLabel(type.eligibleCount)} this week${method.eligibility.reviewedTaskEvidence ? " after task capability review" : ""}. This page shows the champion and runner-up.`}</p>
-        ${outcome && outcome !== type.description ? `<p class="task-outcome"><strong>Shared task:</strong> ${escapeHtml(outcome)}.</p>` : ""}
-      </div>
-      <div class="type-intro-copy">
-        ${snapshotNotice(rankings)}
-        ${currentAvailabilityNotice(rankings)}
-        ${modern ? `<details class="review-coverage">
-          <summary>${type.eligibleCount} qualified ${type.eligibleCount === 1 ? "option" : "options"} · Review scope</summary>
-          <p>${pending} pending research ${pending === 1 ? "lead" : "leads"}. Pending matches have not been established as suitable alternatives. This is a reviewed shortlist, not an assessment of every marketplace listing.</p>
-        </details>
-        ${type.winner ? `<p>${type.runnerUp ? (isV2 ? "Quality and adoption scores order the reviewed options. " : "Popularity orders the reviewed options. ") : ""}Installation and task completion have not been tested.</p>` : ""}` : ""}
-      </div>
+      ${modern ? "" : `<p class="eyebrow">${weekLabel(rankings.week, rankings.generatedAt)}</p>`}
+      <div class="split title"><h1>${escapeHtml(type.name)}</h1></div>
+      <p class="intro">${escapeHtml(type.description)}.${modern ? "" : ` ${competedLabel(type.eligibleCount)} this week. This page shows the champion and runner-up.`}</p>
+      ${snapshotNotice(rankings)}
+      ${modern && type.id === "music" ? '<p class="hint">Using Spotify? These controls work with local players that expose MPRIS playback controls. They do not provide a Spotify client.</p>' : ""}
     </section>
     ${fallbackBanner(type)}
     ${builtInNote(type, method)}
     ${modern && type.winner && !type.runnerUp ? `<p class="shortlist-note">One option currently qualifies for this task. Additional options appear after they meet the same task requirements.${recheckNote(type, " ")}</p>` : ""}
-    ${optionSummary(type, method)}
-    ${atAGlanceTable(type, method)}
-    ${type.winner ? `<p class="safety-notice">A ranking is not an endorsement or a safety review. The command installs the repository's current code, not a verified snapshot. Inspect the plugin yourself before installing. <a href="/methodology/#safety">Read the full note</a></p>` : ""}
-    ${modern && !type.winner ? `<section class="glass shortlist-empty" aria-labelledby="shortlist-empty-heading"><h2 id="shortlist-empty-heading">No reviewed option yet</h2><p>No candidate currently meets this task's review requirements. Research leads remain unranked until their capabilities and requirements are established.</p>${recheckNote(type)}<a href="/#catalog">Browse other tasks</a></section>` : `<div class="podium${podiumClass}" data-animate>
-      ${candidateCard(type.winner, "winner", { runnerUp: type.runnerUp, topScorer: type.topScorer, method, generatedAt: rankings.generatedAt })}
-      ${modern ? "" : scoreboard(type, method)}
-      ${modern && !type.runnerUp ? "" : candidateCard(type.runnerUp, "runner-up", { method, generatedAt: rankings.generatedAt })}
+    ${modern ? `<div class="split factline">
+      <b>${type.eligibleCount} qualified ${type.eligibleCount === 1 ? "option" : "options"}${type.eligibleCount > count ? `<small>${count} published</small>` : ""}</b>
+      ${count > 1 ? `<button class="compareBtn" hidden data-open="pair">${icon("compare")} Compare${count > 2 ? " two" : ""}</button>` : ""}</div>
+      ${type.eligibleCount > count ? '<p class="limit">The weekly shortlist includes the first two places and up to five more qualified options, in rank order. <a class="link" href="/methodology/">How we rank</a></p>' : ""}
+      ${compareDialog(type,rankings)}` : ""}
+    ${modern && !type.winner ? `<section class="glass shortlist-empty" aria-labelledby="shortlist-empty-heading"><h2 id="shortlist-empty-heading">No reviewed option yet</h2><p>No candidate currently meets this task's review requirements. Research leads remain unranked until their capabilities and requirements are established.</p>${recheckNote(type)}<a href="/#catalog">Browse other tasks</a></section>` : modern ? `<div class="podium${podiumClass}">${optionCards(type, displayed, method, rankings)}</div>${rationale(type,method)}` : `<div class="podium${podiumClass}" data-animate>
+      ${legacyCandidateCard(type.winner, "winner", { runnerUp: type.runnerUp, topScorer: type.topScorer, method, generatedAt: rankings.generatedAt })}
+      ${scoreboard(type, method)}
+      ${legacyCandidateCard(type.runnerUp, "runner-up", { method, generatedAt: rankings.generatedAt })}
       ${third ? candidateCard(third, "third", { method, generatedAt: rankings.generatedAt }) : ""}
     </div>`}
     ${modern ? moreTaskChoices(type, method, rankings) : ""}
+    ${currentAvailabilityNotice(rankings)}
+    ${type.winner ? `<p class="safe safety-notice">Installation and task completion have not been tested. A ranking is not an endorsement or a safety review. The command installs the repository's current code, not a verified snapshot. Inspect the plugin yourself before installing. <a href="/methodology/#safety">Read the full note</a></p>` : ""}
+    ${modern ? `<details class="review-coverage"><summary>Review scope ${icon("down")}</summary>
+      ${outcome && outcome !== type.description ? `<p class="task-outcome"><strong>Shared task:</strong> ${escapeHtml(outcome)}.</p>` : ""}
+      <p>${pending} pending research ${pending === 1 ? "lead" : "leads"}. Pending matches have not been established as suitable alternatives. This is a reviewed shortlist, not an assessment of every marketplace listing.</p>
+      ${type.runnerUp ? `<p>${isV2 ? "Quality and adoption scores order the reviewed options." : "Popularity orders the reviewed options."}</p>` : ""}</details>` : ""}
+    ${modern && type.runnerUp ? `<details><summary>Side-by-side summary ${icon("down")}</summary>${atAGlanceTable(type,method)}</details>` : ""}
     ${scoreComparison(type, method, rankings.week)}
     ${modern ? "" : moreTaskChoices(type, method, rankings)}
     ${authorBadge(type, rankings.week, method)}
@@ -1738,7 +1978,7 @@ function privacyPage() {
     <p class="page-lede">OmaPicks has no accounts, comments, advertising, or marketing trackers. The published pages are static files. Your browser does not receive an analytics script, analytics cookie, or analytics storage from this site.</p>
     <p>Optional share links open X in a new tab after you leave OmaPicks; this site does not load an X script. The Sponsor on GitHub link likewise opens GitHub in a new tab; this site does not load GitHub scripts.</p>
     <h2>Theme preference</h2>
-    <p>If you use the theme toggle, OmaPicks stores <code>light</code> or <code>dark</code> in your browser's <code>localStorage</code> so the choice can persist. That value is not sent to the server and is not used to measure traffic.</p>
+    <p>The theme follows your device by default. If you switch themes, a light or dark preference appears in the page URL and follows internal links. Search terms stay in your browser.</p>
     <h2>Traffic measurement</h2>
     <p>To understand how many people use the site and which category pages are popular, Cloudflare's edge records a small server-side event for successful HTML page views. The browser is not asked to run extra code for this.</p>
     <p>Each event keeps the time it was recorded, the page path such as <code>/picks/network/</code>, and whether the request came from a person's browser or looked automated. Browser visits also keep a one-way identifier that is salted for that day. Raw IP addresses, user-agent strings, network operators, query strings, referrers, and device fingerprints are not stored. The daily identifier cannot follow a visitor across days or websites, so weekly or monthly visitor totals are estimates, not an exact headcount.</p>
@@ -2070,6 +2310,10 @@ export async function render({ root = ROOT } = {}) {
   await mkdir(path.join(DIST, "og"), { recursive: true });
   await cp(path.join(ROOT, "site", "styles.css"), path.join(DIST, assetUrls().styles.slice(1)));
   await cp(path.join(ROOT, "site", "app.js"), path.join(DIST, assetUrls().app.slice(1)));
+  await cp(path.join(ROOT, "site", "search.js"), path.join(DIST, assetUrls().search.slice(1)));
+  for (const image of ["day.png", "night.png"]) {
+    await cp(path.join(ROOT,"site",image), path.join(DIST,"assets",image));
+  }
   await cp(path.join(ROOT, "site", "icon.svg"), path.join(DIST, "assets", "icon.svg"));
   await cp(path.join(ROOT, "site", "icon-192.png"), path.join(DIST, "assets", "icon-192.png"));
   await cp(path.join(ROOT, "site", "icon-512.png"), path.join(DIST, "assets", "icon-512.png"));
@@ -2085,6 +2329,7 @@ export async function render({ root = ROOT } = {}) {
   try { availability = JSON.parse(await readFile(path.join(ROOT, "data", "availability.json"), "utf8")); }
   catch (error) { if (error.code !== "ENOENT") throw error; }
   const currentRankings = withAvailability(rankings, availability);
+  await write("assets/catalog.json", JSON.stringify(currentRankings.types.map(t => searchRecord(t,snapshotMethodology(rankings)))));
   const retiredCategories = retiredCategoryChanges(rankings);
   const entries = feedEntries(history);
   await write("index.html", homePage(currentRankings, history));
@@ -2151,7 +2396,7 @@ export async function render({ root = ROOT } = {}) {
     // Cloudflare merges the headers of every matching rule rather than picking the most
     // specific one, so these patterns must not overlap: a broad /assets/* rule here would
     // attach a second Cache-Control to the immutable fingerprinted files.
-    `/assets/styles-*.css\n  Cache-Control: public, max-age=31536000, immutable\n/assets/app-*.js\n  Cache-Control: public, max-age=31536000, immutable\n/assets/plugins/*\n  Cache-Control: public, max-age=604800\n/assets/icon.svg\n  Cache-Control: public, max-age=604800\n/assets/icon-*.png\n  Cache-Control: public, max-age=604800\n/assets/placeholder.svg\n  Cache-Control: public, max-age=604800\n/favicon.ico\n  Cache-Control: public, max-age=604800\n/apple-touch-icon.png\n  Cache-Control: public, max-age=604800\n/og/*\n  Cache-Control: public, max-age=86400\n/badges/*\n  Cache-Control: public, max-age=31536000, immutable\n/*.xml\n  Content-Type: application/xml; charset=utf-8\n`
+    `/assets/styles-*.css\n  Cache-Control: public, max-age=31536000, immutable\n/assets/search-*.js\n  Cache-Control: public, max-age=31536000, immutable\n/assets/app-*.js\n  Cache-Control: public, max-age=31536000, immutable\n/assets/plugins/*\n  Cache-Control: public, max-age=604800\n/assets/icon.svg\n  Cache-Control: public, max-age=604800\n/assets/icon-*.png\n  Cache-Control: public, max-age=604800\n/assets/placeholder.svg\n  Cache-Control: public, max-age=604800\n/favicon.ico\n  Cache-Control: public, max-age=604800\n/apple-touch-icon.png\n  Cache-Control: public, max-age=604800\n/og/*\n  Cache-Control: public, max-age=86400\n/badges/*\n  Cache-Control: public, max-age=31536000, immutable\n/*.xml\n  Content-Type: application/xml; charset=utf-8\n`
   );
   await write("_routes.json", `${JSON.stringify(FUNCTION_ROUTES, null, 2)}\n`);
   await write(

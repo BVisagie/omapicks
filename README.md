@@ -8,9 +8,9 @@ OmaPicks is not affiliated with Omarchy, 37signals or omarchyplugins.com.
 
 ## Finding a plugin
 
-Search the home page by task, alias, plugin or author. Ctrl+K or Command+K opens the same finder. Use the arrow keys to move between results, Enter to follow a link and Escape to close the dialog. In the catalog, filter across nine task domains without persisting anything to browser storage. Searches stay in the page.
+Search from any page by task, alias, plugin or author. Ctrl+K or Command+K opens the same finder. Use the arrow keys to move between results, Enter to follow a link and Escape to close the dialog. In the catalog, filter across nine task domains without persisting anything to browser storage. Searches stay in the page.
 
-On a task page, check the built-in tools, scan the At a Glance comparison table, and compare requirements before opening the evidence, copying an install command, or following reviewed manual setup instructions. Without JavaScript, the domain-grouped catalog, links, disclosures and selectable commands still work.
+On a task page, check the built-in tools and compare any two published options. Choose **Details & setup** to inspect evidence and requirements before copying an available command or following reviewed manual setup instructions. Without JavaScript, the alphabetical catalog, preview links, static comparison tables, disclosures and selectable commands still work.
 
 ## How the ranking works
 
@@ -75,7 +75,9 @@ Maintainers can open the private site report with `npm run report:open`. It need
 
 ### Interface
 
-The interface is one stylesheet (`site/styles.css`, with design tokens at the top) and one script (`site/app.js`). Pages render complete without JavaScript. The script adds search and filtering, the theme switcher, copy and sharing controls, and the category radar. The radar, headline animation, count-ups and scroll reveals respect `prefers-reduced-motion`. No web fonts or third-party code are loaded, and `test/assets.test.mjs` fails the build if the gzipped stylesheet or script outgrows its budget. The design record lives in [`docs/ui-proposals/`](docs/ui-proposals/).
+The interface uses one stylesheet (`site/styles.css`) and two deferred scripts. `site/search.js` matches queries locally. `site/app.js` adds the search dialog, catalog filters, preview gallery, pair comparisons, theme switcher, copy and sharing controls. The homepage contains the search records. Other pages load the same public fields from `/assets/catalog.json` when search opens. The theme follows the device unless a reader chooses `?theme=light` or `?theme=dark`. The choice follows internal page links without browser storage. No web fonts or third-party code are loaded. `test/assets.test.mjs` enforces gzip budgets.
+
+`site/card-copy.json` holds short display text keyed by category and plugin ID. Its `hash` is the first 16 hexadecimal characters of SHA-256 over `JSON.stringify([fit.reason, fit.pluginRequirements ?? [], fit.constraints ?? []])`, where `fit` is the published task fit. Only reuse short text after checking it against those fields. Missing or stale entries automatically display the reviewed reason and first requirement or constraint. The complete review remains in the disclosure. This copy has no effect on eligibility or rank.
 
 Category social preview PNGs are rendered offline during `npm run build`, using `@resvg/resvg-js` and a bundled Liberation Mono font, so no browser or system fonts are needed. The home Open Graph image `site/og-home.jpg` is committed; regenerate it from `site/og-home.svg` when the hero copy changes.
 

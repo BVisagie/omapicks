@@ -1,0 +1,602 @@
+{
+  "system-monitor/crmne.omastats": {
+    "hash": "8f648fffe1329d4f",
+    "title": "In-depth CPU and memory graphs",
+    "note": "Inspect individual cores, processes and memory pressure. Hardware counters and some extra tools are optional."
+  },
+  "system-monitor/meviusisback.hw-monitor": {
+    "hash": "1ad0664ff812aae4",
+    "title": "A compact readout in the bar",
+    "note": "See CPU and RAM at a glance. Process details need Python. Optional tab hints read browser process memory where permitted."
+  },
+  "system-monitor/stappmus.activity-monitor": {
+    "hash": "6e09d09101c801e6",
+    "title": "Live activity and processes",
+    "note": "Track CPU, memory, network and storage together. Power estimates may require a privileged helper."
+  },
+  "vpn/io.github.grichard99.omaproton-vpn": {
+    "hash": "ccae1672af13c16b",
+    "title": "Control a Proton VPN tunnel",
+    "note": "Requires a Proton account and the Proton VPN CLI. Opening the panel while connected queries Proton for your exit IP."
+  },
+  "mail/jankeesvw.gmail-inbox": {
+    "hash": "86d0afaeb782e32d",
+    "title": "Unread mail across Gmail accounts",
+    "note": "Connect the Google Workspace CLI with your own Google Cloud project."
+  },
+  "music/crmne.mpris": {
+    "hash": "926342d098e3d0ac",
+    "title": "Playback with album art",
+    "note": "Use a local MPRIS player on Quattro. The artwork helper needs Python."
+  },
+  "music/bibek.media": {
+    "hash": "a25b07b8cc89bb88",
+    "title": "Switch between players",
+    "note": "Control a local MPRIS player and select sources on Quattro. Seeking depends on the player."
+  },
+  "music-players/vornashev.yandex-music": {
+    "hash": "cf25b98c88651f86",
+    "title": "Play your Yandex Music library",
+    "note": "Sign in to Yandex Music. Some tracks require a subscription. Setup creates a background service."
+  },
+  "weather/ashuttl.linecast": {
+    "hash": "7613b085bc963853",
+    "title": "Forecasts in plain English",
+    "note": "Runs with stock Omarchy tools."
+  },
+  "weather/mryll.meteobar": {
+    "hash": "7948840544c4c461",
+    "title": "Weather glyph and outlook",
+    "note": "Install the separate Meteobar command-line tool."
+  },
+  "weather-radar/com.omastorm.radar": {
+    "hash": "4cea1585d36524c2",
+    "title": "Animated radar by city or station",
+    "note": "Omarchy 4 on x86-64 or ARM64. Uses NOAA and European radar feeds."
+  },
+  "weather-radar/more-weather": {
+    "hash": "e426351b8db9693a",
+    "title": "Zoomable rain map and timeline",
+    "note": "Public services see your IP address. No account required."
+  },
+  "battery/crmne.omastats": {
+    "hash": "54445972f684a3b7",
+    "title": "Charge history, cycles and health",
+    "note": "Open the Power tab on a computer with a battery. Available readings depend on the hardware."
+  },
+  "clipboard/io.github.maajix.spotlight": {
+    "hash": "1bfaf07353140f3b",
+    "title": "Recall something you copied",
+    "note": "Type cb in the launcher and press Enter to reuse an item. Needs Omarchy 4."
+  },
+  "launcher/io.github.maajix.spotlight": {
+    "hash": "9dc9f7c6c533f836",
+    "title": "One palette for apps and more",
+    "note": "Omarchy 4. Sets up Alt+Space when free."
+  },
+  "launcher/evindor.keystroke": {
+    "hash": "64bcf26dd1428038",
+    "title": "Replace the Omarchy menu",
+    "note": "Needs 4.0.2 or newer. Smart Match downloads a model."
+  },
+  "docks/rosakodu.dock": {
+    "hash": "9465d583efe03e5a",
+    "title": "Pin folders alongside applications",
+    "note": "Restore or cycle through existing windows."
+  },
+  "docks/primo.dock": {
+    "hash": "86949b91f31299e9",
+    "title": "Drag to reorder pinned apps",
+    "note": "Persistent dock for Quickshell and Hyprland."
+  },
+  "network/community.network": {
+    "hash": "9d4de437509b1ff9",
+    "title": "Wi-Fi and wired connections",
+    "note": "NetworkManager, iw and Omarchy 4.5 or later."
+  },
+  "network/elliot.network": {
+    "hash": "98ff1fa29ded3e2e",
+    "title": "Stats by network adapter",
+    "note": "Uses NetworkManager. Restart the shell after setup."
+  },
+  "hotspots/community.network": {
+    "hash": "00d46dda0cffc2d8",
+    "title": "Share your connection over Wi-Fi",
+    "note": "Requires NetworkManager and Omarchy 4.5 or later. Repeater mode has extra requirements."
+  },
+  "network-diagnostics/crmne.omastats": {
+    "hash": "b2c23aba218294f8",
+    "title": "Rates, history and process activity",
+    "note": "Rust sampler with a Python fallback."
+  },
+  "network-diagnostics/davedes.netspeed": {
+    "hash": "96e96eb9b9abd4fd",
+    "title": "Live throughput in the bar",
+    "note": "Reads Linux network counters with stock tools."
+  },
+  "bluetooth/ssupt.bluetooth-audio": {
+    "hash": "1dc7dc607304462b",
+    "title": "Pair devices and switch headset modes",
+    "note": "Replaces the built-in Bluetooth panel and includes an x86-64 service."
+  },
+  "brightness/omnidisplay": {
+    "hash": "8e48627f41c58918",
+    "title": "Laptop, Apple and DDC/CI displays",
+    "note": "Requires Hyprland 0.56 or newer with Lua configuration."
+  },
+  "brightness/codesdilkhush.monitor-arrange": {
+    "hash": "e412e924ac233bff",
+    "title": "Internal and external brightness",
+    "note": "Uses Omarchy 4, Hyprland and system Python."
+  },
+  "night-light/io.github.marioxabel.hyprsunset": {
+    "hash": "a4fa6454d763e833",
+    "title": "Set a warmer tint per monitor",
+    "note": "Builds a helper on first use and replaces hyprsunset while active."
+  },
+  "display-monitors/im0001gt.screens": {
+    "hash": "e04240789e8f353e",
+    "title": "Named profiles for hotplugging",
+    "note": "Manages monitor settings and backs up originals. Check for competing display rules."
+  },
+  "display-monitors/io.github.dragosol.better-displays-pro": {
+    "hash": "27e6c1f6ffff251b",
+    "title": "Native resolutions from EDID",
+    "note": "Adjust scale, rotation and arrangement."
+  },
+  "display-monitors/omnidisplay": {
+    "hash": "5bc679a89418447b",
+    "title": "Drag to arrange HDR displays",
+    "note": "Needs Hyprland 0.56 or later with Lua configuration."
+  },
+  "display-monitors/codesdilkhush.monitor-arrange": {
+    "hash": "40db4844ef0cb958",
+    "title": "Snap monitors into position",
+    "note": "Uses Hyprland and system Python."
+  },
+  "notifications/jankeesvw.notification-center": {
+    "hash": "ba3b830a033d3711",
+    "title": "Search alerts and silence interruptions",
+    "note": "Requires Omarchy 4.6 and notification history."
+  },
+  "lock-screen/bibek.lock": {
+    "hash": "33f31730b0ee7e6c",
+    "title": "Customize the locked desktop",
+    "note": "Replaces the built-in lock service and exposes power controls while locked."
+  },
+  "keep-awake/air.auto-cafe": {
+    "hash": "91ba4aa3dcb89061",
+    "title": "Stay awake during games or playback",
+    "note": "Requires Hyprland and the shell idle service. Media detection needs an MPRIS player."
+  },
+  "password-manager/icyleaf.bitwarden": {
+    "hash": "cf834f9142b001a0",
+    "title": "Bitwarden or Vaultwarden vaults",
+    "note": "Needs an account and the omawarden daemon."
+  },
+  "password-manager/io.github.cempack.proton-pass": {
+    "hash": "c7ab3511ac26982b",
+    "title": "Quick Fill for desktop apps",
+    "note": "Requires a Proton Pass account and its CLI."
+  },
+  "calendar/tmn73.calendar": {
+    "hash": "41e6af04b3294e49",
+    "title": "Browse events from several calendars",
+    "note": "Replaces the stock clock. Google write access requires your own OAuth client."
+  },
+  "desktop-clocks/mash2rafi.kronos": {
+    "hash": "375972348b4c367d",
+    "title": "A clock behind your windows",
+    "note": "Runs on every monitor. Requires Omarchy 4 on Wayland and a shell restart."
+  },
+  "world-clocks/more-time": {
+    "hash": "9b7f8da1a4b28869",
+    "title": "Compare city times on a world map",
+    "note": "Line up local hours and convert alarms across time zones. Uses Omarchy 4 tools."
+  },
+  "timers-alarms/more-time": {
+    "hash": "01197a4e19058974",
+    "title": "Run multiple named countdowns",
+    "note": "Save up to 100 timers across restarts. Uses PipeWire for alerts."
+  },
+  "focus/pnkm0nk.omodoro": {
+    "hash": "5f93fd4989ffdf2d",
+    "title": "Pomodoro sessions and progress",
+    "note": "Track focus time and breaks."
+  },
+  "focus/bibek.focusd": {
+    "hash": "1e9c7e7f7d2d572f",
+    "title": "Goals and streaks in the bar",
+    "note": "Needs the Focusd helper, installed on first use or via AUR."
+  },
+  "tasks/crmne.todoist": {
+    "hash": "691358227903c5dc",
+    "title": "Manage Todoist from the bar",
+    "note": "Connect your Todoist account with a personal API token."
+  },
+  "notes/io.github.weedwhitesandwine.omascratch": {
+    "hash": "60dd428568594a2d",
+    "title": "One autosaving scratchpad",
+    "note": "Reopen the last note in a screen corner. Setting or clearing a shortcut changes Hyprland bindings."
+  },
+  "notes/io.github.huligabuliga.omasticky": {
+    "hash": "197f600247b82c0f",
+    "title": "Sticky notes on your desktop",
+    "note": "Keep several Markdown notes visible. Notes are saved locally."
+  },
+  "screen-time/io.github.lunanoir21.tally-screentime": {
+    "hash": "0d885fc891452247",
+    "title": "Track time against a daily goal",
+    "note": "Local tracking with Quickshell 0.3 or later."
+  },
+  "screen-time/io.github.davidgudovic.omawrapped": {
+    "hash": "a80fdf030978cb48",
+    "title": "Time by focused application",
+    "note": "Excludes time idle and locked. Uses Omarchy 4 tools."
+  },
+  "workspaces/tornikegomareli.spaces": {
+    "hash": "d5d9d3700dc5aea8",
+    "title": "App icons and workspace occupancy",
+    "note": "Omarchy 4 with Hyprland 0.56 or newer."
+  },
+  "workspaces/mirador": {
+    "hash": "080d2ee9582d7f9f",
+    "title": "Overview with movable windows",
+    "note": "Add the documented bindings and reload Hyprland."
+  },
+  "window-management/io.github.mtolhuys.fathom": {
+    "hash": "aba8465ba84b676d",
+    "title": "Recent windows in Alt+Tab order",
+    "note": "Add the shortcut to Hyprland bindings."
+  },
+  "window-management/io.github.maajix.spotlight": {
+    "hash": "58b9da33205fb879",
+    "title": "Search with optional thumbnails",
+    "note": "Omarchy 4. Uses Alt+Space when available."
+  },
+  "screenshots/io.github.yanntalhouarne.omarchy-snippet": {
+    "hash": "f66643c925738489",
+    "title": "Annotate and redact a screenshot",
+    "note": "Capture a region, window or full screen, then mark it up. Text recognition needs Tesseract."
+  },
+  "screenshots/slylem0.screenshot-clip": {
+    "hash": "7340974458a44715",
+    "title": "Keep captures within reach",
+    "note": "Save or edit a capture from its floating card. Takes over Print Screen by default."
+  },
+  "screenshots/io.github.manateelazycat.screenshot": {
+    "hash": "d9c0f304fb93bd7f",
+    "title": "Capture a scrolling window",
+    "note": "Install the separate Qt application first. Requires Hyprland on x86-64 or ARM64."
+  },
+  "screenshots/ricardosuman.pretty-screenshot": {
+    "hash": "ee9b2b32380d04fe",
+    "title": "Styled captures with borders and shadows",
+    "note": "Changes Print Screen bindings and the Capture menu while enabled."
+  },
+  "ocr/io.github.yanntalhouarne.omarchy-snippet": {
+    "hash": "5c4c7592122a898c",
+    "title": "Extract text from a frozen capture",
+    "note": "Requires Tesseract for recognition."
+  },
+  "ocr/io.github.devrahulbanjara.ppocr": {
+    "hash": "761ac1a59e2b5d62",
+    "title": "Offline multilingual recognition",
+    "note": "Installs a private Python environment for PaddleOCR."
+  },
+  "wallpaper/nosignal.motion-wallpaper": {
+    "hash": "466a317d8806a065",
+    "title": "Playback controls per display",
+    "note": "Requires Omarchy 4, Hyprland and Qt Multimedia."
+  },
+  "wallpaper/tenzin.live-wallpaper": {
+    "hash": "b3926941bf5f22fd",
+    "title": "Loop muted videos on each screen",
+    "note": "Uses Omarchy 4.0.6 or newer with Qt Multimedia and FFmpeg."
+  },
+  "themes-appearance/io.github.mtolhuys.theme-manager": {
+    "hash": "51687fb0d587c7b5",
+    "title": "Collections and favorites",
+    "note": "Replaces the stock theme picker."
+  },
+  "themes-appearance/io.github.simakwm.extra-themes": {
+    "hash": "dd112fc568dab015",
+    "title": "Discover themes from omarchy.org",
+    "note": "Requires network access to browse additional themes."
+  },
+  "color-picker/io.github.manateelazycat.color-picker": {
+    "hash": "4e2baa1102850cf4",
+    "title": "Copy the color of a screen pixel",
+    "note": "Requires Omarchy 4, hyprpicker and wl-clipboard."
+  },
+  "agent-monitoring/meviusisback.agent-orchestr": {
+    "hash": "fbeb8ef3d13f565b",
+    "title": "Local and remote coding agents",
+    "note": "Requires Omarchy 4.6 or later."
+  },
+  "agent-monitoring/jankeesvw.herdr": {
+    "hash": "2eee33be71aae867",
+    "title": "Agent priority in a pinnable panel",
+    "note": "Requires Herdr and command-line tools."
+  },
+  "agent-history/stewartjarod.phone-sessions": {
+    "hash": "0e63accb2d11e5af",
+    "title": "Resume a saved Claude Code session",
+    "note": "Reads local transcripts and reopens the original folder. Requires Omarchy 4.0.4 or newer."
+  },
+  "ai-chat/atzingen.jarvis": {
+    "hash": "76379901a98c4090",
+    "title": "Ask a question by voice",
+    "note": "Needs a microphone and configured AI access."
+  },
+  "ai-chat/io.github.atif-1402.ai-panel": {
+    "hash": "1ad719b677211c2b",
+    "title": "Streaming chat with saved history",
+    "note": "Configure a provider key or run Ollama locally."
+  },
+  "smart-home/hass": {
+    "hash": "c48b9ac73c65ced1",
+    "title": "Control Home Assistant devices",
+    "note": "Requires a Home Assistant instance and token for live use, plus Python and a keyring."
+  },
+  "github/robzolkos.github": {
+    "hash": "f5c350b6cf64006b",
+    "title": "Track pull requests, issues and runs",
+    "note": "Sign in to the GitHub CLI. Reading notifications needs extra permission."
+  },
+  "containers/io.github.majkelll.omarchy-docker": {
+    "hash": "ccfd688909c7293c",
+    "title": "Manage containers and inspect logs",
+    "note": "Requires Docker access without sudo. Docker group membership grants root-level access to the host."
+  },
+  "gaming/io.github.yassinesawahi.gamemode": {
+    "hash": "d778f1b0add44c9d",
+    "title": "Free memory while gaming",
+    "note": "Pause selected apps and restore them later. Managing Compose stacks needs Docker access."
+  },
+  "mini-games/jankeesvw.omasweeper": {
+    "hash": "810cdaa9246ca439",
+    "title": "Play Minesweeper and save progress",
+    "note": "Open the panel with a shortcut or add a launcher entry with the optional installer."
+  },
+  "keybinding-managers/davedes.mouse-keybind-settings": {
+    "hash": "c5d7bbf0be4ad050",
+    "title": "Edit shortcuts and resolve conflicts",
+    "note": "Writes changes to your Hyprland Lua configuration. Click testing requires ydotool."
+  },
+  "shortcut-guides/io.github.omashift.omashift": {
+    "hash": "3f73cc84d9424e70",
+    "title": "Practice with timed drills",
+    "note": "Reads live Hyprland shortcuts. Requires Lua configuration."
+  },
+  "shortcut-guides/jr.keycheat": {
+    "hash": "eec156c0b81bb917",
+    "title": "Search a pinnable cheat sheet",
+    "note": "Optional tabs for Tmux and Neovim."
+  },
+  "shortcut-guides/jnodavid.omarkey": {
+    "hash": "18445b4100d6d888",
+    "title": "Shortcut tips when launching apps",
+    "note": "Shows notifications based on Omarchy menu actions."
+  },
+  "translation/jankeesvw.text-transform": {
+    "hash": "828583ccccd0f3fb",
+    "title": "Translate text with your coding agent",
+    "note": "Your configured provider processes the submitted text. Sign in to the agent first."
+  },
+  "read-aloud/io.github.djspatule.tts-clip": {
+    "hash": "7af677fe756223da",
+    "title": "Hear text from your clipboard",
+    "note": "Sends clipboard text to a cloud speech provider. Setup requires an API key."
+  },
+  "prayer-times/io.github.salemsayed.omaprayers": {
+    "hash": "083bff635a62e602",
+    "title": "Offline prayer times and countdowns",
+    "note": "Calculations use local time zone data. City search requires internet access."
+  },
+  "keyboard-lighting/io.github.alexanderpuschkinberlin.keyboard-backlight": {
+    "hash": "8292a7f0929f753b",
+    "title": "Choose backlight levels",
+    "note": "Requires brightnessctl and a supported keyboard."
+  },
+  "keyboard-lighting/asus-kbd-backlight": {
+    "hash": "2bfa33f99b9151b9",
+    "title": "Turn off lighting when idle",
+    "note": "Requires a supported ASUS keyboard and brightnessctl."
+  },
+  "keyboard-layouts/io.github.ilyazar.keyboard-layout": {
+    "hash": "420fb2d8580867f2",
+    "title": "Switch layouts from the bar",
+    "note": "Replaces the built-in keyboard widget. Set up your layouts in Hyprland first."
+  },
+  "file-search/io.github.maajix.spotlight": {
+    "hash": "759fbf01f79e3bb2",
+    "title": "Search from the command palette",
+    "note": "Use a prefix or search alongside applications."
+  },
+  "file-search/crmne.files": {
+    "hash": "03fbd742d7fcac37",
+    "title": "Indexed search under your home folder",
+    "note": "System Python and Pillow for image thumbnails."
+  },
+  "file-sync/foamy.syncthing": {
+    "hash": "178c08d255f50cbf",
+    "title": "Conflicts and progress by folder",
+    "note": "Bundles a Rust helper for x86-64 and ARM64."
+  },
+  "file-sync/ninepointlabs.omasync": {
+    "hash": "bc96d30827a85d15",
+    "title": "Transfer rates and incoming invites",
+    "note": "Requires Syncthing and systemd user services."
+  },
+  "feed-readers/paudelsamir.newsdash": {
+    "hash": "5873ada8372870ea",
+    "title": "Filter by category and source",
+    "note": "Fetches RSS and Atom feeds over the network."
+  },
+  "feed-readers/dangtrungan.newsfeed": {
+    "hash": "7227bd244e1a1d0b",
+    "title": "Read RSS, Atom and JSON feeds",
+    "note": "On-demand updates with local caching."
+  },
+  "sports-scores/meviusisback.live-scores": {
+    "hash": "d480196aa4d16685",
+    "title": "Fixtures, lineups and timelines",
+    "note": "Accesses the ESPN API and team logos."
+  },
+  "sports-scores/miguel.omasports": {
+    "hash": "0cdb74081412c764",
+    "title": "Standings across sports",
+    "note": "Requires Omarchy 4.5 or later and public sports feeds."
+  },
+  "endpoint-monitoring/io.github.majkelll.omarchy-uptime": {
+    "hash": "ccec678c5a1ba413",
+    "title": "Track outages by site or endpoint",
+    "note": "Add reachable URLs and a schedule. Checks report HTTP status without following redirects."
+  },
+  "system-updates/io.github.saiiiiiph.update-center": {
+    "hash": "afaa4870c2a32583",
+    "title": "Check packages and plugins for updates",
+    "note": "Opens updates in a terminal. Arch, AUR and Flatpak checks each need their own tools."
+  },
+  "radio/io.github.kaibur02.omarchy-world-radio": {
+    "hash": "e99cd183cab44491",
+    "title": "Discover stations on a globe",
+    "note": "Requires Omarchy 4.5 or later. Successful plays are reported to radio-browser.info."
+  },
+  "screensavers/brianirish.screensaver": {
+    "hash": "8c0612398e4ff5bf",
+    "title": "Preview effects and set idle delays",
+    "note": "Use Omarchy 4.5 or later for the current version. Pinning an effect needs additional scripts."
+  },
+  "power-menu/vinicgobbi.power": {
+    "hash": "1357750c6c4cdda6",
+    "title": "Native session and power actions",
+    "note": "Uses Omarchy shell commands."
+  },
+  "power-menu/io.github.jordanneenan.simple-power-menu": {
+    "hash": "106d3295353c5c53",
+    "title": "Customize the actions you see",
+    "note": "Uses built-in Omarchy and systemd commands."
+  },
+  "plugin-manager/io.github.juancasanueva.plugin-manager": {
+    "hash": "fbec1c2ec22b5dde",
+    "title": "Install pinned marketplace versions",
+    "note": "Manage installed plugins from the marketplace."
+  },
+  "plugin-manager/io.github.fross100.omaplug": {
+    "hash": "122d03b73dc0649f",
+    "title": "Review and add a repository",
+    "note": "Install from Git URLs and manage existing plugins."
+  },
+  "app-network-blocking/vesp.omasnitch": {
+    "hash": "c99a4cfdbf934315",
+    "title": "Set per-app network rules",
+    "note": "Requires an eBPF toolchain, root privileges via sudo or Polkit and a system daemon. Shared browser processes limit isolation."
+  },
+  "dev-ports/zeru.portwatch": {
+    "hash": "0ded0c84d245c17d",
+    "title": "Find and stop a listening process",
+    "note": "Confirm before stopping a process. Visibility and permissions depend on your user account."
+  },
+  "phone-integration/ekollof.omaconnect": {
+    "hash": "ee1cbb2b085be78c",
+    "title": "Pair an Android phone",
+    "note": "Needs the KDE Connect app, the kcd daemon and open firewall ports for discovery and file transfers."
+  },
+  "peripheral-battery/io.github.69harold69.gadget-batteries": {
+    "hash": "5f2b2edc11d9a91f",
+    "title": "Check the charge of connected devices",
+    "note": "Some peripherals need a separate adapter tool or device rule to report battery levels."
+  },
+  "stock-quotes/io.github.dmitry-solomadin.omastocks": {
+    "hash": "edb8f2cae7833853",
+    "title": "Multiple lists in a tileable app",
+    "note": "Optional favorites ticker. Requires Python 3.10 or later."
+  },
+  "stock-quotes/grvc.stonks": {
+    "hash": "3daf8646438df41a",
+    "title": "Scrolling ticker with symbol search",
+    "note": "Uses stock Omarchy tools on 4.0.6 or later."
+  },
+  "stock-quotes/io.github.alvmarrod.stocks": {
+    "hash": "f4c1666cb566b1a7",
+    "title": "Price and daily change in the bar",
+    "note": "Uses Yahoo Finance without an API key."
+  },
+  "stock-quotes/mryll.tickerbar": {
+    "hash": "20e2cf4010e7ec1f",
+    "title": "Multi-market watchlist table",
+    "note": "Install the separate Tickerbar binary."
+  },
+  "stock-quotes/io.github.tcballard.omarchy-markets": {
+    "hash": "b322e61ad003d527",
+    "title": "Up to eight editable watchlists",
+    "note": "Requires Python 3.10 and Yahoo Finance access."
+  },
+  "stock-quotes/mn.markets": {
+    "hash": "2afdf7f6cc7e9803",
+    "title": "A mixed scrolling watchlist",
+    "note": "Search and reorder symbols with Yahoo Finance."
+  },
+  "stock-quotes/io.github.aronbohl.popout-stocks": {
+    "hash": "de41026ef5142af0",
+    "title": "Ticker, popover and app window",
+    "note": "Requires Yahoo Finance access and a Nerd Font."
+  },
+  "crypto-prices/grvc.stonks": {
+    "hash": "2f55fdb94379fac6",
+    "title": "Crypto and stocks in one ticker",
+    "note": "Includes charts and editable lists."
+  },
+  "crypto-prices/io.github.alvmarrod.stocks": {
+    "hash": "6911c542805b53bc",
+    "title": "Save symbols like BTC-USD",
+    "note": "Uses Yahoo Finance without an API key."
+  },
+  "crypto-prices/io.github.victorrangel10.crypto-watch": {
+    "hash": "eccc337eeed6481d",
+    "title": "Track hourly, daily and weekly moves",
+    "note": "Uses CoinGecko without an account."
+  },
+  "crypto-prices/mryll.tickerbar": {
+    "hash": "18476ad8c7471914",
+    "title": "CoinGecko watchlist table",
+    "note": "Install the separate Tickerbar binary."
+  },
+  "crypto-prices/io.github.tcballard.omarchy-markets": {
+    "hash": "b8c026f6b1e08e01",
+    "title": "Editable starter watchlists",
+    "note": "Uses Python 3.10 and Yahoo Finance."
+  },
+  "crypto-prices/mn.markets": {
+    "hash": "ed0cc21cdaeb2a78",
+    "title": "A mixed scrolling ticker",
+    "note": "Uses sources including Binance and Yahoo Finance."
+  },
+  "crypto-prices/io.github.aronbohl.popout-stocks": {
+    "hash": "a6650e4ee2cd7a52",
+    "title": "Watchlists in three views",
+    "note": "Ticker, popover and standalone window."
+  },
+  "currency-conversion/io.github.itsgg.nodi": {
+    "hash": "d66d5f6ab937ddd4",
+    "title": "Convert in the command bar",
+    "note": "Caches exchange rates from open.er-api.com."
+  },
+  "currency-conversion/io.github.camerontucker.omaquickcalc": {
+    "hash": "404718add0299a53",
+    "title": "Transform selected amounts",
+    "note": "Uses Python, libqalculate and wl-clipboard."
+  },
+  "currency-conversion/forcey.reckon": {
+    "hash": "b6aee21352f49f7d",
+    "title": "Calculate across 166 currencies",
+    "note": "Lookup by code, symbol or name."
+  },
+  "currency-conversion/vova.arch-menu": {
+    "hash": "3d9d6456275b9d7a",
+    "title": "Add amounts in different currencies",
+    "note": "Replaces the stock Omarchy menu."
+  }
+}

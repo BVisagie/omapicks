@@ -129,8 +129,8 @@ test("fixture rendering escapes remote data and rejects unsafe links", () => {
   assert.match(html, /01 Champion/);
   assert.match(html, /02 Runner-up/);
   assert.match(html, /No runner-up this week/);
-  assert.match(html, /Find a category/);
-  assert.match(html, /Browse 1 category/);
+  assert.match(html, /Find a task or plugin/);
+  assert.match(html, /Browse all 1 category/);
   assert.match(html, /alt="&lt;img src=x onerror=alert\(1\)&gt; preview"/);
   const pick = renderFixtureType(
     fixtureRankings(fixtureCandidate({ name: attack })).types[0],
@@ -141,7 +141,7 @@ test("fixture rendering escapes remote data and rejects unsafe links", () => {
 });
 
 function catalogNames(html) {
-  return [...html.matchAll(/class="catalog-row"[^>]*>\s*<span class="type">([^<]*)<\/span>/g)].map((match) => match[1]);
+  return [...html.matchAll(/<b class="type">([^<]*)<\/b>/g)].map((match) => match[1]);
 }
 
 function xShareHref(text, url) {
@@ -170,14 +170,11 @@ test("homepage discovery chrome follows the ranking taxonomy", () => {
       }
     ]
   });
-  assert.match(two, /Find the best Omarchy plugin for the job/);
-  assert.match(two, /\$<\/span> omapicks rank --week 2026-W36/);
-  assert.match(two, /# no votes\. no sponsorships\. just a reproducible weekly snapshot from omarchy plugins/);
-  assert.match(two, /rescored every Monday from Omarchy Plugins/);
-  assert.match(two, /data-filter-status data-total="2"/);
-  assert.match(two, /Browse 2 categories/);
+  assert.match(two, /Find your next/);
+  assert.match(two, /Week 36/);
+  assert.match(two, /No sponsorships or paid placements/);
   assert.match(two, /Browse all 2 categories/);
-  assert.match(two, /href="\/methodology\/">How rankings work/);
+  assert.match(two, /How rankings work/);
   assert.match(two, /Compare champion and runner-up/);
   assert.match(two, /Best <a href="\/picks\/vpn\/">VPN<\/a> plugin this week/);
   assert.match(two, /Best <a href="\/picks\/weather\/">Weather<\/a> plugin this week/);
@@ -195,18 +192,17 @@ test("homepage discovery chrome follows the ranking taxonomy", () => {
   assert.equal([...two.matchAll(/data-feature data-slot="/g)].length, 2);
   assert.match(two, /alt="Tunnel preview"/);
   assert.equal([...two.matchAll(/data-catalog-row/g)].length, 2);
-  assert.equal([...two.matchAll(/data-finder-item/g)].length, 2);
+  assert.equal([...two.matchAll(/data-record/g)].length, 2);
   assert.equal([...two.matchAll(/data-suggested/g)].length, 2);
   assert.equal([...two.matchAll(/data-pick-section/g)].length, 0);
   assert.deepEqual(catalogNames(two), ["VPN", "Weather"]);
 
   const one = renderFixtureHome(fixtureRankings());
-  assert.match(one, /Browse 1 category/);
   assert.match(one, /Browse all 1 category/);
   assert.match(one, /<article class="showdown" data-slot="0">/);
   assert.doesNotMatch(one, /dataset\.featuredIndex/);
   assert.equal([...one.matchAll(/data-catalog-row/g)].length, 1);
-  assert.equal([...one.matchAll(/data-finder-item/g)].length, 1);
+  assert.equal([...one.matchAll(/data-record/g)].length, 1);
   assert.deepEqual(catalogNames(one), ["Weather"]);
 
   const three = renderFixtureHome({
@@ -238,19 +234,18 @@ test("homepage discovery chrome follows the ranking taxonomy", () => {
       }
     ]
   });
-  assert.match(three, /Browse 3 categories/);
   assert.match(three, /Browse all 3 categories/);
   assert.equal([...three.matchAll(/data-catalog-row/g)].length, 3);
-  assert.equal([...three.matchAll(/data-finder-item/g)].length, 3);
+  assert.equal([...three.matchAll(/data-record/g)].length, 3);
   assert.equal([...three.matchAll(/data-suggested/g)].length, 2);
-  assert.match(three, /data-finder-item data-search="[^"]*Paste history[^"]*"[^>]* hidden>/);
+  assert.match(three, /data-record="[^"]*Paste history/);
   assert.equal([...three.matchAll(/<article class="showdown" data-slot="/g)].length, 2);
   assert.deepEqual(catalogNames(three), ["Clipboard", "VPN", "Weather"]);
 });
 
 test("homepage client script filters the finder and catalog without touching featured picks", async () => {
   const js = await readFile(new URL("../site/app.js", import.meta.url), "utf8");
-  assert.match(js, /data-finder-item/);
+  assert.match(js, /createSearch/);
   assert.match(js, /data-catalog-row/);
   assert.match(js, /data-suggested/);
   assert.doesNotMatch(js, /data-pick-section/);
@@ -439,12 +434,11 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.match(feedPage, /rel="icon" href="\/assets\/icon-192\.png" type="image\/png" sizes="192x192"/);
   assert.match(feedPage, /rel="icon" href="\/favicon\.ico" sizes="48x48"/);
   assert.match(feedPage, /rel="apple-touch-icon" href="\/apple-touch-icon\.png" sizes="180x180"/);
-  assert.match(home, modern ? /Find an Omarchy plugin that fits your task/ : /Find the best Omarchy plugin for the job/);
-  assert.match(home, /Find a category/);
-  assert.match(home, new RegExp(`Browse ${typeCount} categories`));
+  assert.match(home, /Find your next/);
+  assert.match(home, /Find a task or plugin/);
   assert.match(home, new RegExp(`Browse all ${typeCount} categories`));
   if (featured.length) assert.match(home, modern ? /Compare reviewed options/ : /Compare champion and runner-up/);
-  assert.match(home, /data-pick-filter/);
+  assert.match(home, /id="pick-filter"/);
   assert.match(home, /catalog-row/);
   if (featured.length) assert.match(home, /showdown/);
   if (featured.length) assert.match(home, /Featured today/);
@@ -453,10 +447,10 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   if (featured.length) assert.match(home, modern ? /01 Leading reviewed option/ : /01 Champion/);
   if (featured.some((type) => type.runnerUp) || (!modern && featured.length)) assert.match(home, modern ? /02 Another reviewed option/ : /02 Runner-up/);
   if (featured.length > 1 && featured.some((type) => type.runnerUp)) assert.match(home, modern ? /alternative / : /runner-up /);
-  assert.match(home, /Week of [A-Z][a-z]+ \d{1,2}, \d{4}/);
+  assert.match(home, /Week \d+ <i>\/<\/i> \d+ [A-Za-z]+ \d{4}/);
   assert.match(home, snapshotMethodology(rankings).eligibility.reviewedTaskEvidence ? /Reviewed category entries/ : /Category entries/);
   assert.equal([...home.matchAll(/data-catalog-row/g)].length, typeCount);
-  assert.equal([...home.matchAll(/data-finder-item/g)].length, typeCount);
+  assert.equal([...home.matchAll(/data-record/g)].length, typeCount);
   assert.equal([...home.matchAll(/data-suggested/g)].length, suggested.length);
   assert.equal([...home.matchAll(/<article class="showdown" data-slot="/g)].length, featured.length);
   assert.equal([...home.matchAll(/data-feature data-slot="/g)].length, featured.length > 1 ? featured.length : 0);
@@ -475,9 +469,10 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
     .sort((a, b) => a.name.localeCompare(b.name, "en"))
     .map((type) => escapeHtml(type.name));
   assert.deepEqual(catalogNames(home).slice().sort(), expectedNames.slice().sort());
-  const finderNames = [...home.matchAll(/data-finder-item[^>]*>\s*<a[^>]*>\s*<span>([^<]*)<\/span>/g)].map((m) => m[1]);
-  assert.deepEqual(finderNames, expectedNames);
-  assert.equal([...home.matchAll(/data-domain-section="/g)].length, 9);
+  const index = JSON.parse(await readFile(new URL("../dist/assets/catalog.json", import.meta.url), "utf8"));
+  assert.deepEqual(index.map(t => escapeHtml(t.title)).sort(), expectedNames.slice().sort());
+  assert.equal(new Set(index.map(t => t.group)).size, 9);
+  assert.deepEqual(catalogNames(home), expectedNames);
   if (featured.length) assert.ok(home.includes(`alt="${escapeHtml(featured[0].winner.name)} preview"`));
   assert.match(home, /og:image" content="https:\/\/omapicks\.com\/og\/terminal\.jpg"/);
   assert.ok(pick.includes(`og:image" content="https://omapicks.com/og/${rankings.week}/${pickType.id}.png"`));
@@ -590,6 +585,10 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
       .digest("hex")
       .slice(0, 10);
   assert.equal(stylesHref, `/assets/styles-${await digestOf("styles.css")}.css`);
+  const searchSrc = `/assets/search-${await digestOf("search.js")}.js`;
+  assert.ok(home.includes(searchSrc) && home.indexOf(searchSrc) < home.indexOf(appSrc));
+  assert.ok(feedPage.includes(searchSrc) && feedPage.indexOf(searchSrc) < feedPage.indexOf(appSrc));
+  await stat(new URL(`../dist${searchSrc}`, import.meta.url));
   assert.equal(appSrc, `/assets/app-${await digestOf("app.js")}.js`);
 
   // The hashed files are the ones actually published, and the unhashed names are gone.
@@ -603,6 +602,7 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.doesNotMatch(feedPage, /\/assets\/(styles\.css|app\.js)/);
 
   assert.match(headers, /\/assets\/styles-\*\.css\n  Cache-Control: public, max-age=31536000, immutable/);
+  assert.match(headers, /\/assets\/search-\*\.js\n  Cache-Control: public, max-age=31536000, immutable/);
   assert.match(headers, /\/assets\/app-\*\.js\n  Cache-Control: public, max-age=31536000, immutable/);
   // Cloudflare merges every matching rule's headers instead of taking the most specific one,
   // so a broad /assets/* rule would attach a second Cache-Control to the immutable files.
@@ -956,7 +956,7 @@ test("reviewed shortlists show one real card or a clear abstention without a sec
   const rankings = { ...fixtureRankings(), methodologyVersion: "1.4.0" };
   rankings.types[0].taskContract = { outcome: "Read the current conditions and forecast for a location" };
   const one = renderFixtureType(rankings.types[0], rankings);
-  assert.equal([...one.matchAll(/class="glass tilt pick-card/g)].length, 1);
+  assert.equal([...one.matchAll(/class="option panel option-summary pick-card/g)].length, 1);
   assert.match(one, /class="podium single-option"/);
   assert.match(one, /One option currently qualifies for this task/);
   assert.match(one, /<strong>Shared task:<\/strong> Read the current conditions/);

@@ -1,93 +1,344 @@
-const root = document.documentElement;
 const qs = (sel, el = document) => el.querySelector(sel);
 const qsa = (sel, el = document) => [...el.querySelectorAll(sel)];
-const themeButton = qs("[data-theme-toggle]");
-const reduceMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
-const finePointerQuery = matchMedia("(pointer: fine)");
+const element = (tag, text, className) => {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+};
 
-root.classList.add("js");
-
-let pointerFrame = 0;
-let pointerTarget = null;
-function applyPointer() {
-  pointerFrame = 0;
-  const { tile, clientX, clientY } = pointerTarget;
-  const rect = tile.getBoundingClientRect();
-  if (!rect.width || !rect.height) return;
-  const x = clientX - rect.left;
-  const y = clientY - rect.top;
-  tile.style.setProperty("--mx", `${x}px`);
-  tile.style.setProperty("--my", `${y}px`);
-  const lean = finePointerQuery.matches && !reduceMotionQuery.matches;
-  if (lean && tile.classList.contains("tilt")) {
-    tile.style.setProperty("--rx", `${((0.5 - y / rect.height) * 8).toFixed(2)}deg`);
-    tile.style.setProperty("--ry", `${((x / rect.width - 0.5) * 8).toFixed(2)}deg`);
-  }
-  if (lean && tile.classList.contains("parallax")) {
-    tile.style.setProperty("--px", ((x / rect.width - 0.5) * -2).toFixed(3));
-    tile.style.setProperty("--py", ((y / rect.height - 0.5) * -2).toFixed(3));
+const root = document.documentElement;
+const themeButtons = qsa("[data-theme-toggle]");
+function applyTheme(theme) {
+  root.dataset.theme = theme;
+  for (const button of themeButtons) {
+    button.hidden = false;
+    button.setAttribute("aria-label", "Switch to " + (theme === "dark" ? "light" : "dark") + " theme");
   }
 }
-
-document.addEventListener("pointermove", (event) => {
-  const tile = event.target.closest?.(".glass");
-  if (!tile) return;
-  pointerTarget = { tile, clientX: event.clientX, clientY: event.clientY };
-  if (!pointerFrame) pointerFrame = requestAnimationFrame(applyPointer);
-}, { passive: true });
-
-document.addEventListener("pointerout", (event) => {
-  const tile = event.target.closest?.(".glass");
-  if (!tile || tile.contains(event.relatedTarget)) return;
-  if (pointerTarget?.tile === tile) {
-    cancelAnimationFrame(pointerFrame);
-    pointerFrame = 0;
-    pointerTarget = null;
+function carryTheme(scope = document) {
+  const theme = new URL(location.href).searchParams.get("theme");
+  if (!["light", "dark"].includes(theme)) return;
+  for (const link of qsa('a[href^="/"]', scope)) {
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || !url.pathname.endsWith("/")) continue;
+    url.searchParams.set("theme", theme);
+    link.href = url.pathname + url.search + url.hash;
   }
-  for (const name of ["--rx", "--ry", "--px", "--py"]) tile.style.removeProperty(name);
+}
+applyTheme(root.dataset.theme);
+carryTheme();
+for (const button of themeButtons)
+  button.onclick = () => {
+    const next = root.dataset.theme === "light" ? "dark" : "light";
+    const url = new URL(location.href);
+    url.searchParams.set("theme", next);
+    history.replaceState(history.state, "", url);
+    applyTheme(next);
+    carryTheme();
+  };
+for (const dialog of qsa("dialog")) {
+  dialog.addEventListener("click", (event) => {
+    if (event.target.closest("a, [data-close]")) dialog.close();
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)
+      dialog.close();
+  });
+}
+for (const button of qsa("[data-open]")) {
+  button.hidden = false;
+  button.onclick = () => document.getElementById(button.dataset.open).showModal();
+}
+for (const link of qsa("[data-image]")) {
+  link.onclick = (e) => {
+    if (e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    const dialog = qs("#photo");
+    const img = qs("img", dialog) || new Image();
+    qs("p", dialog).before(img);
+    img.src = link.href;
+    img.alt = qs("img", link).alt;
+    qs("h2", dialog).textContent = link.getAttribute("aria-label").replace(/^Enlarge /, "");
+    qs("p", dialog).textContent =
+      link.dataset.image || qs(".purpose, a:not(.preview) span", link.closest("article"))?.textContent || "";
+    dialog.showModal();
+  };
+}
+
+const gallery = qsa("#gallery article");
+if (gallery.length) {
+  const compact = matchMedia("(max-width:700px)");
+  let first = 0;
+  function show(step = 0) {
+    const count = compact.matches ? 1 : 3;
+    const pages = Math.ceil(gallery.length / count);
+    const page = (Math.floor(first / count) + step + pages) % pages;
+    first = page * count;
+    gallery.forEach((card, i) => (card.hidden = i < first || i >= first + count));
+    qs(".carousel").hidden = pages === 1;
+    qs(".carousel .count").textContent = page + 1 + " / " + pages;
+  }
+  for (const button of qsa("[data-slide]")) button.onclick = () => show(Number(button.dataset.slide));
+  compact.addEventListener("change", () => show());
+  show();
+}
+
+// Home already contains the index. Other pages load the same public fields on demand.
+const rows = qsa("[data-catalog-row]");
+let records = rows.map((row) => JSON.parse(row.dataset.record));
+let match = records.length ? createSearch(records) : null;
+const suggestions = rows.filter((row) => row.hasAttribute("data-suggested")).map((row) => row.dataset.typeId);
+const finder = qs("#search");
+const input = qs("#pick-filter");
+const hits = qs("#finder-results");
+let active = -1;
+function find() {
+  if (!match) return;
+  active = -1;
+  const typed = !!input.value.trim();
+  const results = typed ? match(input.value) : [];
+  const defaults = suggestions.length ? suggestions : ["notes", "screenshots", "system-monitor", "music", "vpn"];
+  const list = results.length
+    ? results
+    : defaults.map((id) => ({ t: records.find((t) => t.id === id), picks: [] })).filter((r) => r.t);
+  qs("[data-empty]").hidden = !input.value;
+  qs(".matches").textContent = results.length
+    ? results.length + " matching " + (results.length === 1 ? "category" : "categories")
+    : typed
+      ? "No matches. Try one of these tasks"
+      : "Suggested tasks";
+  hits.classList.toggle("fallback", typed && !results.length);
+  hits.replaceChildren();
+  function link(t, label, meta, p) {
+    const a = qs("#result").content.firstElementChild.cloneNode(true);
+    a.href = "/picks/" + encodeURIComponent(t.id) + "/" + (p ? "#" + p.target : "");
+    qs("b", a).textContent = label;
+    qs("small", a).textContent = meta;
+    return a;
+  }
+  for (const { t, picks, priority, exact, approximate, context } of list) {
+    const controls = t.id === "music" && typed && results.length && /spotify/i.test(input.value);
+    const category = link(
+      t,
+      controls ? "Control Spotify playback via MPRIS" : t.title,
+      (context || (approximate ? "Close match" : priority === 11 ? "Related task" : "Category")) + " · " + t.status
+    );
+    if (t.caution) qs("small", category).classList.add("warn");
+    const options = picks
+      .sort((a, b) => Number(b === exact) - Number(a === exact))
+      .map(({ p }) =>
+        link(t, p.name, [approximate ? "Close plugin match" : "Plugin", t.title, p.author, p.state].join(" · "), p)
+      );
+    options.forEach((option, i) => {
+      if (picks[i].p.blocked) qs("small", option).classList.add("warn");
+    });
+    if ([1, 5, 9].includes(priority)) hits.append(...options, category);
+    else hits.append(category, ...options);
+  }
+  hits.scrollTop = 0;
+  carryTheme(hits);
+}
+async function openSearch() {
+  if (qs("dialog[open]")) return;
+  input.value = "";
+  finder.showModal();
+  if (!match) {
+    qs(".matches").textContent = "Loading tasks…";
+    try {
+      const response = await fetch("/assets/catalog.json");
+      if (!response.ok) throw new Error();
+      records = await response.json();
+      match = createSearch(records);
+    } catch {
+      qs(".matches").textContent = "Search is unavailable.";
+      const link = element("a", "Browse all categories");
+      link.href = "/#catalog";
+      hits.replaceChildren(link);
+      carryTheme(hits);
+      return;
+    }
+  }
+  find();
+}
+for (const button of qsa("[data-open-palette]")) {
+  button.hidden = false;
+  button.onclick = (e) => {
+    e.preventDefault();
+    openSearch();
+  };
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) qs("kbd", button).textContent = "⌘ K";
+}
+input.oninput = find;
+qs("[data-empty]").onclick = () => {
+  input.value = "";
+  find();
+  input.focus();
+};
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (finder.open) finder.close();
+    else openSearch();
+  }
+  if (!finder.open || e.isComposing) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    finder.close();
+    return;
+  }
+  const links = qsa("a", hits);
+  if (!links.length) return;
+  if (e.key === "Enter" && e.target === input) {
+    e.preventDefault();
+    if (!hits.classList.contains("fallback") || active >= 0) links[Math.max(0, active)].click();
+  }
+  if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+    e.preventDefault();
+    if (e.target.closest("a")) active = links.indexOf(e.target.closest("a"));
+    if (active < 0 && e.key === "ArrowUp") active = 0;
+    active = (active + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
+    links.forEach((a, i) => a.classList.toggle("active", i === active));
+    input.focus({ preventScroll: true });
+    links[active].scrollIntoView({ block: "nearest" });
+    qs(".matches").textContent =
+      links[active].innerText.replaceAll("\n", " · ") + " · " + (active + 1) + " of " + links.length;
+  }
 });
 
-function countUp(element) {
-  const target = Number.parseFloat(element.dataset.count);
-  if (!Number.isFinite(target)) return;
-  const decimals = Number(element.dataset.decimals || 0);
-  const format = (value) => decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString("en-US");
-  const final = format(target);
-  if (reduceMotionQuery.matches) { element.textContent = final; return; }
-  const live = document.createElement("span");
-  live.className = "visually-hidden";
-  live.textContent = final;
-  const visible = document.createElement("span");
-  visible.setAttribute("aria-hidden", "true");
-  visible.textContent = format(0);
-  element.replaceChildren(live, visible);
-  const start = performance.now();
-  const tick = (now) => {
-    const progress = reduceMotionQuery.matches ? 1 : Math.min(1, (now - start) / 1100);
-    if (progress < 1) {
-      visible.textContent = format(target * (1 - (1 - progress) ** 3));
-      requestAnimationFrame(tick);
-    } else {
-      element.textContent = final;
+if (qs("#catalog")) {
+  const filter = qs("#filter");
+  const group = qs("#groupChoice");
+  const report = qs(".report");
+  const byId = new Map(rows.map((row) => [row.dataset.typeId, row]));
+  const labels = new Map(rows.map((row) => [row.dataset.typeId, qs(".match", row).textContent]));
+  qs(".filters").hidden = report.hidden = false;
+  function update(scroll = true) {
+    const results = match ? match(filter.value) : [];
+    const shown = results.filter(({ t }) => !group.value || t.group === group.value);
+    for (const b of qsa(".groups button")) b.setAttribute("aria-pressed", String(group.value === b.dataset.group));
+    qs("[data-clear]").hidden = !filter.value;
+    qs("[role=status]", report).textContent = shown.length + (shown.length === 1 ? " category" : " categories");
+    const reset = qs("button", report);
+    reset.hidden = shown.length === results.length;
+    reset.textContent = filter.value
+      ? results.length + " results in all categories"
+      : "Show all " + results.length + " categories";
+    qs("#results .blank").hidden = !!shown.length;
+    rows.forEach((row) => (row.hidden = true));
+    for (const { t, picks, context, approximate } of shown) {
+      const row = byId.get(t.id);
+      row.hidden = false;
+      qs(".match", row).textContent =
+        (approximate ? "Close match · " : "") +
+        (context || picks.map(({ p }) => p.name + " · " + p.author).join(", ") || labels.get(t.id));
+      qs(".catalog").append(row);
     }
-  };
-  requestAnimationFrame(tick);
-}
-
-const revealObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    entry.target.classList.add("is-in");
-    for (const counter of qsa("[data-count]", entry.target)) countUp(counter);
-    revealObserver.unobserve(entry.target);
+    if (
+      scroll &&
+      getComputedStyle(qs(".filters")).position === "sticky" &&
+      qs(".filters").getBoundingClientRect().top <= qs(".site-header").getBoundingClientRect().bottom + 1
+    )
+      qs("#results").scrollIntoView();
   }
-}, { threshold: 0, rootMargin: "0px 0px -6% 0px" }) : null;
-
-for (const element of qsa(".reveal, [data-animate]")) {
-  if (revealObserver) revealObserver.observe(element);
-  else element.classList.add("is-in");
+  for (const button of qsa("[data-group]"))
+    button.onclick = () => {
+      group.value = button.dataset.group;
+      update();
+    };
+  group.onchange = filter.oninput = () => update();
+  for (const button of qsa("[data-clear],[data-reset]"))
+    button.onclick = () => {
+      if (button.hasAttribute("data-reset")) group.value = "";
+      filter.value = "";
+      filter.focus();
+      update();
+    };
+  update(false);
 }
 
+const pair = qs("#pair");
+if (pair) {
+  const cards = qsa("[data-comparison]");
+  const data = cards.map((card) => JSON.parse(card.dataset.comparison));
+  const selectors = qsa("[data-side]");
+  function compare() {
+    const indexes = selectors.length ? selectors.map((s) => Number(s.value)) : [0, 1];
+    selectors.forEach((s, i) => {
+      qs(".pickerLabel", s.parentElement).textContent = s.selectedOptions[0].textContent;
+      for (const option of s.options) option.disabled = Number(option.value) === indexes[1 - i];
+    });
+    const body = qs(".pairBody");
+    body.replaceChildren();
+    const [left, right] = indexes.map((i) => data[i]);
+    left.forEach((item, i) => {
+      const other = right[i];
+      if (qs("#different").checked && item.value === other.value && !item.warn && !other.warn) return;
+      const row = element("div", null, "pairRow");
+      const cells = element("div", null, "two");
+      for (const cell of [item, other]) cells.append(element("div", cell.value, cell.warn ? "warn" : ""));
+      row.append(element("h3", item.label), cells);
+      body.append(row);
+    });
+    const jump = element("div", null, "two jump");
+    for (const i of indexes) {
+      const a = element("a", "View #" + (i + 1) + " →", "link");
+      a.href = "#" + cards[i].id;
+      jump.append(a);
+    }
+    body.append(jump);
+    pair.scrollTop = 0;
+  }
+  pair.onchange = compare;
+  compare();
+}
+
+function followFragment() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.matches("details")) target.open = true;
+  if (target?.id === "finder") openSearch();
+  if (qs("#catalog")) {
+    const browse = location.hash === "#catalog";
+    qs(".skip-link").href = browse ? "#catalog" : "#main";
+    for (const link of qsa('a[href*="#catalog"]')) {
+      if (browse) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    if (browse) qs("#catalog").focus({ preventScroll: true });
+  }
+}
+window.addEventListener("hashchange", followFragment);
+followFragment();
+
+// Align each row without stretching neighbouring cards when a disclosure opens.
+function sizeCards() {
+  const groups = qsa(".options:not(.n1)");
+  if (!groups.length) return;
+  for (const el of qsa(".option [data-aligned]")) {
+    el.style.minHeight = "";
+    delete el.dataset.aligned;
+  }
+  const frames = [];
+  for (const group of groups) {
+    const count = getComputedStyle(group).gridTemplateColumns.split(" ").length;
+    if (count < 2) continue;
+    const cards = Array.from(group.children);
+    for (let i = 0; i < cards.length - 1; i += count) {
+      const row = cards.slice(i, i + count);
+      for (const selector of [".topline", ".name", ".use"]) {
+        const cells = row.map((c) => c.querySelector(selector));
+        frames.push([cells, Math.max(...cells.map((e) => e.getBoundingClientRect().height))]);
+      }
+    }
+  }
+  for (const [cells, height] of frames)
+    for (const e of cells) {
+      e.dataset.aligned = "";
+      e.style.minHeight = height + "px";
+    }
+}
+window.addEventListener("resize", sizeCards);
+document.fonts.ready.then(sizeCards);
 for (const notice of qsa("[data-snapshot-at]")) {
   const ageDays = Math.floor((Date.now() - Date.parse(notice.dataset.snapshotAt)) / 86_400_000);
   if (Number.isFinite(ageDays) && ageDays > 8) {
@@ -100,465 +351,12 @@ for (const notice of qsa("[data-availability-at]")) {
   const hours = Math.floor((Date.now() - Date.parse(notice.dataset.availabilityAt)) / 3_600_000);
   if (!Number.isFinite(hours) || hours < 0) continue;
   const days = Math.floor(hours / 24);
-  notice.textContent = hours < 1 ? " (less than an hour ago)" : days > 0
-    ? ` (${days} ${days === 1 ? "day" : "days"} ago)`
-    : ` (${hours} ${hours === 1 ? "hour" : "hours"} ago)`;
-}
-
-function storedTheme() {
-  try {
-    return localStorage.getItem("omapicks-theme");
-  } catch {
-    return null;
-  }
-}
-
-function setTheme(theme) {
-  root.dataset.theme = theme;
-  if (themeButton) {
-    const next = theme === "dark" ? "light" : "dark";
-    themeButton.setAttribute("aria-label", `Switch to ${next} theme`);
-    themeButton.setAttribute("aria-pressed", String(theme === "dark"));
-  }
-}
-
-setTheme(
-  root.dataset.theme === "light" || root.dataset.theme === "dark"
-    ? root.dataset.theme
-    : storedTheme() || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
-);
-
-if (themeButton) themeButton.hidden = false;
-themeButton?.addEventListener("click", () => {
-  const theme = root.dataset.theme === "dark" ? "light" : "dark";
-  setTheme(theme);
-  try {
-    localStorage.setItem("omapicks-theme", theme);
-  } catch {
-    // The selected theme still applies when storage is unavailable.
-  }
-});
-
-const filter = qs("[data-pick-filter]");
-const catalogRows = qsa("[data-catalog-row]");
-const domainFilterBar = qs("[data-domain-filters]");
-const domainButtons = qsa("[data-domain-filter]");
-const domainSections = qsa("[data-domain-section]");
-const finderItems = qsa("[data-finder-item]");
-const finderResults = qs("[data-finder-results]");
-const filterStatus = qs("[data-filter-status]");
-const filterEmpty = qs("[data-filter-empty]");
-const finderEmpty = qs("[data-finder-empty]");
-const catalogHead = qs("[data-catalog-head]");
-
-const queryLabel = qs("[data-query]");
-const clearSearch = qs(".finder-command [data-clear]");
-const fold = value => (value ?? "").toLowerCase().replace(/[\s-]+/g, "");
-const rowsById = new Map(catalogRows.map(row => [row.dataset.typeId, row]));
-const records = finderItems.map((item, index) => {
-  const link = item.querySelector("a");
-  const row = rowsById.get(item.dataset.typeId) ?? catalogRows[index];
-  const title = link.querySelector("span").textContent;
-  return { item, link, row, domain: row.dataset.domain ?? "", title, label: row.ariaLabel, ...JSON.parse(item.dataset.search) };
-});
-let activeDomain = "";
-let activeDomainLabel = "";
-
-function setActiveDomain(id) {
-  activeDomain = id;
-  activeDomainLabel = "";
-  for (const btn of domainButtons) {
-    const on = btn.dataset.domainFilter === id;
-    btn.setAttribute("aria-pressed", String(on));
-    if (on && id) activeDomainLabel = btn.firstChild.textContent.trim();
-  }
-}
-
-function applyFilter() {
-  const text = filter.value.trim();
-  const query = fold(text);
-  const hits = [];
-  let catalogVisible = 0;
-  for (const { item, link, row, domain, title, label, aliases, choices, task } of records) {
-    const name = fold(title);
-    const matches = query ? choices.filter(c => fold(c.name).includes(query) || fold(c.author).includes(query)) : [];
-    const exact = c => fold(c.name) === query;
-    const rank = name === query ? 0 : matches.some(exact) ? 1 : name.startsWith(query) ? 2
-      : aliases.some(alias => fold(alias) === query) ? 3 : aliases.some(alias => fold(alias).includes(query)) ? 4
-      : matches.length ? 5
-      : name.includes(query) || fold(task).includes(query) ? 6 : null;
-    const matchesQuery = rank !== null;
-    row.hidden = !matchesQuery || Boolean(activeDomain && domain !== activeDomain);
-    if (!row.hidden) catalogVisible += 1;
-    const extras = matches.filter(c => c.alternative).map(c => c.name + c.status);
-    const note = extras.length ? " · Also matches " + extras.join(", ") : "";
-    if (row.firstElementChild.textContent !== title + note) {
-      row.firstElementChild.textContent = title + note;
-      row.ariaLabel = label + note;
-    }
-    item.hidden = query ? !matchesQuery : !item.hasAttribute("data-suggested");
-    item.replaceChildren(link);
-    if (item.hidden) continue;
-    if (matches.length) {
-      matches.sort((a, b) => Number(exact(b)) - Number(exact(a)));
-      const links = matches.map(choice => {
-        const match = link.cloneNode(true);
-        match.setAttribute("href", link.pathname + "#" + encodeURIComponent(choice.target));
-        match.querySelector("strong").textContent = choice.name + choice.status;
-        return match;
-      });
-      const category = link.cloneNode(true);
-      category.querySelector("strong").textContent = "View category";
-      item.replaceChildren(...(rank === 0 ? [category, ...links] : [...links, category]));
-    }
-    hits.push({ item, rank });
-  }
-  for (const section of domainSections) {
-    const visible = section.querySelectorAll("[data-catalog-row]:not([hidden])").length;
-    section.hidden = visible === 0;
-    const badge = section.querySelector("[data-domain-count]");
-    if (badge) badge.textContent = String(visible);
-  }
-  hits.sort((a, b) => a.rank - b.rank);
-  finderResults.prepend(...(query ? hits.map(hit => hit.item) : finderItems));
-  finderResults.scrollTop = 0;
-  const count = hits.length;
-  const total = records.length;
-  filterStatus.textContent = `${count}/${total}`;
-  filterStatus.setAttribute("aria-label", `${count} of ${total} ${query ? "matching" : "suggested"} categories`);
-  finderEmpty.hidden = !query || count > 0;
-  filterEmpty.hidden = catalogVisible > 0;
-  catalogHead.hidden = catalogVisible === 0;
-  finderResults.setAttribute("aria-label", query ? "Matching categories" : "Suggested categories");
-  queryLabel.textContent = query && activeDomain
-    ? `${catalogVisible} of ${total} categories match “${text}” in ${activeDomainLabel}`
-    : query
-      ? `${catalogVisible} of ${total} categories match “${text}”`
-      : activeDomain
-        ? `Showing ${catalogVisible} of ${total} categories in ${activeDomainLabel}`
-        : "";
-  queryLabel.parentElement.hidden = !query && !activeDomain;
-  clearSearch.hidden = !filter.value;
-}
-
-const visibleFinderLinks = () => [...finderResults.querySelectorAll("li:not([hidden]) a")];
-
-if (filter) {
-  filter.parentElement.hidden = false;
-  if (domainFilterBar) {
-    domainFilterBar.hidden = false;
-    for (const button of domainButtons) {
-      button.addEventListener("click", () => {
-        setActiveDomain(button.dataset.domainFilter);
-        applyFilter();
-      });
-    }
-  }
-  applyFilter();
-  window.addEventListener("pageshow", () => {
-    applyFilter();
-    if (location.hash === "#finder") filter.focus();
-  });
-  for (const button of document.querySelectorAll("[data-clear]")) {
-    button.addEventListener("click", () => {
-      filter.value = "";
-      if (button !== clearSearch) setActiveDomain("");
-      applyFilter();
-      (button === clearSearch ? filter : document.querySelector("#catalog button")).focus();
-    });
-  }
-  filter.addEventListener("input", applyFilter);
-  filter.addEventListener("search", applyFilter);
-  filter.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowDown") {
-      const first = visibleFinderLinks()[0];
-      if (first) { event.preventDefault(); first.focus(); }
-      return;
-    }
-    if (event.key !== "Enter") return;
-    const first = visibleFinderLinks()[0];
-    if (!first?.href) return;
-    event.preventDefault();
-    window.location.assign(first.href);
-  });
-}
-
-// Arrow keys move focus through the visible results; typing returns to the search box.
-finderResults?.addEventListener("keydown", (event) => {
-  const links = visibleFinderLinks();
-  const index = links.indexOf(document.activeElement);
-  if (index < 0) return;
-  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-    event.preventDefault();
-    const next = links[index + (event.key === "ArrowDown" ? 1 : -1)];
-    if (next) next.focus();
-    else if (event.key === "ArrowUp") filter?.focus();
-  } else if (filter && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    // The character was aimed at the search box: move focus there and keep the keystroke.
-    event.preventDefault();
-    filter.focus();
-    filter.value += event.key;
-    filter.dispatchEvent(new Event("input", { bubbles: true }));
-  }
-});
-
-const finder = qs(".hero-finder");
-const palette = qs("[data-palette]");
-const closeButton = finder && qs("[data-palette-close]", finder);
-const paletteSlot = palette && qs("[data-palette-slot]", palette);
-const finderHint = finder && qs("[data-finder-hint]", finder);
-let finderPlaceholder = null;
-let paletteReturnFocus = null;
-let inertWhilePaletteOpen = [];
-
-function backgroundBranches() {
-  const branches = [];
-  for (let node = palette; node && node !== document.body; node = node.parentElement) {
-    for (const sibling of node.parentElement.children) if (sibling !== node) branches.push(sibling);
-  }
-  return branches.filter((node) => !node.hasAttribute("inert"));
-}
-
-function openPalette() {
-  if (!palette || !finder || !palette.hidden) return;
-  paletteReturnFocus = document.activeElement;
-  finderPlaceholder = document.createComment("finder");
-  finder.replaceWith(finderPlaceholder);
-  paletteSlot.append(finder);
-  finder.classList.add("is-palette");
-  closeButton.hidden = finderHint.hidden = false;
-  inertWhilePaletteOpen = backgroundBranches();
-  for (const node of inertWhilePaletteOpen) node.setAttribute("inert", "");
-  palette.hidden = false;
-  document.body.style.overflow = "hidden";
-  filter?.focus();
-  filter?.select();
-}
-
-function closePalette() {
-  if (!palette || palette.hidden) return;
-  palette.hidden = true;
-  document.body.style.overflow = "";
-  for (const node of inertWhilePaletteOpen) node.removeAttribute("inert");
-  inertWhilePaletteOpen = [];
-  finder.classList.remove("is-palette");
-  closeButton.hidden = finderHint.hidden = true;
-  finderPlaceholder?.replaceWith(finder);
-  finderPlaceholder = null;
-  paletteReturnFocus?.focus?.();
-}
-
-if (palette && finder && filter) {
-  for (const trigger of document.querySelectorAll("[data-open-palette]")) {
-    trigger.hidden = false;
-    trigger.addEventListener("click", openPalette);
-  }
-  for (const control of document.querySelectorAll("[data-palette-close]")) {
-    control.addEventListener("click", closePalette);
-  }
-  window.addEventListener("pagehide", closePalette);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !palette.hidden) { event.preventDefault(); closePalette(); return; }
-    if ((event.key === "k" || event.key === "K") && (event.ctrlKey || event.metaKey)) { event.preventDefault(); openPalette(); }
-    else if (event.key === "Tab" && !palette.hidden) {
-      const stops = [filter, clearSearch, ...visibleFinderLinks(), closeButton].filter(node => !node.hidden);
-      const index = stops.indexOf(document.activeElement);
-      const step = index + (event.shiftKey ? -1 : 1);
-      const next = stops[((step % stops.length) + stops.length) % stops.length];
-      if (next) { event.preventDefault(); next.focus(); }
-    }
-  });
-}
-
-// Decode headline: the server renders the final text; the effect is transient and aria-hidden,
-// and the plain heading is restored as soon as it finishes.
-const heroHeading = document.querySelector(".hero h1");
-if (heroHeading && !reduceMotionQuery.matches && heroHeading.children.length === 0) {
-  const text = heroHeading.textContent;
-  const live = document.createElement("span");
-  live.className = "visually-hidden";
-  live.textContent = text;
-  const scramble = document.createElement("span");
-  scramble.className = "decode";
-  scramble.setAttribute("aria-hidden", "true");
-  scramble.textContent = text;
-  heroHeading.replaceChildren(live, scramble);
-  const glyphs = "▒░█/\\|_-=+<>*#01{}[]";
-  const start = performance.now();
-  let frame = 0;
-  const tick = (now) => {
-    const progress = reduceMotionQuery.matches ? 1 : Math.min(1, (now - start) / 520);
-    let out = "";
-    for (let i = 0; i < text.length; i += 1) {
-      const threshold = (i / text.length) * 0.8 + 0.12;
-      out += text[i] === " " || progress >= threshold ? text[i]
-        : (frame % 2 === 0 || i % 3 === 0) ? glyphs[Math.floor(Math.random() * glyphs.length)] : scramble.textContent[i] || text[i];
-    }
-    scramble.textContent = out;
-    frame += 1;
-    if (progress < 1) requestAnimationFrame(tick);
-    else heroHeading.textContent = text;
-  };
-  requestAnimationFrame(tick);
-}
-
-// Keep each category at a fixed point during and after a single radar sweep.
-const radarPanel = document.querySelector("[data-radar]");
-const radarCanvas = radarPanel?.querySelector("canvas");
-const radarContext = radarCanvas?.getContext?.("2d") ?? null;
-if (radarPanel && radarCanvas && radarContext && finderItems.length) {
-  const ctx = radarContext;
-  const categoryOut = radarPanel.querySelector("[data-radar-category]");
-  const pickOut = radarPanel.querySelector("[data-radar-pick]");
-  const entries = records.map(({ link }) => ({
-    name: link.querySelector("span")?.textContent.trim() ?? "",
-    pick: link.querySelector("strong")?.textContent.trim() ?? "",
-    href: link.getAttribute("href") ?? ""
-  }));
-  const rings = [{ r: 0.34, n: 10 }, { r: 0.54, n: 14 }, { r: 0.74, n: 18 }, { r: 0.94, n: Infinity }];
-  const nodes = [];
-  let k = 0;
-  rings.forEach((ring, ringIndex) => {
-    const count = Math.min(ring.n, entries.length - k);
-    for (let i = 0; i < count; i += 1, k += 1) {
-      nodes.push({ ...entries[k], ring: ringIndex, base: (i / count) * Math.PI * 2 + ringIndex * 0.37, x: 0, y: 0 });
-    }
-  });
-  let size = 0;
-  let pointer = null;
-  let hovered = null;
-  let sweep = 0;
-  let started;
-  let raf = 0;
-  let running = false;
-  // Give the radar its own query. Reading matches on a shared query can swallow Chromium change events.
-  const stillQuery = matchMedia("(prefers-reduced-motion: reduce)");
-  let still = stillQuery.matches;
-  let colors = {};
-  const css = () => getComputedStyle(root);
-  const readColors = () => {
-    const style = css();
-    colors = { accent: style.getPropertyValue("--accent").trim(), ink: style.getPropertyValue("--ink").trim(), line: style.getPropertyValue("--line").trim(), mono: style.getPropertyValue("--mono") };
-  };
-  const rgba = (hex, alpha) => {
-    const n = parseInt(hex.slice(1), 16);
-    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
-  };
-  // The node under a canvas point, from the positions of the last drawn frame. Shared by the hover
-  // readout and by clicks, because a tap on a touch screen arrives without any preceding pointermove.
-  function nodeAt(x, y) {
-    let best = null;
-    let bestDistance = 24;
-    for (const node of nodes) {
-      const distance = Math.hypot(x - node.x, y - node.y);
-      if (distance < bestDistance) { bestDistance = distance; best = node; }
-    }
-    return best;
-  }
-  function draw() {
-    if (!size) return;
-    const c = size / 2;
-    const R = c - 12;
-    ctx.clearRect(0, 0, size, size);
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = colors.line;
-    for (const ring of rings) { ctx.beginPath(); ctx.arc(c, c, R * ring.r, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.beginPath(); ctx.moveTo(c - R, c); ctx.lineTo(c + R, c); ctx.moveTo(c, c - R); ctx.lineTo(c, c + R); ctx.stroke();
-    if (typeof ctx.createConicGradient === "function") {
-      const gradient = ctx.createConicGradient(sweep - 1.1, c, c);
-      gradient.addColorStop(0, "rgba(0,0,0,0)");
-      gradient.addColorStop(0.175, rgba(colors.accent, 0.28));
-      gradient.addColorStop(0.176, "rgba(0,0,0,0)");
-      gradient.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = gradient;
-      ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.strokeStyle = rgba(colors.accent, 0.9);
-    ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(c + Math.cos(sweep) * R, c + Math.sin(sweep) * R); ctx.stroke();
-    for (const node of nodes) {
-      const ring = rings[node.ring];
-      const angle = node.base;
-      node.x = c + Math.cos(angle) * R * ring.r;
-      node.y = c + Math.sin(angle) * R * ring.r;
-      const behind = (((sweep - angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-      const glow = behind < 1.1 ? 1 - behind / 1.1 : 0;
-      if (glow > 0) {
-        ctx.fillStyle = rgba(colors.accent, glow * 0.22);
-        ctx.beginPath(); ctx.arc(node.x, node.y, 3 + glow * 6, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.fillStyle = rgba(colors.accent, 0.42 + glow * 0.58);
-      ctx.beginPath(); ctx.arc(node.x, node.y, 2 + glow * 1.4, 0, Math.PI * 2); ctx.fill();
-    }
-    const nearest = pointer ? nodeAt(pointer.x, pointer.y) : null;
-    if (nearest) {
-      ctx.strokeStyle = rgba(colors.accent, 0.9);
-      ctx.beginPath(); ctx.arc(nearest.x, nearest.y, 8, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([3, 4]);
-      ctx.strokeStyle = rgba(colors.accent, 0.5);
-      ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(nearest.x, nearest.y); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = colors.ink;
-      ctx.font = `600 11px ${colors.mono}`;
-      ctx.textAlign = nearest.x > c ? "right" : "left";
-      ctx.fillText(nearest.name.toLowerCase(), nearest.x + (nearest.x > c ? -12 : 12), nearest.y + 4);
-    }
-    if (nearest !== hovered) {
-      hovered = nearest;
-      if (categoryOut) categoryOut.textContent = nearest ? nearest.name.toLowerCase() : "hover a node";
-      if (pickOut) pickOut.textContent = nearest ? `→ ${nearest.pick}` : "—";
-      radarCanvas.style.cursor = nearest ? "pointer" : "crosshair";
-    }
-  }
-  function frame(now) {
-    if (!running) return;
-    started ??= now;
-    sweep = Math.min(1, (now - started) / 4400) * 2 * Math.PI;
-    draw();
-    if (sweep < 2 * Math.PI) raf = requestAnimationFrame(frame);
-    else stop();
-  }
-  const stop = () => { running = false; cancelAnimationFrame(raf); };
-  const start = () => {
-    if (!size || still || sweep >= 2 * Math.PI) return stop();
-    if (running) return;
-    running = true;
-    raf = requestAnimationFrame(frame);
-  };
-  function resize() {
-    const rect = radarCanvas.getBoundingClientRect();
-    size = rect.width;
-    if (!size) { stop(); return; }
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    radarCanvas.width = Math.round(size * dpr);
-    radarCanvas.height = Math.round(size * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw();
-    start();
-  }
-  radarCanvas.addEventListener("pointermove", (event) => {
-    const rect = radarCanvas.getBoundingClientRect();
-    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-    if (!running) draw();
-  });
-  radarCanvas.addEventListener("pointerleave", () => { pointer = null; if (!running) draw(); });
-  // A preference change after load stops the sweep on one static frame, or restarts it.
-  stillQuery.addEventListener("change", (event) => {
-    still = event.matches;
-    started = undefined;
-    sweep = 0;
-    draw();
-    start();
-  });
-  radarCanvas.addEventListener("click", (event) => {
-    const rect = radarCanvas.getBoundingClientRect();
-    const target = nodeAt(event.clientX - rect.left, event.clientY - rect.top) ?? hovered;
-    if (target?.href) window.location.assign(target.href);
-  });
-  themeButton?.addEventListener("click", () => { readColors(); draw(); });
-  radarPanel.hidden = false;
-  readColors();
-  new ResizeObserver(resize).observe(radarCanvas);
-  resize();
+  notice.textContent =
+    hours < 1
+      ? " (less than an hour ago)"
+      : days > 0
+        ? ` (${days} ${days === 1 ? "day" : "days"} ago)`
+        : ` (${hours} ${hours === 1 ? "hour" : "hours"} ago)`;
 }
 
 async function copyText(text) {
@@ -610,7 +408,8 @@ for (const button of document.querySelectorAll("[data-share-url]")) {
     try {
       await navigator.share({ title: "OmaPicks", text: button.dataset.shareText, url: button.dataset.shareUrl });
     } catch (error) {
-      if (error.name !== "AbortError" && status) status.textContent = "Could not open sharing. Use Copy link or Email.";
+      if (error.name !== "AbortError" && status)
+        status.textContent = "Could not open sharing. Use Copy link or Email.";
     }
   });
 }

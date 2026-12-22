@@ -16,7 +16,7 @@ test("weekly headlines agree with the leaders on their linked category pages", a
     rows.map((row) => ({ href: row.querySelector("a").getAttribute("href"), leader: row.querySelector("b")?.textContent })));
   for (const { href, leader } of headlines) {
     await page.goto(href);
-    const champion = page.locator(".pick-card.champion h3");
+    const champion = page.locator(".pick-card.champion .pluginName");
     if (leader) await expect(champion).toHaveText(leader);
     else await expect(champion).toHaveCount(0);
   }
@@ -43,28 +43,41 @@ test("RSS navigation opens the HTML feed and keeps the XML subscription link", a
   if (target.hash) await expect(page.locator(target.hash)).toBeVisible();
 });
 
-test("advertised searches filter both lists, handle empty queries, and Enter opens the first match", async ({ page }) => {
-  await page.goto("/");
-  for (const [query, id] of [["spotify", "music-players"], ["weather", "weather"], ["clipboard", "clipboard"]]) {
-    await page.getByRole("searchbox").fill(query);
-    const paths = links => links.evaluateAll(nodes => nodes.map(n => n.pathname).sort());
-    expect(await paths(page.locator("[data-catalog-row]:visible"))).toEqual(
-      await paths(page.locator("[data-finder-item]:visible a:first-child"))
-    );
-    await expect(page.locator(`[data-finder-item]:visible a[href="/picks/${id}/"]`)).toHaveCount(1);
+test("catalog and finder agree, keyboard navigation ignores an empty result", async ({ page }) => {
+  await page.goto("/#catalog");
+  for (const [query, id] of [
+    ["spotify", "music"],
+    ["weather", "weather"],
+    ["clipboard", "clipboard"],
+    ["copy text from an image", "ocr"]
+  ]) {
+    await page.locator("#filter").fill(query);
+    const first = page.locator(".catalog-row:visible").first();
+    await expect(first).toHaveAttribute("href", "/picks/" + id + "/");
+    await page.keyboard.press("Control+k");
+    await page.locator("#pick-filter").fill(query);
+    await expect(page.locator(".hitlist a").first()).toHaveAttribute("href", "/picks/" + id + "/");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#filter")).toHaveValue(query);
   }
-  await page.getByRole("searchbox").fill("no-such-category-123");
-  await expect(page.locator('[data-finder-empty]')).toBeVisible();
-  await expect(page.locator('[data-filter-empty]')).toBeVisible();
-  await page.getByRole("searchbox").fill("");
-  await expect(page.locator('[data-finder-empty]')).toBeHidden();
-  await expect(page.locator('[data-finder-item]:visible')).toHaveCount(await page.locator('[data-finder-item][data-suggested]').count());
-  await expect(page.locator('[data-catalog-row]:visible')).toHaveCount(await page.locator('[data-catalog-row]').count());
-  await page.getByRole("searchbox").fill("spotify");
-  const first = await page.locator("[data-finder-item]:visible a").first().getAttribute("href");
-  await page.getByRole("searchbox").press("Enter");
-  await expect(page).toHaveURL(new RegExp(`${first}$`));
+  await page.locator("#filter").fill("no-such-category-123");
+  await expect(page.locator("#results .blank")).toBeVisible();
+  await page.locator("[data-reset]").click();
+  await expect(page.locator(".catalog-row:visible")).toHaveCount(await page.locator(".catalog-row").count());
+  await page.keyboard.press("Control+k");
+  await page.locator("#pick-filter").fill("no-such-category-123");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".matches")).toContainText("No matches");
+  await page.locator("#pick-filter").fill("weather");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/picks\/weather\/$/);
 });
+
+async function expandSetup(card) {
+  await card.locator(".inspect > summary").click();
+  const action = card.locator(".action > summary");
+  if (await action.count()) await action.click();
+}
 
 test("comparison tables expose headers and related navigation is bounded", async ({ page, request }) => {
   const snapshot = await (await request.get("/rankings.json")).json();
@@ -103,6 +116,7 @@ test("copy link, install command, email and native sharing use the correct paylo
   // manual-root picks show a verified manual-setup link, and transition/unconfirmed picks withhold the command.
   const installCopy = page.locator("[data-install-copy]").first();
   const manualSetup = page.locator(".pick-card.champion .manual-setup").first();
+  await expandSetup((await installCopy.count()) ? installCopy.locator("xpath=ancestor::article[1]") : page.locator(".pick-card.champion"));
   if (await installCopy.count()) {
     const row = installCopy.locator("xpath=ancestor::div[contains(@class,'command-row')]");
     const command = await row.locator("code").textContent();
@@ -130,6 +144,7 @@ test("copy link, install command, email and native sharing use the correct paylo
   const projected = withAvailability(rankings, readyObs);
   await page.route("**/affirmative-install-fixture/", (route) => route.fulfill({ contentType: "text/html", body: renderFixtureType(projected.types[0], projected) }));
   await page.goto("/affirmative-install-fixture/");
+  await expandSetup(page.locator(".pick-card.champion"));
   const fixtureCopy = page.locator("[data-install-copy]").first();
   await expect(fixtureCopy).toBeVisible();
   await fixtureCopy.click();
@@ -161,9 +176,9 @@ test("skip link reaches main content and theme persists", async ({ page }) => {
   })).toBe(true);
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("searchbox")).toBeFocused();
+  await expect(page.locator("#finder")).toBeFocused();
   const before = await page.locator('html').getAttribute('data-theme');
-  await page.locator('[data-theme-toggle]').click();
+  await page.locator('header [data-theme-toggle]').click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', before === 'dark' ? 'light' : 'dark');
 });
@@ -176,88 +191,40 @@ function contrast(a, b) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-test("the hero finder doubles as an inert command palette and restores focus on close", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test("global finder handles focus, navigation and escape", async ({ page }) => {
   await page.goto("/");
-  const palette = page.locator("[data-palette]");
-  await expect(page.locator(".hero-copy .hero-finder")).toHaveCount(1);
-  await expect(palette).toBeHidden();
-  await page.keyboard.press("Control+k");
-  await expect(palette).toBeVisible();
-  await expect(palette.locator(".hero-finder")).toHaveCount(1);
-  await expect(page.locator(".site-header[inert]")).toHaveCount(1);
-  await expect(page.locator("footer[inert]")).toHaveCount(1);
-  await expect(page.locator(".hero[inert]")).toHaveCount(1);
-  await expect(page.locator("[data-palette][inert]")).toHaveCount(0);
-  await expect(page.getByRole("searchbox")).toBeFocused();
-  await page.getByRole("searchbox").fill("clipboard");
-  await page.keyboard.press("ArrowDown");
-  await expect(page.locator("[data-finder-item]:visible a").first()).toBeFocused();
-  // A character typed while a result has focus belongs to the query.
-  await page.keyboard.press("s");
-  await expect(page.getByRole("searchbox")).toBeFocused();
-  await expect(page.getByRole("searchbox")).toHaveValue("clipboards");
-  await page.getByRole("searchbox").fill("clipboard");
-  await page.keyboard.press("ArrowDown");
-  await expect(page.locator("[data-finder-item]:visible a").first()).toBeFocused();
-  await page.keyboard.press("ArrowUp");
-  await expect(page.getByRole("searchbox")).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(palette).toBeHidden();
-  await expect(page.locator("[inert]")).toHaveCount(0);
-  await expect(page.locator(".hero-copy .hero-finder")).toHaveCount(1);
-  const trigger = page.locator(".site-header [data-open-palette]");
-  await expect(trigger).toBeVisible();
+  const trigger = page.locator(".heroSearch");
   await trigger.click();
-  await expect(palette).toBeVisible();
+  const input = page.locator("#pick-filter");
+  await expect(input).toBeFocused();
+  await expect(page.locator(".hitlist a")).toHaveCount(await page.locator("[data-suggested]").count());
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator(".hitlist a").nth(1)).toHaveClass(/active/);
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator(".hitlist a").first()).toHaveClass(/active/);
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  await page.keyboard.press("Control+k");
-  await expect(palette).toBeVisible();
-  await page.getByRole("searchbox").fill("clipboard");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/picks\/clipboard\/$/);
-  await page.goBack();
-  await expect(palette).toBeHidden();
-  await expect(page.locator("[inert]")).toHaveCount(0);
-  await expect(page.getByRole("searchbox")).toBeVisible();
-  // Clicking outside search restores focus even after scrolling a short dialog.
-  await page.getByRole("searchbox").fill("");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const height of [900, 240]) {
-    await page.setViewportSize({ width: 1440, height });
-    await trigger.click();
-    await expect(palette).toBeVisible();
-    if (height === 240) {
-      expect(await palette.evaluate(el => {
-        el.scrollTop = el.scrollHeight;
-        return el.scrollTop;
-      })).toBeGreaterThan(0);
-    }
-    await palette.locator(".palette-backdrop").click({ position: { x: 20, y: height - 20 } });
-    await expect(palette).toBeHidden();
-    await expect(trigger).toBeFocused();
-    await expect(page.locator("[inert]")).toHaveCount(0);
-  }
+  await page.keyboard.press("Meta+k");
+  await expect(input).toBeFocused();
+  await input.fill("notes");
+  await page.locator("[data-empty]").click();
+  await expect(input).toHaveValue("");
+  await expect(input).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
 });
 
-test("tall sections still reveal on phones, narrow catalog cells wrap, and pick badges stay opaque", async ({ page }) => {
-  for (const width of [320, 680]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    await page.locator("#catalog").scrollIntoViewIfNeeded();
-    await expect(page.locator(".readout-panel")).toHaveClass(/is-in/);
-    await expect(page.locator(".readout-panel")).toHaveCSS("opacity", "1");
-    // Narrow catalog cells wrap instead of ellipsizing the availability note.
-    await expect(page.locator(".catalog-row .champ").first()).toHaveCSS("white-space", "normal");
-  }
-  // Status badges sit on preview images, so their background must be opaque (when featured supporting tiles exist).
-  if (await page.locator(".support .badge .status").count()) {
-    expect(await page.locator(".support .badge .status").first().evaluate((node) => getComputedStyle(node).backgroundColor)).toMatch(/^rgb\(/);
-    expect(await page.locator(".support .badge .status").first().evaluate((node) => Boolean(node.closest("[aria-hidden='true']")))).toBe(false);
-    expect(await page.locator(".support .badge .status").first().textContent()).toMatch(/Snapshot verified|Verified snapshot; update unverified|Community|Currently unavailable|Availability unknown/);
-  }
+test("mobile menu, theme choice and catalog fit at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.goto("/");
+  await page.locator(".menu").click();
+  await page.locator("#menuDlg .theme").click();
+  await page.locator("#menuDlg a").first().click();
+  await expect(page.locator("#catalog")).toBeVisible();
+  await expect(page).toHaveURL(/theme=(light|dark)#catalog/);
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
 test("reduced motion shows every section in its final state without waiting for scroll", async ({ browser }) => {
@@ -273,10 +240,8 @@ test("reduced motion shows every section in its final state without waiting for 
     expect(opacity).toBe("1");
     expect(transform).toBe("none");
   }
-  expect(await page.locator(".aurora").first().evaluate((node) => getComputedStyle(node).animationName)).toBe("none");
-  for (const layer of [".aurora", ".grain"]) {
-    expect(await page.locator(layer).first().evaluate((node) => getComputedStyle(node).display), layer).toBe("none");
-  }
+  await expect(page.locator(".sky")).toHaveCSS("animation-name","none");
+  await page.goto("http://127.0.0.1:4173/#catalog");
   // Hover animations collapse to a single instant frame as well.
   const row = page.locator(".catalog-row").first();
   await row.scrollIntoViewIfNeeded();
@@ -292,75 +257,55 @@ test("print uses paper and ink without translucent tiles", async ({ page }) => {
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(255, 255, 255)");
   expect(await page.evaluate(() => getComputedStyle(document.body).color)).toBe("rgb(17, 17, 17)");
   expect(await page.locator(".glass").first().evaluate((node) => getComputedStyle(node).backdropFilter)).toBe("none");
-  expect(await page.locator(".atmosphere").evaluate((node) => getComputedStyle(node).display)).toBe("none");
+  expect(await page.locator(".sky").evaluate((node) => getComputedStyle(node).display)).toBe("none");
 });
 
-test("the radar and headline decode are enhancements that leave the content intact", async ({ page, request }) => {
-  const html = await (await request.get("/")).text();
-  const heading = html.match(/<h1>([^<]+)<\/h1>/)[1];
-  await page.setViewportSize({ width: 1440, height: 900 });
-  // Pause before loading the page so even a slow runner starts at the first sweep frame.
-  await page.clock.install({ time: new Date("2026-10-30T06:00:00Z") });
-  await page.clock.pauseAt(new Date("2026-10-30T07:00:00Z"));
-  await page.goto("/");
-  const canvas = page.locator("[data-radar] canvas");
-  await expect(canvas).toBeVisible();
-  expect(await canvas.evaluate(el => el.width)).toBeGreaterThan(0);
-  const capture = () => canvas.evaluate(el => el.toDataURL());
-  const advanceSweep = async () => {
-    await page.clock.runFor(32);
-    const start = await capture();
-    await page.clock.runFor(160);
-    expect(await capture()).not.toBe(start);
-  };
-  const setMotion = async reducedMotion => {
-    // Listen after the radar so its own change handler has drawn before inspecting the canvas.
-    await page.evaluate(() => {
-      window.motionChanged = new Promise(resolve => {
-        matchMedia("(prefers-reduced-motion: reduce)")
-          .addEventListener("change", () => resolve(), { once: true });
-      });
-    });
-    await page.emulateMedia({ reducedMotion });
-    await page.evaluate(() => window.motionChanged);
-  };
-
-  await advanceSweep();
-  await canvas.hover({ position: { x: 145, y: 60 } });
-  await page.clock.runFor(32);
-  await expect(page.locator("[data-radar-pick]")).not.toHaveText("—");
-  await page.mouse.move(5, 5);
-  await setMotion("reduce");
-  const frozen = await capture();
-  await page.clock.runFor(160);
-  expect(await capture()).toBe(frozen);
-  await setMotion("no-preference");
-  const restartedAt = await page.evaluate(() => performance.now());
-  await advanceSweep();
-  const elapsed = await page.evaluate(() => performance.now()) - restartedAt;
-  await page.clock.fastForward(5000 - elapsed);
-  const settled = await capture();
-  await page.clock.runFor(160);
-  expect(await capture()).toBe(settled);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
-  await expect(page.locator(".hero h1 .decode")).toHaveCount(0);
+test("gallery supports touch, enlarged previews, focus restoration and resizing", async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto("http://127.0.0.1:4173/");
+    const total = await page.locator("#gallery article").count();
+    test.skip(!total, "No available previews");
+    const visible = page.locator("#gallery article:visible");
+    await expect(visible).toHaveCount(1);
+    if (total > 1) await page.locator("[data-slide='1']").tap();
+    const link = visible.locator(".preview");
+    await link.tap();
+    await expect(page.locator("#photo img")).toHaveAttribute("src", await link.evaluate((a) => a.href));
+    await page.locator("#photo [data-close]").tap();
+    await expect(link).toBeFocused();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(visible).toHaveCount(Math.min(3, total));
+  } finally {
+    await page.close();
+  }
 });
 
-test("a tap on a radar node opens its category on touch screens", async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true, reducedMotion: "reduce", viewport: { width: 1200, height: 900 } });
-  const page = await context.newPage();
-  await page.goto("http://127.0.0.1:4173/");
-  const canvas = page.locator("[data-radar] canvas");
-  await expect(canvas).toBeVisible();
-  // Under reduced motion the first finder item is node 0: angle 0 on the inner ring (0.34 of the radius).
-  const target = await canvas.evaluate((node) => {
-    const size = node.getBoundingClientRect().width;
-    return { x: size / 2 + (size / 2 - 12) * 0.34, y: size / 2 };
-  });
-  const href = await page.locator("[data-finder-item] a").first().getAttribute("href");
-  await canvas.tap({ position: target });
-  await expect(page).toHaveURL(new RegExp(`${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
-  await context.close();
+test("all published options can be paired and setup warnings survive differences-only mode", async ({
+  page,
+  request
+}) => {
+  const choices = (t) => [t.winner, t.runnerUp, ...(t.alternatives ?? [])].filter(Boolean);
+  const type = (await rankedTypes(request)).sort((a, b) => choices(b).length - choices(a).length)[0];
+  const picks = choices(type);
+  test.skip(picks.length < 3, "No three-option category");
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.goto("/picks/" + type.id + "/");
+  await page.locator(".compareBtn").click();
+  const sides = page.locator("[data-side]");
+  for (let i = 1; i < picks.length; i++) {
+    await sides.nth(1).selectOption(String(i));
+    await expect(sides.first().locator("option").nth(i)).toBeDisabled();
+    await expect(page.locator(".pickerLabel").last()).toContainText(picks[i].name);
+    await expect(page.locator(".jump a").last()).toHaveAttribute("href", "#option-" + picks[i].id);
+  }
+  await page.locator("#different").uncheck();
+  await expect(page.locator(".pairBody")).toContainText("Setup");
+  await expect(page.locator(".pairBody")).toContainText("Compatibility");
+  expect(await page.locator("#pair").evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
+  await page.locator(".jump a").last().click();
+  await expect(page.locator("#pair")).not.toBeVisible();
+  await expect(page.locator(".option:target")).toBeInViewport();
 });
 
 test("fragment links land their heading below the sticky header", async ({ page }) => {
@@ -377,12 +322,11 @@ test("discovery and email remain usable without JavaScript", async ({ browser })
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:4173/");
-  await expect(page.locator("[data-radar]")).toBeHidden();
-  await expect(page.locator("[data-palette]")).toBeHidden();
-  await expect(page.locator("[data-open-palette]")).toHaveCount(2);
-  await expect(page.locator("[data-open-palette]:visible")).toHaveCount(0);
+  await expect(page.locator(".finder")).toBeHidden();
   await expect(page.getByRole("searchbox")).toHaveCount(0);
-  await expect(page.locator("[data-suggested] a").first()).toBeVisible();
+  await page.locator(".heroSearch").click();
+  await expect(page.locator(".catalog-row").first()).toBeVisible();
+  await page.goBack();
   await expect(page.getByRole("heading", { name: "New to Omarchy?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Email", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeHidden();
@@ -406,6 +350,7 @@ test("recommendation cards expose their task evidence and related tools stay out
     const candidate = displayed[index];
     const card = page.locator(`.pick-card[data-option-rank="${rank}"]`);
     const summary = page.locator(`.option-summary[data-option-rank="${rank}"]`);
+    await card.locator(".inspect > summary").click();
     await expect(summary).toContainText(candidate.taskFit.reason);
     const details = card.locator(".capability-evidence");
     if (await details.count()) {
@@ -475,6 +420,7 @@ test("reviewed evidence opens by keyboard and unavailable selections stay readab
     await expect(page.locator(".availability-summary")).toContainText("2 days ago");
     await expect(page.locator(".availability-summary time")).toHaveText("October 28, 2026");
     await expect(page.locator(".availability-summary time")).toHaveAttribute("datetime", "2026-10-28T06:00:00.000Z");
+    await card.locator(".inspect > summary").click();
     const evidence = card.locator(".capability-evidence");
     await expect(evidence.locator("blockquote")).toBeHidden();
     await evidence.locator("summary").focus();
@@ -510,7 +456,7 @@ for (const theme of ["dark", "light"]) {
       });
       expect(gap, `featured note at ${width}px`).toBeGreaterThanOrEqual(0);
     };
-    const coreRoutes = ["/", "/picks/clipboard/", "/picks/network/", "/picks/screenshots/", "/methodology/", "/changelog/", "/feed/"];
+    const coreRoutes = ["/", "/#catalog", "/privacy/", "/picks/clipboard/", "/picks/network/", "/picks/screenshots/", "/methodology/", "/changelog/", "/feed/"];
     const narrowOnlyRoutes = ["/picks/file-sync/", "/picks/notifications/"];
     let contrastChecked = false;
     for (const width of [320, 768, 1024, 1440]) {
@@ -565,7 +511,7 @@ test("retired categories keep useful routes to their separate tasks", async ({ p
       expect((await request.get(`/picks/${successor.id}/`)).ok()).toBe(true);
     }
   }
-  await page.goto("/");
+  await page.goto("/#catalog");
   await page.getByRole("searchbox").fill("idle timeout");
   await expect(page.locator('[data-catalog-row][href="/picks/idle-sleep/"]')).toBeVisible();
   await expect(page.locator('[data-catalog-row][href="/picks/lock-idle/"]')).toHaveCount(0);
@@ -612,6 +558,7 @@ test("denied clipboard selects the complete visible feed address and command", a
     contentType: "text/html", body: renderFixtureType(rankings.types[0], rankings)
   }));
   await page.goto("/command-fixture/");
+  await expandSetup(page.locator(".pick-card.champion"));
   const row = page.locator(".command-row").first();
   await row.getByRole("button", { name: "Copy install command" }).click();
   await expect(row.getByRole("status")).toContainText("selected text");
@@ -634,19 +581,18 @@ test("finder ranks task and option matches, links alternatives and clears a dism
   await page.goto("/finder-fixture/");
   await page.keyboard.press("/");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  const trigger = page.locator("#catalog [data-open-palette]");
+  const trigger = page.locator(".finder");
   await trigger.click();
   const input = page.getByRole("searchbox");
-  const first = page.locator("[data-finder-item]:visible a").first();
+  const first = page.locator(".hitlist a").first();
   for (const [q, path] of [["network", "network/"], ["wi fi", "network/"], ["screen shot", "screenshots/"],
     ["omascratch", "network/#option-scratch"], ["another author", "network/#option-scratch"]]) {
     await input.fill(q);
     await expect(first).toHaveAttribute("href", "/picks/" + path);
   }
-  await expect(first).toContainText("Omascratch · Currently unavailable");
+  await expect(first).toContainText("Currently unavailable");
   await input.fill("omascratch");
-  await expect(page.locator("[data-finder-item]:visible a[href$='#option-scratch-2']")).toContainText("Omascratch");
-  await expect(page.locator("[data-catalog-row]:visible")).toContainText("Also matches Omascratch");
+  await expect(page.locator(".hitlist a[href$='#option-scratch-2']")).toContainText("Omascratch");
   await input.fill('Obsidian <img src=x> & "Notes"');
   await expect(first).toContainText('Obsidian <img src=x> & "Notes"');
   await expect(first.locator("img")).toHaveCount(0);
@@ -657,27 +603,21 @@ test("finder ranks task and option matches, links alternatives and clears a dism
   await page.keyboard.press("Tab");
   await expect(input).toBeFocused();
   await close.click();
-  await expect(trigger).toBeFocused();
-  await expect(page.locator("[data-query]")).toContainText("0 of 3 categories match “<empty>”");
-  await page.getByRole("button", { name: "Clear filter" }).click();
-  await expect(page.locator("[data-catalog-row]:visible")).toHaveCount(3);
+  await trigger.click();
   await expect(input).toHaveValue("");
 });
 
-test("the full finder opens above the fold and secondary pages link to it", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  const { rankings } = weatherFixture();
-  await page.clock.setFixedTime(new Date(rankings.generatedAt));
-  await page.route("**/home-fixture/", route => route.fulfill({ contentType: "text/html", body: renderFixtureHome(rankings) }));
-  for (const [width, height] of [[320, 640], [390, 844], [768, 1024]]) {
-    await page.setViewportSize({ width, height });
-    await page.goto("/home-fixture/");
-    await expect(page.getByRole("searchbox")).toBeInViewport({ ratio: 1 });
-    if (width > 320) await expect(page.locator("[data-suggested] a").first()).toBeInViewport({ ratio: 1 });
-  }
-  await page.goto("/methodology/");
-  await page.getByRole("link", { name: "Search", exact: true }).click();
-  await expect(page.getByRole("searchbox")).toBeFocused();
+test("secondary pages search locally, including offline fallback to the catalog", async ({ page }) => {
+  await page.goto("/privacy/");
+  await page.locator(".finder").click();
+  await page.locator("#pick-filter").fill("screenshots");
+  await expect(page.locator(".hitlist a").first()).toHaveAttribute("href", "/picks/screenshots/");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/picks\/screenshots\/$/);
+  await page.route("**/assets/catalog.json", (route) => route.abort());
+  await page.keyboard.press("Control+k");
+  await page.locator(".hitlist a").click();
+  await expect(page.locator("#catalog")).toBeVisible();
 });
 
 test("Notes keeps both choices and vault setup in view before previews", async ({ page }) => {
@@ -700,11 +640,12 @@ test("Notes keeps both choices and vault setup in view before previews", async (
   await expect(page.getByText(description, { exact: false })).toHaveCount(1);
   for (const name of ["Omasticky", "Obsidian Notes"]) {
     await expect(page.locator(".option-summary").getByRole("heading", { name })).toBeInViewport({ ratio: 1 });
-    await expect(page.getByRole("button", { name: `Copy install command for ${name}`, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: `Copy install command for ${name}`, exact: true })).toBeHidden();
   }
-  await expect(page.locator(".option-summary").getByText(/Requires a configured Markdown vault/)).toBeInViewport({ ratio: 1 });
-  await page.locator(".option-summary a").last().click();
+  await expect(page.locator(".use").getByText(/Requires a configured Markdown vault/)).toBeVisible();
+  await expandSetup(page.locator("#option-obsidian"));
   await expect(page.locator("#details-option-obsidian")).toBeInViewport();
+  await expect(page.getByRole("button", { name:"Copy install command for Obsidian Notes"})).toBeVisible();
 });
 
 test("the method overview and publication index link to the full records", async ({ page }) => {
@@ -730,34 +671,30 @@ test("every qualified placement is searchable by its full name, including shared
       name, path: `/picks/${encodeURIComponent(type.id)}/#${encodeURIComponent("option-" + encodeURIComponent(id))}`
     })));
   await page.goto("/");
+  await page.locator(".finder").click();
   const missing = await page.getByRole("searchbox").evaluate((field, entries) => entries.filter(({ name, path }) => {
     field.value = name;
     field.dispatchEvent(new Event("input"));
-    return !Array.from(document.querySelectorAll("[data-finder-item]:not([hidden]) a"))
-      .some(link => link.getAttribute("href") === path && link.querySelector("strong").textContent.startsWith(name));
+    return !Array.from(document.querySelectorAll(".hitlist a"))
+      .some(link => link.getAttribute("href") === path && link.querySelector("b").textContent.startsWith(name));
   }), placements);
   expect(missing).toEqual([]);
 });
 
-test("domain filters group the catalog cleanly without writing localStorage and combine with search", async ({ page }) => {
-  await page.goto("/");
-  const beforeStorage = await page.evaluate(() => Object.keys(localStorage));
-  await expect(page.locator("[data-domain-section]")).toHaveCount(9);
-  await expect(page.locator("[data-domain-filters]")).toBeVisible();
-  const totalRows = await page.locator("[data-catalog-row]").count();
-  await page.locator('[data-domain-filter="developer-ai"]').click();
-  await expect(page.locator('[data-domain-filter="developer-ai"]')).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("[data-domain-section]:visible")).toHaveCount(1);
-  await expect(page.locator('[data-domain-section="developer-ai"]')).toBeVisible();
-  await expect(page.locator("[data-catalog-row]:visible")).toHaveCount(9);
-  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(beforeStorage);
-  await page.getByRole("searchbox").fill("github");
-  await expect(page.locator("[data-catalog-row]:visible")).toHaveCount(1);
-  await expect(page.locator('[data-catalog-row][data-type-id="github"]')).toBeVisible();
-  await page.locator(".active-filter [data-clear]").click();
-  await expect(page.locator('[data-domain-filter=""]')).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("[data-domain-section]:visible")).toHaveCount(9);
-  await expect(page.locator("[data-catalog-row]:visible")).toHaveCount(totalRows);
+test("domain controls combine with catalog search and persist only in the page", async ({ page }) => {
+  await page.goto("/#catalog");
+  const domain = await page.locator('[data-type-id="notes"]').getAttribute("data-domain");
+  const matches = page.locator(`[data-catalog-row][data-domain="${domain}"]`);
+  await page.locator(`.groups [data-group="${domain}"]`).click();
+  await expect(page.locator(".catalog-row:visible")).toHaveCount(await matches.count());
+  await page.locator("#filter").fill("notes");
+  await expect(page.locator('[data-type-id="notes"]')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(page.locator("#groupChoice")).toHaveValue(domain);
+  await page.locator("#groupChoice").selectOption("");
+  await page.locator("[data-clear]").click();
+  await expect(page.locator(".catalog-row:visible")).toHaveCount(await page.locator(".catalog-row").count());
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
 
 test("2.0.0 3-card layout, At a Glance table, manual setup, and dated fallback banner stay honest across viewports", async ({ page }) => {
@@ -795,8 +732,13 @@ test("2.0.0 3-card layout, At a Glance table, manual setup, and dated fallback b
     await expect(page.locator('.pick-card[data-option-rank="2"]')).toContainText("02 Another reviewed option");
     await expect(page.locator('.pick-card[data-option-rank="2"] [data-install-copy]')).toHaveCount(1);
     await expect(page.locator('.pick-card[data-option-rank="3"]')).toContainText("03 Third reviewed option");
+    await page.locator(".compareBtn").click();
+    await expect(page.locator(".pairBody .warn").first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expandSetup(page.locator('.pick-card[data-option-rank="3"]'));
     await expect(page.locator('.pick-card[data-option-rank="3"] .manual-setup')).toBeVisible();
     await expect(page.locator('.pick-card[data-option-rank="3"] [data-install-copy]')).toHaveCount(0);
+    await page.locator("details > summary").filter({hasText:"Side-by-side summary"}).click();
     const glance = page.getByRole("table", { name: /At a glance comparison/ });
     await expect(glance.getByRole("columnheader")).toHaveCount(4);
     await expect(page.locator(".glance-section .table-scroll")).toHaveAttribute("tabindex", "0");
