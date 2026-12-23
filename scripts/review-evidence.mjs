@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { refresh, boundedFetch, fetchJson, codeRevision, buildWeeklyArtifacts } from "../build/refresh.mjs";
 import { availabilityFor } from "../build/availability.mjs";
 import { snapshotMethodology } from "../build/methodology.mjs";
+import { reviewBatch, writeBatch } from "./review-batch.mjs";
 import { ALGORITHM_VERSION, run as discovery } from "./category-discovery.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -49,13 +50,16 @@ export async function reviewEvidence({ root = ROOT, now = new Date(), fetchImpl 
   const result = await refresh({ root, now, fetchImpl, dryRun: true, revision: codeRevision(root) });
   const output = path.join(root, "tmp/review-evidence");
   await mkdir(output, { recursive: true });
-  const inputs = result.auditInputs;
+  const previous = withDiscovery && previousFile ? await json(previousFile) : null;
+  const inputs = { ...result.auditInputs, previousInactiveReviewedKeys: previous?.inactiveReviewedKeys ?? [] };
   await save(path.join(output, "inputs.json"), inputs);
   await save(path.join(output, "review-queue.json"), result.reviewQueue);
-  const priorities = result.reviewQueue.assignments.filter((entry) => entry.previousPick || entry.wouldEnterPodium || entry.status !== "pending");
+  const availability = availabilityFor(result.rankings, inputs.catalog.body, { now, previousState: result.classificationAudit.state, registry: inputs.registry });
+  const report = reviewBatch(inputs, { rankings: result.rankings, reviewQueue: result.classificationAudit.reviewQueue,
+    graceHistory: result.reviewQueue.graceHistory }, availability);
+  await writeBatch(output, report);
   // JSON is authoritative; do not interpolate upstream names into Actions Markdown/commands.
-  const summary = `Review evidence captured ${inputs.now}. ${result.reviewQueue.assignments.length} unresolved research assignments; ${priorities.length} priority assignments. ${result.computedChanges.length} proposed leading-option changes. ${result.classificationAudit?.discoveryCuration?.expired?.length ?? 0} expired discovery decisions need cleanup or review. No recommendations were published.\n\nCandidate pages are staged separately and must pass validation. Captured inputs and explicit review priorities are in the review-evidence artifact. A queue departure is not necessarily an editorial decision.`;
-  await save(path.join(output, "priorities.json"), priorities);
+  const summary = `Review evidence captured ${inputs.now}. ${result.reviewQueue.assignments.length} unresolved research assignments; ${report.batch.length} plugins in the next batch. ${report.coverage.filter((t) => !t.setupCount).length} tasks have no setup and ${report.coverage.filter((t) => t.setupCount === 1).length} have one option. ${result.computedChanges.length} proposed leading-option changes. ${result.classificationAudit?.discoveryCuration?.expired?.length ?? 0} expired discovery decisions need cleanup or review. No recommendations were published.\n\nCandidate pages are staged separately and must pass validation. Captured inputs and explicit review priorities are in the review-evidence artifact. A queue departure is not necessarily an editorial decision.`;
   await writeFile(path.join(output, "summary.md"), summary + "\n");
   if (summaryFile) await appendFile(summaryFile, `\n### Evidence review\n\n${summary}\n`);
   if (withDiscovery) {
@@ -68,7 +72,7 @@ export async function reviewEvidence({ root = ROOT, now = new Date(), fetchImpl 
       config: await json(path.join(root, "data/category-discovery.json")), taskReviews: inputs.taskReviews, pluginProfiles: inputs.pluginProfiles,
       evidenceObservations: inputs.evidenceObservations, previousRankings: inputs.previous, previousState: inputs.previousState ?? null, previousReviewQueue: inputs.previousReviewQueue,
       validation: { minimumCatalogSize: 1000, previousStatsCount: inputs.previous?.source?.stats?.count ?? null },
-      now: inputs.now, previous: previousFile ? await json(previousFile) : null, commit: inputs.codeRevision };
+      now: inputs.now, previous, commit: inputs.codeRevision };
     const file = path.join(output, "discovery-inputs.json");
     await save(file, discoveryInputs);
     await discovery({ root, output: path.join(root, "tmp/category-discovery"), inputFile: file, summaryFile });

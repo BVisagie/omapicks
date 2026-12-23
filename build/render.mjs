@@ -453,6 +453,7 @@ function searchRecord(type, method, suggested) {
     const state = candidate.state.toLowerCase();
     warnings.set(state, (warnings.get(state) ?? 0) + 1);
   }
+  const setupCount = picks.length - held.length;
   const status = type.eligibleCount
     ? `${type.eligibleCount} ${reviewedPresentation(method) ? "qualified" : "competed"}`
     : "No pick yet";
@@ -468,7 +469,11 @@ function searchRecord(type, method, suggested) {
     aliases: DISCOVERY.aliases[type.id] ?? [],
     desc: [...new Set([type.description, type.taskContract?.outcome].filter(Boolean))].join(" · "),
     built: (type.builtIns ?? []).map((b) => b.name),
-    status: [status, ...Array.from(warnings, ([state, count]) => `${count} ${state}`)].join(" · "),
+    setupCount,
+    status: method.version === "2.0.0" && picks.length
+      ? setupCount ? `${setupCount} with setup${held.length ? " · " + held.length + " paused" : ""}`
+        : picks.length === 1 ? picks[0].state : "No setup available"
+      : [status, ...Array.from(warnings, ([state, count]) => `${count} ${state}`)].join(" · "),
     caution: !picks.length || held.length > 0,
     picks
   };
@@ -486,8 +491,13 @@ function browseLabel(count, { all = false } = {}) {
   return `${all ? "Browse all" : "Browse"} ${count} ${categoryNoun(count)}`;
 }
 
-function hasV2Availability(rankings) {
-  return Number(rankings?.currentAvailability?.schemaVersion ?? 0) >= 2;
+// Historical and unprojected snapshots retain their original presentation.
+function setupAware(rankings) {
+  return rankings.methodologyVersion === "2.0.0" && Object.hasOwn(rankings, "currentAvailability");
+}
+
+function withSetup(type, method) {
+  return published(type).filter((pick) => canShowInstallControl(pick, method));
 }
 
 function isCandidateAvailable(candidate) {
@@ -523,10 +533,10 @@ export function featuredTypes(rankings, count = 6) {
   const modern = reviewedPresentation(method);
   const types = rankings?.types ?? [];
   if (modern && rankings?.currentAvailability === null) return [];
-  if (modern && hasV2Availability(rankings)) {
-    const availableCount = (type) => [type.winner, type.runnerUp, ...(type.alternatives ?? [])].filter(isCandidateAvailable).length;
+  if (setupAware(rankings)) {
+    const availableCount = (type) => withSetup(type, method).length;
     const ranked = types
-      .filter((type) => type.winner && type.runnerUp && isCandidateAvailable(type.winner) && isCandidateAvailable(type.runnerUp))
+      .filter((type) => canShowInstallControl(type.winner, method) && canShowInstallControl(type.runnerUp, method))
       .slice()
       .sort((a, b) => availableCount(b) - availableCount(a) || b.eligibleCount - a.eligibleCount || a.id.localeCompare(b.id));
     return selectDiversified(ranked, count, { diversifyDomains: true });
@@ -539,32 +549,34 @@ export function featuredTypes(rankings, count = 6) {
 }
 
 export function suggestedTypes(rankings, featured = [], count = 5) {
+  const method = snapshotMethodology(rankings);
+  const target = (type) => setupAware(rankings) ? withSetup(type, method)[0] : type.winner;
   const selected = [];
   const seenTypes = new Set();
   const seenWinners = new Set();
   for (const type of featured) {
-    if (seenTypes.has(type.id)) continue;
+    if (seenTypes.has(type.id) || !target(type)) continue;
     seenTypes.add(type.id);
-    if (type.winner) seenWinners.add(type.winner.id);
+    seenWinners.add(target(type).id);
     selected.push(type);
     if (selected.length >= count) return selected;
   }
   const ranked = (rankings?.types ?? [])
-    .filter((type) => type.winner)
+    .filter(target)
     .slice()
     .sort((a, b) => {
-      const availA = isCandidateAvailable(a.winner) ? 1 : 0;
-      const availB = isCandidateAvailable(b.winner) ? 1 : 0;
+      const availA = isCandidateAvailable(target(a)) ? 1 : 0;
+      const availB = isCandidateAvailable(target(b)) ? 1 : 0;
       return availB - availA || b.eligibleCount - a.eligibleCount || a.id.localeCompare(b.id);
     });
   for (const type of ranked) {
-    if (seenTypes.has(type.id) || seenWinners.has(type.winner.id)) continue;
+    if (seenTypes.has(type.id) || seenWinners.has(target(type).id)) continue;
     seenTypes.add(type.id);
-    seenWinners.add(type.winner.id);
+    seenWinners.add(target(type).id);
     selected.push(type);
     if (selected.length >= count) return selected;
   }
-  if (!selected.length) {
+  if (!selected.length && !setupAware(rankings)) {
     for (const type of (rankings?.types ?? []).slice().sort(byCategoryName)) {
       selected.push(type);
       if (selected.length >= count) break;
@@ -895,6 +907,26 @@ function commandRow(text, label, options = {}) {
 
 function builtInNote(type, method) {
   const builtIns = (type.builtIns ?? []).filter((entry) => entry?.id);
+  if (method.version === "2.0.0") {
+    const source = "https://github.com/omacom/omarchy/blob/88171d0507e8d63e6f3069ac84e434e41f6bf23d/shell/plugins/";
+    const guides = {
+      calendar: ["panels/clock/BarWidget.qml#L8-L17", "Left-click the clock in the Omarchy bar to check a date. Community picks here let you browse your events."],
+      "desktop-clocks": ["panels/clock/BarWidget.qml#L8-L24", "The bar clock already shows the time. Right-click it to cycle through date and time formats."],
+      "idle-sleep": ["services/idle/Service.qml#L17-L29", 'Omarchy includes screensaver and lock timers. Enabling Idle alone does not set up automatic suspend. To pause the timers temporarily, see <a class="link" href="/picks/keep-awake/">Keep Awake</a>.'],
+      "keep-awake": ["services/idle/Service.qml#L15-L29", 'The Idle service pauses its timers while Stay Awake is active. To change the timers themselves, see <a class="link" href="/picks/idle-sleep/">Idle &amp; Sleep Settings</a>.'],
+      audio: ["panels/audio/Panel.qml#L869-L1099", "Try the built-in Audio panel to adjust speaker and microphone volume, select devices or mix playback by app."]
+    };
+    const guide = guides[type.id];
+    if (guide) {
+      const commands = builtIns.filter((entry) => entry.officialCommand);
+      return `<aside class="glass builtin-note" aria-labelledby="builtin-heading">
+        <h2 id="builtin-heading">Included with Omarchy</h2>
+        <p>${guide[1]}</p>
+        <small>Outside the community ranking · ${outboundLink(source + guide[0], "Omarchy source")}</small>
+        ${commands.length ? `<details><summary>Enable the built-in ${icon("down")}</summary>${commands.map((entry) => commandRow(entry.officialCommand, `Omarchy command for ${entry.name}`)).join("")}</details>` : ""}
+      </aside>`;
+    }
+  }
   if (!builtIns.length) return "";
   return `<aside class="glass builtin-note" aria-labelledby="builtin-heading">
       <h2 id="builtin-heading">Included with Omarchy</h2>
@@ -942,9 +974,13 @@ function authorBadge(type, week, method) {
 function fallbackBanner(type) {
   const fallback = type.projection?.fallback;
   if (!fallback) return "";
-  const lead = fallback.winnerStatus === "unavailable"
+  const lead = fallback.winnerStatus !== "unavailable" && type.winner?.taskFit?.evidenceStatus === "recheck-pending"
+    ? "Setup for this week’s first choice is paused for review."
+    : type.winner?.availability?.reason === "revision-changed"
+    ? "This week’s first choice changed after review."
+    : fallback.winnerStatus === "unavailable"
     ? "This week's first choice is currently unavailable."
-    : "Availability of this week's first choice is currently unconfirmed.";
+    : "Setup for this week’s first choice could not be confirmed.";
   const rankWord = ordinalWord(fallback.availableRank);
   const checked = fallback.checkedAt ? ` Checked ${escapeHtml(dateLabel(fallback.checkedAt) ?? fallback.checkedAt)}.` : "";
   return `<aside class="glass fallback-banner" role="note" data-availability-fallback>
@@ -1180,6 +1216,7 @@ function optionCards(type, candidates, method, rankings, start = 1) {
         const unique = facts.slice(0, 2).filter((f) => !common.some((c) => c.value === f.value));
         const setup = facts[2];
         const score = grade(candidate);
+        const deferScore = method.version === "2.0.0" && (all.length === 1 || setup.warn);
         const manual = candidateInstallMode(candidate) === "manual";
         const heading = start === 1 ? "h2" : "h3";
         const sub = start === 1 ? "h3" : "h4";
@@ -1188,7 +1225,7 @@ function optionCards(type, candidates, method, rankings, start = 1) {
         <div class="topline"><div class="opTag"><span class="sr">${rankLabel(rank, method)}</span>
           ${all.length > 1 ? `<strong aria-hidden="true">#${rank}</strong>` : ""}
           <span${setup.warn ? ' class="warn"' : ""}>${!setup.warn && common.some((c) => c.label === setup.label) ? "Reviewed option" : escapeHtml(setup.value)}</span></div>
-          ${score === null ? "" : `<span class="score" aria-label="Weekly score ${score} out of 100">${score}<small>/100</small></span>`}</div>
+          ${score === null || deferScore ? "" : `<span class="score" aria-label="Weekly score ${score} out of 100">${score}<small>/100</small></span>`}</div>
         <div class="opBody"><div class="name"><${heading} class="pluginName">${escapeHtml(candidate.name)}</${heading}>
           <small>${escapeHtml(authorDisplay(candidate))}${candidate.version ? ` · v${escapeHtml(String(candidate.version).replace(/^v/, ""))}` : ""}</small></div>
           ${hasPreview ? picture(candidate) : ""}
@@ -1200,7 +1237,7 @@ function optionCards(type, candidates, method, rankings, start = 1) {
           <div class="sources">${outboundLink(candidate.repository, escapeHtml(safeUrl(candidate.repository, "").replace(/^https:\/\//, "") || "Repository"))}${outboundLink(candidate.detailUrl, "Original listing")}</div>
           ${
             method.scoring?.model === "v2" && candidate.contributions
-              ? `<details><summary>Weekly score breakdown ${icon("down")}</summary>
+              ? `<details><summary>Weekly score breakdown${deferScore && score !== null ? ` · ${score}/100` : ""} ${icon("down")}</summary>
             ${Object.entries(measures)
               .filter(([key]) => key in candidate.contributions)
               .map(
@@ -1474,23 +1511,30 @@ function featureArticle(type, slot = 0, method) {
 
 function catalogRow(type, method, suggested) {
   const record = searchRecord(type, method, suggested);
-  const first = record.picks[0];
+  const first = method.version === "2.0.0" ? record.picks.find((p) => !p.blocked) ?? record.picks[0] : record.picks[0];
   return `<a class="catalog-row" href="/picks/${encodeURIComponent(type.id)}/" data-catalog-row data-type-id="${escapeHtml(type.id)}" data-domain="${escapeHtml(record.group)}" data-record="${escapeHtml(JSON.stringify(record))}"${suggested ? " data-suggested" : ""}>
     <span class="miniIcon">${icon(record.symbol, 19)}</span><b class="type">${escapeHtml(type.name)}</b>
-    <span class="match">${first ? escapeHtml(first.name + " · " + first.author) : "No reviewed pick yet"}</span>
+    <span class="match">${first ? escapeHtml(first.name + " · " + first.author) : escapeHtml(type.description)}</span>
     <small class="${record.caution ? "warn" : ""}">${escapeHtml(record.status)}</small>${icon("arrow", 17)}
   </a>`;
 }
 
-function catalog(types, suggested, method) {
+function catalog(types, suggested, method, filterSetup) {
+  const ready = types.filter((type) => withSetup(type, method).length).length;
   const groups = groupCatalogByDomain(types).map(({ domain, types }) => ({ ...domain, count: types.length }));
-  const filters = [{ id: "", title: "All categories", count: types.length }, ...groups];
+  const filters = [{ id: "", title: "All groups", count: types.length }, ...groups];
   return `<section class="wrap page" id="catalog" tabindex="-1" aria-labelledby="catalog-heading">
     <a class="link back" href="/">${icon("back", 16)} Home</a>
     <h2 id="catalog-heading">Browse categories</h2>
     <p class="intro">${types.length} ${types.length === 1 ? "task" : "tasks"} across ${groups.length} ${groups.length === 1 ? "group" : "groups"}.</p>
-    <div class="filters" hidden><div class="field">${icon("filter")}
-      <input id="filter" type="search" aria-label="Filter this catalog" placeholder="Filter this catalog…" maxlength="160" autocomplete="off">
+    ${filterSetup && !ready ? '<p class="warn">No community setup is currently confirmed. Showing all tasks and their weekly review status.</p>' : ""}
+    <div class="filters" hidden>
+      ${filterSetup && ready ? `<div class="task-scope" role="group" aria-label="Task availability">
+        <button class="btn" data-scope="setup" aria-pressed="true">With setup (${ready})</button>
+        <button class="btn" data-scope="all" aria-pressed="false">All tasks (${types.length})</button>
+      </div>` : ""}
+      <div class="field">${icon("filter")}
+      <input id="filter" type="search" aria-label="Filter this catalog" placeholder="Search all tasks…" maxlength="160" autocomplete="off">
       <button data-clear hidden aria-label="Clear catalog filter">${icon("close")}</button></div>
       <div class="groups" role="group" aria-label="Category groups">${filters
         .map(
@@ -1498,7 +1542,7 @@ function catalog(types, suggested, method) {
         )
         .join("")}</div>
       <label class="groupChoice">${icon("grid")}<select id="groupChoice" aria-label="Choose category group">${filters
-        .map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.title)} (${d.count})</option>`)
+        .map((d) => `<option value="${escapeHtml(d.id)}" data-label="${escapeHtml(d.title)}">${escapeHtml(d.title)} (${d.count})</option>`)
         .join("")}</select>${icon("down")}</label>
     </div>
     <div id="results"><div class="split report" hidden><span role="status"></span><button class="link" data-group=""></button></div>
@@ -1542,7 +1586,9 @@ function picture(candidate) {
     ${mediaImage(candidate, { caption: previewCaptions.get(candidate.localImage) })}<span>${icon("expand", 16)}</span></a>`;
 }
 
-function front(types) {
+function front(rankings, method) {
+  const types = rankings.types ?? [];
+  const filtered = setupAware(rankings);
   const starters = [
     ["screenshots", "capture", "Take a screenshot"],
     ["notes", "note", "Jot down a note"],
@@ -1551,8 +1597,10 @@ function front(types) {
     .map(([id, k, label]) => {
       const t = types.find((type) => type.id === id);
       if (!t) return "";
+      const usable = withSetup(t, method).length;
+      if (filtered && !usable) return "";
       return `<a href="/picks/${id}/"><span class="pixel">${sprite(k)}</span><div><b>${label}</b>
-        <small>${t.eligibleCount} reviewed ${t.eligibleCount === 1 ? "option" : "options"}</small></div>${icon("arrow")}</a>`;
+        <small>${filtered ? `${usable} with setup` : `${t.eligibleCount} reviewed ${t.eligibleCount === 1 ? "option" : "options"}`}</small></div>${icon("arrow")}</a>`;
     })
     .join("");
   const samples = [];
@@ -1560,7 +1608,7 @@ function front(types) {
     const t = types.find((type) => type.id === id);
     if (!t) continue;
     const picks = published(t).filter(
-      (p) => isCandidateAvailable(p) && safeLocalImage(p.localImage) !== "/assets/placeholder.svg"
+      (p) => (filtered ? canShowInstallControl(p, method) : isCandidateAvailable(p)) && safeLocalImage(p.localImage) !== "/assets/placeholder.svg"
     );
     const p = picks.find((p) => p.name === { notes: "Omasticky", weather: "Meteobar" }[id]) ?? picks[0];
     if (!p) continue;
@@ -1569,7 +1617,7 @@ function front(types) {
       <span>${escapeHtml(previewCaptions.get(p.localImage) ?? cardSummary(t, p).title)}</span></a></article>`);
   }
   return `<div class="split taskhead"><h2>${starters ? "Start with a task" : "Explore the rankings"}</h2>
-    <a class="link" href="#catalog">${escapeHtml(browseLabel(types.length, { all: true }))} ${icon("arrow")}</a></div>
+    <a class="link" href="#catalog">${escapeHtml(browseLabel(types.length, { all: !filtered }))} ${icon("arrow")}</a></div>
     <div class="three starters">${starters}</div>
     ${
       samples.length
@@ -1614,8 +1662,9 @@ function categoryNavigation(type, rankings) {
   </section>`;
 }
 
-function starterCollections(rankings) {
-  const types = new Map(rankings.types.map((type) => [type.id, type]));
+function starterCollections(rankings, method) {
+  const types = new Map(rankings.types.filter((type) => !setupAware(rankings) || withSetup(type, method).length)
+    .map((type) => [type.id, type]));
   const cards = DISCOVERY.collections.map((collection) => {
     const picks = collection.types.map((id) => types.get(id)).filter(Boolean);
     if (!picks.length) return "";
@@ -1623,6 +1672,7 @@ function starterCollections(rankings) {
       <p>${escapeHtml(collection.description)}</p>
       <ul class="chips">${picks.map((type) => `<li><a class="chip" href="/picks/${type.id}/">${escapeHtml(type.name)}</a></li>`).join("")}</ul></article>`;
   }).filter(Boolean);
+  if (!cards.length && setupAware(rankings)) return "";
   return `<section class="glass tile getting-started" aria-labelledby="getting-started-heading">
     <div class="newcomer"><p class="kicker">start with a task, not a plugin list</p><h2 id="getting-started-heading">New to Omarchy?</h2>
       <p><a href="https://omarchy.org/">Omarchy</a> is a Linux desktop built around the keyboard. Plugins add tools and shortcuts to your setup. Explore a task below, compare this week’s picks, and visit the original listing for setup and version requirements.</p></div>
@@ -1712,6 +1762,7 @@ function homePage(rankings, history = []) {
   const weekly = weeklyChanges(rankings, history);
   const featured = featuredTypes(rankings, 5);
   const suggestedIds = suggestedIdsFor(rankings, featured);
+  const collections = starterCollections(rankings, method);
   const catalogTypes = types.slice().sort(byCategoryName);
   const date = dateLabel(rankings.generatedAt) ? new Date(rankings.generatedAt).toLocaleDateString("en-GB",
     {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}) : "";
@@ -1722,7 +1773,7 @@ function homePage(rankings, history = []) {
     ${snapshotNotice(rankings)}
     <a class="heroSearch" id="finder" href="#catalog" data-open-palette>${icon("search",22)}<span>Search tasks, plugins or authors</span><kbd aria-hidden="true">Ctrl K</kbd></a>
   </div></section>
-  <div class="wrap front">${front(types)}
+  <div class="wrap front">${front(rankings, method)}
   ${currentAvailabilityNotice(rankings)}
   ${weeklySummary(rankings, weekly)}
   ${weeklyDetails(rankings, weekly, method)}
@@ -1740,10 +1791,10 @@ function homePage(rankings, history = []) {
   </details>`
       : ""
   }
-  <details class="collections"><summary>New to Omarchy? Explore starter collections ${icon("down")}</summary>${starterCollections(rankings)}</details>
+  ${collections ? `<details class="collections"><summary>New to Omarchy? Explore starter collections ${icon("down")}</summary>${collections}</details>` : ""}
   <div class="outro"><div><h2>How are picks chosen?</h2><p>We check task evidence and requirements before scoring each plugin. No sponsorships or paid placements.</p></div><a class="link" href="/methodology/">Read the method ${icon("arrow")}</a></div>
   </div></div>
-  ${catalog(catalogTypes, suggestedIds, method)}`;
+  ${catalog(catalogTypes, suggestedIds, method, setupAware(rankings))}`;
   return shell({
     title: "OmaPicks",
     description: modern ? "Reviewed Omarchy plugin options with task evidence, requirements, and weekly popularity comparisons." : "Independent weekly rankings of Omarchy plugins, one champion and one runner-up per app type.",
@@ -1783,6 +1834,39 @@ function scoreboard(type, method) {
   </div>`;
 }
 
+function shortlistNote(type, rankings, method) {
+  if (!type.winner || !reviewedPresentation(method)) return "";
+  if (!setupAware(rankings)) return type.runnerUp ? "" :
+    `<p class="shortlist-note">One option currently qualifies for this task. Additional options appear after they meet the same task requirements.${recheckNote(type, " ")}</p>`;
+  if (type.projection?.fallback) return "";
+  const count = withSetup(type, method).length;
+  if (count === 0) {
+    const message = type.runnerUp ? "Setup is unavailable for all of this week’s choices."
+      : type.winner.availability?.status === "unavailable" ? "This week’s only pick is currently unavailable."
+      : type.winner.taskFit?.evidenceStatus === "recheck-pending" ? "This week’s pick keeps its place during a limited review period. Setup is paused."
+      : type.winner.availability?.reason === "revision-changed" ? "This week’s only pick changed after review. Setup is paused until the update is reviewed."
+      : "Setup for this week’s pick could not be confirmed.";
+    return `<p class="shortlist-note warn">${message}</p>`;
+  }
+  if (!type.runnerUp) return `<p class="shortlist-note">One reviewed option this week.${recheckNote(type, " ")}</p>`;
+  return count === 1 ? '<p class="shortlist-note">Only one weekly choice currently has setup available.</p>' : "";
+}
+
+function emptyShortlist(type, method) {
+  const current = method.version === "2.0.0";
+  const reason = {
+    calendar: "The shared task requires browsing events. A date grid alone is insufficient.",
+    "idle-sleep": "A plugin needs to save both the inactivity timers and the actions they trigger.",
+    audio: "A qualifying mixer must control both output and microphone volume and switch audio devices.",
+    firewall: "A pick must let you inspect, add and remove host firewall rules. A firewall switch alone is insufficient.",
+    "app-network-blocking": "A pick must show app connections and let you block and unblock an individual app. Domain blocks affect every program."
+  }[type.id];
+  return `<section class="glass shortlist-empty" aria-labelledby="shortlist-empty-heading">
+    <h2 id="shortlist-empty-heading">${current ? "No community pick this week" : "No reviewed option yet"}</h2>
+    <p>${current ? reason ?? "No plugin cleared the task and setup checks for this weekly shortlist." : "No candidate currently meets this task's review requirements. Research leads remain unranked until their capabilities and requirements are established."}</p>
+    ${recheckNote(type)}<a href="/#catalog">Browse other tasks</a></section>`;
+}
+
 function typePage(type, rankings) {
   const method = snapshotMethodology(rankings);
   const modern = reviewedPresentation(method);
@@ -1820,13 +1904,13 @@ function typePage(type, rankings) {
     </section>
     ${fallbackBanner(type)}
     ${builtInNote(type, method)}
-    ${modern && type.winner && !type.runnerUp ? `<p class="shortlist-note">One option currently qualifies for this task. Additional options appear after they meet the same task requirements.${recheckNote(type, " ")}</p>` : ""}
-    ${modern ? `<div class="split factline">
+    ${shortlistNote(type, rankings, method)}
+    ${modern && (!isV2 || type.winner) ? `<div class="split factline">
       <b>${type.eligibleCount} qualified ${type.eligibleCount === 1 ? "option" : "options"}${type.eligibleCount > count ? `<small>${count} published</small>` : ""}</b>
-      ${count > 1 ? `<button class="compareBtn" hidden data-open="pair">${icon("compare")} Compare${count > 2 ? " two" : ""}</button>` : ""}</div>
+      ${count > 1 ? `<button class="compareBtn" hidden data-open="pair">${icon("compare")} Compare${setupAware(rankings) && withSetup(type, method).length < 2 ? " weekly picks" : count > 2 ? " two" : ""}</button>` : ""}</div>
       ${type.eligibleCount > count ? '<p class="limit">The weekly shortlist includes the first two places and up to five more qualified options, in rank order. <a class="link" href="/methodology/">How we rank</a></p>' : ""}
       ${compareDialog(type,rankings)}` : ""}
-    ${modern && !type.winner ? `<section class="glass shortlist-empty" aria-labelledby="shortlist-empty-heading"><h2 id="shortlist-empty-heading">No reviewed option yet</h2><p>No candidate currently meets this task's review requirements. Research leads remain unranked until their capabilities and requirements are established.</p>${recheckNote(type)}<a href="/#catalog">Browse other tasks</a></section>` : modern ? `<div class="podium${podiumClass}">${optionCards(type, displayed, method, rankings)}</div>${rationale(type,method)}` : `<div class="podium${podiumClass}" data-animate>
+    ${modern && !type.winner ? emptyShortlist(type, method) : modern ? `<div class="podium${podiumClass}">${optionCards(type, displayed, method, rankings)}</div>${rationale(type,method)}` : `<div class="podium${podiumClass}" data-animate>
       ${legacyCandidateCard(type.winner, "winner", { runnerUp: type.runnerUp, topScorer: type.topScorer, method, generatedAt: rankings.generatedAt })}
       ${scoreboard(type, method)}
       ${legacyCandidateCard(type.runnerUp, "runner-up", { method, generatedAt: rankings.generatedAt })}
@@ -2254,7 +2338,8 @@ async function copyOptionalDirectory(source, destination) {
 
 export function withAvailability(rankings, availability) {
   const projected = structuredClone(rankings);
-  if (!reviewedPresentation(snapshotMethodology(rankings))) return projected;
+  const method = snapshotMethodology(rankings);
+  if (!reviewedPresentation(method)) return projected;
   const valid = [1, 2].includes(availability?.schemaVersion) && availability.rankingsGeneratedAt === rankings.generatedAt &&
     Number.isFinite(Date.parse(availability.generatedAt)) && availability.plugins && typeof availability.plugins === "object" && !Array.isArray(availability.plugins);
   projected.currentAvailability = valid ? {
@@ -2283,15 +2368,17 @@ export function withAvailability(rankings, availability) {
     }
     const slots = weekly.map((candidate, index) => ({ rank: index + 1, id: candidate.id, name: candidate.name, status: candidate.availability.status }));
     const availableSlots = slots.filter((slot) => slot.status === "available");
-    const leadingAvailable = availableSlots[0] ?? null;
+    const actionable = slots.filter((slot, i) => canShowInstallControl(weekly[i], method));
+    const leadingAvailable = (setupAware(projected) ? actionable : availableSlots)[0] ?? null;
     const winnerStatus = type.winner?.availability?.status ?? null;
     type.projection = {
       weeklyCount: slots.length,
       availableCount: availableSlots.length,
+      setupCount: actionable.length,
       unavailableCount: slots.filter((slot) => slot.status === "unavailable").length,
       unknownCount: slots.filter((slot) => slot.status === "unknown").length,
       leadingAvailable,
-      fallback: type.winner && leadingAvailable && leadingAvailable.rank > 1 && (winnerStatus === "unavailable" || winnerStatus === "unknown")
+      fallback: type.winner && leadingAvailable && leadingAvailable.rank > 1
         ? {
             winnerStatus,
             winnerId: type.winner.id,

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { renderFixtureHome, renderFixtureType, withAvailability } from "../build/render.mjs";
 import { availabilityFor } from "../build/availability.mjs";
 import { snapshotMethodology } from "../build/methodology.mjs";
@@ -6,6 +7,12 @@ import { migrationsForSnapshot } from "../build/category-migrations.mjs";
 
 // Rankings change every Monday and search also covers champion and runner-up names, so
 // expectations come from the rendered page and its snapshot rather than hard-coded counts.
+async function expectDefaultCatalog(page, rows = page.locator(".catalog-row")) {
+  const count = await rows.evaluateAll((items) => items.filter((row) =>
+    !document.querySelector('[data-scope="setup"]') || JSON.parse(row.dataset.record).picks.some((pick) => !pick.blocked)).length);
+  await expect(page.locator(".catalog-row:visible")).toHaveCount(count);
+}
+
 async function rankedTypes(request) {
   return (await (await request.get("/rankings.json")).json()).types;
 }
@@ -66,7 +73,7 @@ test("catalog and finder agree, keyboard navigation ignores an empty result", as
   await page.locator("#filter").fill("no-such-category-123");
   await expect(page.locator("#results .blank")).toBeVisible();
   await page.locator("[data-reset]").click();
-  await expect(page.locator(".catalog-row:visible")).toHaveCount(await page.locator(".catalog-row").count());
+  await expectDefaultCatalog(page);
   await page.keyboard.press("Control+k");
   await page.locator("#pick-filter").fill("no-such-category-123");
   await page.keyboard.press("Enter");
@@ -248,7 +255,7 @@ test("reduced motion shows every section in its final state without waiting for 
   await expect(page.locator(".sky")).toHaveCSS("animation-name","none");
   await page.goto("http://127.0.0.1:4173/#catalog");
   // Hover animations collapse to a single instant frame as well.
-  const row = page.locator(".catalog-row").first();
+  const row = page.locator(".catalog-row:visible").first();
   await row.scrollIntoViewIfNeeded();
   await row.hover();
   const durations = await row.evaluate((node) => [getComputedStyle(node).animationDuration, getComputedStyle(node, "::before").animationDuration]);
@@ -368,22 +375,34 @@ test("system light theme preserves hero and starter artwork without JavaScript",
   expect(await appearance(false)).toEqual(await appearance(true));
 });
 
-test("discovery and email remain usable without JavaScript", async ({ browser }) => {
+test("discovery and email remain usable without JavaScript", async ({ browser, request }) => {
+  const { collections } = JSON.parse(await readFile(new URL("../site/discovery.json", import.meta.url), "utf8"));
+  const catalog = await (await request.get("/assets/catalog.json")).json();
+  const ready = new Set(catalog.filter((t) => t.picks.some((pick) => !pick.blocked)).map((t) => t.id));
+  const groups = collections.map((group) => group.types.filter((id) => ready.has(id))).filter((ids) => ids.length);
+  const links = groups.flat().map((id) => "/picks/" + id + "/");
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:4173/");
   await expect(page.locator(".finder")).toBeHidden();
   await expect(page.getByRole("searchbox")).toHaveCount(0);
   await page.locator(".heroSearch").click();
-  await expect(page.locator(".catalog-row").first()).toBeVisible();
+  await expect(page.locator(".catalog-row:visible")).toHaveCount(catalog.length);
   await page.goBack();
-  await page.locator(".collections > summary").click();
-  await expect(page.getByRole("heading", { name: "New to Omarchy?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Email", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeHidden();
-  await expect(page.locator('.starter-card')).toHaveCount(3);
-  await page.locator('.starter-card a').first().click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notes');
+  await expect(page.locator(".starter-card")).toHaveCount(groups.length);
+  if (links.length) {
+    await page.locator(".collections > summary").click();
+    await expect(page.getByRole("heading", { name: "New to Omarchy?" })).toBeVisible();
+    const starters = page.locator(".starter-card a");
+    expect(await starters.evaluateAll((items) => items.map((a) => a.getAttribute("href")))).toEqual(links);
+    const first = await starters.first().innerText();
+    await starters.first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(first);
+  } else {
+    await expect(page.locator(".collections")).toHaveCount(0);
+  }
   await expect(page.locator("[data-copy-command]:visible, [data-theme-toggle]:visible")).toHaveCount(0);
   await context.close();
 });
@@ -783,14 +802,14 @@ test("domain controls combine with catalog search and persist only in the page",
   const domain = await page.locator('[data-type-id="notes"]').getAttribute("data-domain");
   const matches = page.locator(`[data-catalog-row][data-domain="${domain}"]`);
   await page.locator(`.groups [data-group="${domain}"]`).click();
-  await expect(page.locator(".catalog-row:visible")).toHaveCount(await matches.count());
+  await expectDefaultCatalog(page, matches);
   await page.locator("#filter").fill("notes");
   await expect(page.locator('[data-type-id="notes"]')).toBeVisible();
   await page.setViewportSize({ width: 390, height: 800 });
   await expect(page.locator("#groupChoice")).toHaveValue(domain);
   await page.locator("#groupChoice").selectOption("");
   await page.locator("[data-clear]").click();
-  await expect(page.locator(".catalog-row:visible")).toHaveCount(await page.locator(".catalog-row").count());
+  await expectDefaultCatalog(page);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
 
@@ -844,8 +863,8 @@ test("2.0.0 3-card layout, At a Glance table, manual setup, and dated fallback b
 });
 
 test("featured showcase handles 0, 1, and multiple compatible categories with fixed fixtures", async ({ page, browser }) => {
-  const { rankings, winner } = weatherFixture();
-  const avail = { status: "available", checkedAt: "2026-10-28T06:00:00Z", compatibility: { status: "ready" }, verificationCoverage: "snapshot-verified" };
+  const { rankings, winner, revision } = weatherFixture();
+  const avail = { status: "available", observedCommit: revision, installationMode: "command", checkedAt: "2026-10-28T06:00:00Z", compatibility: { status: "ready" }, verificationCoverage: "snapshot-verified" };
   const unavail = { status: "unavailable", checkedAt: "2026-10-28T06:00:00Z", compatibility: { status: "needs-fixes" } };
   const mk = (id, name, st, extra = {}) => ({ ...winner, id, name, score: 0.7, metrics: { copies: 35, hearts: 7, stars: 8, views: 40 }, normalized: { freshness: 0.85 }, availability: st, ...extra });
   const base = { ...rankings, methodologyVersion: "2.0.0", currentAvailability: { generatedAt: "2026-10-28T06:00:00Z", catalogGeneratedAt: "2026-10-28T05:00:00Z", schemaVersion: 2 } };
@@ -907,4 +926,41 @@ test("featured showcase handles 0, 1, and multiple compatible categories with fi
   } finally {
     await touchContext.close();
   }
+});
+
+test("browse starts with usable setups and search can reach every task on mobile", async ({ page }) => {
+  const { rankings, winner, revision } = weatherFixture();
+  const ready = { status: "available", checkedAt: rankings.generatedAt, compatibility: { status: "ready" },
+    installationMode: "command", observedCommit: revision };
+  const types = [
+    { ...rankings.types[0], id: "notes", name: "Notes", winner: { ...winner, availability: ready } },
+    { ...rankings.types[0], id: "calendar", name: "Calendar", winner: { ...winner, id: "clock",
+      taskFit: { ...winner.taskFit, evidenceStatus: "recheck-pending" }, availability: ready } },
+    { ...rankings.types[0], id: "idle-sleep", name: "Idle & Sleep Settings", winner: null, eligibleCount: 0 }
+  ];
+  const body = renderFixtureHome({ ...rankings, types, methodologyVersion: "2.0.0", currentAvailability: { schemaVersion: 2 } });
+  await page.route("**/browse-fixture/", (r) => r.fulfill({ contentType: "text/html", body }));
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/browse-fixture/#catalog");
+  const setup = page.getByRole("button", { name: "With setup (1)" });
+  const all = page.getByRole("button", { name: "All tasks (3)" });
+  const shown = page.locator(".catalog-row:visible");
+  await expect(setup).toHaveAttribute("aria-pressed", "true");
+  await expect(shown).toHaveCount(1);
+  await expect(shown).toHaveAttribute("data-type-id", "notes");
+  await expect(page.locator(".starter-card a")).toHaveCount(1);
+  await expect(page.locator(".starter-card a")).toHaveAttribute("href", "/picks/notes/");
+  await all.click();
+  await expect(shown).toHaveCount(3);
+  await expect(page.locator('[data-type-id="calendar"]')).toContainText("Install paused");
+  await setup.click();
+  await page.locator("#filter").fill("show me the date");
+  await expect(shown.first()).toContainText("built-in clock");
+  await expect(shown.first()).toHaveAttribute("href", "/picks/calendar/");
+  await page.locator("#filter").fill("idle timeout");
+  await expect(shown.first()).toContainText("No pick yet");
+  await page.locator("[data-clear]").click();
+  await expect(shown).toHaveCount(1);
+  await expect(setup).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

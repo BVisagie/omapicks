@@ -38,6 +38,7 @@ const tests = {
     "website monitoring"
   ],
   "network-diagnostics": [
+    "network diagnostics",
     "monitor my network traffic",
     "track network usage",
     "monitor network",
@@ -62,10 +63,11 @@ const tests = {
   mail: ["read email"],
   clipboard: ["recently copied text"],
   notes: ["notes app", "best note taking plugin"],
-  "window-management": ["swap windows"],
+  "window-management": ["swap windows", "window management"],
   "screen-recording": ["stop screen recording", "stop recording my screen", "start recording my display"],
   screenshots: ["stop screen capture", "turn off screenshot"],
   "keep-awake": [
+    "prevent sleep",
     "prevent screen timeout",
     "prevent my screen from going black",
     "prevent screen from turning off",
@@ -75,6 +77,7 @@ const tests = {
     "keep my display on"
   ],
   "idle-sleep": [
+    "suspend after 10 minutes",
     "turn off screen after 5 minutes",
     "turn off display after inactivity",
     "turn off sleep",
@@ -148,7 +151,9 @@ const tests = {
     "lower keyboard brightness"
   ],
   brightness: ["turn up brightness", "change external monitor brightness", "turn the screen brightness down"],
-  calendar: ["google calendar"],
+  calendar: ["google calendar", "view my events", "show me the date", "browse upcoming events"],
+  dictionary: ["dictionary", "define a word"],
+  "shortcut-guides": ["shortcut guides"],
   audio: [
     "mute my laptop",
     "toggle mute",
@@ -176,4 +181,11 @@ test("distinguish temporary sleep prevention from automatic timeouts", () => {
       query
     );
   }
+});
+
+test("date lookup and media timers do not promise an unverified plugin capability", () => {
+  assert.match(match("show me the date")[0].context, /built-in clock/);
+  assert.equal(match("view my events")[0].context, "");
+  for (const query of ["sleep timer for music", "podcast sleep timer", "Spotify sleep timer"])
+    assert.equal(match(query).length, 0, query);
 });

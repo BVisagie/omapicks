@@ -466,7 +466,7 @@ test("report-only hybrid discovery surfaces 6 lexical leads with fresh IDs, read
     registry: { status: "available", retiredPluginIds: [returningReady.id] },
     now: firstDate
   });
-  assert.equal(report.algorithmVersion, 7);
+  assert.equal(report.algorithmVersion, 8);
   for (const [id, typeId] of [
     ["fresh.storm-view", "weather-radar"],
     ["fresh.herdr-panel", "agent-monitoring"],

@@ -103,8 +103,8 @@ function find() {
   qs(".matches").textContent = results.length
     ? results.length + " matching " + (results.length === 1 ? "category" : "categories")
     : typed
-      ? "No matches. Try one of these tasks"
-      : "Suggested tasks";
+      ? list.length ? "No matches. Try one of these tasks" : "No matches"
+      : list.length ? "Suggested tasks" : "Search all tasks by name, plugin or author";
   hits.classList.toggle("fallback", typed && !results.length);
   hits.replaceChildren();
   function link(t, label, meta, p) {
@@ -215,18 +215,32 @@ if (qs("#catalog")) {
   const filter = qs("#filter");
   const group = qs("#groupChoice");
   const report = qs(".report");
+  const scopes = qsa("[data-scope]");
+  const defaultScope = scopes.length ? "setup" : "all";
+  let scope = defaultScope;
   const byId = new Map(rows.map((row) => [row.dataset.typeId, row]));
   const labels = new Map(rows.map((row) => [row.dataset.typeId, qs(".match", row).textContent]));
   qs(".filters").hidden = report.hidden = false;
   function update(scroll = true) {
-    const results = match ? match(filter.value) : [];
+    const searching = Boolean(filter.value.trim());
+    const all = searching || scope === "all";
+    const results = (match ? match(filter.value) : []).filter(({ t }) => all || t.setupCount);
+    for (const button of scopes) {
+      button.disabled = searching;
+      button.setAttribute("aria-pressed", String(button.dataset.scope === (all ? "all" : "setup")));
+    }
+    for (const option of group.options) {
+      const count = results.filter(({ t }) => !option.value || option.value === t.group).length;
+      option.textContent = option.dataset.label + " (" + count + ")";
+    }
     const shown = results.filter(({ t }) => !group.value || t.group === group.value);
     for (const b of qsa(".groups button")) b.setAttribute("aria-pressed", String(group.value === b.dataset.group));
     qs("[data-clear]").hidden = !filter.value;
-    qs("[role=status]", report).textContent = shown.length + (shown.length === 1 ? " category" : " categories");
+    qs("[role=status]", report).textContent = shown.length + (shown.length === 1 ? " category" : " categories") +
+      (searching && scopes.length ? " · Searching all tasks" : "");
     const reset = qs("button", report);
     reset.hidden = shown.length === results.length;
-    reset.textContent = filter.value
+    reset.textContent = searching
       ? results.length + " results in all categories"
       : "Show all " + results.length + " categories";
     qs("#results .blank").hidden = !!shown.length;
@@ -248,6 +262,11 @@ if (qs("#catalog")) {
     )
       qs("#results").scrollIntoView();
   }
+  for (const button of scopes)
+    button.onclick = () => {
+      scope = button.dataset.scope;
+      update();
+    };
   for (const button of qsa("[data-group]"))
     button.onclick = () => {
       group.value = button.dataset.group;
@@ -256,7 +275,10 @@ if (qs("#catalog")) {
   group.onchange = filter.oninput = () => update();
   for (const button of qsa("[data-clear],[data-reset]"))
     button.onclick = () => {
-      if (button.hasAttribute("data-reset")) group.value = "";
+      if (button.hasAttribute("data-reset")) {
+        group.value = "";
+        scope = defaultScope;
+      }
       filter.value = "";
       filter.focus();
       update();

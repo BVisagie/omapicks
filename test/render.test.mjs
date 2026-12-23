@@ -436,7 +436,7 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.match(feedPage, /rel="apple-touch-icon" href="\/apple-touch-icon\.png" sizes="180x180"/);
   assert.match(home, /Find your next/);
   assert.match(home, /Find a task or plugin/);
-  assert.match(home, new RegExp(`Browse all ${typeCount} categories`));
+  assert.match(home, new RegExp(`Browse ${rankings.methodologyVersion === "2.0.0" ? "" : "all "}${typeCount} categories`));
   if (featured.length) assert.match(home, modern ? /Compare reviewed options/ : /Compare champion and runner-up/);
   assert.match(home, /id="pick-filter"/);
   assert.match(home, /catalog-row/);
@@ -1076,7 +1076,8 @@ test("site/discovery.json domains form an exact 1-to-1 partition of all categori
 test("v2 availability gates featured comparisons to >= 2 compatible picks while keeping suggestions decoupled", () => {
   const mk = (id, status, extra = {}) => ({
     ...fixtureCandidate({ id, name: id, score: 0.7, metrics: { copies: 40, hearts: 6, stars: 5, views: 50 }, normalized: { freshness: 0.85 }, ...extra }),
-    availability: { status, checkedAt: "2026-12-16T06:00:00Z", compatibility: { status: status === "available" ? "ready" : "needs-fixes" } }
+    upstreamObservedCommit: "a".repeat(40),
+    availability: { status, observedCommit: "a".repeat(40), installationMode: "command", checkedAt: "2026-12-16T06:00:00Z", compatibility: { status: status === "available" ? "ready" : "needs-fixes" } }
   });
   const base = {
     schemaVersion: 1,

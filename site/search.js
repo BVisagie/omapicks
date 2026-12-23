@@ -360,6 +360,9 @@ function createSearch(types) {
     // common verb cannot outweigh an explicit task or device name.
     const screen = any("screen", "monitor", "display");
     const playback = any("music", "media", "song", "playback", "spotify");
+    // A playback timer is outside the reviewed system sleep and player-control tasks.
+    if (includes("sleep", "timer") && (playback || any("podcast", "radio", "sound")) &&
+        !any("system", "idle", "screen", "inactivity") && !entriesByName.has(n)) return [];
     const recording = any("record", "screencast");
     const capture = any("capture", "screenshot", "snipping");
     const timed =
@@ -447,6 +450,8 @@ function createSearch(types) {
       if (recording && (screen || any("video", "screencast", "desktop"))) return "screen-recording";
       if (capture && screen && !any("text", "ocr", "color")) return "screenshots";
       if (keep) return "keep-awake";
+      if (includes("event") && any("view", "browse", "calendar", "agenda", "upcoming")) return "calendar";
+      if (includes("date") && terms.every((k) => ["date", "today", "s", "popup"].includes(k))) return "calendar";
       if (powerAction && !screen) return "power-menu";
       if (screen && includes("off", "without", "sleep")) return "power-menu";
       if (includes("screen", "time") && !any("lock", "sleep", "timer", "timeout")) return "screen-time";
@@ -536,15 +541,17 @@ function createSearch(types) {
     }
     const scoped = scopedIntent();
     const context =
-      scoped === "system-monitor" && includes("fan")
-        ? "Related task · Fan readings and controls have not been verified."
-        : scoped === "system-monitor" && any("temperature", "storage")
-          ? "Related task · CPU and memory are reviewed. Check sensor and storage support separately."
-          : scoped === "dev-ports" && any("process", "kill")
-            ? "Related task · Only processes listening on a local port"
-            : scoped === "display-monitors" && displayOff
-              ? "Display outputs · For automatic timeouts, see Idle & Sleep Settings."
-              : "";
+      scoped === "calendar" && includes("date") && !includes("event")
+        ? "Check a date with the built-in clock"
+        : scoped === "system-monitor" && includes("fan")
+          ? "Related task · Fan readings and controls have not been verified."
+          : scoped === "system-monitor" && any("temperature", "storage")
+            ? "Related task · CPU and memory are reviewed. Check sensor and storage support separately."
+            : scoped === "dev-ports" && any("process", "kill")
+              ? "Related task · Only processes listening on a local port"
+              : scoped === "display-monitors" && displayOff
+                ? "Display outputs · For automatic timeouts, see Idle & Sleep Settings."
+                : "";
 
     function preferIntent() {
       if (includes("spotify", "client")) return "music-players";

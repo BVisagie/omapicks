@@ -422,3 +422,60 @@ test("omit empty image rows and combine shared scoring advantages", () => {
   assert.doesNotMatch(html.split("More choices for this task")[1], /class="noPreview"/);
   assert.match(html, /Marketplace hearts gave Forecast forecast 10.0 more points than Forecast rain and 15.0 more points than Forecast snow/);
 });
+
+test("setup skips grace, invalid manual instructions and missing observations without moving weekly picks", () => {
+  const rankings = snapshot();
+  rankings.methodologyVersion = "2.0.0";
+  const type = rankings.types[0];
+  type.winner.taskFit.evidenceStatus = "recheck-pending";
+  type.runnerUp.installation = { mode: "manual", instructionsUrl: "https://github.com/example/rain" };
+  const ready = { status: "available", checkedAt: "2026-10-29T06:00:00Z", observedCommit: revision,
+    installationMode: "command", compatibility: { status: "ready" } };
+  const observations = { ...observation(rankings, { forecast: ready, rain: { ...ready, installationMode: "manual" }, snow: ready }), schemaVersion: 2 };
+  const current = withAvailability(rankings, observations);
+  const projected = current.types[0];
+  assert.equal(projected.projection.setupCount, 1);
+  assert.equal(projected.projection.availableCount, 3);
+  assert.equal(projected.projection.fallback.availableRank, 3);
+  const html = renderFixtureType(projected, current);
+  assert.match(html, /paused for review.*href="#option-snow"/);
+  assert.match(html, /data-option-rank="1" data-option-id="forecast"/);
+  const home = renderFixtureHome(current);
+  assert.match(home, /<span class="match">Forecast snow · Example/);
+  assert.doesNotMatch(home, /class="showcase"/);
+  delete observations.plugins.snow;
+  const partial = withAvailability(rankings, observations);
+  assert.equal(partial.types[0].projection.setupCount, 0);
+  assert.equal(partial.types[0].projection.fallback, null);
+  assert.doesNotMatch(renderFixtureHome(partial), /data-suggested|data-scope=|class="showcase"/);
+  type.runnerUp.taskFit.installationSource = { url: type.runnerUp.installation.instructionsUrl, sha256: "b".repeat(64) };
+  const restored = withAvailability(rankings, observations);
+  assert.equal(restored.types[0].projection.fallback.availableRank, 2);
+  assert.match(renderFixtureHome(restored), /With setup \(1\)/);
+  assert.match(renderFixtureType(restored.types[0], restored), /Read setup instructions for Forecast rain/);
+});
+
+test("stock guides explain limits only on current task pages and never supply a community setup", () => {
+  const rankings = snapshot();
+  const solo = { ...rankings.types[0], id: "calendar", name: "Calendar", runnerUp: null, alternatives: [], eligibleCount: 1, builtIns: [] };
+  assert.doesNotMatch(renderFixtureType(solo, rankings), /Left-click the clock/);
+  rankings.methodologyVersion = "2.0.0";
+  rankings.types = [solo];
+  const missing = withAvailability(rankings, null);
+  const home = renderFixtureHome(missing);
+  assert.match(home, /No community setup is currently confirmed/);
+  assert.match(home, /data-type-id="calendar"/);
+  assert.doesNotMatch(home, /data-scope=|data-suggested|starter-card/);
+  const page = renderFixtureType(missing.types[0], missing);
+  assert.match(page, /Left-click the clock.*browse your events/);
+  assert.match(page, /88171d0507e8d63e6f3069ac84e434e41f6bf23d\/shell\/plugins\/panels\/clock\/BarWidget.qml#L8-L17/);
+  assert.doesNotMatch(page, /class="score"|data-install-copy/);
+  for (const [id, text] of [["audio", /speaker and microphone/], ["idle-sleep", /does not set up automatic suspend/],
+    ["firewall", /inspect, add and remove/], ["app-network-blocking", /block and unblock an individual app/]]) {
+    const empty = { ...solo, id, eligibleCount: 0, winner: null };
+    const html = renderFixtureType(empty, rankings);
+    assert.match(html, text);
+    assert.match(html, /No community pick this week/);
+    assert.doesNotMatch(html, /data-install-copy|class="pick-card"/);
+  }
+});

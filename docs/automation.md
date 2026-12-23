@@ -34,7 +34,7 @@ Current pages use an affirmative install predicate (`canShowInstallControl`): in
 
 ## Discovery state and review handoff
 
-The research artifact contains captured inputs, the full review queue, priority assignments, a summary, discovery outputs when enabled, and any available browser diagnostics. Uploads run even after failure. Priority assignments include previous picks, prospective podium entries and assignments needing renewed review. These are research leads; queue disappearance alone is not an editorial decision.
+The research artifact contains captured inputs, the full review queue, a [grouped review batch](classification.md#review-a-queued-assignment), a summary, discovery outputs when enabled, and available browser diagnostics. Both schedules compute urgency from the captured observations and published picks before the separate recheck proposal step fetches diffs. `priorities.json` now holds the selected plugin groups. `review-batch.json` also retains the backlog, coverage and inactive reviews. Only discovery runs restore prior inactive keys. Uploads run even after failure.
 
 State restoration searches at most 50 recent successful default-branch runs and inspects at most 20 eligible research runs. Only successful scheduled or manual runs of the unified research workflow or its predecessor can supply state. Branch experiments cannot become canonical observations. The state must have a recent observation (at most 21 days old) with the current discovery algorithm, taxonomy and settings hash. Incompatible/malformed/expired observations are skipped in favor of an older compatible artifact. A genuine GitHub API or download error fails the run; it cannot silently reset persistence.
 
