@@ -659,6 +659,18 @@ footer nav a {
 .field input::-webkit-search-cancel-button {
   display: none;
 }
+.task-scope {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.task-scope .btn {
+  padding: 0 10px;
+}
+.task-scope button:disabled {
+  cursor: default;
+  color: var(--soft);
+}
 .filters .field {
   max-width: 550px;
 }
@@ -683,7 +695,8 @@ footer nav a {
   border-color: var(--mint);
   color: var(--mint);
 }
-.groups [aria-pressed="true"] {
+.groups [aria-pressed="true"],
+.task-scope [aria-pressed="true"] {
   color: var(--mint);
   border-color: var(--mint);
   background: var(--tint);
@@ -1797,6 +1810,16 @@ main:has(#catalog:target) .landing {
 .choicePage .builtin-note {
   margin: 12px 0;
 }
+.builtin-note p {
+  margin: 8px 0;
+  max-width: 70ch;
+}
+.builtin-note small {
+  color: var(--soft);
+}
+.builtin-note a {
+  color: var(--mint);
+}
 .builtin-note h2,
 .task-alternatives h2,
 .category-directory h2,
@@ -2893,7 +2916,7 @@ td {
     top: 63px;
   }
   #results {
-    scroll-margin-top: 188px;
+    scroll-margin-top: 244px;
   }
 }
 @media (max-width: 700px) and (max-height: 679px) {

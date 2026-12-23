@@ -8,11 +8,11 @@ OmaPicks is not affiliated with Omarchy, 37signals or omarchyplugins.com.
 
 ## Finding a plugin
 
-The homepage shows the first three weekly changes. Expand the sections below them for weekly totals, new listings, daily picks and starter collections.
+The homepage shows the first three weekly changes. Expand the sections below them for weekly totals, new listings, daily picks and starter collections. Browsing starts with tasks that have a current install command or reviewed manual setup. **All tasks** also shows empty and paused shortlists. Searching includes both. If setup cannot be confirmed anywhere, the full catalog remains visible. Starter links and suggested tasks require at least one usable setup. Featured comparisons require both leading options to have setup.
 
 Search from any page by task, alias, plugin or author. Ctrl+K or Command+K opens the same finder. Use the arrow keys to move between results, Enter to follow a link and Escape to close the dialog. In the catalog, filter across nine task domains without persisting anything to browser storage. Searches stay in the page.
 
-On a task page, check the built-in tools and compare any two published options. Choose **Details & setup** to inspect evidence and requirements before copying an available command or following reviewed manual setup instructions. Without JavaScript, the alphabetical catalog, preview links, static comparison tables, disclosures and selectable commands still work.
+On a task page, check the built-in tools and compare any two published options. Built-in guidance stays separate from the community rankings. When the first choice loses setup, a link points to the highest weekly choice that still has it, if one exists. Choose **Details & setup** to inspect evidence and requirements before copying an available command or following reviewed manual setup instructions. Without JavaScript, the alphabetical catalog, preview links, static comparison tables, disclosures and selectable commands still work.
 
 ## How the ranking works
 
