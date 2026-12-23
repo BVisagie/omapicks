@@ -914,7 +914,7 @@ function builtInNote(type, method) {
       "desktop-clocks": ["panels/clock/BarWidget.qml#L8-L24", "The bar clock already shows the time. Right-click it to cycle through date and time formats."],
       "idle-sleep": ["services/idle/Service.qml#L17-L29", 'Omarchy includes screensaver and lock timers. Enabling Idle alone does not set up automatic suspend. To pause the timers temporarily, see <a class="link" href="/picks/keep-awake/">Keep Awake</a>.'],
       "keep-awake": ["services/idle/Service.qml#L15-L29", 'The Idle service pauses its timers while Stay Awake is active. To change the timers themselves, see <a class="link" href="/picks/idle-sleep/">Idle &amp; Sleep Settings</a>.'],
-      audio: ["panels/audio/Panel.qml#L869-L1070", "Try the built-in Audio panel to adjust speaker and microphone volume, select devices or mix playback by app."]
+      audio: ["panels/audio/Panel.qml#L869-L1099", "Try the built-in Audio panel to adjust speaker and microphone volume, select devices or mix playback by app."]
     };
     const guide = guides[type.id];
     if (guide) {

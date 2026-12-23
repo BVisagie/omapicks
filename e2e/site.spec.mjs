@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { renderFixtureHome, renderFixtureType, withAvailability } from "../build/render.mjs";
 import { availabilityFor } from "../build/availability.mjs";
 import { snapshotMethodology } from "../build/methodology.mjs";
@@ -374,22 +375,34 @@ test("system light theme preserves hero and starter artwork without JavaScript",
   expect(await appearance(false)).toEqual(await appearance(true));
 });
 
-test("discovery and email remain usable without JavaScript", async ({ browser }) => {
+test("discovery and email remain usable without JavaScript", async ({ browser, request }) => {
+  const { collections } = JSON.parse(await readFile(new URL("../site/discovery.json", import.meta.url), "utf8"));
+  const catalog = await (await request.get("/assets/catalog.json")).json();
+  const ready = new Set(catalog.filter((t) => t.picks.some((pick) => !pick.blocked)).map((t) => t.id));
+  const groups = collections.map((group) => group.types.filter((id) => ready.has(id))).filter((ids) => ids.length);
+  const links = groups.flat().map((id) => "/picks/" + id + "/");
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:4173/");
   await expect(page.locator(".finder")).toBeHidden();
   await expect(page.getByRole("searchbox")).toHaveCount(0);
   await page.locator(".heroSearch").click();
-  await expect(page.locator(".catalog-row").first()).toBeVisible();
+  await expect(page.locator(".catalog-row:visible")).toHaveCount(catalog.length);
   await page.goBack();
-  await page.locator(".collections > summary").click();
-  await expect(page.getByRole("heading", { name: "New to Omarchy?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Email", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeHidden();
-  await expect(page.locator('.starter-card')).toHaveCount(3);
-  await page.locator('.starter-card a').first().click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notes');
+  await expect(page.locator(".starter-card")).toHaveCount(groups.length);
+  if (links.length) {
+    await page.locator(".collections > summary").click();
+    await expect(page.getByRole("heading", { name: "New to Omarchy?" })).toBeVisible();
+    const starters = page.locator(".starter-card a");
+    expect(await starters.evaluateAll((items) => items.map((a) => a.getAttribute("href")))).toEqual(links);
+    const first = await starters.first().innerText();
+    await starters.first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(first);
+  } else {
+    await expect(page.locator(".collections")).toHaveCount(0);
+  }
   await expect(page.locator("[data-copy-command]:visible, [data-theme-toggle]:visible")).toHaveCount(0);
   await context.close();
 });
