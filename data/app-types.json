@@ -3324,10 +3324,22 @@
         "reason": "The listing describes a Stocks-inspired market scanner without naming crypto, while the pinned README documents native Crypto and Meme Coins watchlists alongside stocks."
       },
       {
+        "pluginId": "neat.citadel",
+        "typeId": "app-network-blocking",
+        "listingSha256": "24f0e39f1163c1dfa80a94d4770de7464f9819153ed2922ed241c52e7b88e44c",
+        "reason": "The outbound firewall offers decisions for individual apps. Check that the helper can apply and remove app blocks."
+      },
+      {
         "pluginId": "rickom1.agent-status",
         "typeId": "agent-monitoring",
         "listingSha256": "31ef0a4a9ab68889f4b4e76b6eac04a875623e9688575154bcb4a7d4737eb3ac",
         "reason": "Live-agent status and workspace badges are an explicit research lead; the agent domain and local session controls still need source review."
+      },
+      {
+        "pluginId": "yashwanth.link",
+        "typeId": "firewall",
+        "listingSha256": "5a5c101f0306fe14481a64029d1282b70e30e7f549845e307cbd0eb610c2ee55",
+        "reason": "The network hub names a firewall feature. Check its UFW panel for rule inspection, addition and removal."
       }
     ]
   }

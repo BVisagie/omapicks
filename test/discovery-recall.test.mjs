@@ -298,6 +298,27 @@ test("successor-only gains and losses cannot fall outside the inventory", () => 
   assert.ok(result.decisions.some((r) => r.typeId === "ai-assistant" && r.issues.includes("missing-expectation")), "new current matches enter the inventory without a baseline assignment");
 });
 
+test("the two firewall listings enter separate queues and still need source review", () => {
+  const leads = [
+    ["yashwanth.link", "firewall"],
+    ["neat.citadel", "app-network-blocking"]
+  ];
+  const firewallTasks = leads.map(([, typeId]) => typeId);
+  const catalog = leads.map(([id, typeId]) => {
+    const listing = plugins.get(id);
+    assert.deepEqual(matches(id).filter((task) => firewallTasks.includes(task)), [typeId]);
+    const changed = { ...listing, description: "Network status in the bar." };
+    assert.ok(!classifyPlugin(changed, prepared).includes(typeId));
+    return { ...listing, repo: `https://github.com/example/${id}`, installAvailable: true,
+      installCommand: `install ${id}`, upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } };
+  });
+  const { rankings, reviewQueue } = rankPlugins({ catalog, stats: {}, taxonomy, now: new Date(fixture.capturedAt) });
+  for (const [pluginId, typeId] of leads) {
+    assert.equal(reviewQueue.find((row) => row.pluginId === pluginId && row.typeId === typeId)?.status, "pending");
+    assert.equal(rankings.types.find((type) => type.id === typeId).winner, null);
+  }
+});
+
 test("recovered discovery and a broad old override cannot supply missing source qualification", () => {
   const catalog = ["grivera.agents", "berat.analog-clock", "io.github.deunnis.lacquer", "io.github.jramiresbrito.idle-timings"].map((id) => ({ ...plugins.get(id),
     repo: `https://github.com/example/${id}`, installAvailable: true, installCommand: `install ${id}` }));
