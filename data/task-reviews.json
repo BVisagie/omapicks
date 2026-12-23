@@ -209,13 +209,13 @@
         "Click-to-focus applies to local terminal windows, Herdr panes, T3 Code and Hermes Desktop windows; Orca session cards and remote Herdr/Hermes peers are read-only."
       ],
       "reason": "Monitors running local and remote coding-agent sessions with live state in the bar and panel, and focuses supported local agent windows or Herdr panes with one click.",
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/meviusisback/agent-orchestr/blob/f039ccb0152b52d0131ff6bcdf6698ce550309e4/README.md",
-        "revision": "f039ccb0152b52d0131ff6bcdf6698ce550309e4",
+        "url": "https://github.com/meviusisback/agent-orchestr/blob/6d28d4865c237dbc924cc7a30d18f27416bb2e60/README.md",
+        "revision": "6d28d4865c237dbc924cc7a30d18f27416bb2e60",
         "path": "README.md",
-        "sha256": "93b9afde1a541544347f166d8e10bfd3e22d5dea40e16e9fdcfb554e5afdb80c",
+        "sha256": "a5121057ad6a85354e4e33db45ebf134ae031d773cbdc307d786267087f12028",
         "evidence": "README.md lines 5-5:\n**Live status, active tasks and one-click workspace switching for AI coding agents — Herdr, T3 Code, OMP, Hermes, Claude, Codex, OpenCode, Agy and Grok — right in the Omarchy bar.**\n\nREADME.md lines 20-23:\n- **Live multi-source tracking** — Herdr panes from both generations (0.9 `herdr.sock` snapshots, local and remote machines, and 0.1 `herdr-core` JSON-RPC rosters, which are local-only), **T3 Code** live threads (`~/.t3/userdata/statev2.sqlite`, read-only), **Orca** sessions (`~/.config/orca/agent-session-domain.db`, read-only), **remote Hermes peers** (gateways registered with `hermes peer add`, read-only), standalone terminal windows (Ghostty, Foot, Kitty, Alacritty, WezTerm), **OMP** sessions (`~/.omp/agent/sessions/`) and **Pi** sessions (`~/.pi/agent/sessions/`), **Hermes** CLI and Desktop app databases (`~/.hermes/state.db`), and **Grok** Build TUI sessions (`$GROK_HOME/active_sessions.json` + `events.jsonl`).\n- **One-click workspace & window switching** — click any agent card to switch Hyprland workspaces and focus the exact terminal window, Herdr pane, T3 Code window or Hermes Desktop window.\n- **Visual status bar display** — `Icon` mode (orchestrator glyph with an activity badge that pulses while agents work), `Status` mode (real-time ticker of active tasks), `Compact` mode (live counts like `4 ag · 1 busy`, `3 done`). The bar's base ink — glyph, badge and ticker words — takes the colour the bar resolves for its own surface instead of the theme foreground, so it stays legible on a light bar as well as a dark one. State colours stay semantic: waiting and working draw in the theme's `warning` and `accent`, the count on a tinted badge in the theme background, and the popup keeps the theme foreground on its own surface.\n- **Interactive popup panel** — smart filter tabs (`All`, `Working`, `Waiting`, `Done`, `Idle`); rich cards with model tags, latest human prompt, real-time tool execution, repo/working-directory breadcrumbs and session indicators; terminate agent processes or close Herdr panes from card buttons.\n\nREADME.md lines 104-104:\n**Remote sources (read-only — no focus, no terminate; those windows aren't on this desktop):**"
       }
     },
@@ -257,13 +257,13 @@
       ],
       "constraints": [],
       "reason": "Displays AI plan quotas, reset countdowns, balances and spending across configured providers in a native Omarchy Quattro bar widget and panel.",
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/akitaonrails/ai-usagebar/blob/1ec202142927f5ddc606d716250e617430589205/README.md",
-        "revision": "1ec202142927f5ddc606d716250e617430589205",
+        "url": "https://github.com/akitaonrails/ai-usagebar/blob/73882ed20556e87ce74e93a7fa7a0e69be17ab10/README.md",
+        "revision": "73882ed20556e87ce74e93a7fa7a0e69be17ab10",
         "path": "README.md",
-        "sha256": "8710894ee87b3a0a689b945be0fc18b05f054dab437d738d14ad895c77aa7eda",
+        "sha256": "18ca2d0e0fe266a41577b9d689204b17045b2be7694457664e4f5e326b86082d",
         "evidence": "README.md lines 3-3:\nNative Omarchy Quattro panel, Waybar widget, and tabbed TUI for AI plan usage across **Claude**, **Codex/ChatGPT**, **GitHub Copilot**, **Z.AI (GLM)**, **OpenRouter**, **DeepSeek**, **DeepInfra**, **Kimi**, **Nous Research**, **OpenCode Go**, **Command Code**, **Devin**, **Cline**, **Muse Code**, **Droid**, **Synthetic**, **DeepRelay**, **Mistral**, and other supported AI coding services.\n\nREADME.md lines 18-20:\n- The native Omarchy Quattro plugin follows the shell theme and supports\n  keyboard navigation, provider switching, live reset timers, and stale/error\n  states.\n\nREADME.md lines 169-175:\nOnce enabled, **left-click the AI Usage widget** to open the native Quattro\nusage panel. From that panel, click the **gear** or press `s` to open the native\nQML settings page. **Right-click intentionally opens `ai-usagebar-tui` in a\nterminal**; it is not the settings shortcut. Middle-click, the mouse wheel,\nor a two-finger touchpad scroll switches providers. In QML settings, turn off\n**Show usage value in the top bar** for an icon-only widget; the panel and\ntooltip keep the full details."
       }
     },
@@ -473,6 +473,30 @@
       }
     },
     {
+      "pluginId": "jvdp.netwatch",
+      "typeId": "app-network-blocking",
+      "decision": "related",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "inspect-app-connections"
+      ],
+      "reason": "Inspect connections per app. Blocking applies to a domain for every program, so it cannot isolate one app’s outbound traffic.",
+      "constraints": [
+        "Blocking requires privileged helpers and changes /etc/hosts."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/jvdp11/omarchy-netwatch/blob/d1fd3108299c8ad3565825ba58c47ed024fcf83c/README.md",
+        "revision": "d1fd3108299c8ad3565825ba58c47ed024fcf83c",
+        "path": "README.md",
+        "sha256": "4cb6d5bbef5c1abeb8afb92b430ce7c7b5344a6c4eeee7905d1d418db2a454d5",
+        "evidence": "README.md lines 56-56:\n| **Connections** | One row per app and destination with how many connections it stands for: domain, port, city/country, vendor, live speed and data. Sort by app or by traffic. Open a row for addresses, ASN, process and where the name came from, and to show it in the log, block its domain or copy it. |\n\nREADME.md lines 63-64:\n| **Act on findings** | **Accept** (future reviews stop reporting it), **Block** its domain system-wide, or **Ask AI** what blocking would break and what the alternatives are. |\n| **Blocking** | Domain blocking for every program, with **attempt counters per app** via a sinkhole. Unblock any time; a manual block field too. |\n\nREADME.md lines 105-106:\nReal domain names and blocking need the optional root helpers; read\n[Privileged helpers](#privileged-helpers-optional) before installing them.\n\nREADME.md lines 273-276:\nBlocking is by **domain**, for every program: the domain and every name under\nit that Netwatch has seen go into a marked section of `/etc/hosts`, and\nsystemd-resolved's cache is flushed. Not by IP: trackers often share IPs with\nthousands of sites on CDNs."
+      },
+      "metadataHash": "9aa1fef6faa408fb7fad4e2472b3de15b1b44a74d944c5ec8865628cbdcfbee3",
+      "contractVersion": 3
+    },
+    {
       "pluginId": "vesp.omasnitch",
       "typeId": "app-network-blocking",
       "contractVersion": 3,
@@ -589,6 +613,48 @@
         "sha256": "e7dac837965db49be0589d48f6f1a4593b6c8e183e652a68e09622e8d6790e9d",
         "evidence": "README.md lines 3-16:\nAn [Omarchy](https://omarchy.org/) Quattro shell plugin that switches between **audio profiles**. Each profile selects an output sink and an input source, and can be activated with its own hotkey. The bar icon cycles through profiles on right-click.\n\n## Features\n\n- **Profiles** — each has a name, an icon, an output sink, an optional input source, and a hotkey.\n- **Bar widget** — left-click opens the panel; right-click cycles to the next profile.\n- **Global keybinds** — assign *Previous profile*, *Next profile*, *Toggle sound mute*, and *Toggle mic mute*.\n- **Per-profile hotkeys** — jump straight to a profile.\n- **Duplicate protection** — a hotkey already used by another profile (or a global shortcut) is refused, and the form names the profile or shortcut that owns it.\n- **Capture-safe** — while assigning a hotkey, the plugin's own shortcuts are temporarily suspended, so pressing one cannot switch profiles underneath the capture.\n- **Mute indicators** — profile rows show sound and microphone mute state; click to toggle.\n- **Notifications** — optional; bottom-center, top-right, or off.\n- **Persistence** — the profile you last chose is restored after a reboot.\n- **Fallback profile** — optionally switch to a chosen profile automatically when the active profile's output device disconnects (instead of leaving it to PipeWire/WirePlumber's own priority-based routing), and switch back automatically once the original device reconnects.\n\nREADME.md lines 39-50:\n## Usage\n\nLeft-click the bar icon to open the panel.\n\n- **Add a profile** — click the **+** in the header and fill in name, icon, output source, input source (optional), and hotkey.\n- **Edit / delete** — use the pencil and X buttons on a row; deletion asks for confirmation.\n- **Reorder** — click and hold a row, then drag it to a new position.\n- **Global keybinds** — open the **Options** (cog) page and assign key combos. While capturing a key, press `Esc` to cancel or `Del` to clear it.\n- **Notifications** — choose off, top-right, or bottom-center on the Options page.\n- **Fallback profile** — on the Options page, pick a profile (or \"None\") to switch to automatically when the active profile's output device disconnects.\n\nHotkeys are written to a managed block in `~/.config/hypr/bindings.lua` and applied automatically."
       }
+    },
+    {
+      "pluginId": "jakubkozera.audio-mixer",
+      "typeId": "audio",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "control-output-volume",
+        "control-microphone-volume",
+        "select-audio-devices"
+      ],
+      "reason": "Adjust speaker and microphone volume separately and click an input or output device to make it the default.",
+      "constraints": [
+        "Uses PipeWire’s PulseAudio interface for volume and Omarchy helpers to switch devices."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/jakubkozera/omarchy-audio-mixer/blob/a0036d4e83205706e8748541ea23655fcc4b48e5/README.md",
+        "revision": "a0036d4e83205706e8748541ea23655fcc4b48e5",
+        "path": "README.md",
+        "sha256": "eb1df86b1d91004a476a7932ef9f7df709e1d92a0b0e717f4569eb0a5c2d3f46",
+        "evidence": "README.md lines 3-5:\nAn [Omarchy](https://omarchy.org/) bar widget that shows **every** audio output\nand input device with its own volume slider, mute button and \"set as default\"\nswitch — plus a per-app mixer. Think of the Windows sound panel, in your bar.\n\nREADME.md lines 24-28:\n- **Output and Input** in one panel. Every device has its own slider, a mute\n  button (click the icon) and a ✓ on the current default. Click a row to make\n  it the default; running apps follow a new default output.\n- **Unplugged devices** stay visible, dimmed and marked \"Not plugged in\".\n- **Input level meter** under the default input."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/jakubkozera/omarchy-audio-mixer/blob/a0036d4e83205706e8748541ea23655fcc4b48e5/README.md",
+          "revision": "a0036d4e83205706e8748541ea23655fcc4b48e5",
+          "path": "README.md",
+          "sha256": "eb1df86b1d91004a476a7932ef9f7df709e1d92a0b0e717f4569eb0a5c2d3f46",
+          "evidence": "README.md lines 3-5:\nAn [Omarchy](https://omarchy.org/) bar widget that shows **every** audio output\nand input device with its own volume slider, mute button and \"set as default\"\nswitch — plus a per-app mixer. Think of the Windows sound panel, in your bar.\n\nREADME.md lines 24-28:\n- **Output and Input** in one panel. Every device has its own slider, a mute\n  button (click the icon) and a ✓ on the current default. Click a row to make\n  it the default; running apps follow a new default output.\n- **Unplugged devices** stay visible, dimmed and marked \"Not plugged in\".\n- **Input level meter** under the default input."
+        },
+        {
+          "url": "https://github.com/jakubkozera/omarchy-audio-mixer/blob/a0036d4e83205706e8748541ea23655fcc4b48e5/Panel.qml",
+          "revision": "a0036d4e83205706e8748541ea23655fcc4b48e5",
+          "path": "Panel.qml",
+          "sha256": "a173da64b5acd3e4c8986e50bb4aeca101696dcfa22ad8b64b4e929838108f8f",
+          "evidence": "Panel.qml lines 96-101:\n  function volumeCommand(item, value) {\n    var pct = Math.round(Model.clamp(value, 0, 1) * 100) + \"%\"\n    if (item.kind === \"sink\") return [\"pactl\", \"set-sink-volume\", item.name, pct]\n    if (item.kind === \"source\") return [\"pactl\", \"set-source-volume\", item.name, pct]\n    return [\"pactl\", \"set-sink-input-volume\", String(item.index), pct]\n  }\n\nPanel.qml lines 165-166:\n    var helper = item.kind === \"sink\" ? \"omarchy-audio-output-set-default\" : \"omarchy-audio-input-set-default\"\n    if (item.nodeId) run([helper, item.nodeId, item.name])"
+        }
+      ],
+      "metadataHash": "0f376ac101746eb01665dc11267a7407cfd919e3a32cbebd2fd552dfb5d39793",
+      "contractVersion": 2
     },
     {
       "pluginId": "ssupt.audio-control",
@@ -1195,6 +1261,30 @@
       }
     },
     {
+      "pluginId": "crmne.omacal",
+      "typeId": "calendar",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "browse-calendar-events"
+      ],
+      "reason": "Hover over a date to preview events or open a day to see times, calendars and locations together.",
+      "constraints": [
+        "Supports HEY, Google Calendar and iCalendar feeds."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/crmne/omarchy-calendar/blob/726ffcdc12a0bae29f5b20fd7733f63be5d64d42/README.md",
+        "revision": "726ffcdc12a0bae29f5b20fd7733f63be5d64d42",
+        "path": "README.md",
+        "sha256": "c94d4d662addf3b9ebec62bd3950e3bc33ab554daaf391c51276885fd56d1110",
+        "evidence": "README.md lines 3-5:\nOmarchy's stock clock and calendar, exactly as it ships, with your calendars\nlaid over it: [HEY](https://hey.com), Google Calendar, and any calendar\npublished as an `.ics` feed, side by side (see [Calendars](#calendars)).\n\nREADME.md lines 13-20:\n- **Chips under every day.** One chip per calendar color, with the number of\n  that day's events in it. A day with a Work meeting and a dinner shows a\n  blue `1` and a red `1`. More than three colors collapse into `+N`. Hover a\n  day for its events.\n- **Click a day to see it.** The day view under the grid draws the day the\n  way HEY does: all-day pills, then a pastel block per event with its time,\n  calendar and location. The event under way is ringed and marked `NOW`.\n  Clicking an event edits it; its join button (or `J`) opens the meeting."
+      },
+      "metadataHash": "f2d110f5defb4d2d70a190640c21ea02ce75982c296784dd169296ccfdc45e6c",
+      "contractVersion": 1
+    },
+    {
       "pluginId": "io.github.maajix.spotlight",
       "typeId": "calendar",
       "contractVersion": 1,
@@ -1238,25 +1328,26 @@
     {
       "pluginId": "sirwizardlizard.calendar",
       "typeId": "calendar",
-      "contractVersion": 1,
-      "metadataHash": "070035b1a01ea2d04f2acd1a0c329f2ba4d3f88882cfd8885f64b3caddffc96e",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
         "browse-calendar-events"
       ],
+      "reason": "Browse events in day, work week, week and month views using local calendars, CalDAV or iCalendar subscriptions.",
       "constraints": [
-        "Requires a configured CalDAV calendar."
+        "Subscriptions are read-only. Native Google Calendar and Outlook accounts are unsupported."
       ],
-      "reason": "Browses calendar events and the agenda.",
-      "reviewedAt": "2026-10-12",
-      "provenance": "catalog-evidence",
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
       "source": {
-        "url": "https://plugins.omarchy.org/plugin.html?id=sirwizardlizard.calendar",
-        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
-        "path": "catalog.json",
-        "evidence": "plugins[907].description (sirwizardlizard.calendar): Create events in the Omarchy clock and sync them to iPhone, Mac, and other CalDAV calendars."
-      }
+        "url": "https://github.com/SirWizardLizard/omarchy-caldav-calendar/blob/d2c4a96fcc0fb8236a7121adec679321343ef2bf/README.md",
+        "revision": "d2c4a96fcc0fb8236a7121adec679321343ef2bf",
+        "path": "README.md",
+        "sha256": "71e30c979860505e56726fd9b2be125cc00f5ef6b2e0c7885b3508686a329d97",
+        "evidence": "README.md lines 21-28:\n## What it does\n\n- Month, week, work week, and day views\n- Create, edit, and delete events (including overnight and recurring) — they sync to your phone and other devices\n- iCloud, Nextcloud, Fastmail, and other CalDAV servers\n- Calendars that live only on this computer\n- Join Zoom, Google Meet, or Teams from a link on the event\n- Optional desktop reminder 5–30 minutes before timed events\n\nREADME.md lines 61-69:\n## Subscribe to an iCalendar feed\n\nFor a read-only `.ics` or iCalendar subscription URL:\n\n1. Click the clock → **Add calendar** → **iCalendar**\n2. Enter a display name and the subscription URL\n3. Click **Add subscription**\n\nNo username or password is needed when access is provided by a token in the URL. Subscription events refresh automatically and cannot be created, edited, or deleted from this plugin.\n\nREADME.md lines 83-85:\n## Not included\n\nGoogle Calendar and Outlook need OAuth app review. They are not in this plugin. CalDAV servers and local calendars are."
+      },
+      "metadataHash": "070035b1a01ea2d04f2acd1a0c329f2ba4d3f88882cfd8885f64b3caddffc96e",
+      "contractVersion": 1
     },
     {
       "pluginId": "tmn73.calendar",
@@ -1270,11 +1361,11 @@
       ],
       "constraints": [],
       "reason": "Browses calendar events from configured Google, iCalendar or local JSON sources.",
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/tmn73/omarchy-calendar/blob/cd2dd49cbbcd99e362a3f87ab47cee1c5c804040/README.md",
-        "revision": "cd2dd49cbbcd99e362a3f87ab47cee1c5c804040",
+        "url": "https://github.com/tmn73/omarchy-calendar/blob/2e9fa1ce8c534cf5a0f21fd3aa84f59b55f2e59b/README.md",
+        "revision": "2e9fa1ce8c534cf5a0f21fd3aa84f59b55f2e59b",
         "path": "README.md",
         "sha256": "923aaa2598f34c4c22dd5a993ca51925f19bcec54c4527cb77425ea7f3332910",
         "evidence": "README.md lines 3-5:\n**Your calendar, in your Omarchy bar.** A month view with your real events\non it, a bar that tells you what is coming before it starts, and a form to\ncreate or edit events without leaving the desktop.\n\nREADME.md lines 7-15:\nWhere your events come from:\n\n- **Google Calendar**, read and write. See [Sync your Google Calendar](#sync-your-google-calendar)\n- **iCloud, Nextcloud, Fastmail or any other CalDAV server**, read and write\n  (community-maintained). See [Sync from iCloud or CalDAV](#sync-from-icloud-or-caldav)\n- **Any iCal feed**, read only. See [Sync from the secret iCal address](#sync-from-the-secret-ical-address)\n- **Anything else**: the widget reads a plain JSON file, so caldir, khal or\n  vdirsyncer work just as well. See [Sync from caldir](#sync-from-caldir) and\n  [Use another source](#use-another-source)\n\nREADME.md lines 19-21:\nIt replaces the built-in clock rather than sitting beside it, so you keep one\nicon. Left click opens a month calendar with your real events on it. When\nsomething is close, the bar itself stops being just a clock and tells you:\n\nREADME.md lines 25-25:\nThe clock stays. This widget takes the desktop clock's place, so trading the"
@@ -2326,6 +2417,46 @@
       "contractVersion": 1
     },
     {
+      "pluginId": "crmne.omacal",
+      "typeId": "desktop-clocks",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "display-desktop-clock"
+      ],
+      "reason": "The bar keeps the time visible beside optional event details and refreshes it every minute.",
+      "constraints": [
+        "Replaces the stock clock."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/crmne/omarchy-calendar/blob/726ffcdc12a0bae29f5b20fd7733f63be5d64d42/BarWidget.qml",
+        "revision": "726ffcdc12a0bae29f5b20fd7733f63be5d64d42",
+        "path": "BarWidget.qml",
+        "sha256": "47550fca4f581462ef3093cb276f232578115b70070a8f1e1c9e15d4647244a9",
+        "evidence": "BarWidget.qml lines 15-19:\n// Date/time label for the bar, and the host for the calendar popup.\n//\n// Left click reveals the calendar — asking \"what is the date?\" is what a\n// click on a clock means — right click walks the common label formats, and\n// middle click opens the timezone picker.\n\nBarWidget.qml lines 30-34:\n  property date displayDate: clock.date\n\n  readonly property string configuredFormat: vertical\n    ? setting(\"verticalFormat\", \"HH\\n—\\nmm\")\n    : setting(\"format\", \"dddd HH:mm\")\n\nBarWidget.qml lines 52-56:\n  readonly property var shownEvents: Cal.barSelection(barEventMode, events, todayEvents, displayDate.getTime(), alertLeadMinutes)\n  readonly property string eventText: Cal.barLabel(shownEvents, displayDate.getTime(), hour24, barEventMode)\n  readonly property string displayText: eventText !== \"\"\n    ? calendarGlyph + \" \" + eventText + \"   \" + dateText\n    : (alerting ? calendarGlyph + \"  \" + dateText : dateText)\n\nBarWidget.qml lines 607-612:\n  SystemClock {\n    id: clock\n    precision: SystemClock.Minutes\n    onDateChanged: {\n      var wasKey = root.todayKey\n      root.displayDate = date\n\nBarWidget.qml lines 710-710:\n    text: root.vertical ? \"\" : root.displayText"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/crmne/omarchy-calendar/blob/726ffcdc12a0bae29f5b20fd7733f63be5d64d42/BarWidget.qml",
+          "revision": "726ffcdc12a0bae29f5b20fd7733f63be5d64d42",
+          "path": "BarWidget.qml",
+          "sha256": "47550fca4f581462ef3093cb276f232578115b70070a8f1e1c9e15d4647244a9",
+          "evidence": "BarWidget.qml lines 15-19:\n// Date/time label for the bar, and the host for the calendar popup.\n//\n// Left click reveals the calendar — asking \"what is the date?\" is what a\n// click on a clock means — right click walks the common label formats, and\n// middle click opens the timezone picker.\n\nBarWidget.qml lines 30-34:\n  property date displayDate: clock.date\n\n  readonly property string configuredFormat: vertical\n    ? setting(\"verticalFormat\", \"HH\\n—\\nmm\")\n    : setting(\"format\", \"dddd HH:mm\")\n\nBarWidget.qml lines 52-56:\n  readonly property var shownEvents: Cal.barSelection(barEventMode, events, todayEvents, displayDate.getTime(), alertLeadMinutes)\n  readonly property string eventText: Cal.barLabel(shownEvents, displayDate.getTime(), hour24, barEventMode)\n  readonly property string displayText: eventText !== \"\"\n    ? calendarGlyph + \" \" + eventText + \"   \" + dateText\n    : (alerting ? calendarGlyph + \"  \" + dateText : dateText)\n\nBarWidget.qml lines 607-612:\n  SystemClock {\n    id: clock\n    precision: SystemClock.Minutes\n    onDateChanged: {\n      var wasKey = root.todayKey\n      root.displayDate = date\n\nBarWidget.qml lines 710-710:\n    text: root.vertical ? \"\" : root.displayText"
+        },
+        {
+          "url": "https://github.com/crmne/omarchy-calendar/blob/726ffcdc12a0bae29f5b20fd7733f63be5d64d42/README.md",
+          "revision": "726ffcdc12a0bae29f5b20fd7733f63be5d64d42",
+          "path": "README.md",
+          "sha256": "c94d4d662addf3b9ebec62bd3950e3bc33ab554daaf391c51276885fd56d1110",
+          "evidence": "README.md lines 204-205:\nCalendar for Omarchy replaces the stock clock, so the second line takes that\none off the bar. Point the bar's center anchor at Calendar for Omarchy so the"
+        }
+      ],
+      "metadataHash": "f2d110f5defb4d2d70a190640c21ea02ce75982c296784dd169296ccfdc45e6c",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "io.github.guiestrela.omarchy-google-calendar-clock",
       "typeId": "desktop-clocks",
       "contractVersion": 1,
@@ -2390,6 +2521,46 @@
         "evidence": "README.md lines 3-3:\n<p align=\"center\"><strong>A big, beautiful orbital clock for your Omarchy wallpaper.</strong></p>\n\nREADME.md lines 15-17:\nA third-party [Omarchy](https://omarchy.org) shell plugin that renders a large, deeply customizable desktop clock on your wallpaper. The default look pairs a bold hour numeral with two smooth orbital rings for minutes and seconds, inspired by terminal-style and Ryoku-like orbital layouts — or switch to a unified digital readout, and tune color, font, size, and position independently for every piece.\n\nThe clock lives on the wallpaper layer (below windows), respects the Omarchy bar when placed on the same edge, and adapts ring size to your monitor height.\n\nREADME.md lines 39-42:\n- **Large hour display** with optional date block (short date, weekday, AM/PM)\n- **Two orbital dot rings** with numeric labels at every tick (00–59)\n  - Inner ring: minutes (smooth rotation)\n  - Outer ring: seconds (smooth rotation)\n\nREADME.md lines 46-46:\n- **Multi-monitor** — one wallpaper-layer clock per output; each screen sizes and positions independently (portrait, ultrawide, mixed resolutions)"
       },
       "metadataHash": "1cd2f31645e47c0922d390f48ac04dedb5e4b49d6c9805a4bc6f514aa467e63a",
+      "contractVersion": 2
+    },
+    {
+      "pluginId": "sirwizardlizard.calendar",
+      "typeId": "desktop-clocks",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "display-desktop-clock"
+      ],
+      "reason": "The replacement bar clock displays formatted local time and updates it every minute.",
+      "constraints": [
+        "Replaces the built-in clock."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/SirWizardLizard/omarchy-caldav-calendar/blob/d2c4a96fcc0fb8236a7121adec679321343ef2bf/BarWidget.qml",
+        "revision": "d2c4a96fcc0fb8236a7121adec679321343ef2bf",
+        "path": "BarWidget.qml",
+        "sha256": "8aac95632f893b9055b279ac811274b2223ac227c1af71f645dbc315718d843d",
+        "evidence": "BarWidget.qml lines 12-22:\n  property date displayDate: clock.date\n\n  readonly property string configuredFormat: vertical\n    ? setting(\"verticalFormat\", \"HH\\n—\\nmm\")\n    : setting(\"format\", \"dddd HH:mm\")\n  readonly property string configuredAltFormat: vertical\n    ? setting(\"verticalFormatAlt\", \"dd\\nMMM\\n'W'ww\\n''yy\")\n    : setting(\"formatAlt\", \"d MMMM 'W'ww yyyy\")\n  readonly property var formatRing: Model.clockFormatRing(configuredFormat, configuredAltFormat, Model.clockFormats(vertical))\n  readonly property string activeFormat: configuredFormat\n  readonly property string displayText: Qt.formatDateTime(displayDate, activeFormat)\n\nBarWidget.qml lines 66-70:\n  SystemClock {\n    id: clock\n    precision: SystemClock.Minutes\n    onDateChanged: root.displayDate = date\n  }\n\nBarWidget.qml lines 94-101:\n  WidgetButton {\n    id: button\n    anchors.fill: parent\n    bar: root.bar\n    text: root.vertical ? \"\" : root.displayText\n    labelVisible: !root.vertical\n    hasVisualContent: root.vertical ? root.verticalLines.length > 0 : text !== \"\"\n    fixedHeight: root.vertical ? root.verticalLines.length * Style.bar.iconSlot : -1"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/SirWizardLizard/omarchy-caldav-calendar/blob/d2c4a96fcc0fb8236a7121adec679321343ef2bf/BarWidget.qml",
+          "revision": "d2c4a96fcc0fb8236a7121adec679321343ef2bf",
+          "path": "BarWidget.qml",
+          "sha256": "8aac95632f893b9055b279ac811274b2223ac227c1af71f645dbc315718d843d",
+          "evidence": "BarWidget.qml lines 12-22:\n  property date displayDate: clock.date\n\n  readonly property string configuredFormat: vertical\n    ? setting(\"verticalFormat\", \"HH\\n—\\nmm\")\n    : setting(\"format\", \"dddd HH:mm\")\n  readonly property string configuredAltFormat: vertical\n    ? setting(\"verticalFormatAlt\", \"dd\\nMMM\\n'W'ww\\n''yy\")\n    : setting(\"formatAlt\", \"d MMMM 'W'ww yyyy\")\n  readonly property var formatRing: Model.clockFormatRing(configuredFormat, configuredAltFormat, Model.clockFormats(vertical))\n  readonly property string activeFormat: configuredFormat\n  readonly property string displayText: Qt.formatDateTime(displayDate, activeFormat)\n\nBarWidget.qml lines 66-70:\n  SystemClock {\n    id: clock\n    precision: SystemClock.Minutes\n    onDateChanged: root.displayDate = date\n  }\n\nBarWidget.qml lines 94-101:\n  WidgetButton {\n    id: button\n    anchors.fill: parent\n    bar: root.bar\n    text: root.vertical ? \"\" : root.displayText\n    labelVisible: !root.vertical\n    hasVisualContent: root.vertical ? root.verticalLines.length > 0 : text !== \"\"\n    fixedHeight: root.vertical ? root.verticalLines.length * Style.bar.iconSlot : -1"
+        },
+        {
+          "url": "https://github.com/SirWizardLizard/omarchy-caldav-calendar/blob/d2c4a96fcc0fb8236a7121adec679321343ef2bf/README.md",
+          "revision": "d2c4a96fcc0fb8236a7121adec679321343ef2bf",
+          "path": "README.md",
+          "sha256": "71e30c979860505e56726fd9b2be125cc00f5ef6b2e0c7885b3508686a329d97",
+          "evidence": "README.md lines 17-17:\nThis replaces the built-in clock. Shortcuts stay put. On Omarchy before 4.6, if the center pin (`bar.centerAnchor`) is still `omarchy.clock`, the plugin retargets it to itself on first run. It does not change a custom or empty pin. Omarchy 4.6 has no center pin, so there is nothing to change."
+        }
+      ],
+      "metadataHash": "070035b1a01ea2d04f2acd1a0c329f2ba4d3f88882cfd8885f64b3caddffc96e",
       "contractVersion": 2
     },
     {
@@ -2497,6 +2668,30 @@
         "sha256": "3764f63f451f39f82f96c9180804b087908ef10c6190621c09e9ae7d9e6c505b",
         "evidence": "README.md lines 3-3:\nBar widget for [Omarchy](https://omarchy.org/) that shows the ports you're actually listening on, and lets you kill them.\n\nREADME.md lines 9-13:\n- Bar icon shows a live count of ports you started (dev servers, scripts, whatever).\n- Click it to see each port, protocol, process name, pid, and the real command + folder it was launched from (read straight from `/proc`, not guessed).\n- Kill button per row, needs a second click within 3s to confirm.\n- GUI apps (browsers etc., detected via an actual Hyprland window match) and ports owned by other users/root are hidden by default, behind collapsible \"Apps\" / \"System\" sections.\n- Widget hides itself entirely when you have nothing running."
       }
+    },
+    {
+      "pluginId": "acme.lexicon",
+      "typeId": "dictionary",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "look-up-word-definitions"
+      ],
+      "reason": "Select a word to read its local WordNet definition in the Meaning tab.",
+      "constraints": [
+        "Without a local dictionary the plugin can still find words but cannot show definitions."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/jasonwheritage/omarchy-lexicon/blob/239303c77180f652420a6cd3f10ffc350c98c895/README.md",
+        "revision": "239303c77180f652420a6cd3f10ffc350c98c895",
+        "path": "README.md",
+        "sha256": "b8737f2aa112fdd09ab5c836d9bc5d7e2161fea84beaf7a1ea708f60bf514b89",
+        "evidence": "README.md lines 5-8:\nA fast, offline word finder and dictionary for [Omarchy](https://omarchy.org), one shortcut away.\n\n- **Find words.** Type letters or a pattern (`ing*`, `s?ar`) and see every matching word. Rack mode lists the words you can make from a set of letter tiles, which helps with Scrabble, crosswords and other word games.\n- **Look them up.** See a word's definition and synonyms side by side, from dictionaries stored on your own machine.\n\nREADME.md lines 20-20:\n- Split view: a word list with letter counts beside a detail card with `Meaning` (`dictd` WordNet) and `Synonyms` (`dictd` Moby Thesaurus) tabs. Inflected words without an entry fall back to the closest one (e.g. `flamethrowers` → `flamethrower`)\n\nREADME.md lines 52-52:\nTo check, run `dict -h localhost -D`: the list should include `wn` and `moby-thesaurus`. The dictionaries are optional. Without them, word search still works and the detail card shows \"Dictionary unavailable\"."
+      },
+      "metadataHash": "562c4909cf4dc4305667d0a592b98571897008bc230bdab3798a031862f40b65",
+      "contractVersion": 1
     },
     {
       "pluginId": "dlpwaters.thesaurus",
@@ -3337,6 +3532,46 @@
       }
     },
     {
+      "pluginId": "io.github.tug-benson.security-center",
+      "typeId": "firewall",
+      "decision": "related",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "inspect-host-firewall-rules"
+      ],
+      "reason": "View UFW rules and enable, disable or reload the firewall. The documented controls do not add or remove individual rules.",
+      "constraints": [
+        "UFW changes require elevation."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/tug-benson/omarchy-security-center/blob/bb04c85a1d75db7f81a25736b67328755523cf32/README.md",
+        "revision": "bb04c85a1d75db7f81a25736b67328755523cf32",
+        "path": "README.md",
+        "sha256": "e0330d0304b657d12b83b547c5b17d8585978f0ec74473a8b65e07ac12e7e3a2",
+        "evidence": "README.md lines 6-6:\n- **Two-column layout** — `Lynis` large left (`Hardening 70/100`, `warnings`/`suggestions` scrollable, `Open` details + `Google`/`CIS Docs` + `Ignore`), `Systemd` below it (avg exposure, `exposure/predicate` list, `SmallGauge`, height = `RKHunter`), `ClamAV` / `Firewall` / `RKHunter` stacked right (48px gauges, `View rules` scrollable, `Run check` less verbose)\n\nREADME.md lines 67-69:\nThe panel is **read-only without privilege**. Elevation is requested only when you explicitly trigger a privileged action (all via absolute paths, no `PATH` lookup):\n\n- **UFW toggle / reload** — `UfwController.qml` via `/usr/bin/pkexec /usr/sbin/ufw` (or `terminal` mode `sudo` if you set `elevation: terminal`). Reading `/etc/ufw/*` is world-readable, no auth.\n\nREADME.md lines 83-83:\n- `UfwController.qml` watches `/etc/ufw/*` via `FileView` and elevates only `enable/disable/reload`."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/tug-benson/omarchy-security-center/blob/bb04c85a1d75db7f81a25736b67328755523cf32/README.md",
+          "revision": "bb04c85a1d75db7f81a25736b67328755523cf32",
+          "path": "README.md",
+          "sha256": "e0330d0304b657d12b83b547c5b17d8585978f0ec74473a8b65e07ac12e7e3a2",
+          "evidence": "README.md lines 6-6:\n- **Two-column layout** — `Lynis` large left (`Hardening 70/100`, `warnings`/`suggestions` scrollable, `Open` details + `Google`/`CIS Docs` + `Ignore`), `Systemd` below it (avg exposure, `exposure/predicate` list, `SmallGauge`, height = `RKHunter`), `ClamAV` / `Firewall` / `RKHunter` stacked right (48px gauges, `View rules` scrollable, `Run check` less verbose)\n\nREADME.md lines 67-69:\nThe panel is **read-only without privilege**. Elevation is requested only when you explicitly trigger a privileged action (all via absolute paths, no `PATH` lookup):\n\n- **UFW toggle / reload** — `UfwController.qml` via `/usr/bin/pkexec /usr/sbin/ufw` (or `terminal` mode `sudo` if you set `elevation: terminal`). Reading `/etc/ufw/*` is world-readable, no auth.\n\nREADME.md lines 83-83:\n- `UfwController.qml` watches `/etc/ufw/*` via `FileView` and elevates only `enable/disable/reload`."
+        },
+        {
+          "url": "https://github.com/tug-benson/omarchy-security-center/blob/bb04c85a1d75db7f81a25736b67328755523cf32/UfwController.qml",
+          "revision": "bb04c85a1d75db7f81a25736b67328755523cf32",
+          "path": "UfwController.qml",
+          "sha256": "7e5c920dd9b8854268e9dc5a941c2b42a1116150da88f709d8660fc5c07d6f44",
+          "evidence": "UfwController.qml lines 43-55:\n    function refresh() { confFile.reload(); defaultsFile.reload(); rulesFile.reload(); rules6File.reload() }\n    function toggle() { if (!installed) return; setEnabled(!isOn) }\n    function setEnabled(v) {\n        if (!installed || acting) return\n        if (stateKnown && v === isOn) return\n        root._desired = v ? 1 : 0\n        root.actionStatus = v ? \"Enabling…\" : \"Disabling…\"\n        run(v ? [\"--force\",\"enable\"] : [\"disable\"])\n    }\n    function reloadFirewall() {\n        if (!installed || acting || !isOn) return\n        root.actionStatus = \"Reloading…\"\n        run([\"reload\"])"
+        }
+      ],
+      "metadataHash": "19a00599d46d4eac9a72a81c278388e8ba4123a5e37e6e06d25af0064f6160ac",
+      "contractVersion": 3
+    },
+    {
       "pluginId": "srozen.ufw",
       "typeId": "firewall",
       "contractVersion": 3,
@@ -3766,6 +4001,31 @@
         "path": "README.md",
         "evidence": "README.md, line 58: What is in it: Screen & text includes lock, startup and screensaver settings; Desktop describes idle handling."
       }
+    },
+    {
+      "pluginId": "io.github.selfcrypto.power-saving",
+      "typeId": "idle-sleep",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "configure-idle-timeouts",
+        "configure-idle-actions"
+      ],
+      "reason": "Choose the timeout and switch for each idle action in the bar panel. The settings persist in shell.json.",
+      "constraints": [
+        "Battery and mains share one schedule. Suspend and hibernate are mutually exclusive."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/selfcrypto/omarchy-power-saving/blob/88ae692a2b452365a4705917dca2b6512031dd2c/README.md",
+        "revision": "88ae692a2b452365a4705917dca2b6512031dd2c",
+        "path": "README.md",
+        "sha256": "376681a29ad4032b5c133858a5ab9332e0227175d1cecb8cbdea4506dbd96f96",
+        "evidence": "README.md lines 3-14:\nIdle power saving for [Omarchy](https://omarchy.org) in five stages:\n\n| Group | Stage | What it does |\n|---|---|---|\n| Display | Screensaver | Starts the Omarchy terminal screensaver |\n| Display | Standby | Turns the monitors off (DPMS) |\n| System | Lock | Locks the session |\n| System | Suspend | Suspends the machine |\n| Hibernation | Hibernate | Hibernates the machine |\n\nEach stage has its own switch and its own idle timeout. Both are set from a\npanel in the bar.\n\nREADME.md lines 74-75:\nThere is one set of timeouts. Separate timeouts for battery and mains are not\nsupported yet.\n\nREADME.md lines 172-179:\n- Shown only when logind can hibernate, which needs hibernation set up (on\n  Omarchy: `omarchy-hibernation-setup`).\n- Locks the session first and turns the monitors back on, as suspend does.\n- Goes through logind's `Hibernate` call and needs no privileges.\n- Idle inhibitors are respected.\n- Suspend and hibernate cannot both be on: switching one on switches the\n  other off, and the panel says so. Both keep their times. If both are on in\n  `shell.json`, hibernate wins.\n\nREADME.md lines 231-233:\nThe settings are stored on this plugin's entry in the bar layout of\n`~/.config/omarchy/shell.json`. The panel writes them, and so does\n`omarchy bar set`:"
+      },
+      "metadataHash": "1d096da54df5317070f3df9040adefc64232f5ab75724fc61b4c6437eea6fe25",
+      "contractVersion": 2
     },
     {
       "pluginId": "lgse.sandman",
@@ -5392,6 +5652,30 @@
       }
     },
     {
+      "pluginId": "jvdp.netwatch",
+      "typeId": "network-diagnostics",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "inspect-network-activity"
+      ],
+      "reason": "Read upload and download speeds, inspect connections by app and destination, and review traffic history.",
+      "constraints": [
+        "Connection history is stored locally for 30 days."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/jvdp11/omarchy-netwatch/blob/d1fd3108299c8ad3565825ba58c47ed024fcf83c/README.md",
+        "revision": "d1fd3108299c8ad3565825ba58c47ed024fcf83c",
+        "path": "README.md",
+        "sha256": "4cb6d5bbef5c1abeb8afb92b430ce7c7b5344a6c4eeee7905d1d418db2a454d5",
+        "evidence": "README.md lines 54-57:\n| **Bar** | `↓1.2M ↑80K`, a mini graph, or just an icon (right-click cycles). A dot when an alert or an open finding is waiting, a warning sign when the collector has a problem. Tooltip with speeds, connection count and today's totals. |\n| **Overview** | Current speed, today's totals, a dot-matrix traffic chart (5m · 30m · 1h · 4h · 12h · 24h), and app and destination cards with live download/upload bars. Hover the chart for details. |\n| **Connections** | One row per app and destination with how many connections it stands for: domain, port, city/country, vendor, live speed and data. Sort by app or by traffic. Open a row for addresses, ASN, process and where the name came from, and to show it in the log, block its domain or copy it. |\n| **Log** | Local SQLite history (30 days). See per-app and per-destination totals, first-seen destinations, and recent connections with TCP/UDP badges over 1h / 24h / 7d / 30d. Open a recent row to inspect the recorded endpoint and traffic. |"
+      },
+      "metadataHash": "9aa1fef6faa408fb7fad4e2472b3de15b1b44a74d944c5ec8865628cbdcfbee3",
+      "contractVersion": 1
+    },
+    {
       "pluginId": "vitals",
       "typeId": "network-diagnostics",
       "contractVersion": 1,
@@ -6288,11 +6572,11 @@
         "Clipboard push requires wl-clipboard, SFTP file browsing requires sshfs, and incoming file transfers require allowing the kcd firewall profile in ufw."
       ],
       "reason": "Pairs KDE Connect phones via the kcd daemon, displays phone battery status, and exchanges notification replies, SMS messages, contacts, clipboard text and files.",
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/ekollof/omaconnect/blob/ab9d54d8dd2e4df9191274859d38af01bdbeae4e/README.md",
-        "revision": "ab9d54d8dd2e4df9191274859d38af01bdbeae4e",
+        "url": "https://github.com/ekollof/omaconnect/blob/689e27946d1a079be0c75aadf6204db547f53ef8/README.md",
+        "revision": "689e27946d1a079be0c75aadf6204db547f53ef8",
         "path": "README.md",
         "sha256": "a998ff5192cd04a4bdda14ae67c89c4de489362d60822984550a5030057ce555",
         "evidence": "README.md lines 5-10:\n`ekollof.omaconnect` puts your phone in the Omarchy bar: pairing, battery,\nnotification replies, file sharing, ping, and find-my-phone. The KDE Connect\nprotocol (TLS, discovery, pairing, crypto) is handled by the\n**[`kcd`](https://github.com/bethropolis/kcd)** daemon — this plugin is a thin\nquickshell frontend over its CLI and live event stream. No protocol code lives\nin QML.\n\nREADME.md lines 73-102:\n- **Devices + pairing**: discovered/paired/offline states, pair/unpair with\n  optimistic \"Pair requested…\" state.\n- **Bar pill**: phone glyph + battery % with charging indicator.\n- **Notification replies**: replyable phone notifications (WhatsApp, SMS,\n  …) appear in the panel's reply section; answers go directly to kcd's protected Unix socket. SMS recipients and message/reply text travel over the helper's stdin and the socket, never process arguments, environment variables or temporary files. Private actions have a 64 KiB input/response limit and a five-second deadline; socket access requires current-user ownership, private permissions and a matching peer UID. Backend failure details are suppressed because they may echo message content.\n  Each card has **Send** + **Dismiss**, plus a **Clear** all button —\n  dismissing only clears the desktop offer, the phone keeps its copy.\n  Display itself needs no plugin code — kcd forwards through `notify-send`,\n  so toasts land in Omarchy's notification history/DND like any other app.\n- **Share**: send a file to the primary device; incoming files/links/text\n  raise toasts pointing at the download dir.\n- **Quick actions**: ping, find-my-phone (ring), call mute hint on incoming calls.\n- **Phone files (SFTP)**: list volumes, mount into the file manager,\n  unmount. Needs `sshfs` (optdepend of `kcd-bin`).\n- **SMS**: compose by number; watch events update the panel, while kcd controls notification preferences and filters. No real SMS is sent by the tests.\n- **Contacts (kcd ≥ 1.18)**: phone address book via `kcd contacts sync/list`\n  with search; tapping a number fills the SMS composer. Sync progress\n  arrives as `contacts.updated` events and refreshes the list automatically.\n  Older daemons keep the manual number-entry behaviour (SMS shows a\n  \"needs kcd 1.18+\" hint, no contacts section). Support is probed via the\n  `contacts` subcommand itself, not the daemon version string — release\n  builds before 1.19.0 report `version: \"dev\"` in `status --json`.\n  Note: `kcd contacts list --json` requires the flag *before* the device\n  id (urfave/cli stops flag parsing at the first positional). Names\n  arriving quoted-printable–encoded (vCard 2.1, upstream kcd#38) are\n  decoded client-side; kcd ≥ 1.19.1 will handle this natively once fixed.\n- **Phone media (MPRIS)**: now-playing title/artist with play/pause toggle,\n  previous/next. Shows \"No media playing\" when the phone is quiet.\n- **Clipboard push**: per-device \"Clip\" button sends the desktop clipboard\n  to the phone (daemon handles sync; needs `wl-clipboard`)."
@@ -7141,11 +7425,11 @@
         "Hyprland compositor plugin requiring rebuilds on Hyprland updates; GIF/APNG/WebP animations use fixed durations (3-30 s) without audio, and recording converts HDR displays to SDR."
       ],
       "reason": "Starts, stops and saves fullscreen, region and window recordings in MP4/MOV/WebM/MKV or animated GIF/APNG/WebP via gpu-screen-recorder or its compositor FFmpeg backend with optional system and microphone audio.",
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/gfhdhytghd/HyprCapture/blob/fc06a6efdd28e69a064dc937eb631bc6f58a836b/README.md",
-        "revision": "fc06a6efdd28e69a064dc937eb631bc6f58a836b",
+        "url": "https://github.com/gfhdhytghd/HyprCapture/blob/d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07/README.md",
+        "revision": "d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07",
         "path": "README.md",
         "sha256": "9e1c366a167e55411115ef893f46b65e03356e373a50a45903001e0475ddc143",
         "evidence": "README.md lines 30-30:\n- Fullscreen, region, and window recording as video or fixed-duration GIF/APNG/WebP animations\n\nREADME.md lines 69-71:\n| `Alt + Print` | Open the overlay in recording mode, or stop the active recording | Screenrecording |\n| Menu › Capture › Screenshot | Select a target, then annotate | omarchy-capture-screenshot |\n| Menu › Capture › Screenrecord | Open the overlay in recording mode, or stop the active recording | Screenrecord submenu |\n\nREADME.md lines 529-535:\n### Recording\n\nRecording is toggled from the normal screenshot overlay toolbar. Click the record icon, choose an output format and backend, then choose fullscreen, drag a region, or choose a window exactly like a screenshot. The default `auto` backend uses HyprCapture's compositor renderer for windows and `gpu-screen-recorder` for fullscreen or region video. Virtual-output targets always use the compositor because GPU Screen Recorder cannot address them.\n\nTo stop an active recording, open the same overlay and click the checked record icon.\n\nCurrent recording output is a single file under `record_save_dir`. With `record_window_backend = \"auto\"`, normal fullscreen and region video use `gpu-screen-recorder`, while windows, virtual outputs, GIF, APNG, and WebP use compositor RGBA readback. Codec limits are checked against the scaled physical capture size: H.264 is used through 4096 pixels per axis, HEVC through 8192, and larger fullscreen canvases go directly to compositor recording. If the preferred backend fails during startup, HyprCapture tries the compatible alternate backend; a GSR process that exits without producing data also falls back to compositor recording. Transparent recordings and virtual outputs stay on compositor because GSR is not an equivalent fallback. Compositor FFmpeg exit status and output size are validated, and failed encodes are removed instead of being reported as completed zero-byte recordings. APNG records a hidden 60 fps MKV intermediate first, then the helper transcodes it to APNG while showing the thumbnail with progress when thumbnails are enabled. Animation formats require a fixed duration of 3, 5, 10, 15, or 30 seconds and default to 5 seconds. `gsr-visible` records a selected on-screen window rectangle with lower overhead, without portal or managed screenshare sessions, but captures what is visibly present in that region. Finished recordings use the same `clipboard` and `show_thumbnail` settings as screenshots; clipboard output is a local file URI.\n\nREADME.md lines 751-753:\n| `record_save_dir` | string | `$XDG_VIDEOS_DIR/Screenrecords` | Output directory for recordings. `$XDG_VIDEOS_DIR` is read from XDG user-dirs with `~/Videos` as fallback. Finished recordings can be copied to the clipboard as local file URIs and shown in the thumbnail when those global output settings are enabled. |\n| `record_filename_template` | string | `Recording-%Y-%m-%d-%H%M%S.mp4` | `strftime` template for saved recording filenames. |\n| `record_format` | string | `mp4` | Default recording format shown in the overlay for non-transparent window backgrounds, fullscreen recording, and region recording. Supports `mp4`, `mov`, `webm`, `mkv`, `gif`, `apng`, and `webp`; the selected value replaces the filename extension. |"
@@ -7592,11 +7876,11 @@
         "Hyprland compositor plugin that runs inside the compositor process, requires building against exact running Hyprland headers and needs a rebuild after Hyprland updates."
       ],
       "reason": "Captures fullscreen, region, window and scrolling screenshots (including HDR HEIC gain-map output) with in-place annotation, pinning, clipboard copy and saving to disk.",
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/gfhdhytghd/HyprCapture/blob/fc06a6efdd28e69a064dc937eb631bc6f58a836b/README.md",
-        "revision": "fc06a6efdd28e69a064dc937eb631bc6f58a836b",
+        "url": "https://github.com/gfhdhytghd/HyprCapture/blob/d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07/README.md",
+        "revision": "d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07",
         "path": "README.md",
         "sha256": "9e1c366a167e55411115ef893f46b65e03356e373a50a45903001e0475ddc143",
         "evidence": "README.md lines 8-8:\nHyprCapture is a Hyprland-only screenshot tool split into a compositor plugin and a Qt layer-shell helper. The plugin captures frozen compositor artifacts and launches the helper; the helper provides the selection overlay, output rendering, clipboard integration, and result thumbnail.\n\nREADME.md lines 29-29:\n- Fullscreen, region, and window capture modes\n\nREADME.md lines 38-38:\n- Optional in-place screenshot editing with annotations and desktop pinning\n\nREADME.md lines 41-42:\n- Save-to-file and clipboard output\n- Stable Wayland clipboard writes through `wl-copy` when available, with Qt clipboard fallback\n\nREADME.md lines 453-456:\n- Region mode: drag a rectangle, then release or press Enter.\n- Fullscreen mode: captures according to `fullscreen_scope`.\n- Window mode: hover a window and press Enter or click it. With `window_wheel_scroll` enabled, scroll down to select a lower window or scroll up to move back toward the top; selection stops at each end of the stack. `window_wheel_scope` chooses between every window on the pointer's current workspace/output and only windows directly under the pointer.\n- Fusion mode: the toolbar keeps the fullscreen action and configuration controls; drag anywhere to capture a region, single-click a window to capture that window, or use the same wheel selection before clicking. A region drag still takes precedence over a wheel-selected window.\n\nREADME.md lines 462-464:\nAfter selecting a region or window in `open_editor()` (or an `open()` confirmation session), scroll inside it to start a long screenshot. Ordinary `open()` and `quick()` retain their direct-output behavior. Use **Ctrl + wheel** to zoom while editing. The separate scrolling-mode button is no longer needed.\n\nScroll in either direction, including back over captured content. A live preview appears at the bottom right; click it or **Finish** to move the image smoothly into the central editor. Pausing does not finish the session. **Cancel** restores the original selection, annotations and undo history; the source application stays at its current scroll position."
@@ -7764,6 +8048,53 @@
         "sha256": "b1aabd0a2e90b3295c996ffcf3df7e3d0239f3b3732430883587e3a039c74c29",
         "evidence": "README.md lines 3-4:\n*Is it me or is it down?* Watch the status pages of services you depend on\nfrom a detective icon in the Omarchy bar.\n\nREADME.md lines 10-17:\n- Detective icon turns yellow/red with a count badge when a watched service\n  reports trouble.\n- Panel with one tab per service (GitHub, AWS, Cloudflare, npm, Claude,\n  OpenAI, Vercel, PyPI, Discord, Netlify), colored green/yellow/red.\n- Per-service detail: overall status, active incidents, component health.\n- Built-in settings (⚙): toggle services on/off, then drill into a service to\n  enable/disable its AWS regions or components — with a filter and\n  enable/disable-all buttons."
       }
+    },
+    {
+      "pluginId": "io.github.ollieedgeley.ai-frontier-status",
+      "typeId": "service-status",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-provider-incidents"
+      ],
+      "reason": "Read provider status and the first active incident name in the panel. Open the provider’s status page from its row for details.",
+      "constraints": [
+        "Covers supported providers only. The panel shows one incident name per provider."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/ollieedgeley/ai-frontier-status/blob/b3ba2564381a52ddfe0ad7002f16439e27bef68a/Panel.qml",
+        "revision": "b3ba2564381a52ddfe0ad7002f16439e27bef68a",
+        "path": "Panel.qml",
+        "sha256": "224de9b8c1523f2109211aac25c31213087918b6694d1d3cc7cc5c2bd43ad60e",
+        "evidence": "Panel.qml lines 385-392:\n                    width: parent.width\n                    textFormat: Text.PlainText\n                    text: modelData.error\n                      ? (root.startupConnecting && !modelData.degraded ? strings.t(\"status.connecting\") : modelData.error)\n                      : (modelData.incidents && modelData.incidents.length\n                        ? modelData.incidents[0].name\n                        : (modelData.label === \"Waiting for status\" ? strings.t(\"status.waiting\") : modelData.label))\n                    color: modelData.degraded ? root.urgent : root.dim"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/ollieedgeley/ai-frontier-status/blob/b3ba2564381a52ddfe0ad7002f16439e27bef68a/Panel.qml",
+          "revision": "b3ba2564381a52ddfe0ad7002f16439e27bef68a",
+          "path": "Panel.qml",
+          "sha256": "224de9b8c1523f2109211aac25c31213087918b6694d1d3cc7cc5c2bd43ad60e",
+          "evidence": "Panel.qml lines 385-392:\n                    width: parent.width\n                    textFormat: Text.PlainText\n                    text: modelData.error\n                      ? (root.startupConnecting && !modelData.degraded ? strings.t(\"status.connecting\") : modelData.error)\n                      : (modelData.incidents && modelData.incidents.length\n                        ? modelData.incidents[0].name\n                        : (modelData.label === \"Waiting for status\" ? strings.t(\"status.waiting\") : modelData.label))\n                    color: modelData.degraded ? root.urgent : root.dim"
+        },
+        {
+          "url": "https://github.com/ollieedgeley/ai-frontier-status/blob/b3ba2564381a52ddfe0ad7002f16439e27bef68a/frontier_status/parsers.py",
+          "revision": "b3ba2564381a52ddfe0ad7002f16439e27bef68a",
+          "path": "frontier_status/parsers.py",
+          "sha256": "a56aa48cdcdaa3058a290a194a9342058be9b8109d4a3edf6963546eaf7f9918",
+          "evidence": "frontier_status/parsers.py lines 260-287:\n    incidents = []\n    for item in data.get(\"incidents\") or []:\n        if not isinstance(item, dict):\n            continue\n        state = str(item.get(\"status\") or \"\").strip().lower()\n        if state in {\"resolved\", \"postmortem\", \"\"}:\n            continue\n        name = str(item.get(\"name\") or \"\").strip()\n        if not name or not incident_matches(item, pattern):\n            continue\n        incidents.append({\"name\": name, \"status\": state})\n    component_hit = any(item[\"status\"] in DEGRADED_COMPONENT for item in components)\n    if pattern is not None:\n        indicator = indicator_from_components(components, incidents)\n        degraded = component_hit or bool(incidents)\n        description = incidents[0][\"name\"] if incidents else \"\"\n    else:\n        indicator = indicator_from_statuspage(str(status.get(\"indicator\") or \"none\"))\n        degraded = indicator != \"none\" or component_hit or bool(incidents)\n        if degraded and indicator == \"none\":\n            indicator = \"minor\"\n        description = str(status.get(\"description\") or \"\")\n    return build_company_result(\n        row,\n        indicator=indicator,\n        label=label_for(indicator, description, degraded),\n        degraded=degraded,\n        incidents=incidents,"
+        },
+        {
+          "url": "https://github.com/ollieedgeley/ai-frontier-status/blob/b3ba2564381a52ddfe0ad7002f16439e27bef68a/README.md",
+          "revision": "b3ba2564381a52ddfe0ad7002f16439e27bef68a",
+          "path": "README.md",
+          "sha256": "c7a5822da0b94dd59899e9b18c58ec6bc5ce505bcd4bf56a8986531076899d97",
+          "evidence": "README.md lines 26-32:\n- 📡 Polls only the companies you turn on\n- 🔴 Turns the bar icon red when one of them degrades\n- 🌐 Shows “Connecting…” and retries initial failed checks for up to 30 seconds while networking starts; confirmed outages still turn red immediately\n- 🖱️ Click a row to open that vendor's own status page\n- ⏱️ One interval for everyone, 30 seconds to an hour\n\nEvery company starts off. Open settings and pick your roster. Official feeds only, no crowd-sourced \"is it down\" noise."
+        }
+      ],
+      "metadataHash": "673ee27c1ad5c01bada44443212c17e773348d1310de2335a64c8af2b8441aba",
+      "contractVersion": 2
     },
     {
       "pluginId": "narbs.betterstack",
@@ -7961,14 +8292,14 @@
       ],
       "constraints": [],
       "reason": "Controls Home Assistant lights, switches, fans, humidifiers, locks, covers, climate, media players, scenes and buttons directly from the Omarchy bar.",
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/konradk/hass/blob/eb3335246526d7adaa6479f227632959900bd15a/README.md",
-        "revision": "eb3335246526d7adaa6479f227632959900bd15a",
+        "url": "https://github.com/konradk/hass/blob/25cd010065400dec5db2bb9b22b9e8b75cdb8679/README.md",
+        "revision": "25cd010065400dec5db2bb9b22b9e8b75cdb8679",
         "path": "README.md",
-        "sha256": "b6823cbce53c43b1da5a99a9cf3e231ee9ffb6879e225819565c53c7ad6bb95b",
-        "evidence": "README.md lines 3-3:\nView and control your Home Assistant devices from the Omarchy bar.\n\nREADME.md lines 5-5:\nQuickshell plugin for **Omarchy 4**. Pick the devices and toggle lights, adjust climate, drive media, and open covers.\n\nREADME.md lines 31-38:\n| `light` | On/off, plus a brightness slider when the light is dimmable, colour swatches with hue and saturation when it renders colour, and a warmth slider when it does colour temperature |\n| `switch`, `fan`, `input_boolean`, `humidifier` | On/off |\n| `lock` | Lock/unlock switch |\n| `scene`, `script` | Activate button |\n| `button`, `input_button` | Press button |\n| `media_player` | Previous / play-pause / next, volume slider |\n| `cover` | Open / stop / close, plus a position slider when the cover reports one |\n| `climate` | On/off when advertised, plus HVAC, fan, preset, swing, and target-temperature or low/high-band controls when advertised |"
+        "sha256": "78c60a248dc1ee8bab145430215a30ee02d3a1bbd531f2cfb9ff051890fe3aac",
+        "evidence": "README.md lines 3-3:\nView and control your Home Assistant devices from the Omarchy bar.\n\nREADME.md lines 5-5:\nQuickshell plugin for **Omarchy 4**. Pick the devices and toggle lights, adjust climate, drive media, and open covers.\n\nREADME.md lines 35-42:\n| `light` | On/off, plus a brightness slider when the light is dimmable, colour swatches with hue and saturation when it renders colour, and a warmth slider when it does colour temperature |\n| `switch`, `fan`, `input_boolean`, `humidifier` | On/off |\n| `lock` | Lock/unlock switch |\n| `scene`, `script` | Activate button |\n| `button`, `input_button` | Press button |\n| `media_player` | Previous / play-pause / next, volume slider |\n| `cover` | Open / stop / close, plus a position slider when the cover reports one |\n| `climate` | On/off when advertised, plus HVAC, fan, preset, swing, and target-temperature or low/high-band controls when advertised |"
       }
     },
     {

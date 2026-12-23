@@ -292,13 +292,13 @@
       "requirements": [
         "Requires installing the separate ai-usagebar binary (for example via AUR ai-usagebar-bin or ai-usagebar) in addition to the Omarchy plugin, plus provider-specific credentials, CLI/app logins or local service configuration."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/akitaonrails/ai-usagebar/blob/1ec202142927f5ddc606d716250e617430589205/README.md",
-          "revision": "1ec202142927f5ddc606d716250e617430589205",
+          "url": "https://github.com/akitaonrails/ai-usagebar/blob/73882ed20556e87ce74e93a7fa7a0e69be17ab10/README.md",
+          "revision": "73882ed20556e87ce74e93a7fa7a0e69be17ab10",
           "path": "README.md",
-          "sha256": "8710894ee87b3a0a689b945be0fc18b05f054dab437d738d14ad895c77aa7eda",
+          "sha256": "18ca2d0e0fe266a41577b9d689204b17045b2be7694457664e4f5e326b86082d",
           "evidence": "README.md lines 146-150:\nThe native plugin is a display frontend and does not bundle the\n`ai-usagebar` executable. Both are needed, and they install through different\nmanagers — the binary is a system package, the plugin is per-user shell config\nunder `~/.config/omarchy/plugins/` — so this is one paste rather than one\ncommand:\n\nREADME.md lines 157-160:\nIf you found the plugin through [plugins.omarchy.org](https://plugins.omarchy.org/plugin.html?id=akitaonrails.ai-usagebar),\nits **Install** button copies the `omarchy plugin add` line on its own. That\ninstalls the widget but not the binary it reads, and the bar will say\n`ai-usagebar is not installed` until you run the `omarchy pkg aur add` half too.\n\nREADME.md lines 297-301:\nClaude and Codex reuse OAuth credentials from their official CLIs. Other\nproviders use API keys, an existing app login, or a local service. API keys can\ncome from environment variables, `config.toml`, or, on macOS, the login\nKeychain through the `[keychain]` table (see `config.example.toml`). The\nKeychain entry is checked only after the env var and any inline key miss."
         }
       ]
@@ -1312,11 +1312,11 @@
         "Requires Omarchy (bash, coreutils, python3, libnotify), the AUR kcd-bin daemon (> 1.17.0; contacts require > 1.19.0) with its systemd user unit enabled, and the KDE Connect Android app on the same network.",
         "Firewall ports 1716 TCP/UDP and 1739-1764 TCP (sudo ufw allow kcd) are required for discovery and file transfers. Optional: wl-clipboard for clipboard push, sshfs for SFTP browsing and ydotool for trackpad."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/ekollof/omaconnect/blob/ab9d54d8dd2e4df9191274859d38af01bdbeae4e/README.md",
-          "revision": "ab9d54d8dd2e4df9191274859d38af01bdbeae4e",
+          "url": "https://github.com/ekollof/omaconnect/blob/689e27946d1a079be0c75aadf6204db547f53ef8/README.md",
+          "revision": "689e27946d1a079be0c75aadf6204db547f53ef8",
           "path": "README.md",
           "sha256": "a998ff5192cd04a4bdda14ae67c89c4de489362d60822984550a5030057ce555",
           "evidence": "README.md lines 14-29:\n```bash\nyay -S kcd-bin        # daemon (> 1.17.0; contacts need > 1.19.0) + systemd user unit + firewall rules\n```\n\nRuntime needs are covered by any Omarchy install: `bash`, `coreutils`,\n`python3` (framing layer), `libnotify`, plus the optionals below. SMS watch events update the panel only; kcd owns SMS notifications and applies its notification preferences and filters. OMAConnect does not send SMS bodies, sender numbers or attachment names to a notification process.\n\nRecommended optional deps (all present in `kcd-bin`'s optdepends):\n\n- `libnotify` — phone notifications with icons via `notify-send`\n- `wl-clipboard` — clipboard push (`kcd clipboard`)\n- `sshfs` — SFTP file browsing (v2 feature)\n- `ydotool` — phone-as-trackpad (handled entirely by the daemon)\n\nThe phone needs the [KDE Connect Android app](https://kdeconnect.kde.org/)\non the same network.\n\nREADME.md lines 61-69:\n1. Click the 󰄜 pill. If the daemon is stopped, the panel offers a\n   **Start kcd daemon** button (runs `systemctl --user enable --now kcd` —\n   only on explicit click, never automatically).\n2. Open KDE Connect on the phone — the desktop appears. Either accept the\n   phone's pair request from the panel (**Accept pair**) or send one\n   (**Pair**) and accept on the phone. The panel always shows the device\n   name + full ID before you trust it (trust-on-first-use).\n3. Firewall: `kcd-bin` ships the rules (1716 TCP/UDP discovery + control,\n   1739–1764 TCP file transfers). Manual installs: allow those ports.\n\nREADME.md lines 136-146:\n**Phone says \"Failed receiving file\"**: file transfers need the phone to\nopen a TCP connection *back* to the desktop (ports 1739–1764), while the\ncontrol channel usually works because the desktop dials *out*. With\nOmarchy's default-deny `ufw`, allow the pre-installed kcd profile:\n\n```bash\nsudo ufw allow kcd\nsudo ufw reload\n```\n\n(`kcd-bin` ships the profile; it just isn't enabled automatically.)"
@@ -1324,8 +1324,8 @@
       ],
       "installationMode": "manual",
       "installationSource": {
-        "url": "https://github.com/ekollof/omaconnect/blob/ab9d54d8dd2e4df9191274859d38af01bdbeae4e/README.md",
-        "revision": "ab9d54d8dd2e4df9191274859d38af01bdbeae4e",
+        "url": "https://github.com/ekollof/omaconnect/blob/689e27946d1a079be0c75aadf6204db547f53ef8/README.md",
+        "revision": "689e27946d1a079be0c75aadf6204db547f53ef8",
         "path": "README.md",
         "sha256": "a998ff5192cd04a4bdda14ae67c89c4de489362d60822984550a5030057ce555",
         "evidence": "README.md lines 12-16:\n## Prerequisites\n\n```bash\nyay -S kcd-bin        # daemon (> 1.17.0; contacts need > 1.19.0) + systemd user unit + firewall rules\n```\n\nREADME.md lines 31-41:\n## Install\n\n```bash\nomarchy plugin add https://github.com/ekollof/omaconnect.git --enable\n```\n\nThen enable the widget in the bar (default section: right), or:\n\n```bash\nomarchy plugin enable ekollof.omaconnect\n```\n\nREADME.md lines 61-69:\n1. Click the 󰄜 pill. If the daemon is stopped, the panel offers a\n   **Start kcd daemon** button (runs `systemctl --user enable --now kcd` —\n   only on explicit click, never automatically).\n2. Open KDE Connect on the phone — the desktop appears. Either accept the\n   phone's pair request from the panel (**Accept pair**) or send one\n   (**Pair**) and accept on the phone. The panel always shows the device\n   name + full ID before you trust it (trust-on-first-use).\n3. Firewall: `kcd-bin` ships the rules (1716 TCP/UDP discovery + control,\n   1739–1764 TCP file transfers). Manual installs: allow those ports.\n\nREADME.md lines 136-146:\n**Phone says \"Failed receiving file\"**: file transfers need the phone to\nopen a TCP connection *back* to the desktop (ports 1739–1764), while the\ncontrol channel usually works because the desktop dials *out*. With\nOmarchy's default-deny `ufw`, allow the pre-installed kcd profile:\n\n```bash\nsudo ufw allow kcd\nsudo ufw reload\n```\n\n(`kcd-bin` ships the profile; it just isn't enabled automatically.)"
@@ -1559,14 +1559,14 @@
       "requirements": [
         "Requires Omarchy 4, a Home Assistant instance and long-lived access token (or built-in Demo mode), Python 3.11+, and secret-tool (libsecret) with a running keyring daemon; a local network URL additionally requires nmcli (NetworkManager)."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/konradk/hass/blob/eb3335246526d7adaa6479f227632959900bd15a/README.md",
-          "revision": "eb3335246526d7adaa6479f227632959900bd15a",
+          "url": "https://github.com/konradk/hass/blob/25cd010065400dec5db2bb9b22b9e8b75cdb8679/README.md",
+          "revision": "25cd010065400dec5db2bb9b22b9e8b75cdb8679",
           "path": "README.md",
-          "sha256": "b6823cbce53c43b1da5a99a9cf3e231ee9ffb6879e225819565c53c7ad6bb95b",
-          "evidence": "README.md lines 60-63:\n- Omarchy 4 (`schemaVersion: 1` plugin API)\n- Python 3.11 or newer\n- `secret-tool` (libsecret) with a running keyring daemon\n- `nmcli` (NetworkManager), only if you use a local network URL\n\nREADME.md lines 65-67:\nThe pure-Python runtime of `websockets` 17.0.1 is bundled with the plugin and\nloaded from `vendor/`. Users don't need `python-websockets`, `qt6-websockets`,\n`pip`, a virtual environment, or a first-run download.\n\nREADME.md lines 89-92:\nPaste your Home Assistant URL and a long-lived access token (Home Assistant →\nyour profile → Security), or flip on **Demo mode** to try the panel against a\nbuilt-in fake house with no instance at all. Then switch to **Devices** and\nstar the ones you want in the panel."
+          "sha256": "78c60a248dc1ee8bab145430215a30ee02d3a1bbd531f2cfb9ff051890fe3aac",
+          "evidence": "README.md lines 64-67:\n- Omarchy 4 (`schemaVersion: 1` plugin API)\n- Python 3.11 or newer\n- `secret-tool` (libsecret) with a running keyring daemon\n- `nmcli` (NetworkManager), only if you use a local network URL\n\nREADME.md lines 69-71:\nThe pure-Python runtime of `websockets` 17.0.1 is bundled with the plugin and\nloaded from `vendor/`. Users don't need `python-websockets`, `qt6-websockets`,\n`pip`, a virtual environment, or a first-run download.\n\nREADME.md lines 93-96:\nPaste your Home Assistant URL and a long-lived access token (Home Assistant →\nyour profile → Security), or flip on **Demo mode** to try the panel against a\nbuilt-in fake house with no instance at all. Then switch to **Devices** and\nstar the ones you want in the panel."
         }
       ]
     },
@@ -2374,11 +2374,11 @@
         "Requires Hyprland development headers matching the exact running Hyprland revision (ABI-sensitive; master targets v0.57.2) and compiles a C++23 Hyprland compositor plugin plus Qt 6 helper on first enable (terminal prompts for password to install missing build packages with pacman).",
         "Build and runtime dependencies include cmake, pkg-config, C++23 compiler, nlohmann-json, openssl, icu, curl, Qt 6 (Core/Gui/Widgets/Svg/DBus/Network), layer-shell-qt, PipeWire/PulseAudio dev headers, fftw, ffmpeg (libavformat/libavcodec/libavutil/ffprobe), wl-clipboard, x265/libde265/libjpeg-turbo for HEIC gain-map builds, and optional gpu-screen-recorder, AEC runtime or external OCR engine."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/gfhdhytghd/HyprCapture/blob/fc06a6efdd28e69a064dc937eb631bc6f58a836b/README.md",
-          "revision": "fc06a6efdd28e69a064dc937eb631bc6f58a836b",
+          "url": "https://github.com/gfhdhytghd/HyprCapture/blob/d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07/README.md",
+          "revision": "d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07",
           "path": "README.md",
           "sha256": "9e1c366a167e55411115ef893f46b65e03356e373a50a45903001e0475ddc143",
           "evidence": "README.md lines 4-6:\n> `master` targets the latest official Hyprland release, currently v0.57.2 (`hyprwm/Hyprland` `11cbc6c5`); `flake.lock` pins that release.\n> For Hyprland's development `main`, use the `hyprland-master` branch.\n> The compositor and plugin must come from the same Hyprland revision; the plugin refuses to load when its headers do not match the running compositor.\n\nREADME.md lines 61-61:\nOn first enable a terminal opens, installs any missing build dependencies with `pacman` (it asks for your password), and compiles the plugin and its helper against the Hyprland you are running. The build lives in `~/.cache/io.github.gfhdhytghd.hyprcapture/`; nothing is installed system-wide. The build includes [HDR support](#hdr-support): native HDR preview and editing, and gain-map HEIC export built from checksum-verified libultrahdr/libheif sources. Optional AEC runtime/model installation runs in the background and does not block capture when offline or unsupported. Its progress is logged to `~/.cache/io.github.gfhdhytghd.hyprcapture/aec-install.log`; rerun setup to retry. The same terminal asks whether HyprCapture should handle the **Screenshot** and **Screenrecord** entries of the Omarchy menu. If you agree, a clearly marked block is added to `~/.config/omarchy/extensions/omarchy-menu.jsonc`; it is removed again when the plugin is disabled or removed. Change your answer later with `~/.config/omarchy/plugins/io.github.gfhdhytghd.hyprcapture/omarchy/plugin menu on` (or `off`).\n\nREADME.md lines 79-100:\n### Dependencies\n\n- Hyprland development headers for the exact Hyprland build you are running\n- `cmake`\n- `pkg-config`\n- a C++23-capable compiler\n- nlohmann-json\n- OpenSSL libcrypto (OCR API SHA-256 and base64)\n- ICU (Qt-free OCR grapheme counting)\n- `curl` (runtime, for the PaddleOCR HTTP API)\n- Qt 6 Core, Gui, Widgets, Svg, DBus, and Network\n- LayerShellQt `layer-shell-qt`\n- OpenCV CPU image registration, built from pinned sources and statically linked by default\n- libpipewire-0.3 development headers (`libpipewire` on Arch, `libpipewire-0.3-dev` on Debian/Ubuntu)\n- PipeWire development files, FFTW3 and FFmpeg libswresample/libavutil for the native DTLN-AEC candidate\n- Optional TensorFlow Lite 2.14.0 runtime (installed by `hyprcapture-install-aec`); OpenVINO is only needed for experimental NPU\n- libpulse development headers (`libpulse` on Arch, `libpulse-dev` on Debian/Ubuntu)\n- FFmpeg (including `ffprobe`, AAC and Opus encoders) for recording output\n- FFmpeg development libraries `libavformat`, `libavcodec`, and `libavutil` for timestamped RGBA transport (`ffmpeg` on Arch; `libavformat-dev libavcodec-dev libavutil-dev` on Debian/Ubuntu)\n- PulseAudio or PipeWire with its PulseAudio compatibility service for sound recording\n- HEIC gain-map encoding needs an HEVC encoder and decoder (`x265` and `libde265` development packages), patch and system libjpeg-turbo development files (`libjpeg-turbo` on Arch, `libjpeg-turbo8-dev` on Debian/Ubuntu). CMake builds SHA256-pinned private libultrahdr 2.0.2 / libheif dependencies on the first build; system libraries are not replaced. Set `-DHYPRCAPTURE_GAINMAP_HEIC=OFF` for an offline PNG-only build. Nix fetches and patches these dependencies separately.\n- `wl-clipboard` for persistent Wayland clipboard ownership"
@@ -2386,8 +2386,8 @@
       ],
       "installationMode": "manual",
       "installationSource": {
-        "url": "https://github.com/gfhdhytghd/HyprCapture/blob/fc06a6efdd28e69a064dc937eb631bc6f58a836b/README.md",
-        "revision": "fc06a6efdd28e69a064dc937eb631bc6f58a836b",
+        "url": "https://github.com/gfhdhytghd/HyprCapture/blob/d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07/README.md",
+        "revision": "d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07",
         "path": "README.md",
         "sha256": "9e1c366a167e55411115ef893f46b65e03356e373a50a45903001e0475ddc143",
         "evidence": "README.md lines 53-62:\n### Install on Omarchy\n\nHyprCapture ships as an [Omarchy](https://omarchy.org/) shell plugin. Add and enable it with:\n\n```sh\nomarchy plugin add https://github.com/gfhdhytghd/HyprCapture.git --enable\n```\n\nOn first enable a terminal opens, installs any missing build dependencies with `pacman` (it asks for your password), and compiles the plugin and its helper against the Hyprland you are running. The build lives in `~/.cache/io.github.gfhdhytghd.hyprcapture/`; nothing is installed system-wide. The build includes [HDR support](#hdr-support): native HDR preview and editing, and gain-map HEIC export built from checksum-verified libultrahdr/libheif sources. Optional AEC runtime/model installation runs in the background and does not block capture when offline or unsupported. Its progress is logged to `~/.cache/io.github.gfhdhytghd.hyprcapture/aec-install.log`; rerun setup to retry. The same terminal asks whether HyprCapture should handle the **Screenshot** and **Screenrecord** entries of the Omarchy menu. If you agree, a clearly marked block is added to `~/.config/omarchy/extensions/omarchy-menu.jsonc`; it is removed again when the plugin is disabled or removed. Change your answer later with `~/.config/omarchy/plugins/io.github.gfhdhytghd.hyprcapture/omarchy/plugin menu on` (or `off`).\n\n\nREADME.md lines 75-75:\nAfter a Hyprland update, a notification offers to rebuild. `omarchy plugin update` pulls new versions and asks for a rebuild only when the native code changed. If you previously installed HyprCapture with `hyprpm`, run `hyprpm disable hyprcapture` first so only one copy is loaded. The optional DTLN echo canceller is prepared in the background; failure leaves normal capture available.\n\nREADME.md lines 102-113:\n### Install with `hyprpm`\n\nInstall the [dependencies](#dependencies) before running `hyprpm`; it builds the plugin but does not install missing system packages. On Arch Linux, start with [Install on Arch Linux](#install-on-arch-linux), including its dependency command.\n\nUse `hyprpm` for the compositor plugin:\n\n```sh\nhyprpm update\nhyprpm add https://github.com/gfhdhytghd/HyprCapture\nhyprpm enable hyprcapture\nhyprpm reload\n```"
@@ -3741,13 +3741,13 @@
       "requirements": [
         "Requires Omarchy 4.6.0 or newer (Hyprland and Quickshell), python3, and one or more supported coding-agent sessions to inspect. Optional remote Herdr or Hermes peers need their own CLI/access setup and remain read-only; live Claude Code working/waiting states require installing the bundled Claude hook."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/meviusisback/agent-orchestr/blob/f039ccb0152b52d0131ff6bcdf6698ce550309e4/README.md",
-          "revision": "f039ccb0152b52d0131ff6bcdf6698ce550309e4",
+          "url": "https://github.com/meviusisback/agent-orchestr/blob/6d28d4865c237dbc924cc7a30d18f27416bb2e60/README.md",
+          "revision": "6d28d4865c237dbc924cc7a30d18f27416bb2e60",
           "path": "README.md",
-          "sha256": "93b9afde1a541544347f166d8e10bfd3e22d5dea40e16e9fdcfb554e5afdb80c",
+          "sha256": "a5121057ad6a85354e4e33db45ebf134ae031d773cbdc307d786267087f12028",
           "evidence": "README.md lines 77-77:\nThe plugin binds the shell's `warning` palette role, which only exists from **Omarchy 4.6.0** (released 2026-12-05). An older shell binds it `undefined`, so a waiting agent's status colour goes blank — run 4.6.0 or newer.\n\nREADME.md lines 79-82:\n- Omarchy with Hyprland and the Quickshell shell\n- `python3` (collector uses the standard library plus `http.client`)\n- One or more agent runtimes to watch: Herdr, T3 Code, OMP, Hermes CLI/Desktop, Claude Code, Codex, OpenCode, Agy, Grok — standalone terminal windows are picked up with nothing installed\n- Optional: `hermes` CLI (peer registration), `herdr` CLI (remote machines), the Claude Code status hook below for real Claude working/waiting/completed states\n\nREADME.md lines 104-104:\n**Remote sources (read-only — no focus, no terminate; those windows aren't on this desktop):**\n\nREADME.md lines 110-110:\n**Claude Code status (optional):** without help, every `claude` process reads as generic idle. For real `working` / `waiting` / `completed` states, install the bundled hook (purely additive — without it, behavior is today's fallback):"
         }
       ]
@@ -4677,11 +4677,11 @@
       "requirements": [
         "Requires a configured event source. Google write access needs your own OAuth client; CalDAV servers, read-only iCalendar feeds and local JSON are alternatives. Replaces the stock clock widget."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/tmn73/omarchy-calendar/blob/cd2dd49cbbcd99e362a3f87ab47cee1c5c804040/README.md",
-          "revision": "cd2dd49cbbcd99e362a3f87ab47cee1c5c804040",
+          "url": "https://github.com/tmn73/omarchy-calendar/blob/2e9fa1ce8c534cf5a0f21fd3aa84f59b55f2e59b/README.md",
+          "revision": "2e9fa1ce8c534cf5a0f21fd3aa84f59b55f2e59b",
           "path": "README.md",
           "sha256": "923aaa2598f34c4c22dd5a993ca51925f19bcec54c4527cb77425ea7f3332910",
           "evidence": "README.md lines 3-5:\n**Your calendar, in your Omarchy bar.** A month view with your real events\non it, a bar that tells you what is coming before it starts, and a form to\ncreate or edit events without leaving the desktop.\n\nREADME.md lines 7-15:\nWhere your events come from:\n\n- **Google Calendar**, read and write. See [Sync your Google Calendar](#sync-your-google-calendar)\n- **iCloud, Nextcloud, Fastmail or any other CalDAV server**, read and write\n  (community-maintained). See [Sync from iCloud or CalDAV](#sync-from-icloud-or-caldav)\n- **Any iCal feed**, read only. See [Sync from the secret iCal address](#sync-from-the-secret-ical-address)\n- **Anything else**: the widget reads a plain JSON file, so caldir, khal or\n  vdirsyncer work just as well. See [Sync from caldir](#sync-from-caldir) and\n  [Use another source](#use-another-source)\n\nREADME.md lines 19-21:\nIt replaces the built-in clock rather than sitting beside it, so you keep one\nicon. Left click opens a month calendar with your real events on it. When\nsomething is close, the bar itself stops being just a clock and tells you:\n\nREADME.md lines 25-25:\nThe clock stays. This widget takes the desktop clock's place, so trading the\n\nREADME.md lines 102-105:\nOmarchy 4 with Quickshell. Google Calendar is optional, see\n[Use another source](#use-another-source). A Google Cloud project is optional\ntoo, see [Sync from the secret iCal address](#sync-from-the-secret-ical-address)\nor [Sync without a Google Cloud project](#sync-without-a-google-cloud-project).\n\nREADME.md lines 138-141:\n> **Only need to read your calendar?** `setup --ics` skips Google Cloud and\n> reads your calendar's secret iCal address instead. You cannot edit events\n> from the panel that way. See\n> [Sync from the secret iCal address](#sync-from-the-secret-ical-address).\n\nREADME.md lines 144-144:\n~/.config/omarchy/plugins/tmn73.calendar/sync/setup\n\nREADME.md lines 147-148:\nRun it in a real terminal. It pauses for input, and four steps have to be done\nby hand in the Google Cloud Console.\n\nREADME.md lines 150-154:\n**You need your own Google OAuth client.** There is no shared one, and that is\nnot laziness. `calendar.readonly` is a Google *sensitive* scope, so a publicly\ndistributed client would need Google verification and is capped at 100 users\nuntil it gets it. This is exactly why `gcalcli`'s shared token is currently\nrestricted. Every user brings their own credentials."
@@ -4958,6 +4958,172 @@
           "path": "README.md",
           "sha256": "3764f63f451f39f82f96c9180804b087908ef10c6190621c09e9ae7d9e6c505b",
           "evidence": "README.md lines 9-13:\n- Bar icon shows a live count of ports you started (dev servers, scripts, whatever).\n- Click it to see each port, protocol, process name, pid, and the real command + folder it was launched from (read straight from `/proc`, not guessed).\n- Kill button per row, needs a second click within 3s to confirm.\n- GUI apps (browsers etc., detected via an actual Hyprland window match) and ports owned by other users/root are hidden by default, behind collapsible \"Apps\" / \"System\" sections.\n- Widget hides itself entirely when you have nothing running.\n\nREADME.md lines 45-46:\n- Omarchy on Hyprland\n- `ss` (part of `iproute2`, already installed on Omarchy)\n\nREADME.md lines 50-50:\nOne `ss -tulpn` scan for ports, `hyprctl clients -j` to tell real windowed apps apart from headless processes, and a `/proc/<pid>` read for the exact command and working directory. No polling beyond a 15s background refresh (3s while the popup is open), no sudo, no network calls."
+        }
+      ]
+    },
+    "io.github.selfcrypto.power-saving": {
+      "repository": "https://github.com/selfcrypto/omarchy-power-saving",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4.0.3 or later. Enabling this plugin replaces the stock Idle service and uses its initial screensaver and lock timeouts.",
+        "Monitor standby requires Hyprland 0.56 or later. Hibernation must already be configured and available through logind."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/selfcrypto/omarchy-power-saving/blob/88ae692a2b452365a4705917dca2b6512031dd2c/README.md",
+          "revision": "88ae692a2b452365a4705917dca2b6512031dd2c",
+          "path": "README.md",
+          "sha256": "376681a29ad4032b5c133858a5ab9332e0227175d1cecb8cbdea4506dbd96f96",
+          "evidence": "README.md lines 30-36:\nThe plugin is declared as a clone of the stock `omarchy.idle` service, so\nOmarchy switches the stock service off when this plugin is enabled and back on\nwhen it is removed. Running both would lock and\nstart the screensaver twice.\n\nThe `idle.screensaver` and `idle.lock` values you already have in `shell.json`\nare used as the starting timeouts.\n\nREADME.md lines 172-179:\n- Shown only when logind can hibernate, which needs hibernation set up (on\n  Omarchy: `omarchy-hibernation-setup`).\n- Locks the session first and turns the monitors back on, as suspend does.\n- Goes through logind's `Hibernate` call and needs no privileges.\n- Idle inhibitors are respected.\n- Suspend and hibernate cannot both be on: switching one on switches the\n  other off, and the panel says so. Both keep their times. If both are on in\n  `shell.json`, hibernate wins.\n\nREADME.md lines 307-310:\n- Omarchy 4.0.3 or later.\n- Hyprland 0.56 or later for the standby stage.\n- No extra packages, no external services and no privileges beyond the user\n  session."
+        }
+      ]
+    },
+    "jakubkozera.audio-mixer": {
+      "repository": "https://github.com/jakubkozera/omarchy-audio-mixer",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires the Omarchy shell, PipeWire with pipewire-pulse, pactl and a Nerd Font for icons.",
+        "Replace omarchy.audio in the bar layout to avoid showing both widgets."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/jakubkozera/omarchy-audio-mixer/blob/a0036d4e83205706e8748541ea23655fcc4b48e5/README.md",
+          "revision": "a0036d4e83205706e8748541ea23655fcc4b48e5",
+          "path": "README.md",
+          "sha256": "eb1df86b1d91004a476a7932ef9f7df709e1d92a0b0e717f4569eb0a5c2d3f46",
+          "evidence": "README.md lines 65-67:\n- Omarchy with the shell plugin system (`omarchy plugin ...`)\n- PipeWire with `pipewire-pulse` (Omarchy default) — the plugin uses `pactl`\n- A Nerd Font (Omarchy default) for the icons\n\nREADME.md lines 75-78:\nPlugins run unsandboxed inside `omarchy-shell`; read the code before enabling\nit. The widget has no built-in conflict with the stock one, so replace it in\nthe bar instead of showing both: in `~/.config/omarchy/shell.json`, change\n`omarchy.audio` to `jakubkozera.audio-mixer` in `bar.layout`."
+        }
+      ]
+    },
+    "acme.lexicon": {
+      "repository": "https://github.com/jasonwheritage/omarchy-lexicon",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Install words for search. Definitions require a running dictd service and the wordnet-dictd package from the AUR. The Moby thesaurus is optional for synonyms.",
+        "Package installation and service setup require administrator privileges. The local checkout installer runs as your normal user and restarts the shell."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/jasonwheritage/omarchy-lexicon/blob/239303c77180f652420a6cd3f10ffc350c98c895/README.md",
+          "revision": "239303c77180f652420a6cd3f10ffc350c98c895",
+          "path": "README.md",
+          "sha256": "b8737f2aa112fdd09ab5c836d9bc5d7e2161fea84beaf7a1ea708f60bf514b89",
+          "evidence": "README.md lines 29-44:\nLexicon doesn't include its own word list or dictionaries. It uses standard Arch packages instead, so they stay up to date and other apps can share them. Omarchy's plugin manager only copies the plugin's files: it can't install system packages or start services. That's why this is a one-time step you run yourself.\n\nLexicon itself never runs `sudo`, `pacman`, `yay` or `systemctl`. The commands below are the only ones that need root, and you type them yourself, so you can see exactly what they do.\n\n| Package | Source | What it's for |\n|---|---|---|\n| `words` | Official | The word list. **Required** to find words |\n| `dictd` | Official | The local dictionary server behind the `Meaning` and `Synonyms` tabs |\n| `wordnet-dictd` | AUR | Definitions (`Meaning` tab) |\n| `dict-moby-thesaurus` | AUR | Synonyms (`Synonyms` tab) |\n\n```bash\nsudo pacman -S --needed words dictd\nyay -S --needed wordnet-dictd dict-moby-thesaurus\nsudo systemctl enable --now dictd\n```\n\nREADME.md lines 52-52:\nTo check, run `dict -h localhost -D`: the list should include `wn` and `moby-thesaurus`. The dictionaries are optional. Without them, word search still works and the detail card shows \"Dictionary unavailable\".\n\nREADME.md lines 66-66:\nUse this only if you'd rather not use the plugin manager. Run it as your normal user: `install.sh` refuses to run as root.\n\nREADME.md lines 74-74:\n`./install.sh` installs the self-contained plugin and its Python search engine modules into `~/.config/omarchy/plugins/acme.lexicon`, writes default configuration to `~/.local/etc/omarchy-lexicon/default.conf` (when absent), registers `acme.lexicon` in `~/.config/omarchy/shell.json`, and restarts `omarchy-shell` so the overlay is immediately available. See [What the installer changes](#what-the-installer-changes) for the full list."
+        }
+      ],
+      "installationMode": "manual",
+      "installationSource": {
+        "url": "https://github.com/jasonwheritage/omarchy-lexicon/blob/239303c77180f652420a6cd3f10ffc350c98c895/README.md",
+        "revision": "239303c77180f652420a6cd3f10ffc350c98c895",
+        "path": "README.md",
+        "sha256": "b8737f2aa112fdd09ab5c836d9bc5d7e2161fea84beaf7a1ea708f60bf514b89",
+        "evidence": "README.md lines 54-74:\n### 2. Install the plugin\n\n#### With Omarchy's plugin manager (Recommended)\n\n```bash\nomarchy plugin add https://github.com/jasonwheritage/omarchy-lexicon.git --enable\n```\n\nThis is all you need. The plugin manager copies the plugin folder and enables it; it doesn't run `install.sh` or any other script from this repository.\n\n#### From a local checkout (alternative)\n\nUse this only if you'd rather not use the plugin manager. Run it as your normal user: `install.sh` refuses to run as root.\n\n```bash\ngit clone https://github.com/jasonwheritage/omarchy-lexicon.git\ncd omarchy-lexicon\n./install.sh\n```\n\n`./install.sh` installs the self-contained plugin and its Python search engine modules into `~/.config/omarchy/plugins/acme.lexicon`, writes default configuration to `~/.local/etc/omarchy-lexicon/default.conf` (when absent), registers `acme.lexicon` in `~/.config/omarchy/shell.json`, and restarts `omarchy-shell` so the overlay is immediately available. See [What the installer changes](#what-the-installer-changes) for the full list."
+      }
+    },
+    "io.github.ollieedgeley.ai-frontier-status": {
+      "repository": "https://github.com/ollieedgeley/ai-frontier-status",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Python 3 and network access to the providers’ status feeds. Enable each provider in settings to start polling."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/ollieedgeley/ai-frontier-status/blob/b3ba2564381a52ddfe0ad7002f16439e27bef68a/README.md",
+          "revision": "b3ba2564381a52ddfe0ad7002f16439e27bef68a",
+          "path": "README.md",
+          "sha256": "c7a5822da0b94dd59899e9b18c58ec6bc5ce505bcd4bf56a8986531076899d97",
+          "evidence": "README.md lines 26-32:\n- 📡 Polls only the companies you turn on\n- 🔴 Turns the bar icon red when one of them degrades\n- 🌐 Shows “Connecting…” and retries initial failed checks for up to 30 seconds while networking starts; confirmed outages still turn red immediately\n- 🖱️ Click a row to open that vendor's own status page\n- ⏱️ One interval for everyone, 30 seconds to an hour\n\nEvery company starts off. Open settings and pick your roster. Official feeds only, no crowd-sourced \"is it down\" noise."
+        },
+        {
+          "url": "https://github.com/ollieedgeley/ai-frontier-status/blob/b3ba2564381a52ddfe0ad7002f16439e27bef68a/Service.qml",
+          "revision": "b3ba2564381a52ddfe0ad7002f16439e27bef68a",
+          "path": "Service.qml",
+          "sha256": "26f159696d5c781434aaa65239235765846d04546171c8735aab6a7986070e4f",
+          "evidence": "Service.qml lines 73-76:\n    refreshQueued = false\n    loading = true\n    fetchProcess.command = [\"python3\", fetchScript, \"fetch\", \"--enabled\", enabledFetchIds.join(\",\")]\n    fetchProcess.launch()"
+        }
+      ]
+    },
+    "io.github.tug-benson.security-center": {
+      "repository": "https://github.com/tug-benson/omarchy-security-center",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "The firewall panel reads UFW configuration. Toggling or reloading UFW requires pkexec or terminal sudo.",
+        "Other checks use ClamAV, Lynis, RKHunter and systemd. The optional CVE feed uses the network."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/tug-benson/omarchy-security-center/blob/bb04c85a1d75db7f81a25736b67328755523cf32/README.md",
+          "revision": "bb04c85a1d75db7f81a25736b67328755523cf32",
+          "path": "README.md",
+          "sha256": "e0330d0304b657d12b83b547c5b17d8585978f0ec74473a8b65e07ac12e7e3a2",
+          "evidence": "README.md lines 45-54:\n## Dependencies\n\n| Tool | Package | Notes |\n|------|---------|-------|\n| UFW | `ufw` | Stocks on Omarchy; panel reads `/etc/ufw/*` without privilege |\n| ClamAV | `clamav` `clamav-daemon` | `clamav-freshclam` for DB updates; `OnAccessIncludePath /home` in `/etc/clamav/clamd.conf` |\n| Lynis | `lynis` | `lynis audit system --quick` to populate `/var/log/lynis.*` (640, see Privilege) |\n| RKHunter | `rkhunter` | `rkhunter --propupd` then `rkhunter --check --sk --report-warnings-only` |\n| systemd | `systemd` | `systemd-analyze security` (no privilege, JSON) |\n| CVE feed | network | Optional; disable with `cveEnabled: false` |\n\nREADME.md lines 67-69:\nThe panel is **read-only without privilege**. Elevation is requested only when you explicitly trigger a privileged action (all via absolute paths, no `PATH` lookup):\n\n- **UFW toggle / reload** — `UfwController.qml` via `/usr/bin/pkexec /usr/sbin/ufw` (or `terminal` mode `sudo` if you set `elevation: terminal`). Reading `/etc/ufw/*` is world-readable, no auth."
+        }
+      ]
+    },
+    "jvdp.netwatch": {
+      "repository": "https://github.com/jvdp11/omarchy-netwatch",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Monitoring requires the Omarchy shell, Python 3 and ss from iproute2. Location and vendor labels need python-maxminddb and downloaded databases.",
+        "Real domain names and system-wide blocking require optional root helpers and systemd-resolved. Blocking also uses nft and pkexec."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/jvdp11/omarchy-netwatch/blob/d1fd3108299c8ad3565825ba58c47ed024fcf83c/README.md",
+          "revision": "d1fd3108299c8ad3565825ba58c47ed024fcf83c",
+          "path": "README.md",
+          "sha256": "4cb6d5bbef5c1abeb8afb92b430ce7c7b5344a6c4eeee7905d1d418db2a454d5",
+          "evidence": "README.md lines 74-87:\nNetwatch works without any root part; see [Privileged helpers](#privileged-helpers-optional)\nfor what that adds.\n\n| Needed | Why | Ships with Omarchy |\n|---|---|---|\n| Omarchy shell (Hyprland, Quickshell) | the plugin host | yes |\n| systemd-resolved | looked-up domain names | yes |\n| `ss` (iproute2), `python3` | the collector | yes |\n| `python-maxminddb` | reads the offline IP databases (vendors, cities, map) | no: `omarchy pkg add python-maxminddb` |\n| `curl`, `gunzip` | `netwatch-update-db` downloads the databases | yes |\n| `pacman` | the CVE tab's read-only \"Scan this machine\" version check | yes |\n| `wl-copy`, `xdg-open`, `omarchy-notification-send` | copy buttons, opening links, alerts | yes |\n| `nft`, `pkexec` (polkit) | only for blocking, with the helpers installed | `nft`: check `command -v nft` |\n| `claude` or [Ollama](https://ollama.com) | optional, the AI review and \"Ask AI\". Other agent CLIs are disabled until an inference-only mode can be enforced. | no |\n\nREADME.md lines 95-106:\nThis is enough for monitoring and connection history. For vendor and location\nlabels and map points, optionally install the Python reader and offline\ndatabases (about 65 MB):\n\n```bash\nomarchy pkg add python-maxminddb\n~/.config/omarchy/plugins/jvdp.netwatch/bin/netwatch-update-db\nomarchy-shell jvdp.netwatch restart\n```\n\nReal domain names and blocking need the optional root helpers; read\n[Privileged helpers](#privileged-helpers-optional) before installing them."
+        }
+      ],
+      "installationMode": "manual",
+      "installationSource": {
+        "url": "https://github.com/jvdp11/omarchy-netwatch/blob/d1fd3108299c8ad3565825ba58c47ed024fcf83c/README.md",
+        "revision": "d1fd3108299c8ad3565825ba58c47ed024fcf83c",
+        "path": "README.md",
+        "sha256": "4cb6d5bbef5c1abeb8afb92b430ce7c7b5344a6c4eeee7905d1d418db2a454d5",
+        "evidence": "README.md lines 89-106:\n## Install\n\n```bash\nomarchy plugin add https://github.com/jvdp11/omarchy-netwatch --enable\n```\n\nThis is enough for monitoring and connection history. For vendor and location\nlabels and map points, optionally install the Python reader and offline\ndatabases (about 65 MB):\n\n```bash\nomarchy pkg add python-maxminddb\n~/.config/omarchy/plugins/jvdp.netwatch/bin/netwatch-update-db\nomarchy-shell jvdp.netwatch restart\n```\n\nReal domain names and blocking need the optional root helpers; read\n[Privileged helpers](#privileged-helpers-optional) before installing them."
+      }
+    },
+    "sirwizardlizard.calendar": {
+      "repository": "https://github.com/SirWizardLizard/omarchy-caldav-calendar",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Replaces the built-in clock. Requires Omarchy 4, Python 3 and Evolution Data Server. Account credentials use the system keyring.",
+        "Use a local calendar, a CalDAV account or a read-only iCalendar feed."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/SirWizardLizard/omarchy-caldav-calendar/blob/d2c4a96fcc0fb8236a7121adec679321343ef2bf/README.md",
+          "revision": "d2c4a96fcc0fb8236a7121adec679321343ef2bf",
+          "path": "README.md",
+          "sha256": "71e30c979860505e56726fd9b2be125cc00f5ef6b2e0c7885b3508686a329d97",
+          "evidence": "README.md lines 17-26:\nThis replaces the built-in clock. Shortcuts stay put. On Omarchy before 4.6, if the center pin (`bar.centerAnchor`) is still `omarchy.clock`, the plugin retargets it to itself on first run. It does not change a custom or empty pin. Omarchy 4.6 has no center pin, so there is nothing to change.\n\nThe plugin needs Evolution Data Server. If it is not installed, the clock opens a prompt with **Click to install** (opens a terminal for `omarchy pkg add evolution-data-server`) and **SOURCE** (the Arch package page). You do not have to run that command yourself.\n\n## What it does\n\n- Month, week, work week, and day views\n- Create, edit, and delete events (including overnight and recurring) — they sync to your phone and other devices\n- iCloud, Nextcloud, Fastmail, and other CalDAV servers\n- Calendars that live only on this computer\n\nREADME.md lines 61-69:\n## Subscribe to an iCalendar feed\n\nFor a read-only `.ics` or iCalendar subscription URL:\n\n1. Click the clock → **Add calendar** → **iCalendar**\n2. Enter a display name and the subscription URL\n3. Click **Add subscription**\n\nNo username or password is needed when access is provided by a token in the URL. Subscription events refresh automatically and cannot be created, edited, or deleted from this plugin.\n\nREADME.md lines 96-98:\nOmarchy 4, Python 3, and Evolution Data Server. If EDS is missing, the plugin offers to install it. License: MIT.\n\nCredentials stay in the system keyring. They are never written to `shell.json` or this repo."
+        }
+      ]
+    },
+    "crmne.omacal": {
+      "repository": "https://github.com/crmne/omarchy-calendar",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4 with Quattro. Disable the stock clock and adjust the bar layout for the replacement.",
+        "HEY requires a signed-in hey-cli 1.3.0 or later and jq. Google Calendar requires the Google Workspace CLI with Calendar access. Google and iCalendar feeds require Python 3. Reminders also require PyGObject."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/crmne/omarchy-calendar/blob/726ffcdc12a0bae29f5b20fd7733f63be5d64d42/README.md",
+          "revision": "726ffcdc12a0bae29f5b20fd7733f63be5d64d42",
+          "path": "README.md",
+          "sha256": "c94d4d662addf3b9ebec62bd3950e3bc33ab554daaf391c51276885fd56d1110",
+          "evidence": "README.md lines 100-112:\n## Requirements\n\n- Omarchy 4 with the Quattro shell plugin system\n- For HEY:\n  - **hey-cli 1.3.0 or newer**, signed in (`hey setup`). 1.3.0 is the version\n  Omarchy installs, so a stock system works as is.\n  - `jq` (part of Omarchy)\n- For Google Calendar: [gws](https://github.com/googleworkspace/cli), the\n  Google Workspace CLI (Arch's `googleworkspace-cli` package), signed in with\n  Calendar access (see [Google Calendar](#google-calendar))\n- For Google Calendar and feeds: `/usr/bin/python3` (part of Omarchy); only\n  its standard library is used\n- For reminders: `/usr/bin/python3` with PyGObject (both part of Omarchy)\n\nREADME.md lines 194-206:\n## Install\n\nReview the source first: Omarchy plugins run as unsandboxed code inside the\nshell.\n\n```bash\nomarchy plugin add https://github.com/crmne/omarchy-calendar.git --enable\nomarchy plugin disable omarchy.clock\n```\n\nCalendar for Omarchy replaces the stock clock, so the second line takes that\none off the bar. Point the bar's center anchor at Calendar for Omarchy so the\ncenter section stays put when hover-only widgets appear:"
         }
       ]
     }
