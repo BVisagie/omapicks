@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "week": "2026-W52",
-  "generatedAt": "2026-12-23T10:10:10.766Z",
+  "generatedAt": "2026-12-23T19:07:37.726Z",
   "changes": [
     {
       "typeId": "docks",
@@ -257,6 +257,66 @@
       "current": {
         "id": "akshar.radio-atlas",
         "name": "Radio Atlas"
+      }
+    },
+    {
+      "typeId": "display-monitors",
+      "typeName": "Display & Monitors",
+      "kind": "displaced",
+      "previous": {
+        "id": "im0001gt.screens",
+        "name": "Screens"
+      },
+      "current": {
+        "id": "io.github.dragosol.better-displays-pro",
+        "name": "Better Displays Pro"
+      }
+    },
+    {
+      "typeId": "keyboard-layouts",
+      "typeName": "Keyboard Layout Switching",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.ilyazar.keyboard-layout",
+        "name": "Keyboard Layout Pulse"
+      },
+      "current": {
+        "id": "lef.keyboard-layout",
+        "name": "Keyboard Layout"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "firewall",
+      "typeName": "Firewall Rules",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "yashwanth.link",
+        "name": "OmaNetHub"
+      }
+    },
+    {
+      "typeId": "app-network-blocking",
+      "typeName": "App Network Blocking",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "neat.citadel",
+        "name": "Citadel"
+      }
+    },
+    {
+      "typeId": "phone-integration",
+      "typeName": "Phone Integration",
+      "kind": "displaced",
+      "previous": {
+        "id": "ekollof.omaconnect",
+        "name": "OMAConnect"
+      },
+      "current": {
+        "id": "omaconnect",
+        "name": "OmaConnect"
       }
     }
   ],
@@ -540,6 +600,79 @@
       "current": {
         "id": "io.github.fabiopauli.oligarchy-screensaver",
         "name": "Oligarchy Screensaver"
+      }
+    },
+    {
+      "typeId": "mail",
+      "typeName": "Inbox & Mail Status",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "bvisagie.you-got-mail",
+        "name": "You've Got Mail"
+      }
+    },
+    {
+      "typeId": "clipboard",
+      "typeName": "Clipboard",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "henri.clipvault",
+        "name": "ClipVault"
+      }
+    },
+    {
+      "typeId": "display-monitors",
+      "typeName": "Display & Monitors",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.dragosol.better-displays-pro",
+        "name": "Better Displays Pro"
+      },
+      "current": {
+        "id": "im0001gt.screens",
+        "name": "Screens"
+      }
+    },
+    {
+      "typeId": "notifications",
+      "typeName": "Notification History & Centers",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "foamy.notification-center",
+        "name": "Foamy Notification Center"
+      }
+    },
+    {
+      "typeId": "idle-sleep",
+      "typeName": "Idle & Sleep Settings",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "eduard.power-timings",
+        "name": "Power Timings"
+      }
+    },
+    {
+      "typeId": "phone-integration",
+      "typeName": "Phone Integration",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "ekollof.omaconnect",
+        "name": "OMAConnect"
+      }
+    },
+    {
+      "typeId": "peripheral-battery",
+      "typeName": "Peripheral Batteries",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "brianirish.mouse-battery",
+        "name": "Mouse battery"
       }
     }
   ],

@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T10:10:10.766Z",
-  "catalogCount": 6106,
-  "eligibleClassifiedCount": 1710,
-  "classificationAssignments": 2207,
-  "qualifiedAssignments": 157,
-  "pendingAssignments": 2010,
-  "uniqueUnclassifiedCount": 1841,
+  "generatedAt": "2026-12-23T19:07:37.726Z",
+  "catalogCount": 6154,
+  "eligibleClassifiedCount": 1739,
+  "classificationAssignments": 2247,
+  "qualifiedAssignments": 166,
+  "pendingAssignments": 2040,
+  "uniqueUnclassifiedCount": 1867,
   "excluded": {
     "suite": 2,
-    "omarchy-incompatible": 2473,
+    "omarchy-incompatible": 2457,
     "compatibility-unchecked": 8,
     "compatibility-failed": 9,
-    "repository-unreachable": 17,
+    "repository-unreachable": 26,
     "not-installable": 1,
     "built-in": 45
   },
@@ -188,6 +188,11 @@
     {
       "id": "fchtngr.intellij-theme-sync",
       "name": "IntelliJ Theme Sync",
+      "category": "Appearance"
+    },
+    {
+      "id": "bobbynicholas.omaland",
+      "name": "Omaland",
       "category": "Appearance"
     },
     {
@@ -636,11 +641,6 @@
       "category": "Productivity"
     },
     {
-      "id": "christestet.keepassxc",
-      "name": "KeePassXC",
-      "category": "Widgets"
-    },
-    {
       "id": "sid.boot-macos",
       "name": "Boot macOS",
       "category": "System"
@@ -649,11 +649,6 @@
       "id": "io.github.koenhendriks.menu-calculator",
       "name": "Omarchy Menu Calculator Plugin",
       "category": "Productivity"
-    },
-    {
-      "id": "yashwanth.link",
-      "name": "OmaNetHub",
-      "category": "System"
     },
     {
       "id": "io.github.poctek.hyprland-submap",
@@ -2266,6 +2261,11 @@
       "category": "Productivity"
     },
     {
+      "id": "io.github.punkscience.omarchy-scrobble",
+      "name": "Scrobble",
+      "category": "Widgets"
+    },
+    {
       "id": "jocahdj.omaspace",
       "name": "OmaSpace",
       "category": "Productivity"
@@ -2348,6 +2348,11 @@
     {
       "id": "io.github.boricuatec.dexcomg7",
       "name": "Dexcom G7",
+      "category": "Widgets"
+    },
+    {
+      "id": "donnie.homelab-mesh",
+      "name": "Lanarchy",
       "category": "Widgets"
     },
     {
@@ -2444,6 +2449,11 @@
       "id": "pashadev.game-focus",
       "name": "Game Focus",
       "category": "Desktop"
+    },
+    {
+      "id": "app.0xnorin.midnight-royale",
+      "name": "Midnight Royale",
+      "category": "Widgets"
     },
     {
       "id": "kalinewb.oled-corners",
@@ -2901,11 +2911,6 @@
       "category": "Developer Tools"
     },
     {
-      "id": "neat.citadel",
-      "name": "Citadel",
-      "category": "System"
-    },
-    {
       "id": "io.github.dankestrick.omapandora",
       "name": "OmaPandora",
       "category": "Widgets"
@@ -3079,6 +3084,11 @@
       "id": "io.github.dandiccf.x1-touch",
       "name": "X1 Touch",
       "category": "Hardware"
+    },
+    {
+      "id": "prometheus.arxiv-scanner",
+      "name": "arXiv Scanner",
+      "category": "Productivity"
     },
     {
       "id": "hakatamike.usb-storage",
@@ -4111,11 +4121,6 @@
       "category": "Productivity"
     },
     {
-      "id": "ubruckhaus.ai-agents-map",
-      "name": "AI Agents Map",
-      "category": "Developer Tools"
-    },
-    {
       "id": "io.github.simonschubert.omalauncher",
       "name": "Omalauncher",
       "category": "Widgets"
@@ -4744,11 +4749,6 @@
       "id": "io.github.dankestrick.omacircuitlab",
       "name": "OmaCircuitLab",
       "category": "Other"
-    },
-    {
-      "id": "io.github.selfcrypto.worklog",
-      "name": "Freelance Worklog",
-      "category": "Productivity"
     },
     {
       "id": "xvvhang.herdr-theme-sync",
@@ -6159,6 +6159,11 @@
       "id": "robotkilla.lcars-launcher",
       "name": "LCARS Launcher",
       "category": "Desktop"
+    },
+    {
+      "id": "io.github.astorrer.omarchy-dji",
+      "name": "DJI Import",
+      "category": "Hardware"
     },
     {
       "id": "jobhunt.app",
@@ -9132,7 +9137,7 @@
     },
     {
       "id": "io.github.frandevel.snapboot-bar",
-      "name": "Snapboot Bar",
+      "name": "Snapboot",
       "category": "Desktop"
     },
     {
@@ -9224,6 +9229,131 @@
       "id": "io.github.sumoward.kids-hangman",
       "name": "Kids Hangman",
       "category": "Kids"
+    },
+    {
+      "id": "lacuna.omaplay",
+      "name": "Omaplay",
+      "category": "Widgets"
+    },
+    {
+      "id": "local.gdrive-backup",
+      "name": "Google Drive Backup",
+      "category": "System"
+    },
+    {
+      "id": "dih.bt-fastpair",
+      "name": "Bluetooth Fast Pair (Beta)",
+      "category": "Hardware"
+    },
+    {
+      "id": "io.github.rh0kzy.omarchy-dive",
+      "name": "Omarchy Dive",
+      "category": "Productivity"
+    },
+    {
+      "id": "mbito.next-task",
+      "name": "Next Task",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.reuben123t.mcserver",
+      "name": "MC Server",
+      "category": "Widgets"
+    },
+    {
+      "id": "clearbuilt.omasearch",
+      "name": "Omasearch",
+      "category": "Productivity"
+    },
+    {
+      "id": "xdn27.print-share",
+      "name": "Print Share",
+      "category": "Hardware"
+    },
+    {
+      "id": "yuri-c-m.iconify",
+      "name": "Iconify",
+      "category": "Appearance"
+    },
+    {
+      "id": "ismoil.dotfiles",
+      "name": "Dotfiles",
+      "category": "Widgets"
+    },
+    {
+      "id": "vedant.the-internet-print",
+      "name": "The Internet Print",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.elwoodradley.where-was-i",
+      "name": "Where Was I",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.elwoodradley.star-alerts",
+      "name": "Stargazer",
+      "category": "Developer Tools"
+    },
+    {
+      "id": "daveplatt71.parallax-background",
+      "name": "Parallax Background",
+      "category": "Appearance"
+    },
+    {
+      "id": "ninjaman0722.web-theme",
+      "name": "Web Theme",
+      "category": "Appearance"
+    },
+    {
+      "id": "io.github.spawulski.rex-remote",
+      "name": "Rex Remote",
+      "category": "Productivity"
+    },
+    {
+      "id": "dih.taskit",
+      "name": "Taskit",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.alanfrigo.cupertino",
+      "name": "Cupertino",
+      "category": "Desktop"
+    },
+    {
+      "id": "gfaurobert.excalidraw-offline",
+      "name": "Excalidraw Offline",
+      "category": "Productivity"
+    },
+    {
+      "id": "gaspe.pirate-pet",
+      "name": "Pirate pet",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.atomosdovini.omalife",
+      "name": "OmaLife",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.vdrmrt.orbit",
+      "name": "Orbit Layout",
+      "category": "Desktop"
+    },
+    {
+      "id": "rafael.controlcenter",
+      "name": "Control Center",
+      "category": "System"
+    },
+    {
+      "id": "armable.autoclick",
+      "name": "Autoclick",
+      "category": "Developer Tools"
+    },
+    {
+      "id": "radimsem.keek",
+      "name": "keek",
+      "category": "Developer Tools"
     }
   ]
 }
