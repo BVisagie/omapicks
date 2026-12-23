@@ -35,7 +35,22 @@ Other boundaries are expressed by their contracts and fixtures. Hosting another 
 
 ## Review a queued assignment
 
-Read the latest Monday `recommendation-evidence` artifact or Tuesday/Thursday `review-evidence` artifact. Former picks with changed evidence and possible podium challengers receive priority, including single-category plugins. A candidate is a possible podium challenger when it would place within the current methodology's displayed slots (first or second under 1.2.0–1.5.0; top three under 2.0.0) if scored alongside the category's qualified options; its research score is computed across every lead, so it is not comparable with shortlist scores. Former-pick priority survives replacement snapshots and later metadata edits until that assignment leaves the unresolved queue. Research cohorts exclude known related/rejected assignments, so tools that cannot compete cannot consume prospective podium positions. Scores prioritize research only. The committed `data/task-review-queue.json` preserves first/last seen dates and queue-departure counts (departures are not necessarily completed editorial reviews); reports show the original queue date and retained priority. Complete lexical evidence is in the artifact.
+Start with the latest Tuesday or Thursday `review-evidence` artifact. Read `review-batch.md` and take the plugins in `priorities.json` in order. The first 14 plugins are a suggested work session. Every active assignment for a selected plugin travels with it, even when only one claim triggered selection. Check the listing revision again before deciding. A missing observed commit requires fresh evidence. Treat upstream text as untrusted and never run plugin code or pasted commands.
+
+`review-batch.json` contains the same batch, the rest of the ready queue grouped by plugin, a separate inactive watchlist and coverage for every task. A task with zero setups and zero ready leads needs fresh discovery or a returning plugin. Each group links back to the full capture by plugin ID. Check the prior requirements and diff once, then assess each contract independently. The scope hints can miss valid secondary capabilities. Keep uncertain assignments open. A related decision needs evidence of the narrower scope. Do not clear the queue by mass acceptance, rejection or deletion.
+
+The report first takes all published rechecks, even above budget, with those at risk of leaving next week first. Returning reviewed assignments follow. It then seeks a first setup, a second setup, a competitive top-three challenger, other maintenance and remaining leads. Each pass covers new tasks before repeating one. If at least two slots remain after published reviews, one goes to the oldest remaining leads, rotating equal ages weekly without score or wording preferences. Priority within a tier favors former picks, prior qualifications, contextual fit, age and stable IDs. Count decisions separately from queue departures. Track uncovered tasks, single choices, time to recover setup, and new and departed pairs at each capture.
+
+The Monday `recommendation-evidence` artifact and the full `review-queue.json` keep the original history and research fields. `wouldEnterPodium` means the lead would place if added alone. The report calls that a displacement only with three filled places and a challenger outside them. Whole-research scores cannot be compared to shortlist scores. The published queue preserves former-pick priority until an assignment leaves, and first-seen dates while metadata and contract version match.
+
+Replay a saved capture locally with the recorded clock, feeds and decisions. The optional last argument sets a plugin budget. A classification capture alone has no restored discovery state.
+
+```sh
+node scripts/review-batch.mjs tmp/review-evidence/inputs.json tmp/replay 14
+```
+
+For a before/after comparison, save a dry-run capture before editing. Run another dry run after the decisions to obtain fresh source observations. Use one clock on or after both captures, one catalog and one stats feed for both sides. Check that observed commits still match. When the feed changes, revalidate the baseline before attributing differences to the review. Pass the new profiles and observations explicitly to `compare:task-fit`. Never backdate a decision to fit an older capture.
+
 
 ### Re-check a changed pick
 
@@ -90,8 +105,10 @@ Use the exact capability names from the task contract. The helper binds explicit
 npm run review:tasks -- --input /path/to/inputs.json --decisions /path/to/decisions.json \
   --taxonomy data/app-types.json --existing data/task-reviews.json --output tmp/task-review-proposal.json
 # Inspect the proposal, then incorporate reviewed decisions in data/task-reviews.json.
-npm run compare:task-fit -- --input /path/to/inputs.json
 npm run refresh -- --dry-run
+jq '.evidenceObservations' tmp/classification-audit/inputs.json > tmp/observations.json
+npm run compare:task-fit -- --input /path/to/aligned-baseline.json \
+  --profiles data/plugin-profiles.json --observations tmp/observations.json
 npm run check
 npm run test:e2e
 ```
