@@ -9588,6 +9588,21 @@
       "listingSha256": "b76e7fa28eb581d1ef6a75cdce09565c0cd97f38b900e5d761545e2e53b30d8c"
     },
     {
+      "pluginId": "neat.citadel",
+      "typeId": "firewall",
+      "expectedTargets": [
+        "app-network-blocking"
+      ],
+      "reason": "Per-app decisions on new outbound connections suggest application blocking. The listing gives no control over general host rules.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Block, Allow once or Always allow. Policies per app"
+        }
+      ],
+      "listingSha256": "24f0e39f1163c1dfa80a94d4770de7464f9819153ed2922ed241c52e7b88e44c"
+    },
+    {
       "pluginId": "neil.acid-alerts",
       "typeId": "weather",
       "expectedTargets": [],
@@ -12309,6 +12324,21 @@
         }
       ],
       "listingSha256": "3905fd6afd5734df7e6fbb2c180095b61f2747954707448eb902f4622ddcab34"
+    },
+    {
+      "pluginId": "yashwanth.link",
+      "typeId": "firewall",
+      "expectedTargets": [
+        "firewall"
+      ],
+      "reason": "The network hub lists a firewall alongside Wi-Fi and Tailscale. Check for host rules. The listing makes no claim about individual apps.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "Unified Network Hub for Wi-Fi, Tailscale and Firewall"
+        }
+      ],
+      "listingSha256": "5a5c101f0306fe14481a64029d1282b70e30e7f549845e307cbd0eb610c2ee55"
     },
     {
       "pluginId": "yendor.portal",
