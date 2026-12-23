@@ -1,31 +1,22 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T08:55:33.033Z",
-  "catalogCount": 6092,
-  "eligibleClassifiedCount": 1701,
-  "classificationAssignments": 2197,
-  "qualifiedAssignments": 138,
-  "pendingAssignments": 2023,
-  "uniqueUnclassifiedCount": 1830,
+  "generatedAt": "2026-12-23T10:10:10.766Z",
+  "catalogCount": 6106,
+  "eligibleClassifiedCount": 1710,
+  "classificationAssignments": 2207,
+  "qualifiedAssignments": 157,
+  "pendingAssignments": 2010,
+  "uniqueUnclassifiedCount": 1841,
   "excluded": {
     "suite": 2,
-    "omarchy-incompatible": 2479,
+    "omarchy-incompatible": 2473,
     "compatibility-unchecked": 8,
     "compatibility-failed": 9,
     "repository-unreachable": 17,
     "not-installable": 1,
     "built-in": 45
   },
-  "excludedIncumbents": [
-    {
-      "typeId": "app-network-blocking",
-      "typeName": "App Network Blocking",
-      "place": "champion",
-      "id": "vesp.omasnitch",
-      "name": "OmaSnitch",
-      "reason": "repository-unreachable"
-    }
-  ],
+  "excludedIncumbents": [],
   "builtInWarnings": [],
   "sharedRepositories": [],
   "unclassified": [
@@ -2953,6 +2944,11 @@
       "id": "io.github.fasi96.liquid-glass",
       "name": "Liquid Glass",
       "category": "Appearance"
+    },
+    {
+      "id": "brunosilveira.soundcloud",
+      "name": "SoundCloud",
+      "category": "Widgets"
     },
     {
       "id": "lessunderrated.geoguess",
@@ -6100,6 +6096,11 @@
       "category": "Productivity"
     },
     {
+      "id": "io.github.shayanshahravi.omaclick",
+      "name": "OmaClick",
+      "category": "Desktop"
+    },
+    {
       "id": "lucas.greek",
       "name": "Greek letters",
       "category": "Productivity"
@@ -9178,6 +9179,51 @@
       "id": "alexbic.remote-mic",
       "name": "Omarchy Remote Mic",
       "category": "Hardware"
+    },
+    {
+      "id": "community.rclone",
+      "name": "Omarchy Google Drive Widget",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.martiyanov.lmon",
+      "name": "lmon — system pulse",
+      "category": "System"
+    },
+    {
+      "id": "dih.youtube-search",
+      "name": "YouTube Search",
+      "category": "Desktop"
+    },
+    {
+      "id": "io.github.andrei141592.activity-charts",
+      "name": "Activity Charts",
+      "category": "System"
+    },
+    {
+      "id": "unsound-mint.slurm",
+      "name": "Slurm Jobs",
+      "category": "Developer Tools"
+    },
+    {
+      "id": "elazarza.aurora-glass",
+      "name": "Aurora Glass",
+      "category": "Appearance"
+    },
+    {
+      "id": "rafael.menu",
+      "name": "Spotlight Menu",
+      "category": "Desktop"
+    },
+    {
+      "id": "io.github.advocu.constitution-of-india",
+      "name": "Constitution of India",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.sumoward.kids-hangman",
+      "name": "Kids Hangman",
+      "category": "Kids"
     }
   ]
 }

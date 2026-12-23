@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "week": "2026-W52",
-  "generatedAt": "2026-12-23T08:55:33.033Z",
+  "generatedAt": "2026-12-23T10:10:10.766Z",
   "changes": [
     {
       "typeId": "docks",
@@ -167,6 +167,97 @@
       },
       "current": null,
       "reason": "repository-unreachable"
+    },
+    {
+      "typeId": "night-light",
+      "typeName": "Night Light",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.marioxabel.hyprsunset",
+        "name": "Hyprsunset Night Light"
+      },
+      "current": {
+        "id": "io.github.agkrishnendu.nightlight",
+        "name": "Sunset Night Light"
+      }
+    },
+    {
+      "typeId": "keep-awake",
+      "typeName": "Keep Awake",
+      "kind": "displaced",
+      "previous": {
+        "id": "air.auto-cafe",
+        "name": "Auto Cafe"
+      },
+      "current": {
+        "id": "io.github.linuxg33k76.hey-im-gaming-here",
+        "name": "Hey! I'm Gaming Here!"
+      }
+    },
+    {
+      "typeId": "screen-recording",
+      "typeName": "Screen Recording",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.gfhdhytghd.hyprcapture",
+        "name": "HyprCapture"
+      },
+      "current": {
+        "id": "io.github.tahadx.reel",
+        "name": "Reel"
+      }
+    },
+    {
+      "typeId": "mini-games",
+      "typeName": "Mini-Games",
+      "kind": "displaced",
+      "previous": {
+        "id": "jankeesvw.omasweeper",
+        "name": "Omasweeper"
+      },
+      "current": {
+        "id": "nosignal.quattrolitaire",
+        "name": "Quattrolitaire"
+      }
+    },
+    {
+      "typeId": "keybinding-managers",
+      "typeName": "Keybinding Managers",
+      "kind": "displaced",
+      "previous": {
+        "id": "davedes.mouse-keybind-settings",
+        "name": "Mouse & Keybind Settings"
+      },
+      "current": {
+        "id": "meviusisback.keybinds",
+        "name": "Keybindings"
+      }
+    },
+    {
+      "typeId": "system-updates",
+      "typeName": "System Updates",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.saiiiiiph.update-center",
+        "name": "Update Center"
+      },
+      "current": {
+        "id": "dizziee.system-updates",
+        "name": "System Updates"
+      }
+    },
+    {
+      "typeId": "radio",
+      "typeName": "Radio",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.kaibur02.omarchy-world-radio",
+        "name": "World Radio"
+      },
+      "current": {
+        "id": "akshar.radio-atlas",
+        "name": "Radio Atlas"
+      }
     }
   ],
   "runnerUpChanges": [
@@ -296,6 +387,159 @@
       "current": {
         "id": "io.github.gfhdhytghd.hyprcapture",
         "name": "HyprCapture"
+      }
+    },
+    {
+      "typeId": "vpn",
+      "typeName": "VPN",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "tharin.protonvpn",
+        "name": "Proton VPN"
+      }
+    },
+    {
+      "typeId": "battery",
+      "typeName": "Battery",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.diegopluna.argus",
+        "name": "Argus"
+      }
+    },
+    {
+      "typeId": "network-diagnostics",
+      "typeName": "Network Traffic",
+      "kind": "displaced",
+      "previous": {
+        "id": "davedes.netspeed",
+        "name": "Net Speed"
+      },
+      "current": {
+        "id": "io.github.diegopluna.argus",
+        "name": "Argus"
+      }
+    },
+    {
+      "typeId": "bluetooth",
+      "typeName": "Bluetooth",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.grechman.dynamic-bar",
+        "name": "Dynamic Bar"
+      }
+    },
+    {
+      "typeId": "night-light",
+      "typeName": "Night Light",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.marioxabel.hyprsunset",
+        "name": "Hyprsunset Night Light"
+      }
+    },
+    {
+      "typeId": "keep-awake",
+      "typeName": "Keep Awake",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "air.auto-cafe",
+        "name": "Auto Cafe"
+      }
+    },
+    {
+      "typeId": "screen-recording",
+      "typeName": "Screen Recording",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.gfhdhytghd.hyprcapture",
+        "name": "HyprCapture"
+      }
+    },
+    {
+      "typeId": "ai-api-usage",
+      "typeName": "AI & API Usage",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.grechman.dynamic-bar",
+        "name": "Dynamic Bar"
+      }
+    },
+    {
+      "typeId": "smart-home",
+      "typeName": "Smart Home Controls",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "omarchy-philips-hue",
+        "name": "Omarchy Hue Light Control and Theme Sync"
+      }
+    },
+    {
+      "typeId": "github",
+      "typeName": "GitHub",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "halmylyseas.github-status",
+        "name": "GitHub Status"
+      }
+    },
+    {
+      "typeId": "mini-games",
+      "typeName": "Mini-Games",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "jankeesvw.omasweeper",
+        "name": "Omasweeper"
+      }
+    },
+    {
+      "typeId": "keybinding-managers",
+      "typeName": "Keybinding Managers",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "davedes.mouse-keybind-settings",
+        "name": "Mouse & Keybind Settings"
+      }
+    },
+    {
+      "typeId": "system-updates",
+      "typeName": "System Updates",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.saiiiiiph.update-center",
+        "name": "Update Center"
+      }
+    },
+    {
+      "typeId": "radio",
+      "typeName": "Radio",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.kaibur02.omarchy-world-radio",
+        "name": "World Radio"
+      }
+    },
+    {
+      "typeId": "screensavers",
+      "typeName": "Screensavers",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.fabiopauli.oligarchy-screensaver",
+        "name": "Oligarchy Screensaver"
       }
     }
   ],
