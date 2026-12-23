@@ -52,6 +52,44 @@
       }
     },
     {
+      "pluginId": "io.github.wbarakat.session-restore",
+      "typeId": "agent-history",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [],
+      "reason": "Restores saved windows at login and can continue Claude Code in matching herdr panes. There is no conversation history browser for choosing a session.",
+      "constraints": [
+        "Only Claude gets a resume flag. Other agent types start fresh."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/wbarakat/omarchy-session-restore/blob/ab438a558b3ca32d3dcda0fbec66da4368572c22/README.md",
+        "revision": "ab438a558b3ca32d3dcda0fbec66da4368572c22",
+        "path": "README.md",
+        "sha256": "51fa18f10dc93255b115bfadcbf17399b415330fee67403189091a60bb62c6e2",
+        "evidence": "README.md lines 12-22:\n- **Save** captures every open window: its launch command (rebuilt from\n  `/proc/<pid>/cmdline`), workspace, floating state, and — for terminals —\n  the shell's working directory.\n- **Restore** runs automatically when the Omarchy shell starts after login\n  and relaunches each window silently onto its saved workspace, without\n  stealing focus. Terminals start back in their saved directories.\n- **Agent resume** (optional): if a herdr server was running at save time, the\n  restore waits for herdr to come back and restarts `claude --continue` in the\n  matching pane, so your Claude Code conversation resumes by itself.\n- The saved manifest is locked and consumed after one restore, so a boot (or\n  a shell restart) never double-launches anything.\n\nREADME.md lines 110-113:\n- Only `claude` agents get a resume flag in herdr; other agent kinds start\n  fresh.\n- Saves triggered outside the menu (plain `systemctl reboot`) require running\n  `omarchy-session-save` manually first."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/wbarakat/omarchy-session-restore/blob/ab438a558b3ca32d3dcda0fbec66da4368572c22/README.md",
+          "revision": "ab438a558b3ca32d3dcda0fbec66da4368572c22",
+          "path": "README.md",
+          "sha256": "51fa18f10dc93255b115bfadcbf17399b415330fee67403189091a60bb62c6e2",
+          "evidence": "README.md lines 12-22:\n- **Save** captures every open window: its launch command (rebuilt from\n  `/proc/<pid>/cmdline`), workspace, floating state, and — for terminals —\n  the shell's working directory.\n- **Restore** runs automatically when the Omarchy shell starts after login\n  and relaunches each window silently onto its saved workspace, without\n  stealing focus. Terminals start back in their saved directories.\n- **Agent resume** (optional): if a herdr server was running at save time, the\n  restore waits for herdr to come back and restarts `claude --continue` in the\n  matching pane, so your Claude Code conversation resumes by itself.\n- The saved manifest is locked and consumed after one restore, so a boot (or\n  a shell restart) never double-launches anything.\n\nREADME.md lines 110-113:\n- Only `claude` agents get a resume flag in herdr; other agent kinds start\n  fresh.\n- Saves triggered outside the menu (plain `systemctl reboot`) require running\n  `omarchy-session-save` manually first."
+        },
+        {
+          "url": "https://github.com/wbarakat/omarchy-session-restore/blob/ab438a558b3ca32d3dcda0fbec66da4368572c22/bin/omarchy-session-restore-agents",
+          "revision": "ab438a558b3ca32d3dcda0fbec66da4368572c22",
+          "path": "bin/omarchy-session-restore-agents",
+          "sha256": "1794779bf18cee52efb41077dfac67427ac7e77bdb9d4b5ab49244d0515790dd",
+          "evidence": "bin/omarchy-session-restore-agents lines 61-64:\n  # Only claude gets a resume flag; other agent kinds start fresh\n  args=()\n  [[ $kind == claude ]] && args=(--continue)\n\n\nbin/omarchy-session-restore-agents lines 68-69:\n    if herdr agent start \"$kind\" --kind \"$kind\" --pane \"$target\" --timeout 60000 -- \"${args[@]}\" >/dev/null 2>&1; then\n      log \"resumed $kind in pane $target\""
+        }
+      ],
+      "metadataHash": "874ddbdf2ad5b36e8322f1a09b9003635f7f3dafbb4e1f884898fcd456aba885",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "sid.sessions",
       "typeId": "agent-history",
       "contractVersion": 2,
@@ -448,6 +486,26 @@
       }
     },
     {
+      "pluginId": "reidenxerx.cockpit",
+      "typeId": "ai-chat",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [],
+      "reason": "Tracks terminal agent sessions and reopens a recent Claude Code conversation in a terminal. Questions and replies stay in the external agent.",
+      "constraints": [],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/ReidenXerx/omarchy-cockpit/blob/84bb710062c7d8fbfef7cf0608a0d596d2514efe/README.md",
+        "revision": "84bb710062c7d8fbfef7cf0608a0d596d2514efe",
+        "path": "README.md",
+        "sha256": "8d45623b3153b7602fce1f8eb04e7e9f35f32923781d18b27df2a103c4497898",
+        "evidence": "README.md lines 33-33:\n| **Agents** | terminal AI sessions: **needs you** (a question or a prompt), **working** or **idle**, with the task, the project and its branch — click to jump there. Chats that ended in the last day stay listed: click one to resume it |\n\nREADME.md lines 86-92:\n**A chat you closed is one click away.** `cockpit-agentd` remembers the last 50 sessions — the\nsession id, its folder, its task — in `~/.local/state/omarchy-cockpit/agent-history.json`,\nwritten when a session starts or ends, and at most every five minutes while only its task\nchanges. For a day after a chat ends, its row stays in\nthe section: clicking it opens your terminal in that folder running `claude --resume` with\nthat session. Cockpit checks first that the folder and the conversation are still there.\nDismiss the row if you are done with it.\n\nREADME.md lines 161-161:\n| `{\"kind\": \"resume-agent\", \"session\": \"<id>\", \"cwd\": \"/home/you/src/api\"}` | opens your terminal in that folder running `claude --resume <id>` |"
+      },
+      "metadataHash": "00d216074fcb6a24eb9c40342d3d650ca05ea0f2a99e7ee50db332de63fc6e04",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "ssandys.colophon",
       "typeId": "ai-chat",
       "contractVersion": 1,
@@ -642,6 +700,30 @@
       }
     },
     {
+      "pluginId": "grantabell.mic-gain-microphone",
+      "typeId": "audio",
+      "decision": "related",
+      "role": "core",
+      "capabilities": [
+        "control-microphone-volume"
+      ],
+      "reason": "Changes microphone gain from the standalone bar widget. System output volume and audio device selection are outside this widget.",
+      "constraints": [
+        "The default ceiling is 150%. Software amplification also raises background noise."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/GrantAbell/Omarchy-Mic-Gain-Microphone-Widget/blob/28b0df8b7817089f30731a8ecc74c24c79e68b20/README.md",
+        "revision": "28b0df8b7817089f30731a8ecc74c24c79e68b20",
+        "path": "README.md",
+        "sha256": "2fcbe2cebc310d45c88b9e2d01d833e4ed0f6dfaf8662a668b7fbcb77bad8d28",
+        "evidence": "README.md lines 3-10:\nOmarchy 4 caps microphone input at 100%. That cap is a UI decision, not a limit\nof the audio stack — PipeWire and Quickshell both accept source volumes above\nunity — so this plugin forks the built-in microphone bar widget and lets its\nscroll wheel reach 150%.\n\n**This plugin covers the standalone microphone widget only.** The cap is\nenforced in two different widgets, and Omarchy registers exactly one bar widget\nper plugin directory, so lifting both takes two plugins:\n\nREADME.md lines 14-15:\n| `grantabell.mic-gain-microphone` | **this repo** | the standalone mic widget's scroll wheel |\n| `grantabell.mic-gain-audio` | [Omarchy-Mic-Gain-Over-100](https://github.com/GrantAbell/Omarchy-Mic-Gain-Over-100) | the audio panel's INPUT slider |\n\nREADME.md lines 75-76:\nThe default cap is 150%. Set another one on the widget's entry in\n`~/.config/omarchy/shell.json`:\n\nREADME.md lines 115-117:\n- Gain above 100% is software amplification: it lifts the noise floor along\n  with your voice. If your mic is quiet, prefer raising the hardware level\n  first."
+      },
+      "metadataHash": "8eb11fe765e81924d021aac4b6cb16005728f3e581346908f9135fe9bfabaa44",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "io.github.grechman.dynamic-bar",
       "typeId": "audio",
       "decision": "related",
@@ -709,6 +791,48 @@
         "sha256": "e7dac837965db49be0589d48f6f1a4593b6c8e183e652a68e09622e8d6790e9d",
         "evidence": "README.md lines 3-16:\nAn [Omarchy](https://omarchy.org/) Quattro shell plugin that switches between **audio profiles**. Each profile selects an output sink and an input source, and can be activated with its own hotkey. The bar icon cycles through profiles on right-click.\n\n## Features\n\n- **Profiles** — each has a name, an icon, an output sink, an optional input source, and a hotkey.\n- **Bar widget** — left-click opens the panel; right-click cycles to the next profile.\n- **Global keybinds** — assign *Previous profile*, *Next profile*, *Toggle sound mute*, and *Toggle mic mute*.\n- **Per-profile hotkeys** — jump straight to a profile.\n- **Duplicate protection** — a hotkey already used by another profile (or a global shortcut) is refused, and the form names the profile or shortcut that owns it.\n- **Capture-safe** — while assigning a hotkey, the plugin's own shortcuts are temporarily suspended, so pressing one cannot switch profiles underneath the capture.\n- **Mute indicators** — profile rows show sound and microphone mute state; click to toggle.\n- **Notifications** — optional; bottom-center, top-right, or off.\n- **Persistence** — the profile you last chose is restored after a reboot.\n- **Fallback profile** — optionally switch to a chosen profile automatically when the active profile's output device disconnects (instead of leaving it to PipeWire/WirePlumber's own priority-based routing), and switch back automatically once the original device reconnects.\n\nREADME.md lines 39-50:\n## Usage\n\nLeft-click the bar icon to open the panel.\n\n- **Add a profile** — click the **+** in the header and fill in name, icon, output source, input source (optional), and hotkey.\n- **Edit / delete** — use the pencil and X buttons on a row; deletion asks for confirmation.\n- **Reorder** — click and hold a row, then drag it to a new position.\n- **Global keybinds** — open the **Options** (cog) page and assign key combos. While capturing a key, press `Esc` to cancel or `Del` to clear it.\n- **Notifications** — choose off, top-right, or bottom-center on the Options page.\n- **Fallback profile** — on the Options page, pick a profile (or \"None\") to switch to automatically when the active profile's output device disconnects.\n\nHotkeys are written to a managed block in `~/.config/hypr/bindings.lua` and applied automatically."
       }
+    },
+    {
+      "pluginId": "io.github.t3lluz.sonus",
+      "typeId": "audio",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "control-output-volume",
+        "control-microphone-volume",
+        "select-audio-devices"
+      ],
+      "reason": "Select an output and microphone, adjust each volume with its own meter and mute either device in the bar mixer.",
+      "constraints": [
+        "Virtual channels are optional. Enabling Manage EasyEffects changes EasyEffects routing and equalizer settings."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/T3lluz/omarchy-sonus/blob/e682949badb1d262e98203694b62285f8ae648da/README.md",
+        "revision": "e682949badb1d262e98203694b62285f8ae648da",
+        "path": "README.md",
+        "sha256": "f59518aac7ff3acb80b24257092bbf6649959ed92608932a568bf0a40a989a93",
+        "evidence": "README.md lines 19-19:\nClick the bar icon and the mixer opens as a row of rooms. The top row holds the output and the input. Below them sit four channels, Game, Chat, Media and Aux, each a real PipeWire sink with its own volume, mute and EQ, all mixed into whatever output you use.\n\nREADME.md lines 54-57:\n| Scroll / middle-click the bar icon | Output volume / mute |\n| Click the output or input room | List the devices; click one to use it |\n| Click or drag across a meter | Set that volume; right-click mutes |\n| Click the speaker beside a meter | Mute |\n\nREADME.md lines 82-84:\n| Virtual channels | Runs Game, Chat, Media and Aux. Off, Sonus is a plain output and input mixer. |\n| Visualizer | The spectrum behind the title. Reduced motion turns it off too. |\n| Manage EasyEffects | Shows only when EasyEffects is installed. Turns off its \"process all output streams\" and bypasses its EQ, so it doesn't pull apps out of their channels or EQ the mix twice. This changes EasyEffects' own settings, so it starts off. |"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/T3lluz/omarchy-sonus/blob/e682949badb1d262e98203694b62285f8ae648da/README.md",
+          "revision": "e682949badb1d262e98203694b62285f8ae648da",
+          "path": "README.md",
+          "sha256": "f59518aac7ff3acb80b24257092bbf6649959ed92608932a568bf0a40a989a93",
+          "evidence": "README.md lines 19-19:\nClick the bar icon and the mixer opens as a row of rooms. The top row holds the output and the input. Below them sit four channels, Game, Chat, Media and Aux, each a real PipeWire sink with its own volume, mute and EQ, all mixed into whatever output you use.\n\nREADME.md lines 54-57:\n| Scroll / middle-click the bar icon | Output volume / mute |\n| Click the output or input room | List the devices; click one to use it |\n| Click or drag across a meter | Set that volume; right-click mutes |\n| Click the speaker beside a meter | Mute |\n\nREADME.md lines 82-84:\n| Virtual channels | Runs Game, Chat, Media and Aux. Off, Sonus is a plain output and input mixer. |\n| Visualizer | The spectrum behind the title. Reduced motion turns it off too. |\n| Manage EasyEffects | Shows only when EasyEffects is installed. Turns off its \"process all output streams\" and bypasses its EQ, so it doesn't pull apps out of their channels or EQ the mix twice. This changes EasyEffects' own settings, so it starts off. |"
+        },
+        {
+          "url": "https://github.com/T3lluz/omarchy-sonus/blob/e682949badb1d262e98203694b62285f8ae648da/Panel.qml",
+          "revision": "e682949badb1d262e98203694b62285f8ae648da",
+          "path": "Panel.qml",
+          "sha256": "ba96d517ec432a9929a625760b0e72e8e682458b783305935e8870e525057dac",
+          "evidence": "Panel.qml lines 459-462:\n  function volumeKey() {\n    if (cursorKey === \"vol:out\") return \"master\"\n    if (cursorKey === \"vol:in\") return \"input\"\n    if (cursorKey.indexOf(\"ch:\") === 0 || cursorKey.indexOf(\"app:\") === 0) return cursorTarget()\n\nPanel.qml lines 484-488:\n  function selectDevice(section, device) {\n    if (!service || !device || !device.name || device.active) return\n    if (section === \"sink\") service.selectOutput(device.id, device.name)\n    else service.selectInput(device.id, device.name)\n    openDevices = \"\"\n\nPanel.qml lines 808-809:\n        if (dy !== 0) root.moveCursor(dy)\n        else if (dx !== 0 && root.service && root.volumeKey()) root.service.adjustVolume(root.volumeKey(), dx * 0.05)"
+        }
+      ],
+      "metadataHash": "df60da7a15f939270c3412012ab74680ca910620f7921a09fbf1ff21513d8b11",
+      "contractVersion": 2
     },
     {
       "pluginId": "jakubkozera.audio-mixer",
@@ -1405,6 +1529,42 @@
         "evidence": "README.md lines 3-5:\nOmarchy's stock clock and calendar, exactly as it ships, with your calendars\nlaid over it: [HEY](https://hey.com), Google Calendar, and any calendar\npublished as an `.ics` feed, side by side (see [Calendars](#calendars)).\n\nREADME.md lines 13-20:\n- **Chips under every day.** One chip per calendar color, with the number of\n  that day's events in it. A day with a Work meeting and a dinner shows a\n  blue `1` and a red `1`. More than three colors collapse into `+N`. Hover a\n  day for its events.\n- **Click a day to see it.** The day view under the grid draws the day the\n  way HEY does: all-day pills, then a pastel block per event with its time,\n  calendar and location. The event under way is ringed and marked `NOW`.\n  Clicking an event edits it; its join button (or `J`) opens the meeting."
       },
       "metadataHash": "f2d110f5defb4d2d70a190640c21ea02ce75982c296784dd169296ccfdc45e6c",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.erscheinung.todoist-today",
+      "typeId": "calendar",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [],
+      "reason": "The day view arranges Todoist tasks by due time. It reads today’s task list and has no calendar event feed.",
+      "constraints": [],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/Erscheinung/omarchy-todoist-today/blob/a5cf16c37d980e1eb504015cf72b9bcb6b156867/README.md",
+        "revision": "a5cf16c37d980e1eb504015cf72b9bcb6b156867",
+        "path": "README.md",
+        "sha256": "e10170ebc8d906b57e88fa92dba3b32646af249103afe474bab5a37c1706f8c4",
+        "evidence": "README.md lines 3-5:\nA theme-native Todoist day calendar for the Omarchy bar. It puts date-only\ntasks in an all-day strip, lays timed tasks onto a day rail, resolves overlaps\ninto lanes, and follows the active Omarchy theme.\n\nREADME.md lines 80-84:\nThe calendar helper makes HTTPS requests only to `api.todoist.com`. Quick Add\nruns the official `td` CLI, which manages its own OAuth credential. The plugin\nreads today's active tasks and project names, and sends a close request only\nwhen you click a task's completion circle. Task contents stay in memory and\nare not cached."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/Erscheinung/omarchy-todoist-today/blob/a5cf16c37d980e1eb504015cf72b9bcb6b156867/README.md",
+          "revision": "a5cf16c37d980e1eb504015cf72b9bcb6b156867",
+          "path": "README.md",
+          "sha256": "e10170ebc8d906b57e88fa92dba3b32646af249103afe474bab5a37c1706f8c4",
+          "evidence": "README.md lines 3-5:\nA theme-native Todoist day calendar for the Omarchy bar. It puts date-only\ntasks in an all-day strip, lays timed tasks onto a day rail, resolves overlaps\ninto lanes, and follows the active Omarchy theme.\n\nREADME.md lines 80-84:\nThe calendar helper makes HTTPS requests only to `api.todoist.com`. Quick Add\nruns the official `td` CLI, which manages its own OAuth credential. The plugin\nreads today's active tasks and project names, and sends a close request only\nwhen you click a task's completion circle. Task contents stay in memory and\nare not cached."
+        },
+        {
+          "url": "https://github.com/Erscheinung/omarchy-todoist-today/blob/a5cf16c37d980e1eb504015cf72b9bcb6b156867/scripts/todoist",
+          "revision": "a5cf16c37d980e1eb504015cf72b9bcb6b156867",
+          "path": "scripts/todoist",
+          "sha256": "285825c48505199b525bc14901851d71a9455be4f3d8ca5d6ebc7fae76e753f4",
+          "evidence": "scripts/todoist lines 21-26:\nlist_today() {\n  local tasks projects\n  tasks=\"$(request --get \\\n    --data-urlencode 'query=today' \\\n    --data-urlencode 'limit=200' \\\n    \"$api_root/tasks/filter\")\" || fail_json \"Todoist did not return today's tasks\""
+        }
+      ],
+      "metadataHash": "b122dbe4a6b921b5e3ede6e81a8ae6ca7625e51d4f1f57478b2cec7185052585",
       "contractVersion": 1
     },
     {
@@ -2565,6 +2725,30 @@
       "contractVersion": 1
     },
     {
+      "pluginId": "alvarosaavedra.dst-clocks",
+      "typeId": "desktop-clocks",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "display-desktop-clock"
+      ],
+      "reason": "Keeps a row of 24-hour clocks for selected time zones on the bar, with a customizable label for each.",
+      "constraints": [
+        "Times refresh once per minute using the system’s time zone data."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/alvarosaavedra/omarchy-dst-clocks/blob/a48dccc9666db4abefd28b1e161ec4a3f31b1d0b/README.md",
+        "revision": "a48dccc9666db4abefd28b1e161ec4a3f31b1d0b",
+        "path": "README.md",
+        "sha256": "95b834749567f49da08ef3b8bf85a1db3dfd45c0f804d3fbabaecd6f24f0bafe",
+        "evidence": "README.md lines 3-3:\nAn Omarchy bar widget that shows a row of fixed timezones — by default **Santiago, Chile** and **Toronto, Canada** — as emoji + 24h time, right next to the stock clock:\n\nREADME.md lines 11-11:\nAdd as many clocks as you like, remove them, and change each clock's emoji — straight from the bar.\n\nREADME.md lines 15-23:\nQt's QML runtime has no `Intl`, so timezone math can't be done in-process. Instead, once per minute (driven by Quickshell's `SystemClock` at minute precision) the widget runs one tiny process:\n\n```sh\nenv TZ=America/Santiago date +%H:%M\nenv TZ=America/Toronto  date +%H:%M\n# …one per configured zone\n```\n\nso every country's DST rules come straight from the system tzdata — Chile's and Canada's often-conflicting clock changes need no hand-maintained offsets.\n\nREADME.md lines 31-33:\n- **Add clock** — pick a timezone from `timedatectl list-timezones`, then pick an emoji from the curated flag list (or *Other* to type/paste anything).\n- **Remove clock** — pick the clock to drop.\n- **Change emoji** — pick a clock, then its new emoji.\n\nREADME.md lines 66-66:\n- `flag` is any string — emoji, text, whatever your bar font renders."
+      },
+      "metadataHash": "4fada619899f65c55dfa95108c90b594a966dd7125adee6450fabf4ce14eab73",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "crmne.omacal",
       "typeId": "desktop-clocks",
       "decision": "qualified",
@@ -2602,6 +2786,28 @@
         }
       ],
       "metadataHash": "f2d110f5defb4d2d70a190640c21ea02ce75982c296784dd169296ccfdc45e6c",
+      "contractVersion": 2
+    },
+    {
+      "pluginId": "gdeyoung.timepiece",
+      "typeId": "desktop-clocks",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "display-desktop-clock"
+      ],
+      "reason": "Displays the current time on the bar with an optional date. Right-click the clock to cycle through formats.",
+      "constraints": [],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/gdeyoung/omarchy-timepiece/blob/68fe09d60f943c66219b2784cee54199ae5d4a2a/README.md",
+        "revision": "68fe09d60f943c66219b2784cee54199ae5d4a2a",
+        "path": "README.md",
+        "sha256": "73aef65fdca2941f6def27ff8abce07e8af4457a874163459b6b5c2d0ee6fd5b",
+        "evidence": "README.md lines 3-8:\n![Time Piece](preview.png)\n\nFork of the stock Omarchy clock — the bar label shows the date by default:\n**`Sunday Oct 18 4:20 PM`** instead of `Sunday 4:20 PM`, with a date on/off\ntoggle, an optional world-clock row, and a start/stop countdown timer in the\ncalendar popup.\n\nREADME.md lines 14-20:\n1. **The default bar format is `dddd MMM d h:mm AP`** — day name, short\n   date, 12-hour time. The format is still a plain setting (right-click the\n   clock to walk the preset ring, same as stock).\n2. **A `showDate` setting with a toggle in the calendar popup** — a bordered\n   `DATE IN BAR · ON/OFF` pill at the bottom of the calendar. Clicking it\n   writes back to `~/.config/omarchy/shell.json` and the bar label changes\n   live."
+      },
+      "metadataHash": "474c02b79e110c8725d67df6061e9eebc870f5e19e748306a48bfca6f348f155",
       "contractVersion": 2
     },
     {
@@ -2773,6 +2979,46 @@
         "path": "catalog.json",
         "evidence": "plugins[3513].description (kb2uka.port-doctor): See everything on your home network: every host, its open ports and services, and every live connection this machine is making."
       }
+    },
+    {
+      "pluginId": "reidenxerx.cockpit",
+      "typeId": "dev-ports",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "inspect-local-listeners"
+      ],
+      "reason": "The Ports panel lists local TCP and UDP listeners, groups them by process and distinguishes loopback from other bindings.",
+      "constraints": [
+        "Listeners whose process details are unavailable to your user appear together in a summary."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/ReidenXerx/omarchy-cockpit/blob/84bb710062c7d8fbfef7cf0608a0d596d2514efe/README.md",
+        "revision": "84bb710062c7d8fbfef7cf0608a0d596d2514efe",
+        "path": "README.md",
+        "sha256": "8d45623b3153b7602fce1f8eb04e7e9f35f32923781d18b27df2a103c4497898",
+        "evidence": "README.md lines 37-37:\n| **Ports** | what is listening, on which ports, and whether only this machine or your whole network can reach it — open a local web server in the browser, or stop the process |"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/ReidenXerx/omarchy-cockpit/blob/84bb710062c7d8fbfef7cf0608a0d596d2514efe/README.md",
+          "revision": "84bb710062c7d8fbfef7cf0608a0d596d2514efe",
+          "path": "README.md",
+          "sha256": "8d45623b3153b7602fce1f8eb04e7e9f35f32923781d18b27df2a103c4497898",
+          "evidence": "README.md lines 37-37:\n| **Ports** | what is listening, on which ports, and whether only this machine or your whole network can reach it — open a local web server in the browser, or stop the process |"
+        },
+        {
+          "url": "https://github.com/ReidenXerx/omarchy-cockpit/blob/84bb710062c7d8fbfef7cf0608a0d596d2514efe/providers/45-ports",
+          "revision": "84bb710062c7d8fbfef7cf0608a0d596d2514efe",
+          "path": "providers/45-ports",
+          "sha256": "5e63828cc9c40786b9a31583b23b83592c716442b6c43ce159291090ba729c42",
+          "evidence": "providers/45-ports lines 6-13:\nfrom other machines. `ss -H -ltnup` lists every TCP and UDP listener and names the process\nbehind each one that is yours. Such a process gets a row of its own -- its ports, whether\nother machines can reach them or only this one, how long it has been up -- with a button to\nopen a TCP port in the browser and one to stop it. A listener of the system or of another\nuser carries no process for an unprivileged `ss`, so those are summed up in one line.\n\nA listener is \"local only\" when it is bound to a loopback address; a wildcard, a LAN or a\nVPN address is reachable from other machines. Multicast group memberships (a browser's mDNS\n\nproviders/45-ports lines 245-250:\n    try:\n        r = safe.run([\"ss\", \"-H\", \"-ltnup\"], timeout=4, max_output=OUTPUT_MAX) if safe.has_tool(\"ss\") else None\n    except (OSError, safe.UnsafeError):\n        r = None\n    if r is not None and r.ok:\n        rows = rows_for(listeners(r.text()), os.getuid(), common.uptime(), clock_ticks())"
+        }
+      ],
+      "metadataHash": "00d216074fcb6a24eb9c40342d3d650ca05ea0f2a99e7ee50db332de63fc6e04",
+      "contractVersion": 1
     },
     {
       "pluginId": "yuler.omaports",
@@ -3200,6 +3446,30 @@
         "sha256": "3db7e73faf06ce6618c8838fc77b8dd93000ee5cc8e9391db0a86986e32bd778",
         "evidence": "README.md lines 3-3:\nOmastatus is an independent Omarchy Quattro plugin for watching local and remote services from the bar. A small dot shows the aggregate state: green when every enabled service is up, red as soon as one is down, amber while a check is running or unstable, and grey before anything is configured.\n\nREADME.md lines 5-5:\nClick the dot to open a native panel with a status dot beside every service.\n\nREADME.md lines 13-20:\n- Add, pause, categorise, recategorise, and remove services entirely from the panel.\n- Automatic target detection, plus explicit HTTP, TCP, ping, systemd, Docker, and Kubernetes modes.\n- Concurrent checks, so ten timeouts do not block one after another.\n- Categories with an All/Uncategorised filter.\n- Three persistent panel layouts: grouped detail, compact list, and two-column grid.\n- Configurable 15-second to 5-minute polling from the panel; the CLI accepts 5 seconds to 1 hour.\n- Desktop notifications on a transition to down and on recovery.\n- Private, atomic configuration and state files; no cloud account or monitoring server.\n\nREADME.md lines 38-38:\nDatabase probes intentionally check reachability rather than authenticate. Omastatus rejects usernames and passwords in targets so credentials never land in its JSON configuration.\n\nREADME.md lines 40-40:\nDocker checks use the local Docker CLI. Kubernetes checks use the current `kubectl` context and store only the namespace/kind/name reference; kubeconfig credentials remain managed by Kubernetes tooling."
       }
+    },
+    {
+      "pluginId": "io.github.majkelll.omarchy-remote-servers",
+      "typeId": "endpoint-monitoring",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "inspect-configured-target-health"
+      ],
+      "reason": "Add SSH servers to a watchlist, inspect their availability and resource readings, and receive alerts when a server drops or recovers.",
+      "constraints": [
+        "Checks run only while the popup is open. The first reading sets the baseline for alerts."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/Majkelll/omarchy-remote-servers/blob/a77f5190807b6541ba1ff5e6eade338122eb6437/README.md",
+        "revision": "a77f5190807b6541ba1ff5e6eade338122eb6437",
+        "path": "README.md",
+        "sha256": "c2741623c085491b568019f48a748796bdd4035aa25e4b86808e5a482e065ff4",
+        "evidence": "README.md lines 16-19:\n- **A list you keep, not a list something else discovers.** Add a server by\n  name and host. Everything else (port, user, identity file, the timeout) is\n  optional and defaults to whatever your own\n  `~/.ssh/config` or ssh-agent already does for that host.\n\nREADME.md lines 25-25:\n- **Live load, RAM and uptime, sampled over ssh while the popup is open.**\n\nREADME.md lines 33-37:\n- **It tells you when a server drops, and when it comes back.** A desktop\n  notification the first time a server stops answering, and another when it\n  answers again. See [Notifications](#notifications).\n- **A stop button.** One click stops every check, and the choice is\n  remembered. See [Stopping the checks](#stopping-the-checks).\n\nREADME.md lines 199-212:\nSampling only happens while the popup is open, on the interval set in the\nwidget's settings (20 seconds by default, higher than a local plugin's\ndefault on purpose, since every sample is a network round trip rather than a\nlocal call).\n\n## Notifications\n\nThe first time a server stops answering, a desktop notification says so. When\nit answers again, another says that. Nothing else is sent: a server that stays\ndown is reported once, not on every check.\n\nA server's **first** reading is never a notification. Opening the popup on a\nserver that was already unreachable is not news about a change, and treating\nit as one would mean an alert every time you opened the popup."
+      },
+      "metadataHash": "d7ec6b0837f8a98f478e6fbc653d2bbfadbc55f243514fa2bf46e011b15cc5f3",
+      "contractVersion": 2
     },
     {
       "pluginId": "io.github.majkelll.omarchy-uptime",
@@ -3832,6 +4102,30 @@
       }
     },
     {
+      "pluginId": "gdeyoung.timepiece",
+      "typeId": "focus",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "manage-focus-sessions"
+      ],
+      "reason": "Start a Pomodoro cycle with configurable focus and break lengths. The bar shows the phase and time remaining, and a notification signals each change.",
+      "constraints": [
+        "Every fourth break lasts 15 minutes. Starting a cycle stops the manual countdown."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/gdeyoung/omarchy-timepiece/blob/68fe09d60f943c66219b2784cee54199ae5d4a2a/README.md",
+        "revision": "68fe09d60f943c66219b2784cee54199ae5d4a2a",
+        "path": "README.md",
+        "sha256": "73aef65fdca2941f6def27ff8abce07e8af4457a874163459b6b5c2d0ee6fd5b",
+        "evidence": "README.md lines 35-41:\n5. **A pomodoro mode** — `START CYCLE` runs the classic pomodoro unattended:\n   focus blocks alternate with breaks, every 4th break is a long one\n   (15 min), and each phase flip fires a desktop notification\n   (`omarchy-notification-send`). The bar shows phase + remaining time\n   (`· F 17:32`, `· B 3:10`, `· L 14:59`). Focus and break lengths are\n   number fields in the settings view. The manual timer and pomodoro are mutually\n   exclusive — starting one stops the other.\n\nREADME.md lines 113-114:\n| `timerMinutes` | `10`                  | Idle timer preset (1–600) — typed in the popup or in settings |\n| `pomodoroFocusMin`, `pomodoroBreakMin` | `25`, `5` | Pomodoro cycle lengths (number fields in settings) |\n\nREADME.md lines 151-154:\n  independent number fields: `Default minutes` (1–600, typed or stepped),\n  `Focus minutes` (1–120) and `Break minutes` (1–60). Each writes only its\n  own key, clamped, through `persistSettings`; the long break stays the\n  model's constant, and values already in `shell.json` load unchanged. The"
+      },
+      "metadataHash": "474c02b79e110c8725d67df6061e9eebc870f5e19e748306a48bfca6f348f155",
+      "contractVersion": 1
+    },
+    {
       "pluginId": "io.github.aryan-techie.todoist",
       "typeId": "focus",
       "contractVersion": 1,
@@ -3893,6 +4187,47 @@
         "sha256": "94fbc37a0804595c017d7bb3b45f74faff101fac3f756207d3741c6a60c8dcea",
         "evidence": "README.md lines 5-5:\nPomodoro technique timer and task tracker [quickshell](https://quickshell.org/) plugin for [Omarchy](https://github.com/omarchy)\n\nREADME.md lines 7-7:\n[Plugin page on Omarchy plugin marketplace](https://omarchyplugins.com/plugin.html?id=pnkm0nk.omodoro)\n\nREADME.md lines 10-23:\n- Create goals for your pomodoro sessions and track progress\n- Group tasks via tags:\n\n    when creating a new task add `#tag` to it's name \n\n- Track your progress with stats:\n    - Activity in an 18-week timeframe\n    - Task completion\n    - Focus-Task distribution (by task and by tag)\n- Choose between presets or create your own\n- Customizable work/short break/long break intervals \n- Enable/disable notifications if you need them\n- Enable/disable sound, with a choice of alert sound for work/break transitions and an optional ticking clock while a session runs\n- A small .json persistence file to preserve the stats, config and tasks"
       }
+    },
+    {
+      "pluginId": "dagelf.vampireslayer",
+      "typeId": "gaming",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "activate-gaming-mode",
+        "restore-desktop-mode"
+      ],
+      "reason": "Switch to Gaming mode to pause selected background apps immediately while you play. Leaving Gaming resumes the apps.",
+      "constraints": [
+        "The suspension policy applies to eligible browsers and app families. Ignored apps and exempt media keep running. Return to Watching to resume normal idle handling."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/dagelf/vampireslayer/blob/7279e7c722472de158e4744808db5ea8e7c538a2/README.md",
+        "revision": "7279e7c722472de158e4744808db5ea8e7c538a2",
+        "path": "README.md",
+        "sha256": "5258e13c63e17386eaf5beda7c85327e47ba73e8e16d7b20e9985d07fe0c623e",
+        "evidence": "README.md lines 13-16:\nPut background browsers and apps on pause when you walk away. Vampire Slayer\nsuspends idle Chrome, Chromium, Firefox, Opera, Brave, and Electron app families,\nthen resumes them when you return to the keyboard or mouse. Your tabs and windows\nstay open; unnecessary background CPU work stops while the apps are suspended.\n\nREADME.md lines 33-33:\nClick the vampire in your bar to cycle **Watching → Gaming → Suspended → Watching**.\n\nREADME.md lines 39-50:\n| **Slayer watching** | Automatically suspend eligible app families after 15 minutes without input on their desktop; resume when you return. |\n| **Gaming mode** | **Suspend all eligible background app families immediately**, without waiting for idle. Keep them paused while you use the keyboard and mouse to play. |\n| **Slayer suspended** | Resume the apps and turn automatic suspension off. The vampire stays in the bar, ready to wake up. |\n\nGaming follows your browser/Electron suspend list and Electron detection across\nyour displays. Ignore rules always win; playing-media exemptions and optional\nworker exceptions keep the apps you choose running. Set `suspend_media = [\"*\"]` in your\nTOML if you also want media apps paused. Gaming evaluates apps when entered and when media changes.\n\nLeaving Gaming resumes apps before entering the next mode. Returning to Watching\nstarts a fresh idle interval. The icon follows the service’s actual state.\nClick again after editing your policy to re-enter an active mode and apply it."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/dagelf/vampireslayer/blob/7279e7c722472de158e4744808db5ea8e7c538a2/README.md",
+          "revision": "7279e7c722472de158e4744808db5ea8e7c538a2",
+          "path": "README.md",
+          "sha256": "5258e13c63e17386eaf5beda7c85327e47ba73e8e16d7b20e9985d07fe0c623e",
+          "evidence": "README.md lines 13-16:\nPut background browsers and apps on pause when you walk away. Vampire Slayer\nsuspends idle Chrome, Chromium, Firefox, Opera, Brave, and Electron app families,\nthen resumes them when you return to the keyboard or mouse. Your tabs and windows\nstay open; unnecessary background CPU work stops while the apps are suspended.\n\nREADME.md lines 33-33:\nClick the vampire in your bar to cycle **Watching → Gaming → Suspended → Watching**.\n\nREADME.md lines 39-50:\n| **Slayer watching** | Automatically suspend eligible app families after 15 minutes without input on their desktop; resume when you return. |\n| **Gaming mode** | **Suspend all eligible background app families immediately**, without waiting for idle. Keep them paused while you use the keyboard and mouse to play. |\n| **Slayer suspended** | Resume the apps and turn automatic suspension off. The vampire stays in the bar, ready to wake up. |\n\nGaming follows your browser/Electron suspend list and Electron detection across\nyour displays. Ignore rules always win; playing-media exemptions and optional\nworker exceptions keep the apps you choose running. Set `suspend_media = [\"*\"]` in your\nTOML if you also want media apps paused. Gaming evaluates apps when entered and when media changes.\n\nLeaving Gaming resumes apps before entering the next mode. Returning to Watching\nstarts a fresh idle interval. The icon follows the service’s actual state.\nClick again after editing your policy to re-enter an active mode and apply it."
+        },
+        {
+          "url": "https://github.com/dagelf/vampireslayer/blob/7279e7c722472de158e4744808db5ea8e7c538a2/background-suspend",
+          "revision": "7279e7c722472de158e4744808db5ea8e7c538a2",
+          "path": "background-suspend",
+          "sha256": "18a5664db01e5150dfb4f2545d60b5cbf5563aa66096f6eda97c7d6e151a8571",
+          "evidence": "background-suspend lines 671-673:\ndef gaming_watch(policy):\n    \"\"\"Keep selected apps paused until stopped; reconcile actual media events.\"\"\"\n    media = None\n\nbackground-suspend lines 684-691:\n                playing = parse_media(line)\n                app_signal('SIGSTOP', playing=None if playing is None else set(playing), policy=policy)\n        else:\n            app_signal('SIGSTOP', playing=set(), policy=policy)\n            while True:\n                signal.pause()\n    finally:\n        app_signal('SIGCONT', policy=policy)"
+        }
+      ],
+      "metadataHash": "4b4113a56080e9ad9a6f134e3aa15d0ff7b125316f4785d5fbbaac4a6fb3760d",
+      "contractVersion": 2
     },
     {
       "pluginId": "glasschan.oma-swiss",
@@ -4585,25 +4920,43 @@
     {
       "pluginId": "io.github.ilyazar.keyboard-layout",
       "typeId": "keyboard-layouts",
-      "contractVersion": 2,
-      "metadataHash": "6dd50d610e68d7fb8adbf9c2165430c5a826fe3d71a4e4cfbcb2c7e932f5d2bd",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
         "read-keyboard-layout",
         "switch-keyboard-layout"
       ],
-      "constraints": [],
-      "reason": "Displays the active keyboard layout label in the bar and switches between configured Hyprland XKB layouts via menu or scroll.",
-      "reviewedAt": "2026-12-16",
+      "reason": "Shows the active keyboard layout on the bar. Select a layout from the menu or scroll over the label to switch.",
+      "constraints": [
+        "Optional per-app memory saves layout choices across sessions. Connecting a keyboard can reset the foreground app’s remembered layout."
+      ],
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/omarchy-QOL/omarchy-keyboard-layout/blob/e3c1ddce635475f67ae1dde06f2327e34ecd2422/README.md",
-        "revision": "e3c1ddce635475f67ae1dde06f2327e34ecd2422",
+        "url": "https://github.com/omarchy-QOL/omarchy-keyboard-layout/blob/881e1eeea0a614381bf71c2afbeb34f117d43e37/README.md",
+        "revision": "881e1eeea0a614381bf71c2afbeb34f117d43e37",
         "path": "README.md",
-        "sha256": "3c1ded9afdf27214edc76ed159a3c3af4637c5744677b1f159aa3312660baa15",
-        "evidence": "README.md lines 5-7:\nSwitch keyboard layouts from the Omarchy Quattro bar, with an optional color\npulse to make each change easy to spot. Add custom labels or open an on-screen\nkeyboard while keeping focus in your application.\n\nREADME.md lines 32-33:\n- Left-click or right-click the bar label to open the layout menu.\n- Select a layout, or scroll over the bar label to cycle through layouts.\n\nREADME.md lines 38-40:\nVariants appear in labels such as `US(intl)`. Under **Layout labels**, select a\nlayout and enter a custom label. Press Enter or leave the field to save; leave\nit blank to restore the automatic label. Preferences survive restarts."
-      }
+        "sha256": "464561ed5686e41401ff58dc67431b1f52e532e9726ab79bcb7e0cfd10d1bfe3",
+        "evidence": "README.md lines 32-33:\n- Left-click or right-click the bar label to open the layout menu.\n- Select a layout, or scroll over the bar label to cycle through layouts.\n\nREADME.md lines 38-40:\nVariants appear in labels such as `US(intl)`. Under **Layout labels**, select a\nlayout and enter a custom label. Press Enter or leave the field to save; leave\nit blank to restore the automatic label. Preferences survive restarts.\n\nREADME.md lines 56-64:\nChoose **Per app** to start a new window on the layout you last switched to in\nthat app, also in later sessions. Apps without one keep the current layout.\nPlugging in a keyboard, or a device that acts like one, can count as a switch\nto the first layout for the app in front; switch once to put it right. Moving\nbetween windows restores their own layouts without changing what the app\nremembers, and windows that were already open when the shell started are not\nswitched. The layouts are saved by name in\n`~/.local/state/keyboard-layout-pulse/app-layouts.json` (or under\n`$XDG_STATE_HOME`)."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/omarchy-QOL/omarchy-keyboard-layout/blob/881e1eeea0a614381bf71c2afbeb34f117d43e37/README.md",
+          "revision": "881e1eeea0a614381bf71c2afbeb34f117d43e37",
+          "path": "README.md",
+          "sha256": "464561ed5686e41401ff58dc67431b1f52e532e9726ab79bcb7e0cfd10d1bfe3",
+          "evidence": "README.md lines 32-33:\n- Left-click or right-click the bar label to open the layout menu.\n- Select a layout, or scroll over the bar label to cycle through layouts.\n\nREADME.md lines 38-40:\nVariants appear in labels such as `US(intl)`. Under **Layout labels**, select a\nlayout and enter a custom label. Press Enter or leave the field to save; leave\nit blank to restore the automatic label. Preferences survive restarts.\n\nREADME.md lines 56-64:\nChoose **Per app** to start a new window on the layout you last switched to in\nthat app, also in later sessions. Apps without one keep the current layout.\nPlugging in a keyboard, or a device that acts like one, can count as a switch\nto the first layout for the app in front; switch once to put it right. Moving\nbetween windows restores their own layouts without changing what the app\nremembers, and windows that were already open when the shell started are not\nswitched. The layouts are saved by name in\n`~/.local/state/keyboard-layout-pulse/app-layouts.json` (or under\n`$XDG_STATE_HOME`)."
+        },
+        {
+          "url": "https://github.com/omarchy-QOL/omarchy-keyboard-layout/blob/881e1eeea0a614381bf71c2afbeb34f117d43e37/KeyboardLayout.qml",
+          "revision": "881e1eeea0a614381bf71c2afbeb34f117d43e37",
+          "path": "KeyboardLayout.qml",
+          "sha256": "9308e29d7d9ac8ea8cf4e7522249b6713286587cace83a96b240d2b2b4b72b1e",
+          "evidence": "KeyboardLayout.qml lines 53-55:\n    property int activeLayoutIndex: -1\n    property string layoutFull: \"\"\n    readonly property string layoutLabel: root.layouts[root.activeLayoutIndex] || root.layoutFull\n\nKeyboardLayout.qml lines 252-259:\n    function switchLayouts(target) {\n        if (!root.bar || root.keyboardNames.length === 0)\n            return;\n        var commands = root.keyboardNames.map(function (name) {\n            return \"hyprctl switchxkblayout -- \" + Util.shellQuote(name) + \" \" + Util.shellQuote(target);\n        });\n        root.bar.run(commands.join(\"; \"));\n        refreshTimer.restart();"
+        }
+      ],
+      "metadataHash": "6dd50d610e68d7fb8adbf9c2165430c5a826fe3d71a4e4cfbcb2c7e932f5d2bd",
+      "contractVersion": 2
     },
     {
       "pluginId": "jesusarchive.keyboard-layout-switcher",
@@ -5003,6 +5356,30 @@
         "sha256": "b54b84b3d02d6037626a672944480d9f6b975e7280247d8c87b97d5e58df68cb",
         "evidence": "README.md lines 3-3:\nA custom lock screen service for Omarchy, cloned from the built-in `omarchy.lock`.\n\nREADME.md lines 15-19:\n- Big customizable date and time display above the password input field\n- Power action controls at the bottom for Shutdown, Restart, and Sleep\n- Integrated MPRIS media widget showing currently playing track title, artist, and playback controls (previous, play/pause, next)\n- Security prompt for \"Forgot password\" that alerts and blanks the screen\n- Separate password and fingerprint PAM authentication flows\n\nREADME.md lines 20-23:\n- Full keyboard navigation across every control\n- Optional keyboard layout and Caps Lock indicators below the password field (off by default)\n- Configurable wallpaper dim and blur\n- Optional English and Russian interface language\n\nREADME.md lines 39-39:\nOptions live in `~/.config/omarchy/lock.json` (re-read every 10 seconds, so edits apply without a shell restart):"
       }
+    },
+    {
+      "pluginId": "foamy.lock",
+      "typeId": "lock-screen",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "apply-lock-screen-design"
+      ],
+      "reason": "Customize the lock screen with presets, then adjust the position and appearance of the clock, account, media and other elements against a chosen background.",
+      "constraints": [
+        "The default layout shows your account name and avatar. Turn off showUserInfo to hide them."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/foamrider/foamy-lock/blob/47ebdaa966d436662a438446e5f2136f9b9a594d/README.md",
+        "revision": "47ebdaa966d436662a438446e5f2136f9b9a594d",
+        "path": "README.md",
+        "sha256": "ee98bca5f7d1d109d17841c35fb537970b0142a840219afad70bb7dfd306fa8f",
+        "evidence": "README.md lines 3-5:\nA lock screen for Omarchy Quattro with a large clock, account name and avatar,\npassword and fingerprint authentication, network and battery status, and media\ncontrols. It uses Omarchy's wallpaper and authentication services.\n\nREADME.md lines 62-64:\nSettings belong directly on the plugin entry in the `plugins` array of\n`~/.config/omarchy/shell.json`, not inside a separate `config` object. This fragment\nshows the defaults; merge it into your existing file instead of replacing it:\n\nREADME.md lines 89-89:\n| `showUserInfo` | `true` | Show the account name and avatar. Set `false` to hide both. |\n\nREADME.md lines 180-184:\nThe lock screen is made of eight elements (date, clock, account, password field,\nmedia, status, calendar, weather) on a background. A preset chooses where each element sits and how\nit looks. `layout` changes single elements, and `background` and `glass` change\nwhat is behind them. All four keys sit on the same `foamy.lock` entry and are\noptional; without them the lock looks exactly as in 1.2.0."
+      },
+      "metadataHash": "c3f81310979e99e5b7ea426f1d1619311f1163f6f2f1bb8c97557212e6f8b8f2",
+      "contractVersion": 2
     },
     {
       "pluginId": "io.github.sirjul1337.lock-explorer",
@@ -5425,6 +5802,48 @@
       ]
     },
     {
+      "pluginId": "foamy.lock",
+      "typeId": "music",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "read-local-now-playing",
+        "control-local-playback"
+      ],
+      "reason": "Shows the playing track and artist on the lock screen with controls for previous, play or pause and next.",
+      "constraints": [
+        "Anyone at the locked computer can see and use the enabled controls. Browser media is hidden by default. The hero and minimal layouts omit controls.",
+        "Requires a local MPRIS player with track metadata. Available actions depend on the player."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/foamrider/foamy-lock/blob/47ebdaa966d436662a438446e5f2136f9b9a594d/README.md",
+        "revision": "47ebdaa966d436662a438446e5f2136f9b9a594d",
+        "path": "README.md",
+        "sha256": "ee98bca5f7d1d109d17841c35fb537970b0142a840219afad70bb7dfd306fa8f",
+        "evidence": "README.md lines 90-91:\n| `showMedia` | `true` | Show available MPRIS media and transport controls. Set `false` to hide them. |\n| `showBrowserMedia` | `false` | Also show media from web browsers (Firefox, Chromium, Chrome, Brave, Zen and others). Browsers report the page or tab title as the track title, so it stays off the lock screen unless you set `true`. |\n\nREADME.md lines 261-261:\n| `media` | `card` (default), `line`, `pill` (thumbnail, title and play/pause), `art` (large artwork with the controls below), `hero` (a large cover without a surface, the title and artist under it, no controls), `minimal` (one line of text, \"♪ Title — Artist\", no controls), `disc` (a round cover beside the title, artist and play/pause; it turns while the player plays, only with GPU rendering, never with reduced motion or while the display is blanked) |\n\nREADME.md lines 781-791:\nMedia controls use Quickshell's MPRIS integration directly and do not need Foamy\nMedia or a custom bar. A playing track with metadata takes priority; otherwise the\nfirst player with track metadata is shown. Buttons follow the player's supported\ntransport actions. No controls appear when no player supplies metadata.\n\nPrivacy: anyone at the locked computer can read the shown title and artist and use\nprevious, play/pause and next. Transport control is deliberate: Omarchy's media keys\nalready work while locked (they are bound with `locked = true`), so the buttons add\nno new capability, and nothing else is reachable from them. Browser players are\nhidden by default (`showBrowserMedia`) because their \"track title\" is the page or\ntab title. Set `showMedia: false` to show no media at all."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/foamrider/foamy-lock/blob/47ebdaa966d436662a438446e5f2136f9b9a594d/README.md",
+          "revision": "47ebdaa966d436662a438446e5f2136f9b9a594d",
+          "path": "README.md",
+          "sha256": "ee98bca5f7d1d109d17841c35fb537970b0142a840219afad70bb7dfd306fa8f",
+          "evidence": "README.md lines 90-91:\n| `showMedia` | `true` | Show available MPRIS media and transport controls. Set `false` to hide them. |\n| `showBrowserMedia` | `false` | Also show media from web browsers (Firefox, Chromium, Chrome, Brave, Zen and others). Browsers report the page or tab title as the track title, so it stays off the lock screen unless you set `true`. |\n\nREADME.md lines 261-261:\n| `media` | `card` (default), `line`, `pill` (thumbnail, title and play/pause), `art` (large artwork with the controls below), `hero` (a large cover without a surface, the title and artist under it, no controls), `minimal` (one line of text, \"♪ Title — Artist\", no controls), `disc` (a round cover beside the title, artist and play/pause; it turns while the player plays, only with GPU rendering, never with reduced motion or while the display is blanked) |\n\nREADME.md lines 781-791:\nMedia controls use Quickshell's MPRIS integration directly and do not need Foamy\nMedia or a custom bar. A playing track with metadata takes priority; otherwise the\nfirst player with track metadata is shown. Buttons follow the player's supported\ntransport actions. No controls appear when no player supplies metadata.\n\nPrivacy: anyone at the locked computer can read the shown title and artist and use\nprevious, play/pause and next. Transport control is deliberate: Omarchy's media keys\nalready work while locked (they are bound with `locked = true`), so the buttons add\nno new capability, and nothing else is reachable from them. Browser players are\nhidden by default (`showBrowserMedia`) because their \"track title\" is the page or\ntab title. Set `showMedia: false` to show no media at all."
+        },
+        {
+          "url": "https://github.com/foamrider/foamy-lock/blob/47ebdaa966d436662a438446e5f2136f9b9a594d/elements/MediaElement.qml",
+          "revision": "47ebdaa966d436662a438446e5f2136f9b9a594d",
+          "path": "elements/MediaElement.qml",
+          "sha256": "ca3f528241010020bede68d73497a4fff57a0922573bb862c9fdbeadda80b415",
+          "evidence": "elements/MediaElement.qml lines 71-72:\n  readonly property string title: view.activePlayer ? String(view.activePlayer.trackTitle || \"\") : \"\"\n  readonly property string artist: view.activePlayer ? String(view.activePlayer.trackArtist || \"\") : \"\"\n\nelements/MediaElement.qml lines 388-390:\n        enabled: media.view.activePlayer && (media.view.activePlayer.canTogglePlaying || media.view.activePlayer.canPlay || media.view.activePlayer.canPause)\n        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor\n        onClicked: media.view.runMediaAction(\"playPause\")"
+        }
+      ],
+      "metadataHash": "c3f81310979e99e5b7ea426f1d1619311f1163f6f2f1bb8c97557212e6f8b8f2",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "io.github.qempexe.omaudix",
       "typeId": "music",
       "decision": "qualified",
@@ -5447,6 +5866,47 @@
         "evidence": "README.md lines 10-10:\n<p align=\"center\">The song that's playing, on your Omarchy bar: a live visualizer, the title, and the buttons to steer it.</p>\n\nREADME.md lines 14-14:\nOmaudix follows any MPRIS player (Spotify, a browser tab, mpv, a radio app) and draws what you hear right next to its title. Everything about it can be changed from its own settings panel: twenty-four visuals, eleven ways to color them, a plate behind the widget with its own ends, surface and edge, round covers that turn like records, and looks you can save and come back to.\n\nREADME.md lines 23-23:\n- **Any MPRIS player**, told apart even when they all call themselves the same, with previous, play/pause and next.\n\nREADME.md lines 69-70:\n- **Buttons**: previous, play/pause and next can each be shown or left out, at either end of the widget.\n- **Mouse**: left click plays or pauses (or skips, or nothing), middle click skips, the wheel skips tracks, changes the player's volume, or steps through the visuals."
       },
       "metadataHash": "558d1fd4562ca9ebfb68eee125ba643e88b555117b60147bed3df60a06c2445e",
+      "contractVersion": 2
+    },
+    {
+      "pluginId": "io.github.tammyx44.omaglimpse",
+      "typeId": "music",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "read-local-now-playing",
+        "control-local-playback"
+      ],
+      "reason": "View track details and control a local MPRIS player from a desktop card. Play or pause and skip to the previous or next track.",
+      "constraints": [
+        "Playback controls can be hidden in the card settings. Narrow layouts may show fewer buttons."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/TammyX44/OmaGlimpse/blob/10d6093585a0319fad7100906b7b8158d8a75010/README.md",
+        "revision": "10d6093585a0319fad7100906b7b8158d8a75010",
+        "path": "README.md",
+        "sha256": "3ebd566181741abeee059a65a534326d6b21d629e110fe3f7a4bafadd0787315",
+        "evidence": "README.md lines 39-39:\n| **Media Player** | Track details, album art, timeline and playback controls for an MPRIS player. | Show album art, show playback controls. |\n\nREADME.md lines 88-88:\n| Media controls | An MPRIS-capable player |\n\nREADME.md lines 156-156:\n  - **Media:** a one-row strip under 100 px (play/pause stays even on the narrowest strip), the classic row, or the artwork on top in tall cards."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/TammyX44/OmaGlimpse/blob/10d6093585a0319fad7100906b7b8158d8a75010/README.md",
+          "revision": "10d6093585a0319fad7100906b7b8158d8a75010",
+          "path": "README.md",
+          "sha256": "3ebd566181741abeee059a65a534326d6b21d629e110fe3f7a4bafadd0787315",
+          "evidence": "README.md lines 39-39:\n| **Media Player** | Track details, album art, timeline and playback controls for an MPRIS player. | Show album art, show playback controls. |\n\nREADME.md lines 88-88:\n| Media controls | An MPRIS-capable player |\n\nREADME.md lines 156-156:\n  - **Media:** a one-row strip under 100 px (play/pause stays even on the narrowest strip), the classic row, or the artwork on top in tall cards."
+        },
+        {
+          "url": "https://github.com/TammyX44/OmaGlimpse/blob/10d6093585a0319fad7100906b7b8158d8a75010/widgets/MediaWidget.qml",
+          "revision": "10d6093585a0319fad7100906b7b8158d8a75010",
+          "path": "widgets/MediaWidget.qml",
+          "sha256": "ff623e38348256036451addf5b51b605d72f02ab7bc05037e1aeb2a76849a285",
+          "evidence": "widgets/MediaWidget.qml lines 43-43:\n  readonly property bool showControls: root.widgetCfg.showControls !== false\n\nwidgets/MediaWidget.qml lines 527-531:\n    else if (action === \"previous\") player.previous()\n    else if (action === \"next\") player.next()\n    else if (player.isPlaying && player.canPause) player.pause()\n    else if (!player.isPlaying && player.canPlay) player.play()\n    else player.togglePlaying()"
+        }
+      ],
+      "metadataHash": "fd9243a9b321a8dbd631154aff0f377215ac14b1e28a0f727d3275f5587a2b67",
       "contractVersion": 2
     },
     {
@@ -5559,6 +6019,54 @@
         "path": "README.md",
         "evidence": "README.md, line 19: Introduction and playlist features: Spotify player with Liked songs, Recent, Queue, Search and Spotify Connect devices."
       }
+    },
+    {
+      "pluginId": "io.github.davydotcom.control4",
+      "typeId": "music-players",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "browse-music",
+        "play-music"
+      ],
+      "reason": "Browse Apple Music in the Control4 panel and play a song, album or playlist in the selected room.",
+      "constraints": [
+        "Playback goes to the Control4 room. Available music depends on the controller’s Apple Music source."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/davydotcom/omarchy-control4-plugin/blob/f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57/README.md",
+        "revision": "f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57",
+        "path": "README.md",
+        "sha256": "2f843c8dcc15f9386af3b49472d109e1b0b5bfe6c501f8ac55293bddf93fe2ce",
+        "evidence": "README.md lines 112-117:\n- Left-click the Control4 mark on the bar to toggle the details panel\n- First run: enter controller IP, email, and password, then Connect\n- After that the panel is the room list; use the header gear to change login\n- When connected, pick a room in the panel; the chip stays the Control4 mark and the tooltip has the room name and on/off plus the playing source\n- Watch a source (Apple TV and other video devices) or Listen (Apple Music, TuneIn local radio, and other audio); tap one to select it; the panel status line names the current source\n- Volume slider shows the room level (0–100); release to set; right-click mutes; Off turns the room off and selects the Off row\n\nREADME.md lines 144-149:\nMethods: `state`, `rooms`, `focusRoom <id>`, `sources <watch|listen>`,\n`selectSource <watch|listen> <id>`, `setVolume <0-100>`,\n`setMute <on|off|toggle>`, `off`, `browse`, `browseTap <index>`,\n`browseBack`, `browseClose`. `selectSource listen <id>` on Apple Music or\nTuneIn opens the same station browser the panel shows. See the skill for\nreturn values and the rules agents follow."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/davydotcom/omarchy-control4-plugin/blob/f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57/README.md",
+          "revision": "f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57",
+          "path": "README.md",
+          "sha256": "2f843c8dcc15f9386af3b49472d109e1b0b5bfe6c501f8ac55293bddf93fe2ce",
+          "evidence": "README.md lines 112-117:\n- Left-click the Control4 mark on the bar to toggle the details panel\n- First run: enter controller IP, email, and password, then Connect\n- After that the panel is the room list; use the header gear to change login\n- When connected, pick a room in the panel; the chip stays the Control4 mark and the tooltip has the room name and on/off plus the playing source\n- Watch a source (Apple TV and other video devices) or Listen (Apple Music, TuneIn local radio, and other audio); tap one to select it; the panel status line names the current source\n- Volume slider shows the room level (0–100); release to set; right-click mutes; Off turns the room off and selects the Off row\n\nREADME.md lines 144-149:\nMethods: `state`, `rooms`, `focusRoom <id>`, `sources <watch|listen>`,\n`selectSource <watch|listen> <id>`, `setVolume <0-100>`,\n`setMute <on|off|toggle>`, `off`, `browse`, `browseTap <index>`,\n`browseBack`, `browseClose`. `selectSource listen <id>` on Apple Music or\nTuneIn opens the same station browser the panel shows. See the skill for\nreturn values and the rules agents follow."
+        },
+        {
+          "url": "https://github.com/davydotcom/omarchy-control4-plugin/blob/f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57/Service.qml",
+          "revision": "f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57",
+          "path": "Service.qml",
+          "sha256": "a8cbeae226c0e3988bd8fe219f4881eab012f2dfd25f4744802a8e6936f5c627",
+          "evidence": "Service.qml lines 397-402:\n  function _mspServiceOf(id) {\n    var item = _itemById(id)\n    if (DirectorClient.isAppleMusicItem(item))\n      return \"apple\"\n    if (DirectorClient.isTuneInItem(item))\n      return \"tunein\"\n\nService.qml lines 443-447:\n    _mspCommand(\"GetTabList\", {}, function(resp) {\n      browseRows = DirectorClient.parseMspTabs(resp && resp.DATA)\n      browseBusy = false\n      browseHint = browseRows.length ? \"\" : \"No sections\"\n    })\n\nService.qml lines 597-610:\n    var action = String(row.defaultAction || row.default_action || \"\")\n    var kind = String(row.itemType || \"\")\n    if (action === \"BrowseTab\" || kind === \"tab\") {\n      _pushBrowse()\n      browseTitle = row.title\n      browseRows = []\n      browseHint = \"Loading…\"\n      _browseCtx = { screenId: row.screenId || \"ListScreen\", tabId: row.tabId || row.id }\n      _mspBrowse(_browseCtx)\n      return\n    }\n    var playCmd = DirectorClient.mspPlayCommand(row)\n    if (playCmd) {\n      var playArgs = {\n\nService.qml lines 616-624:\n      if (row.href)\n        playArgs.href = row.href\n      if (playCmd === \"Play\")\n        playArgs.playOption = \"NOW\"\n      browseBusy = false\n      browseHint = \"Playing…\"\n      playHintTimer.restart()\n      _mspFire(playCmd, playArgs)\n      return"
+        },
+        {
+          "url": "https://github.com/davydotcom/omarchy-control4-plugin/blob/f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57/DirectorClient.js",
+          "revision": "f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57",
+          "path": "DirectorClient.js",
+          "sha256": "5a8d7f0c6cd99ac311fd38416e54c42b6a69e53afa532269939326313c60c8d1",
+          "evidence": "DirectorClient.js lines 1139-1149:\n  if (row.isLink === true || kind === \"link\" || kind === \"tab\" || action === \"BrowseTab\")\n    return null\n  if (action === \"PlayStation\" || kind === \"stations\")\n    return \"PlayStation\"\n  if (action === \"Play\" || action === \"PlayNow\")\n    return \"Play\"\n  if (actions.indexOf(\"PlayNow\") !== -1)\n    return \"Play\"\n  if (kind.indexOf(\"playlist\") !== -1 || kind.indexOf(\"song\") !== -1 || kind.indexOf(\"album\") !== -1)\n    return \"Play\"\n  return null\n\nDirectorClient.js lines 1152-1160:\nfunction isAppleMusicItem(item) {\n  if (!item)\n    return false\n  var fn = String(item.protocolFilename || item.filename || \"\")\n  if (fn.indexOf(\"apple-music\") !== -1)\n    return true\n  if (String(item.name || \"\") === \"Apple Music\" && String(item.proxy || \"\") === \"media_service\")\n    return true\n  return false"
+        }
+      ],
+      "metadataHash": "3b3237901fb5d4116589137fadd889c6b07e31a6ec56a91b4fdd415fad861c50",
+      "contractVersion": 1
     },
     {
       "pluginId": "io.github.jeremylanger.omaspotify",
@@ -6080,6 +6588,30 @@
         }
       ],
       "metadataHash": "7dc01caf54235cadf21ba0c6f31a1ea9359e4658f1f6e7922f9bb8bb589fa4b0",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.tammyx44.omaglimpse",
+      "typeId": "network-diagnostics",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "inspect-network-activity"
+      ],
+      "reason": "The Network Speed card shows live upload and download rates and a short traffic history for an automatic or selected interface.",
+      "constraints": [
+        "Enable the card in settings first. Collection pauses when the display is off, the session is locked or the overlay is hidden."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/TammyX44/OmaGlimpse/blob/10d6093585a0319fad7100906b7b8158d8a75010/README.md",
+        "revision": "10d6093585a0319fad7100906b7b8158d8a75010",
+        "path": "README.md",
+        "sha256": "3ebd566181741abeee059a65a534326d6b21d629e110fe3f7a4bafadd0787315",
+        "evidence": "README.md lines 30-30:\n- **Light on resources.** Collectors pause while the session is locked, the display is off or the overlay is hidden, and slow down in power-saver mode.\n\nREADME.md lines 41-41:\n| **Network Speed** | Live download and upload rates and a short traffic history. Off by default. | Interface (automatic or chosen), gauge scale (automatic or fixed MB/s), history graph on or off. |\n\nREADME.md lines 121-121:\nClick the OmaGlimpse button in the bar, or right-click any card and choose **Open full settings**. The panel lets you enable cards, set appearance and sizes, pick a position preset (left, right, top, bottom, center or spread), and enter edit mode to drag cards."
+      },
+      "metadataHash": "fd9243a9b321a8dbd631154aff0f377215ac14b1e28a0f727d3275f5587a2b67",
       "contractVersion": 1
     },
     {
@@ -7409,6 +7941,44 @@
       }
     },
     {
+      "pluginId": "io.github.rockeyxx.minimalist-athan-notifier",
+      "typeId": "prayer-times",
+      "decision": "related",
+      "role": "core",
+      "capabilities": [],
+      "reason": "Announces each prayer by name and time when it is due. The daily schedule drives the alerts internally, with no timetable to browse.",
+      "constraints": [
+        "The default popup can appear during Do Not Disturb. Enable respectDnd to silence it."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/Rockeyxx/omarchy-plugin-minimalist-athan-notifier/blob/e9595bbf3ed11dccd25fee77d510a65e3d754e3b/README.md",
+        "revision": "e9595bbf3ed11dccd25fee77d510a65e3d754e3b",
+        "path": "README.md",
+        "sha256": "c987042ccd9450deb81aa8285acdbff23699364de05a705e191d5456733c5a5b",
+        "evidence": "README.md lines 3-5:\nShows a notification at each Islamic prayer time on Omarchy. It detects where you\nare and which calculation method your country uses, so there is nothing to\nconfigure.\n\nREADME.md lines 109-114:\n`notify` is `\"toast\"` for the plugin's own card, or `\"system\"` to send the prayer\nto your notification daemon instead. See below.\n\n`respectDnd` is `false` by default, so prayers still appear during do-not-disturb.\nSet it to `true` to silence them with everything else. This only affects the toast,\nsince in `\"system\"` mode the daemon applies its own rules.\n\nREADME.md lines 168-174:\nThe plugin keeps a 15 second tick that only compares dates. On each tick it asks\nwhether the schedule it holds is for today. If it is, nothing happens. If it is\nnot, it loads today's timings, preferring the cache:\n\n```\n~/.cache/omarchy-athan.json     130 bytes, rewritten once a day\n{\"day\":\"2026-08-27\",\"for\":\"21.517,39.219,4,0\",\"t\":{\"Fajr\":\"04:46\", ... }}"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/Rockeyxx/omarchy-plugin-minimalist-athan-notifier/blob/e9595bbf3ed11dccd25fee77d510a65e3d754e3b/README.md",
+          "revision": "e9595bbf3ed11dccd25fee77d510a65e3d754e3b",
+          "path": "README.md",
+          "sha256": "c987042ccd9450deb81aa8285acdbff23699364de05a705e191d5456733c5a5b",
+          "evidence": "README.md lines 3-5:\nShows a notification at each Islamic prayer time on Omarchy. It detects where you\nare and which calculation method your country uses, so there is nothing to\nconfigure.\n\nREADME.md lines 109-114:\n`notify` is `\"toast\"` for the plugin's own card, or `\"system\"` to send the prayer\nto your notification daemon instead. See below.\n\n`respectDnd` is `false` by default, so prayers still appear during do-not-disturb.\nSet it to `true` to silence them with everything else. This only affects the toast,\nsince in `\"system\"` mode the daemon applies its own rules.\n\nREADME.md lines 168-174:\nThe plugin keeps a 15 second tick that only compares dates. On each tick it asks\nwhether the schedule it holds is for today. If it is, nothing happens. If it is\nnot, it loads today's timings, preferring the cache:\n\n```\n~/.cache/omarchy-athan.json     130 bytes, rewritten once a day\n{\"day\":\"2026-08-27\",\"for\":\"21.517,39.219,4,0\",\"t\":{\"Fajr\":\"04:46\", ... }}"
+        },
+        {
+          "url": "https://github.com/Rockeyxx/omarchy-plugin-minimalist-athan-notifier/blob/e9595bbf3ed11dccd25fee77d510a65e3d754e3b/Service.qml",
+          "revision": "e9595bbf3ed11dccd25fee77d510a65e3d754e3b",
+          "path": "Service.qml",
+          "sha256": "ed7363d7f9924e441af49f3b086a50b6592ef1d51516d0d45305f204060ce2a3",
+          "evidence": "Service.qml lines 184-198:\n  function notify(entry) {\n    // In system mode the daemon applies its own do-not-disturb rules, so this\n    // only governs the toast.\n    if (root.configState && root.configState.respectDnd && root.dndActive\n        && root.configState.notify !== \"system\") return\n\n    if (root.configState && root.configState.notify === \"system\") {\n      root.notifySystem(entry)\n      return\n    }\n    root.toastName = entry.name\n    root.toastTime = entry.text\n    root.toastVisible = true\n    toastTimer.restart()\n  }\n\nService.qml lines 214-219:\n    for (var i = 0; i < root.schedule.length; i++) {\n      var entry = root.schedule[i]\n      if (root.announced[entry.name] || entry.at > now) continue\n      root.announced[entry.name] = true\n      if (now - entry.at <= root.graceMs) notify(entry)\n    }\n\nService.qml lines 384-387:\n          Text {\n            Layout.fillWidth: true\n            text: \"It's time for \" + root.toastName + \" (\" + root.toastTime + \")\"\n            color: Color.notifications.text"
+        }
+      ],
+      "metadataHash": "946e3ce665ec602bbcd6b2b83cc5559cebb6883bd444fe6786f1d0261f8aae65",
+      "contractVersion": 1
+    },
+    {
       "pluginId": "io.github.salemsayed.omaprayers",
       "typeId": "prayer-times",
       "contractVersion": 1,
@@ -7474,6 +8044,54 @@
         "sha256": "2fcbb9f27664e34edaf7876013cbd2fa088be77c569bfe5debb0b9a52d157f0d",
         "evidence": "README.md lines 7-10:\nExplore live radio on a rotatable globe from the Omarchy bar. Click a station\nsignal to play it, or click a country to browse its stations. Playback runs in\n`mpv`, with a dedicated MPRIS bridge so `omarchy.media` provides the usual play,\npause, previous, and next controls.\n\nREADME.md lines 18-34:\n- Kinetic drag rotation that highlights a nearby station when it settles, plus deep wheel and button zoom on a theme-aware globe\n- A fast cached world view that progressively adds thousands of stations and keeps the session catalog when closed\n- Country stations stay on the session globe and take priority over background signals\n- Country-level map estimates when a station has no published coordinates\n- Automatic country focus for the station that is actually playing\n- Current station identity, track metadata, and one-click favoriting in the player\n- Cached station logos in the player and desktop media controls, plus click-to-copy track text\n- Instant cached results while full-directory search and country browsing refresh from Radio Browser\n- Random tuning that avoids recent stations, plus favorites and listening history\n- Independent volume slider, mute, and bar-wheel volume control\n- Audio output picker that routes radio to any PipeWire sink, including AirPlay speakers exposed as RAOP sinks\n- Centered, floating window with normal Omarchy window-manager behavior\n- Window size fits the focused display when opened, including scaled and rotated outputs\n- Automatic dismissal when Omarchy starts its screensaver\n- Keyboard navigation\n- Persistent world and country caches with background refresh and transient retries\n- Keeps your chosen station selected if its stream fails, with explicit retry or next controls"
       }
+    },
+    {
+      "pluginId": "io.github.davydotcom.control4",
+      "typeId": "radio",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "browse-radio-stations",
+        "play-radio-station"
+      ],
+      "reason": "Browse TuneIn folders and select a radio station to play in a Control4 room.",
+      "constraints": [
+        "Requires a TuneIn source on the controller. Audio plays in the selected room."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/davydotcom/omarchy-control4-plugin/blob/f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57/README.md",
+        "revision": "f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57",
+        "path": "README.md",
+        "sha256": "2f843c8dcc15f9386af3b49472d109e1b0b5bfe6c501f8ac55293bddf93fe2ce",
+        "evidence": "README.md lines 115-117:\n- When connected, pick a room in the panel; the chip stays the Control4 mark and the tooltip has the room name and on/off plus the playing source\n- Watch a source (Apple TV and other video devices) or Listen (Apple Music, TuneIn local radio, and other audio); tap one to select it; the panel status line names the current source\n- Volume slider shows the room level (0–100); release to set; right-click mutes; Off turns the room off and selects the Off row\n\nREADME.md lines 146-149:\n`setMute <on|off|toggle>`, `off`, `browse`, `browseTap <index>`,\n`browseBack`, `browseClose`. `selectSource listen <id>` on Apple Music or\nTuneIn opens the same station browser the panel shows. See the skill for\nreturn values and the rules agents follow."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/davydotcom/omarchy-control4-plugin/blob/f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57/README.md",
+          "revision": "f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57",
+          "path": "README.md",
+          "sha256": "2f843c8dcc15f9386af3b49472d109e1b0b5bfe6c501f8ac55293bddf93fe2ce",
+          "evidence": "README.md lines 115-117:\n- When connected, pick a room in the panel; the chip stays the Control4 mark and the tooltip has the room name and on/off plus the playing source\n- Watch a source (Apple TV and other video devices) or Listen (Apple Music, TuneIn local radio, and other audio); tap one to select it; the panel status line names the current source\n- Volume slider shows the room level (0–100); release to set; right-click mutes; Off turns the room off and selects the Off row\n\nREADME.md lines 146-149:\n`setMute <on|off|toggle>`, `off`, `browse`, `browseTap <index>`,\n`browseBack`, `browseClose`. `selectSource listen <id>` on Apple Music or\nTuneIn opens the same station browser the panel shows. See the skill for\nreturn values and the rules agents follow."
+        },
+        {
+          "url": "https://github.com/davydotcom/omarchy-control4-plugin/blob/f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57/Service.qml",
+          "revision": "f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57",
+          "path": "Service.qml",
+          "sha256": "a8cbeae226c0e3988bd8fe219f4881eab012f2dfd25f4744802a8e6936f5c627",
+          "evidence": "Service.qml lines 439-442:\n    if (_mspSvc === \"tunein\") {\n      _loadTuneInTabs(item)\n      return\n    }\n\nService.qml lines 450-455:\n  function _loadTuneInTabs(item) {\n    var path = DirectorClient.driverXmlPath(item)\n    if (!path) {\n      browseBusy = false\n      browseHint = \"No TuneIn driver\"\n      return\n\nService.qml lines 644-659:\n  function _tuneInTap(row) {\n    if (row.isHeader)\n      return\n    if (row.isTab || row.folder) {\n      _pushBrowse()\n      browseTitle = row.title\n      browseRows = []\n      browseHint = \"Loading…\"\n      _tuneInBrowse(row.isTab ? row.screen : (row.screen || \"Browse\"), row.isTab ? \"\" : row.url)\n      return\n    }\n    browseBusy = false\n    browseHint = \"Playing…\"\n    playHintTimer.restart()\n    _mspFire(\"BrowseCommand\", DirectorClient.tuneInTapArgs(row))\n  }"
+        },
+        {
+          "url": "https://github.com/davydotcom/omarchy-control4-plugin/blob/f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57/Panel.qml",
+          "revision": "f0d1afd6470717f85e2b7c2bb096c03a8bf9eb57",
+          "path": "Panel.qml",
+          "sha256": "7cd645f69a2ab9faf2c196236f5328a3cbf9ede5e46144365f5aec55f7a87cab",
+          "evidence": "Panel.qml lines 199-201:\n  // A ListView rather than a Repeater in a Column: TuneIn folders run to\n  // hundreds of stations, and only a view that owns its own scroll position\n  // can keep those rows off the room controls below.\n\nPanel.qml lines 691-691:\n              onTapped: if (root.session) root.session.browseTap(index)"
+        }
+      ],
+      "metadataHash": "3b3237901fb5d4116589137fadd889c6b07e31a6ec56a91b4fdd415fad861c50",
+      "contractVersion": 1
     },
     {
       "pluginId": "io.github.kaibur02.omarchy-world-radio",
@@ -9450,6 +10068,51 @@
       "contractVersion": 2
     },
     {
+      "pluginId": "io.github.majkelll.omarchy-remote-servers",
+      "typeId": "system-monitor",
+      "decision": "related",
+      "role": "substantial-secondary",
+      "capabilities": [],
+      "reason": "Reports load, memory and uptime from configured SSH servers. The readings describe the remote host, without a local CPU and memory panel.",
+      "constraints": [],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/Majkelll/omarchy-remote-servers/blob/a77f5190807b6541ba1ff5e6eade338122eb6437/README.md",
+        "revision": "a77f5190807b6541ba1ff5e6eade338122eb6437",
+        "path": "README.md",
+        "sha256": "c2741623c085491b568019f48a748796bdd4035aa25e4b86808e5a482e065ff4",
+        "evidence": "README.md lines 25-30:\n- **Live load, RAM and uptime, sampled over ssh while the popup is open.**\n  Load is normalized against the server's own core count, the same way this\n  author's [Docker plugin](https://github.com/Majkelll/omarchy-docker)\n  normalizes CPU against every core: a number that means \"how loaded is this\n  machine\", not a raw figure that means nothing without knowing the core\n  count.\n\nREADME.md lines 184-193:\nSampled with one ssh call per server, run in parallel across every server on\nthe list. Ssh round trips are slow and network-bound in a way a local docker\ncall never is, so probing five servers one after another would mean waiting\nout five timeouts in the worst case instead of one. The call pipes a small\nPOSIX `sh` script over stdin (`ssh ... 'sh -s' < probe.sh`) rather than\ncopying anything to the server first, so nothing is installed, uploaded or\nleft behind on the remote end. The whole reading comes straight out of\n`/proc`, entirely unprivileged.\n\nLoad is shown normalized against the server's own core count. `load 12%`"
+      },
+      "metadataHash": "d7ec6b0837f8a98f478e6fbc653d2bbfadbc55f243514fa2bf46e011b15cc5f3",
+      "contractVersion": 2
+    },
+    {
+      "pluginId": "io.github.tammyx44.omaglimpse",
+      "typeId": "system-monitor",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "inspect-host-cpu",
+        "inspect-host-memory"
+      ],
+      "reason": "The desktop system monitor shows CPU and memory gauges with one-minute trends and a separate list of the busiest processes.",
+      "constraints": [
+        "Collectors pause while the session is locked, the display is off or the overlay is hidden. Power saving slows updates."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/TammyX44/OmaGlimpse/blob/10d6093585a0319fad7100906b7b8158d8a75010/README.md",
+        "revision": "10d6093585a0319fad7100906b7b8158d8a75010",
+        "path": "README.md",
+        "sha256": "3ebd566181741abeee059a65a534326d6b21d629e110fe3f7a4bafadd0787315",
+        "evidence": "README.md lines 24-24:\n- **Seven cards.** System monitor, battery and power, media, top processes, network, disks and temperatures. Four are on by default.\n\nREADME.md lines 30-30:\n- **Light on resources.** Collectors pause while the session is locked, the display is off or the overlay is hidden, and slow down in power-saver mode.\n\nREADME.md lines 37-37:\n| **System Monitor** | CPU and memory gauges, each with a one-minute trend line underneath, plus one GPU gauge that switches between detected GPUs. | Show or hide each gauge, trend lines on or off, choose the GPU, name each detected GPU, gauge size, update interval. |\n\nREADME.md lines 40-40:\n| **Top Processes** | Processes ranked by recent CPU or memory use. | Process count, sort by CPU or memory, update interval. |"
+      },
+      "metadataHash": "fd9243a9b321a8dbd631154aff0f377215ac14b1e28a0f727d3275f5587a2b67",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "meviusisback.hw-monitor",
       "typeId": "system-monitor",
       "decision": "qualified",
@@ -9668,6 +10331,46 @@
         "sha256": "32dbc73ea5dc61070d2833baf3f1dd2e4ab964ad9a2a60dd46b494b3369f7095",
         "evidence": "README.md lines 25-27:\nThe bar shows how many tasks are due today or overdue; click it for a popup\nwith the full list, a checkbox to complete each task, and a box to quickly\nadd new ones — all without leaving the keyboard.\n\nREADME.md lines 29-31:\n📖 Read the [case study](https://www.aryantechie.com/work/omarchy-todoist-plugin)\nfor the story behind this plugin — why it exists, the keyboard-first design\nconstraints, and a few things that didn't work the first time.\n\nREADME.md lines 66-84:\n  deadlines\", …) can be turned off from **Settings → General** if you find\n  them distracting — the subtitle line just stays blank instead.\n- Click the circle next to a task to mark it complete (updates instantly,\n  syncs to Todoist in the background).\n- Quick-add box uses Todoist's own Quick Add parser — `p1`–`p4` priority,\n  `#Project`, `@label`, and natural-language due dates (`tomorrow at 5pm`,\n  `next Monday`) all work exactly like typing into Todoist itself. A bare\n  task with no date in it (`Buy milk`) defaults to due **today**. Labels\n  match like the app's autocomplete: `@pm` finds a label named `PM 🇿🇦`,\n  so labels with spaces or emoji work too.\n- **Today / Inbox / All** quick-view tabs above the list, plus a custom\n  [Todoist filter](https://www.todoist.com/help/articles/introduction-to-filters-V98wIH)\n  field in Settings for anything more specific (defaults to `today | overdue`).\n- Settings view (gear icon) to paste your API token and manage the above.\n- Optional global keyboard shortcut (**Ctrl+Super+Y** by default, or record\n  your own) to toggle the panel from anywhere — no mouse required.\n- Refreshes immediately whenever you open the popup, and whenever you add,\n  complete, edit, or delete a task — not just on a timer. Otherwise polls\n  every 2 minutes while the popup's open, or every 20 minutes in the"
       }
+    },
+    {
+      "pluginId": "io.github.erscheinung.todoist-today",
+      "typeId": "tasks",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "manage-personal-tasks"
+      ],
+      "reason": "Browse today’s Todoist tasks by due time, add a task with Quick Add and mark tasks complete from the panel.",
+      "constraints": [
+        "The day view requests up to 200 tasks for today. Completing a recurring task advances it in Todoist."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/Erscheinung/omarchy-todoist-today/blob/a5cf16c37d980e1eb504015cf72b9bcb6b156867/README.md",
+        "revision": "a5cf16c37d980e1eb504015cf72b9bcb6b156867",
+        "path": "README.md",
+        "sha256": "e10170ebc8d906b57e88fa92dba3b32646af249103afe474bab5a37c1706f8c4",
+        "evidence": "README.md lines 3-5:\nA theme-native Todoist day calendar for the Omarchy bar. It puts date-only\ntasks in an all-day strip, lays timed tasks onto a day rail, resolves overlaps\ninto lanes, and follows the active Omarchy theme.\n\nREADME.md lines 44-51:\n- Left-click the widget to toggle the calendar. Horizontal bars show the task\n  count and the current or next timed task. Left and right bars show a compact\n  icon with the same information in its tooltip.\n- Middle-click refreshes; right-click opens Todoist Today.\n- Click a task to open it, or its circle to complete it.\n- Click `+` in the panel to add a task with Todoist Quick Add syntax through\n  the official `td` CLI. Task text is sent to the helper over stdin. Typing\n  `p` suggests priorities, while `#` searches projects fetched through `td`.\n\nREADME.md lines 66-67:\nThe panel refreshes every five minutes and when opened after two minutes of\ninactivity. Completing a recurring task advances it exactly as Todoist does."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/Erscheinung/omarchy-todoist-today/blob/a5cf16c37d980e1eb504015cf72b9bcb6b156867/README.md",
+          "revision": "a5cf16c37d980e1eb504015cf72b9bcb6b156867",
+          "path": "README.md",
+          "sha256": "e10170ebc8d906b57e88fa92dba3b32646af249103afe474bab5a37c1706f8c4",
+          "evidence": "README.md lines 3-5:\nA theme-native Todoist day calendar for the Omarchy bar. It puts date-only\ntasks in an all-day strip, lays timed tasks onto a day rail, resolves overlaps\ninto lanes, and follows the active Omarchy theme.\n\nREADME.md lines 44-51:\n- Left-click the widget to toggle the calendar. Horizontal bars show the task\n  count and the current or next timed task. Left and right bars show a compact\n  icon with the same information in its tooltip.\n- Middle-click refreshes; right-click opens Todoist Today.\n- Click a task to open it, or its circle to complete it.\n- Click `+` in the panel to add a task with Todoist Quick Add syntax through\n  the official `td` CLI. Task text is sent to the helper over stdin. Typing\n  `p` suggests priorities, while `#` searches projects fetched through `td`.\n\nREADME.md lines 66-67:\nThe panel refreshes every five minutes and when opened after two minutes of\ninactivity. Completing a recurring task advances it exactly as Todoist does."
+        },
+        {
+          "url": "https://github.com/Erscheinung/omarchy-todoist-today/blob/a5cf16c37d980e1eb504015cf72b9bcb6b156867/scripts/todoist",
+          "revision": "a5cf16c37d980e1eb504015cf72b9bcb6b156867",
+          "path": "scripts/todoist",
+          "sha256": "285825c48505199b525bc14901851d71a9455be4f3d8ca5d6ebc7fae76e753f4",
+          "evidence": "scripts/todoist lines 21-26:\nlist_today() {\n  local tasks projects\n  tasks=\"$(request --get \\\n    --data-urlencode 'query=today' \\\n    --data-urlencode 'limit=200' \\\n    \"$api_root/tasks/filter\")\" || fail_json \"Todoist did not return today's tasks\"\n\nscripts/todoist lines 60-63:\n    task_id=\"${2:-}\"\n    [[ \"$task_id\" =~ ^[A-Za-z0-9_-]+$ ]] || fail_json \"Invalid task id\"\n    request -X POST \"$api_root/tasks/$task_id/close\" >/dev/null \\\n      || fail_json \"Todoist could not complete the task\""
+        }
+      ],
+      "metadataHash": "b122dbe4a6b921b5e3ede6e81a8ae6ca7625e51d4f1f57478b2cec7185052585",
+      "contractVersion": 1
     },
     {
       "pluginId": "luca.obsidian-daily",
@@ -9898,6 +10601,42 @@
       }
     },
     {
+      "pluginId": "akshad135.anisync",
+      "typeId": "timers-alarms",
+      "decision": "related",
+      "role": "substantial-secondary",
+      "capabilities": [],
+      "reason": "Counts down to an upcoming episode using its scheduled airing time. You can change the display, but cannot start a countdown of your own duration.",
+      "constraints": [],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/Akshad135/anisync/blob/fbc866a10aa2120a4d2d26477d96858197c23ca9/README.md",
+        "revision": "fbc866a10aa2120a4d2d26477d96858197c23ca9",
+        "path": "README.md",
+        "sha256": "b5e0663369a2580969dd4adf9f04c762e4b15a0972acf3631ef6a924a0d70136",
+        "evidence": "README.md lines 10-12:\n- **Live Release Schedules on MAL and Simkl too:** MAL watchlists are enriched with exact airing times via AniList's public API (exact ID matching, no fuzzy title search), and Simkl watchlists are joined against Simkl's public airing calendar — so countdowns and alerts work identically across all three providers.\n- **Top Bar Countdown Ticker:** Live pill on your status bar with customizable display modes: **Icon Only** (`󰵪`), **Time Only** (`󰵪 in 2h`), or **Full** (`󰵪 One Piece Ep 1175 · in 2h`).\n- **Batched Desktop Notifications:** Native alerts via `omarchy-notification-send` when new releases air. Multiple missed episodes are grouped per show (`4 New Episodes: One Piece (Ep 1170–1173)`) — one notification per show, never spam.\n\nREADME.md lines 16-16:\n  - **Anime:** Live upcoming episode timeline with exact countdowns and active watchlist.\n\nREADME.md lines 52-54:\n- **Top Bar Display:** Choose between **Icon Only** (glyph only), **Time Only** (icon + countdown time), or **Full** (icon + show title + countdown time).\n- **Sections:** Toggle Anime and Manga view tabs.\n- **Alerts:** Enable or disable desktop notifications for new releases."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/Akshad135/anisync/blob/fbc866a10aa2120a4d2d26477d96858197c23ca9/README.md",
+          "revision": "fbc866a10aa2120a4d2d26477d96858197c23ca9",
+          "path": "README.md",
+          "sha256": "b5e0663369a2580969dd4adf9f04c762e4b15a0972acf3631ef6a924a0d70136",
+          "evidence": "README.md lines 10-12:\n- **Live Release Schedules on MAL and Simkl too:** MAL watchlists are enriched with exact airing times via AniList's public API (exact ID matching, no fuzzy title search), and Simkl watchlists are joined against Simkl's public airing calendar — so countdowns and alerts work identically across all three providers.\n- **Top Bar Countdown Ticker:** Live pill on your status bar with customizable display modes: **Icon Only** (`󰵪`), **Time Only** (`󰵪 in 2h`), or **Full** (`󰵪 One Piece Ep 1175 · in 2h`).\n- **Batched Desktop Notifications:** Native alerts via `omarchy-notification-send` when new releases air. Multiple missed episodes are grouped per show (`4 New Episodes: One Piece (Ep 1170–1173)`) — one notification per show, never spam.\n\nREADME.md lines 16-16:\n  - **Anime:** Live upcoming episode timeline with exact countdowns and active watchlist.\n\nREADME.md lines 52-54:\n- **Top Bar Display:** Choose between **Icon Only** (glyph only), **Time Only** (icon + countdown time), or **Full** (icon + show title + countdown time).\n- **Sections:** Toggle Anime and Manga view tabs.\n- **Alerts:** Enable or disable desktop notifications for new releases."
+        },
+        {
+          "url": "https://github.com/Akshad135/anisync/blob/fbc866a10aa2120a4d2d26477d96858197c23ca9/ReleaseLogic.js",
+          "revision": "fbc866a10aa2120a4d2d26477d96858197c23ca9",
+          "path": "ReleaseLogic.js",
+          "sha256": "0ad0682ad1588b37dc987ef903aee7eda3e412f9b4bfa0897dcc0c0be32a8a16",
+          "evidence": "ReleaseLogic.js lines 339-341:\n      var nextEp = media.nextAiringEpisode\n      var currentNextEp = nextEp ? boundInt(nextEp.episode, 0, 50000, null) : null\n      var airingAt = nextEp ? boundInt(nextEp.airingAt, 0, 4102444800, null) : null\n\nReleaseLogic.js lines 360-361:\n        airingAt: airingAt,\n        timeUntilAiring: airingAt ? (airingAt - nowSec) : null"
+        }
+      ],
+      "metadataHash": "9324b3e74b8031dac7c9604b7e78fa47010e7d14251306dd4d5cd89fa066648e",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "bibek.focusd",
       "typeId": "timers-alarms",
       "decision": "related",
@@ -9917,6 +10656,30 @@
         "evidence": "README.md lines 3-3:\nA beautiful [Focusd](https://github.com/BibekBhusal0/focusd) pomodoro timer for the Omarchy bar. Shows the current session and remaining time with a state icon, and opens a control panel with pause, skip, and stop actions plus your streak, sessions, history, and daily goal.\n\nREADME.md lines 13-14:\n- Bar widget showing session state and remaining time\n- Control panel with pause, skip, reset, and add 5 minutes\n\nREADME.md lines 50-50:\nDurations and presets are set in Focusd itself (`focusd settings`). The plugin's options live in `~/.config/omarchy/focusd.json` (watched live, so edits apply instantly)."
       },
       "metadataHash": "5b480b13d9cef1008e47ddf0f32278d28727446bd2ce1da915955ccccc19dc54",
+      "contractVersion": 2
+    },
+    {
+      "pluginId": "gdeyoung.timepiece",
+      "typeId": "timers-alarms",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "run-timer"
+      ],
+      "reason": "Enter a countdown of 1 to 600 minutes, then start, pause, resume or reset it. The time remaining appears in the bar and survives a shell restart.",
+      "constraints": [
+        "Starting a countdown stops an active Pomodoro cycle."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/gdeyoung/omarchy-timepiece/blob/68fe09d60f943c66219b2784cee54199ae5d4a2a/README.md",
+        "revision": "68fe09d60f943c66219b2784cee54199ae5d4a2a",
+        "path": "README.md",
+        "sha256": "73aef65fdca2941f6def27ff8abce07e8af4457a874163459b6b5c2d0ee6fd5b",
+        "evidence": "README.md lines 28-34:\n4. **A countdown timer in the popup** — a click-to-type duration (1–600\n   min; the `−5M / +5M` steppers are still there for the last five),\n   `START / PAUSE / RESUME / RESET`. While it runs, the bar label carries\n   the remaining time (`Sunday Oct 18 4:22 PM · 12:34`); when it fires, the\n   label pings `· done` for two minutes and the popup shows `00:00` until\n   reset. Timer state persists in the widget entry, so a run survives a\n   shell restart.\n\nREADME.md lines 39-41:\n   (`· F 17:32`, `· B 3:10`, `· L 14:59`). Focus and break lengths are\n   number fields in the settings view. The manual timer and pomodoro are mutually\n   exclusive — starting one stops the other."
+      },
+      "metadataHash": "474c02b79e110c8725d67df6061e9eebc870f5e19e748306a48bfca6f348f155",
       "contractVersion": 2
     },
     {
@@ -10111,6 +10874,60 @@
         }
       ],
       "metadataHash": "79ee888a7320eedd9f49f6d3c81730c1b6f7e1c9dcdfe87f9928e1b23f000c01",
+      "contractVersion": 1
+    },
+    {
+      "pluginId": "io.github.legibet.popup-translator",
+      "typeId": "translation",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "translate-user-text"
+      ],
+      "reason": "Translate copied text from the bar or send a Wayland selection with a shortcut. Read the result in the popup.",
+      "constraints": [
+        "Bing accepts up to 1,000 characters. The plugin caps input at 5,000 characters and 20,000 bytes."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/legibet/omarchy-popup-translator/blob/f2aae7e27b3bc1004f5dcabd270f4c97b06ed562/README.md",
+        "revision": "f2aae7e27b3bc1004f5dcabd270f4c97b06ed562",
+        "path": "README.md",
+        "sha256": "0bf68e1b6d2fc17f86d6191e792d6d67409c05a3675ea8370753136bd4266b10",
+        "evidence": "README.md lines 3-3:\nTranslate highlighted text from Wayland apps in an Omarchy popup.\n\nREADME.md lines 22-26:\nHighlight text in a Wayland app, then press the shortcut.\n\n## Translate from the Bar\n\nCopy text, then left-click the translation icon in the top bar to translate the clipboard.\n\nREADME.md lines 30-30:\nRight-click the translation icon to choose the target language and provider. Bing and TranSmart work without configuration. DeepL needs an API key. AI supports OpenAI and OpenAI-compatible providers."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/legibet/omarchy-popup-translator/blob/f2aae7e27b3bc1004f5dcabd270f4c97b06ed562/README.md",
+          "revision": "f2aae7e27b3bc1004f5dcabd270f4c97b06ed562",
+          "path": "README.md",
+          "sha256": "0bf68e1b6d2fc17f86d6191e792d6d67409c05a3675ea8370753136bd4266b10",
+          "evidence": "README.md lines 3-3:\nTranslate highlighted text from Wayland apps in an Omarchy popup.\n\nREADME.md lines 22-26:\nHighlight text in a Wayland app, then press the shortcut.\n\n## Translate from the Bar\n\nCopy text, then left-click the translation icon in the top bar to translate the clipboard.\n\nREADME.md lines 30-30:\nRight-click the translation icon to choose the target language and provider. Bing and TranSmart work without configuration. DeepL needs an API key. AI supports OpenAI and OpenAI-compatible providers."
+        },
+        {
+          "url": "https://github.com/legibet/omarchy-popup-translator/blob/f2aae7e27b3bc1004f5dcabd270f4c97b06ed562/BarWidget.qml",
+          "revision": "f2aae7e27b3bc1004f5dcabd270f4c97b06ed562",
+          "path": "BarWidget.qml",
+          "sha256": "b4c0495fa12b578a673022f6f09d48382f65b10f408932c595dc6f37081b88d5",
+          "evidence": "BarWidget.qml lines 203-206:\n    tooltipText: \"Translate clipboard · Right-click for settings\"\n    onPressed: function(buttonCode) {\n      if (buttonCode === Qt.LeftButton)\n        Quickshell.execDetached([root.translatorCommand, \"--clipboard\"])"
+        },
+        {
+          "url": "https://github.com/legibet/omarchy-popup-translator/blob/f2aae7e27b3bc1004f5dcabd270f4c97b06ed562/bin/popup-translator",
+          "revision": "f2aae7e27b3bc1004f5dcabd270f4c97b06ed562",
+          "path": "bin/popup-translator",
+          "sha256": "6800f36667952d23d7041addd4e456182ec9fa3e2f92366501d2784e10ff7463",
+          "evidence": "bin/popup-translator lines 7-10:\nreadonly selection_limit_characters=5000\nreadonly selection_limit_bytes=20000\nreadonly request_timeout_seconds=45\nreadonly bing_selection_limit_characters=1000\n\nbin/popup-translator lines 289-292:\n  if ((${#selected_text} > bing_selection_limit_characters)); then\n    show_error \"Bing accepts up to 1,000 characters. Shorten the text or use another provider.\"\n    return 1\n  fi\n\nbin/popup-translator lines 580-594:\nif (($# > 0)); then\n  selected_text=\"$*\"\nelif $read_clipboard; then\n  selected_text=\"$(\n    timeout 1 wl-paste --type text --no-newline 2>/dev/null \\\n      | head -c \"$((selection_limit_bytes + 1))\" \\\n      || true\n  )\"\nelse\n  selected_text=\"$(\n    timeout 1 wl-paste --primary --no-newline 2>/dev/null \\\n      | head -c \"$((selection_limit_bytes + 1))\" \\\n      || true\n  )\"\nfi\n\nbin/popup-translator lines 607-610:\nif ((${#selected_text} > selection_limit_characters\n    || $(byte_length \"$selected_text\") > selection_limit_bytes)); then\n  if $read_clipboard; then\n    show_error \"The clipboard text is too long. The current limit is $selection_limit_characters characters.\"\n\nbin/popup-translator lines 633-638:\ncase \"$provider\" in\n  bing) translate_with_bing ;;\n  transmart) translate_with_transmart ;;\n  deepl) translate_with_deepl ;;\n  ai) translate_with_ai ;;\nesac || exit 1\n\nbin/popup-translator lines 650-652:\nif $show_ui; then\n  if $ui_started; then\n    panel_update ready false \"$translation\" \"\" || notify_fallback normal \"Translation\" \"$translation\""
+        },
+        {
+          "url": "https://github.com/legibet/omarchy-popup-translator/blob/f2aae7e27b3bc1004f5dcabd270f4c97b06ed562/TranslationOverlay.qml",
+          "revision": "f2aae7e27b3bc1004f5dcabd270f4c97b06ed562",
+          "path": "TranslationOverlay.qml",
+          "sha256": "62c3e121de28d727158f36ca8fb90e214a9d097cfd8fd4433de863009abfcccc",
+          "evidence": "TranslationOverlay.qml lines 378-382:\n            Text {\n              id: translationText\n              width: translationView.width - (translationView.interactive ? Style.space(10) : 0)\n              text: root.translation\n              textFormat: Text.PlainText"
+        }
+      ],
+      "metadataHash": "47d5ad4b81ca20adf004c967068e0ac8124f1efaea1a8115a2d99e5cd16deead",
       "contractVersion": 1
     },
     {
@@ -10896,6 +11713,44 @@
       }
     },
     {
+      "pluginId": "alvarosaavedra.dst-clocks",
+      "typeId": "world-clocks",
+      "decision": "related",
+      "role": "core",
+      "capabilities": [
+        "read-multiple-time-zones"
+      ],
+      "reason": "Lists current times for several zones side by side. The menu edits the clocks and labels, with no way to choose a different hour for comparison.",
+      "constraints": [],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/alvarosaavedra/omarchy-dst-clocks/blob/a48dccc9666db4abefd28b1e161ec4a3f31b1d0b/README.md",
+        "revision": "a48dccc9666db4abefd28b1e161ec4a3f31b1d0b",
+        "path": "README.md",
+        "sha256": "95b834749567f49da08ef3b8bf85a1db3dfd45c0f804d3fbabaecd6f24f0bafe",
+        "evidence": "README.md lines 3-3:\nAn Omarchy bar widget that shows a row of fixed timezones — by default **Santiago, Chile** and **Toronto, Canada** — as emoji + 24h time, right next to the stock clock:\n\nREADME.md lines 11-11:\nAdd as many clocks as you like, remove them, and change each clock's emoji — straight from the bar.\n\nREADME.md lines 15-20:\nQt's QML runtime has no `Intl`, so timezone math can't be done in-process. Instead, once per minute (driven by Quickshell's `SystemClock` at minute precision) the widget runs one tiny process:\n\n```sh\nenv TZ=America/Santiago date +%H:%M\nenv TZ=America/Toronto  date +%H:%M\n# …one per configured zone\n\nREADME.md lines 29-33:\nClick the clocks to open the menu:\n\n- **Add clock** — pick a timezone from `timedatectl list-timezones`, then pick an emoji from the curated flag list (or *Other* to type/paste anything).\n- **Remove clock** — pick the clock to drop.\n- **Change emoji** — pick a clock, then its new emoji."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/alvarosaavedra/omarchy-dst-clocks/blob/a48dccc9666db4abefd28b1e161ec4a3f31b1d0b/README.md",
+          "revision": "a48dccc9666db4abefd28b1e161ec4a3f31b1d0b",
+          "path": "README.md",
+          "sha256": "95b834749567f49da08ef3b8bf85a1db3dfd45c0f804d3fbabaecd6f24f0bafe",
+          "evidence": "README.md lines 3-3:\nAn Omarchy bar widget that shows a row of fixed timezones — by default **Santiago, Chile** and **Toronto, Canada** — as emoji + 24h time, right next to the stock clock:\n\nREADME.md lines 11-11:\nAdd as many clocks as you like, remove them, and change each clock's emoji — straight from the bar.\n\nREADME.md lines 15-20:\nQt's QML runtime has no `Intl`, so timezone math can't be done in-process. Instead, once per minute (driven by Quickshell's `SystemClock` at minute precision) the widget runs one tiny process:\n\n```sh\nenv TZ=America/Santiago date +%H:%M\nenv TZ=America/Toronto  date +%H:%M\n# …one per configured zone\n\nREADME.md lines 29-33:\nClick the clocks to open the menu:\n\n- **Add clock** — pick a timezone from `timedatectl list-timezones`, then pick an emoji from the curated flag list (or *Other* to type/paste anything).\n- **Remove clock** — pick the clock to drop.\n- **Change emoji** — pick a clock, then its new emoji."
+        },
+        {
+          "url": "https://github.com/alvarosaavedra/omarchy-dst-clocks/blob/a48dccc9666db4abefd28b1e161ec4a3f31b1d0b/BarWidget.qml",
+          "revision": "a48dccc9666db4abefd28b1e161ec4a3f31b1d0b",
+          "path": "BarWidget.qml",
+          "sha256": "862fed818922de047dc6b537b7ab48958682b39f4cea6f03c15918b243662fc4",
+          "evidence": "BarWidget.qml lines 77-83:\n  function refresh() {\n    var quoted = []\n    for (var i = 0; i < zones.length; i++) {\n      var z = zones[i]\n      if (z && z.tz !== undefined && z.tz !== null)\n        quoted.push(\"env TZ=\" + Util.shellQuote(String(z.tz)) + \" date +%H:%M\")\n    }"
+        }
+      ],
+      "metadataHash": "4fada619899f65c55dfa95108c90b594a966dd7125adee6450fabf4ce14eab73",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "crazybadger.split-clock",
       "typeId": "world-clocks",
       "contractVersion": 2,
@@ -10918,6 +11773,46 @@
         "sha256": "aef9ade5500b81612101cbe26d2e9a6d7a083e3230bf04b0f99265c8071fb345",
         "evidence": "README.md lines 25-35:\n### World clock\n\nA search field at the top: type a city and pick from what it finds (the region and country tell the\nfour Portlands apart), with a click, `↑` / `↓` and `Enter`, or **+**. Each place shows its time,\nits country and its offset from GMT (`GMT+5:45`), and `Tomorrow` or `Yesterday` when its date isn't\nyours. The newest goes in at the top. Hover a place for the **✕** that removes it. Six fit on the\ncard, and that's the limit -- remove one to add another.\n\nSummer time is handled: the offsets come from your system's time zone data and are rechecked every\nten minutes while the page is showing.\n"
       }
+    },
+    {
+      "pluginId": "gdeyoung.timepiece",
+      "typeId": "world-clocks",
+      "decision": "related",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "read-multiple-time-zones"
+      ],
+      "reason": "The popup can show current times in up to five other zones. It displays the present time only, without an hour selector for comparing other moments.",
+      "constraints": [
+        "The row is hidden until you configure zones."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/gdeyoung/omarchy-timepiece/blob/68fe09d60f943c66219b2784cee54199ae5d4a2a/README.md",
+        "revision": "68fe09d60f943c66219b2784cee54199ae5d4a2a",
+        "path": "README.md",
+        "sha256": "73aef65fdca2941f6def27ff8abce07e8af4457a874163459b6b5c2d0ee6fd5b",
+        "evidence": "README.md lines 21-27:\n3. **An optional world-clock row** — times in up to five other zones, right\n   under the date hero, chosen in the settings view (below) or by hand:\n   `ET:America/New_York,PT:America/Los_Angeles` and the popup carries\n   `ET 5:20 PM  PT 2:20 PM`. Unset (default) hides the row. The QML engine\n   has no timezone support, so each configured zone costs one read-only\n   `TZ=<zone> date +%–%I:%M %p` call per minute, and the output is\n   validated before it is shown."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/gdeyoung/omarchy-timepiece/blob/68fe09d60f943c66219b2784cee54199ae5d4a2a/README.md",
+          "revision": "68fe09d60f943c66219b2784cee54199ae5d4a2a",
+          "path": "README.md",
+          "sha256": "73aef65fdca2941f6def27ff8abce07e8af4457a874163459b6b5c2d0ee6fd5b",
+          "evidence": "README.md lines 21-27:\n3. **An optional world-clock row** — times in up to five other zones, right\n   under the date hero, chosen in the settings view (below) or by hand:\n   `ET:America/New_York,PT:America/Los_Angeles` and the popup carries\n   `ET 5:20 PM  PT 2:20 PM`. Unset (default) hides the row. The QML engine\n   has no timezone support, so each configured zone costs one read-only\n   `TZ=<zone> date +%–%I:%M %p` call per minute, and the output is\n   validated before it is shown."
+        },
+        {
+          "url": "https://github.com/gdeyoung/omarchy-timepiece/blob/68fe09d60f943c66219b2784cee54199ae5d4a2a/Panel.qml",
+          "revision": "68fe09d60f943c66219b2784cee54199ae5d4a2a",
+          "path": "Panel.qml",
+          "sha256": "c830e53e19d7f27090b97390845ac2952c00d667ad03d8d77bce07e2a89911d8",
+          "evidence": "Panel.qml lines 91-95:\n  // ---- World clock row: labeled times in other zones, only when configured.\n  //      Setting shape and validation live in Model.parseWorldClocks. The\n  //      gear at the popup's top-right opens the settings view, where zones\n  //      are chosen — the row itself is a read-out.\n  readonly property var worldClocks: Model.parseWorldClocks(setting(\"worldClocks\", \"\"))"
+        }
+      ],
+      "metadataHash": "474c02b79e110c8725d67df6061e9eebc870f5e19e748306a48bfca6f348f155",
+      "contractVersion": 2
     },
     {
       "pluginId": "io.github.nimbleaininja.omachron",
