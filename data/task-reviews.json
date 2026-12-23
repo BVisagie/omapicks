@@ -268,6 +268,30 @@
       }
     },
     {
+      "pluginId": "io.github.grechman.dynamic-bar",
+      "typeId": "ai-api-usage",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "read-ai-usage"
+      ],
+      "reason": "Shows session and weekly usage percentages, reset countdowns and estimated Claude spending from local transcripts.",
+      "constraints": [
+        "Uses supported provider credentials or Omarchy usage records. Some expired logins leave the last figures visible until their usage window resets."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/grechman/dynamic-bar/blob/438a43d062632c9f17f468bcbc8b8d6e8b5a8284/README.md",
+        "revision": "438a43d062632c9f17f468bcbc8b8d6e8b5a8284",
+        "path": "README.md",
+        "sha256": "36487c3a20f2abeb4578bde38239b75a9afaea1d8de201becb926bc847bfbdc2",
+        "evidence": "README.md lines 24-27:\n- **AI limits pill**: session and weekly percentages for your coding\n  subscriptions. Click for the full panel: every window with reset countdown,\n  Claude spend per day/week/month computed from local transcripts, and the\n  current 5-hour burn rate.\n\nREADME.md lines 131-137:\nProviders are detected from their own credential files; nothing is copied or\nstored. Claude is the one exception to read-only access: when the Claude Code\nsign-in has expired and no `claude` process is running, the plugin refreshes\nthe OAuth token itself and rewrites `~/.claude/.credentials.json` in place, so\nthe numbers stay live between sessions. All other tokens are never refreshed\nor rewritten: when a sign-in expires the last numbers stay visible until their\nwindow resets and the panel says what to run.\n\nREADME.md lines 141-143:\n| Claude | `~/.claude/.credentials.json` (Claude Code login) |\n| Codex | `~/.codex/auth.json`, then `codex app-server`, then session logs |\n| Gemini | `~/.gemini/oauth_creds.json` (Gemini CLI login) |\n\nREADME.md lines 150-152:\nOn Omarchy, records written by `omarchy-agent-usage-update` under\n`~/.local/state/omarchy/agents/usage/` are shown too, so any collector you add\nthere appears as a provider."
+      },
+      "metadataHash": "34d1bb9e111ec3d12f424261e85f19ef7b410d90d7489834b2f27280811880d9",
+      "contractVersion": 1
+    },
+    {
       "pluginId": "io.github.viganogabriele.agent-usage-plus",
       "typeId": "ai-api-usage",
       "contractVersion": 1,
@@ -566,6 +590,28 @@
         "path": "catalog.json",
         "evidence": "plugins[184].description (equalizer): A native six-band PipeWire equalizer for the Omarchy bar."
       }
+    },
+    {
+      "pluginId": "io.github.grechman.dynamic-bar",
+      "typeId": "audio",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [
+        "control-output-volume"
+      ],
+      "reason": "The slider and mute button control the default PipeWire output. The panel lacks microphone volume and audio device selection.",
+      "constraints": [],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/grechman/dynamic-bar/blob/438a43d062632c9f17f468bcbc8b8d6e8b5a8284/SysPanel.qml",
+        "revision": "438a43d062632c9f17f468bcbc8b8d6e8b5a8284",
+        "path": "SysPanel.qml",
+        "sha256": "fcfb33cf27be2fbb1b73e719144db6d9aaef83961bec9ab25ee17bf3e813c5f4",
+        "evidence": "SysPanel.qml lines 295-298:\n            readonly property var sink: Pipewire.defaultAudioSink\n            readonly property var audio: sink && sink.audio ? sink.audio : null\n            readonly property real level: audio ? audio.volume : 0\n            readonly property bool muted: audio ? audio.muted : false\n\nSysPanel.qml lines 316-317:\n                        if (volIcon.parent.audio)\n                            volIcon.parent.audio.muted = !volIcon.parent.audio.muted;\n\nSysPanel.qml lines 390-396:\n                function apply(px) {\n                    var a = parent.audio;\n                    if (!a)\n                        return;\n                    a.muted = false;\n                    a.volume = Math.max(0, Math.min(1, (px - 4) / volTrack.width));\n                }"
+      },
+      "metadataHash": "34d1bb9e111ec3d12f424261e85f19ef7b410d90d7489834b2f27280811880d9",
+      "contractVersion": 2
     },
     {
       "pluginId": "io.github.r-witz.nothing-ear",
@@ -868,15 +914,39 @@
       ],
       "constraints": [],
       "reason": "Shows computer battery charge, health and discharge readings when a battery is present.",
-      "reviewedAt": "2026-11-17",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/diegopluna/omarchy-argus/blob/381b8b3c2598dd26df1b10215f5d30eea95ede36/README.md",
-        "revision": "381b8b3c2598dd26df1b10215f5d30eea95ede36",
+        "url": "https://github.com/diegopluna/omarchy-argus/blob/62fa292c75f4cbd93ee453adbc363feedbf4e4ba/README.md",
+        "revision": "62fa292c75f4cbd93ee453adbc363feedbf4e4ba",
         "path": "README.md",
-        "sha256": "0d9b8fe3c6e35438f70add3ce899fd1a43decefd60b48efec50d0c77c12b39de",
+        "sha256": "0b7ad4543149a9769fba29d70c1ca345a0c84b4eeaae5f1b27cabe49f339e0d1",
         "evidence": "README.md lines 47-48:\n- **BAT** — per-battery charge, status, power draw, health, and time estimate (tab appears only when a system battery exists)\n- **PWR** — measured power draw per source: CPU package and friends via RAPL (with an honest hint when the kernel keeps the counters root-only — see Power below), every GPU, battery discharge, draw sparklines with session peaks, and session energy totals in Wh"
       }
+    },
+    {
+      "pluginId": "io.github.grechman.dynamic-bar",
+      "typeId": "battery",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "read-computer-battery"
+      ],
+      "reason": "Shows the computer’s charge percentage and estimates the time left or time to full when available.",
+      "constraints": [
+        "Uses the system battery reported by UPower."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/grechman/dynamic-bar/blob/438a43d062632c9f17f468bcbc8b8d6e8b5a8284/SysPanel.qml",
+        "revision": "438a43d062632c9f17f468bcbc8b8d6e8b5a8284",
+        "path": "SysPanel.qml",
+        "sha256": "fcfb33cf27be2fbb1b73e719144db6d9aaef83961bec9ab25ee17bf3e813c5f4",
+        "evidence": "SysPanel.qml lines 192-193:\n                level: root.batteryLevel\n                charging: root.charging\n\nSysPanel.qml lines 204-204:\n                text: root.batteryText\n\nSysPanel.qml lines 1007-1009:\n    readonly property var batteryDevice: UPower.displayDevice\n    readonly property real batteryLevel: batteryDevice && batteryDevice.isPresent ? batteryDevice.percentage : 0\n    readonly property bool charging: batteryDevice ? (batteryDevice.state === UPowerDeviceState.Charging || (!UPower.onBattery && batteryDevice.state === UPowerDeviceState.FullyCharged)) : false\n\nSysPanel.qml lines 1021-1029:\n    readonly property string batteryText: {\n        if (!batteryDevice || !batteryDevice.isPresent)\n            return \"no battery\";\n        var pct = Math.round(batteryLevel * 100) + \"%\";\n        if (batteryDevice.state === UPowerDeviceState.FullyCharged)\n            return pct + \"  full\";\n        var left = charging ? span(batteryDevice.timeToFull) : span(batteryDevice.timeToEmpty);\n        return left.length ? pct + \"  \" + left + (charging ? \" to full\" : \" left\") : pct;\n    }"
+      },
+      "metadataHash": "34d1bb9e111ec3d12f424261e85f19ef7b410d90d7489834b2f27280811880d9",
+      "contractVersion": 2
     },
     {
       "pluginId": "patcastle.power",
@@ -969,23 +1039,26 @@
     {
       "pluginId": "io.github.grechman.dynamic-bar",
       "typeId": "bluetooth",
-      "contractVersion": 1,
-      "metadataHash": "34d1bb9e111ec3d12f424261e85f19ef7b410d90d7489834b2f27280811880d9",
       "decision": "qualified",
       "role": "substantial-secondary",
       "capabilities": [
         "manage-bluetooth-connections"
       ],
-      "constraints": [],
-      "reason": "Provides Bluetooth discovery, pairing or connection controls.",
-      "reviewedAt": "2026-10-12",
-      "provenance": "catalog-evidence",
+      "reason": "Turn the Bluetooth adapter on or off, scan for devices and click a device to connect or disconnect.",
+      "constraints": [
+        "Uses the default Bluetooth adapter."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
       "source": {
-        "url": "https://plugins.omarchy.org/plugin.html?id=io.github.grechman.dynamic-bar",
-        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
-        "path": "catalog.json",
-        "evidence": "plugins[2165].description (io.github.grechman.dynamic-bar): Dynamic-island top bar for Omarchy: live pill for Claude Code and T3 Code agents, AI subscription limits, music with cover art, a drop shelf, and a wifi, bluetooth, audio and battery panel."
-      }
+        "url": "https://github.com/grechman/dynamic-bar/blob/438a43d062632c9f17f468bcbc8b8d6e8b5a8284/SysPanel.qml",
+        "revision": "438a43d062632c9f17f468bcbc8b8d6e8b5a8284",
+        "path": "SysPanel.qml",
+        "sha256": "fcfb33cf27be2fbb1b73e719144db6d9aaef83961bec9ab25ee17bf3e813c5f4",
+        "evidence": "SysPanel.qml lines 47-47:\n    readonly property var adapter: Bluetooth.defaultAdapter\n\nSysPanel.qml lines 660-667:\n            label: \"bluetooth\"\n            detail: root.btDetail\n            busy: root.adapter ? (root.adapter.discovering || root.btBusy) : false\n            toggled: root.adapter ? root.adapter.enabled : false\n            onFlipped: {\n                if (root.adapter)\n                    root.adapter.enabled = !root.adapter.enabled;\n            }\n\nSysPanel.qml lines 754-754:\n                            text: btRow.modelData.name || btRow.modelData.address\n\nSysPanel.qml lines 779-779:\n                            onClicked: btRow.modelData.connected = !btRow.modelData.connected\n\nSysPanel.qml lines 852-855:\n                    onClicked: {\n                        if (root.adapter)\n                            root.adapter.discovering = !root.adapter.discovering;\n                    }"
+      },
+      "metadataHash": "34d1bb9e111ec3d12f424261e85f19ef7b410d90d7489834b2f27280811880d9",
+      "contractVersion": 1
     },
     {
       "pluginId": "ssupt.bluetooth-audio",
@@ -3708,23 +3781,25 @@
     {
       "pluginId": "io.github.linuxg33k76.hey-im-gaming-here",
       "typeId": "gaming",
-      "contractVersion": 1,
-      "metadataHash": "bbb4d3c05b9533b0a04a2a6e797f3a99dba055441a501a14951fab9d25e9a7a7",
-      "decision": "qualified",
-      "role": "core",
+      "decision": "related",
+      "role": "integration",
       "capabilities": [
-        "manage-game-session"
+        "inhibit-idle",
+        "resume-idle-policy"
       ],
+      "reason": "Game detection only toggles Stay Awake. It does not apply or restore a gaming desktop profile.",
       "constraints": [],
-      "reason": "Controls a game session, launches games or manages desktop behavior while playing.",
-      "reviewedAt": "2026-10-12",
-      "provenance": "catalog-evidence",
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
       "source": {
-        "url": "https://plugins.omarchy.org/plugin.html?id=io.github.linuxg33k76.hey-im-gaming-here",
-        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
-        "path": "catalog.json",
-        "evidence": "plugins[1996].description (io.github.linuxg33k76.hey-im-gaming-here): Detects Steam/Lutris/Heroic/Bottles game sessions and keeps the screensaver and lock screen off while you're actually playing."
-      }
+        "url": "https://github.com/linuxg33k76/hey-im-gaming-here/blob/81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb/Service.qml",
+        "revision": "81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb",
+        "path": "Service.qml",
+        "sha256": "a7c326b76501a9594dace14621bf65f772879ac42c40fa4eb90282d2eafbbc4b",
+        "evidence": "Service.qml lines 62-78:\n  function startSession(result) {\n    root.sessionActive = true\n    root.sessionSourceLabel = GamingModel.sourceLabel(result.gameSource, result.launchers)\n    logEvent(\"session-start\", root.sessionSourceLabel)\n    runProcess(statusProcess, [\"omarchy-toggle-idle\", \"status\"])\n  }\n\n  function endSession() {\n    logEvent(\"session-end\", root.sessionSourceLabel)\n    root.sessionActive = false\n    if (root.weEnabledStayAwake) {\n      root.weEnabledStayAwake = false\n      runProcess(disableIdleProcess, [\"omarchy-toggle-idle\", \"allow-idle\"])\n    } else {\n      notifyDeactivated()\n    }\n  }\n\nService.qml lines 145-151:\n        if (GamingModel.stayAwakeEnabled(text)) {\n          root.weEnabledStayAwake = false\n          root.notifyActivated()\n        } else {\n          root.weEnabledStayAwake = true\n          root.runProcess(enableIdleProcess, [\"omarchy-toggle-idle\", \"stay-awake\"])\n        }"
+      },
+      "metadataHash": "bbb4d3c05b9533b0a04a2a6e797f3a99dba055441a501a14951fab9d25e9a7a7",
+      "contractVersion": 2
     },
     {
       "pluginId": "io.github.yassinesawahi.gamemode",
@@ -3818,23 +3893,26 @@
     {
       "pluginId": "halmylyseas.github-status",
       "typeId": "github",
-      "contractVersion": 1,
-      "metadataHash": "55d822a81d85eed60fa51efce52cea305d1dfd459e8aeeb13ce807567415ec56",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
         "browse-forge-activity"
       ],
-      "constraints": [],
-      "reason": "Browses repository, review, issue or forge activity.",
-      "reviewedAt": "2026-10-12",
-      "provenance": "catalog-evidence",
+      "reason": "Search GitHub notifications, review requests, open pull requests and issues in one panel. Pull requests show CI and review status.",
+      "constraints": [
+        "Results depend on the active GitHub CLI account and its repository access."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
       "source": {
-        "url": "https://plugins.omarchy.org/plugin.html?id=halmylyseas.github-status",
-        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
-        "path": "catalog.json",
-        "evidence": "plugins[1558].description (halmylyseas.github-status): Not a notification inbox -- a status-bar dashboard for a solo maintainer's own repos: repository status, own open PRs with CI/review state, review requests, alongside notifications. Powered entirely by your authenticated gh CLI."
-      }
+        "url": "https://github.com/HalmyLyseas/omarchy-github-status/blob/3dc3331864e022cab2598c000e839d7aab941dce/README.md",
+        "revision": "3dc3331864e022cab2598c000e839d7aab941dce",
+        "path": "README.md",
+        "sha256": "bee966183a429119e352a1a82f4fc862fd69ddfdd1b0f2ecc5ccdd94b79d0632",
+        "evidence": "README.md lines 31-39:\n- **Inbox** — unread notifications with repo, title, reason, and relative\n  reception age.\n- **Review requests** — PRs waiting on you, shown ahead of your own PRs\n  because someone else is blocked on you.\n- **My open PRs** — title, repo, draft flag, CI rollup, review decision, and\n  relative last-activity age, across every repo you can access, not just one\n  repo at a time (a section pill reads \"N of T\" if you have more open than\n  the section's own display window).\n- **My open issues** — issues you yourself opened and are still open, across\n\nREADME.md lines 45-49:\n- **Repositories** — your own repos with open issue/PR counts and the latest\n  release tag where one exists, most-recently-pushed first.\n- **Search** — a live filter field at the top of the panel. Type anything\n  and every section (notifications, PRs, review requests, issues, repos)\n  narrows to matching title/repo/owner/name in place; count pills reflect\n\nREADME.md lines 76-79:\nThis plugin never touches a credential of its own. Every GitHub call goes\nthrough the GitHub CLI (`gh`), using whichever account you've already\nauthenticated it with — the plugin reads and displays only what `gh` is\nalready allowed to see. Install and sign in to the GitHub CLI first; see"
+      },
+      "metadataHash": "55d822a81d85eed60fa51efce52cea305d1dfd459e8aeeb13ce807567415ec56",
+      "contractVersion": 1
     },
     {
       "pluginId": "io.github.ricky.ghstats",
@@ -4178,6 +4256,31 @@
       }
     },
     {
+      "pluginId": "io.github.linuxg33k76.hey-im-gaming-here",
+      "typeId": "keep-awake",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "inhibit-idle",
+        "resume-idle-policy"
+      ],
+      "reason": "Pauses the screensaver and idle lock during detected games. After 15 seconds without a game, it releases a hold it started.",
+      "constraints": [
+        "A shell restart during play can leave the hold active."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/linuxg33k76/hey-im-gaming-here/blob/81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb/README.md",
+        "revision": "81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb",
+        "path": "README.md",
+        "sha256": "8b22c8cfdb6c25bfc504c13e145dd20215d305029e8a76aec4ee9ff1d9d3b502",
+        "evidence": "README.md lines 3-6:\nOmarchy shell plugin (service + bar widget). Keeps the screensaver and lock\nscreen off while you're actually playing a game — not just while\nSteam/Lutris/Heroic/Bottles happens to be open — and sends a notification\nwhen it kicks in and when it lets go.\n\nREADME.md lines 59-64:\nWhen a game is detected, the plugin checks `omarchy-toggle-idle status`: if\nstay-awake isn't already on, it turns it on and remembers that *it* did so.\nWhen the game process disappears for 15 straight seconds (a grace period to\nride out loading screens), it turns stay-awake back off — but only if it was\nthe one that enabled it, so it never clobbers a stay-awake you turned on by\nhand.\n\nREADME.md lines 79-81:\n- If `omarchy-shell` restarts mid-session, the plugin loses track of whether\n  it was the one who enabled stay-awake, which can leave it on until the next\n  detected session ends."
+      },
+      "metadataHash": "bbb4d3c05b9533b0a04a2a6e797f3a99dba055441a501a14951fab9d25e9a7a7",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "astrofoundry.keybind-editor",
       "typeId": "keybinding-managers",
       "contractVersion": 1,
@@ -4244,26 +4347,42 @@
     {
       "pluginId": "meviusisback.keybinds",
       "typeId": "keybinding-managers",
-      "contractVersion": 1,
-      "metadataHash": "d74d704b9f3cb95b47e1201dcdfc2830d667c4627c5475710e50c14cff0a4cec",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
         "edit-keybindings"
       ],
+      "reason": "Search shortcuts, record a new key combination, resolve conflicts and save or reset bindings in Hyprland’s bindings.lua.",
       "constraints": [
-        "When bindings.lua contains any binding it cannot read safely, such as one nested in an if block or with a computed key, editing is turned off for the whole file. Omarchy's loop-generated workspace, group and bar-panel shortcuts are not listed."
+        "Loop-generated workspace, group and bar shortcuts are omitted. A binding the parser cannot safely read, such as a nested binding or a computed key, blocks edits to the file."
       ],
-      "reason": "Searches, creates, edits and resets keybindings and writes the selected changes to Hyprland Lua.",
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/meviusisback/keybinds-plugin/blob/95b6c6d4dec570c737b016edef2207eab625bd67/README.md",
-        "revision": "95b6c6d4dec570c737b016edef2207eab625bd67",
+        "url": "https://github.com/meviusisback/keybinds-plugin/blob/2b7b6ade8cd31b62ad5808dc9419ce02794a5535/README.md",
+        "revision": "2b7b6ade8cd31b62ad5808dc9419ce02794a5535",
         "path": "README.md",
-        "sha256": "385ddb6f047066027f94df638ad1c3eb0f69fb9f570dc4f4ecad8923ee9b7163",
-        "evidence": "README.md lines 7-7:\n**A graphical frontend for Omarchy keybindings: view, search, modify and create Hyprland shortcuts with live key recording, smart free-key recommendations, collision detection and safe Lua sync.**\n\nREADME.md lines 19-19:\nEditing Hyprland keybindings by hand means memorizing chords, guessing free combinations and hoping your Lua still parses. This plugin replaces that loop with a visual manager: see every binding sorted and searchable (Omarchy builds its workspace, group and bar-panel shortcuts inside Lua loops, which a static reader cannot see, so those are not listed), record a new chord by pressing it, get told about collisions before they bite, and let the plugin write `bindings.lua` safely — with a backup every time and a live reload, no session restart.\n\nREADME.md lines 25-25:\n- **Dedicated Modified & Custom section** — review all personal shortcut overrides and custom keybindings in one place, with 1-click **↺ Reset to Default** and **🗑️ Delete**. A shortcut you switched off stays listed there. Each row shows only the controls that can really work: Reset for an Omarchy default you switched off or overrode, Delete for a custom one, Enable when the file allows it. When Botty cannot read every binding in your file (a computed or escaped key, a bind nested in an `if` or inside an `hl.on(…)` body, a second statement on the line, CR line endings, a bind reached through an alias or a computed index, an unbind whose key it cannot read, a file it cannot decode) or another of your shortcuts occupies the same chord, the controls that rewrite the file are hidden on both tabs and the row carries the reason (an ⓘ that also appears in the remaining tooltips); Edit is hidden too, because every save would be refused. No control that can only fail.\n\nREADME.md lines 32-32:\n- **Safe Lua sync & live reload** — writes directly to `~/.config/hypr/bindings.lua` (a `.bak` copy of the previous content sits next to the file it resolves to, dotfile symlinks are preserved, and group/world write permission on the file is cleared because Hyprland executes it) and invokes `hyprctl reload` for instantaneous application without session restarts."
-      }
+        "sha256": "656df39712635544ac6d59f619ce2708b414a1b527fe36f8792c746ce305bc26",
+        "evidence": "README.md lines 19-19:\nEditing Hyprland keybindings by hand means memorizing chords, guessing free combinations and hoping your Lua still parses. This plugin replaces that loop with a visual manager: see every binding sorted and searchable (Omarchy builds its workspace, group and bar-panel shortcuts inside Lua loops, which a static reader cannot see, so those are not listed; the active region's defaults from `regions/<region>.lua` — ChatGPT, YouTube and X on the global region, the Chinese app bundle on `cn` — are listed unless preinstalled bindings were removed), record a new chord by pressing it, get told about collisions before they bite, and let the plugin write `bindings.lua` safely — with a backup every time and a live reload, no session restart.\n\nREADME.md lines 25-25:\n- **Dedicated Modified & Custom section** — review all personal shortcut overrides and custom keybindings in one place, with 1-click **↺ Reset to Default** and **🗑️ Delete**. A shortcut you switched off stays listed there. Each row shows only the controls that can really work: Reset for an Omarchy default you switched off or overrode, Delete for a custom one, Enable when the file allows it. When Botty cannot read every binding in your file (a computed or escaped key, a bind nested in an `if` or inside an `hl.on(…)` body, a second statement on the line, CR line endings, a bind reached through an alias or a computed index, an unbind whose key it cannot read, a file it cannot decode) or another of your shortcuts occupies the same chord, the controls that rewrite the file are hidden on both tabs and the row carries the reason (an ⓘ that also appears in the remaining tooltips); Edit is hidden too, because every save would be refused. No control that can only fail.\n\nREADME.md lines 28-28:\n- **Collision detection & 1-click rebind** — shortcut conflicts surface in real time as detailed cards with 1-click rebind options for the colliding actions.\n\nREADME.md lines 125-127:\n- **Custom / rebound keybindings** — generated with `o.bind(...)` directives (or `o.bind_toggle(...)` for a toggle row, whose third argument stays the toggle name, and `o.bind_hold(...)` for a push-to-talk row, whose stop action and options are kept as written).\n- **Disabled keybindings** — generated with `hl.unbind(...)` directives.\n- **Safety backups** — the previous content is copied to `bindings.lua.bak` (beside the resolved target, so symlinked dotfiles work) before every rewrite; the very first write, when there is no file yet, has nothing to back up. A save refused by the final stale check leaves the previous backup exactly as it was, and `recover` restores it explicitly only after the backup itself compiles."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/meviusisback/keybinds-plugin/blob/2b7b6ade8cd31b62ad5808dc9419ce02794a5535/README.md",
+          "revision": "2b7b6ade8cd31b62ad5808dc9419ce02794a5535",
+          "path": "README.md",
+          "sha256": "656df39712635544ac6d59f619ce2708b414a1b527fe36f8792c746ce305bc26",
+          "evidence": "README.md lines 19-19:\nEditing Hyprland keybindings by hand means memorizing chords, guessing free combinations and hoping your Lua still parses. This plugin replaces that loop with a visual manager: see every binding sorted and searchable (Omarchy builds its workspace, group and bar-panel shortcuts inside Lua loops, which a static reader cannot see, so those are not listed; the active region's defaults from `regions/<region>.lua` — ChatGPT, YouTube and X on the global region, the Chinese app bundle on `cn` — are listed unless preinstalled bindings were removed), record a new chord by pressing it, get told about collisions before they bite, and let the plugin write `bindings.lua` safely — with a backup every time and a live reload, no session restart.\n\nREADME.md lines 25-25:\n- **Dedicated Modified & Custom section** — review all personal shortcut overrides and custom keybindings in one place, with 1-click **↺ Reset to Default** and **🗑️ Delete**. A shortcut you switched off stays listed there. Each row shows only the controls that can really work: Reset for an Omarchy default you switched off or overrode, Delete for a custom one, Enable when the file allows it. When Botty cannot read every binding in your file (a computed or escaped key, a bind nested in an `if` or inside an `hl.on(…)` body, a second statement on the line, CR line endings, a bind reached through an alias or a computed index, an unbind whose key it cannot read, a file it cannot decode) or another of your shortcuts occupies the same chord, the controls that rewrite the file are hidden on both tabs and the row carries the reason (an ⓘ that also appears in the remaining tooltips); Edit is hidden too, because every save would be refused. No control that can only fail.\n\nREADME.md lines 28-28:\n- **Collision detection & 1-click rebind** — shortcut conflicts surface in real time as detailed cards with 1-click rebind options for the colliding actions.\n\nREADME.md lines 125-127:\n- **Custom / rebound keybindings** — generated with `o.bind(...)` directives (or `o.bind_toggle(...)` for a toggle row, whose third argument stays the toggle name, and `o.bind_hold(...)` for a push-to-talk row, whose stop action and options are kept as written).\n- **Disabled keybindings** — generated with `hl.unbind(...)` directives.\n- **Safety backups** — the previous content is copied to `bindings.lua.bak` (beside the resolved target, so symlinked dotfiles work) before every rewrite; the very first write, when there is no file yet, has nothing to back up. A save refused by the final stale check leaves the previous backup exactly as it was, and `recover` restores it explicitly only after the backup itself compiles."
+        },
+        {
+          "url": "https://github.com/meviusisback/keybinds-plugin/blob/2b7b6ade8cd31b62ad5808dc9419ce02794a5535/backend/keybinds_manager.py",
+          "revision": "2b7b6ade8cd31b62ad5808dc9419ce02794a5535",
+          "path": "backend/keybinds_manager.py",
+          "sha256": "59c864f6300725dadb62685a9546e48f5213b3964b662f068efc0a0847dda702",
+          "evidence": "backend/keybinds_manager.py lines 711-715:\n    * a bind head must be the unit's own top-level statement (a bind nested in\n      ``if ... then`` or inside ``hl.on(..., function() ... end)`` is invisible to\n      ``parse_user_bindings``, so it must make the file unreadable instead);\n    * its chord must be one plain literal (\\x53 / \\83 / \\u{53} are a different\n      string to us than to Lua);\n\nbackend/keybinds_manager.py lines 877-883:\ndef _file_has_unreadable_binds() -> bool:\n    \"\"\"True when bindings.lua holds a bind whose chord the parser cannot read.\n\n    The writer refuses to guess in that state (a computed key could be on the chord\n    being enabled), so the model must not offer Enable/Reset either.\n    \"\"\"\n    return bool(_file_unreadable_reason())"
+        }
+      ],
+      "metadataHash": "d74d704b9f3cb95b47e1201dcdfc2830d667c4627c5475710e50c14cff0a4cec",
+      "contractVersion": 1
     },
     {
       "pluginId": "io.github.ilyazar.keyboard-layout",
@@ -4888,23 +5007,24 @@
     {
       "pluginId": "nosignal.quattrolitaire",
       "typeId": "mini-games",
-      "contractVersion": 1,
-      "metadataHash": "fc0dcca6cb4f6c0bd12fcf9c13d185ea856ae10675e90ca550dda4ff31a229ba",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
         "play-desktop-game"
       ],
+      "reason": "Play Klondike solitaire by dragging cards or runs, switch between drawing one or three cards and resume a saved game.",
       "constraints": [],
-      "reason": "Provides a playable desktop game or interactive desktop pet.",
-      "reviewedAt": "2026-10-12",
-      "provenance": "catalog-evidence",
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
       "source": {
-        "url": "https://plugins.omarchy.org/plugin.html?id=nosignal.quattrolitaire",
-        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
-        "path": "catalog.json",
-        "evidence": "plugins[316].description (nosignal.quattrolitaire): Klondike solitaire for omarchy-shell. Drag-and-drop card table drawn entirely in QML, coloured from the active theme, with undo, autocomplete, scoring and a game that survives a shell restart. Summon with: omarchy-shell shell toggle nosignal.quattrolitaire"
-      }
+        "url": "https://github.com/28allday/Quattrolitaire/blob/121196cca6825b074505c53e74b380a3d77737ad/README.md",
+        "revision": "121196cca6825b074505c53e74b380a3d77737ad",
+        "path": "README.md",
+        "sha256": "5e072080684c7adff54ec8433a3f3f4b9c3703270ecd1cec1c0609301f287bcd",
+        "evidence": "README.md lines 3-6:\nKlondike solitaire as a native Omarchy shell plugin. A drag-and-drop card\ntable with an illustrated art-deco deck, on felt coloured from the active\nOmarchy theme. The deck ships in the repo, so there is nothing to fetch and\nnothing to build.\n\nREADME.md lines 10-15:\n- Draw 1 or draw 3, switchable mid-game\n- Drag a card or a run; double-click sends a card straight to a foundation\n- Unlimited undo, standard Klondike scoring with a time bonus\n- **Auto** finishes the game once every card is face up\n- The game in progress is saved, so it survives closing the panel *and*\n  restarting the shell"
+      },
+      "metadataHash": "fc0dcca6cb4f6c0bd12fcf9c13d185ea856ae10675e90ca550dda4ff31a229ba",
+      "contractVersion": 1
     },
     {
       "pluginId": "slcode777.omagotchi",
@@ -5450,6 +5570,32 @@
       }
     },
     {
+      "pluginId": "io.github.grechman.dynamic-bar",
+      "typeId": "network",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "inspect-client-network",
+        "connect-client-network",
+        "disconnect-client-network"
+      ],
+      "reason": "Lists Wi-Fi networks, joins saved or open networks, accepts a password for new connections and disconnects the active network.",
+      "constraints": [
+        "Uses the first Wi-Fi adapter. New enterprise Wi-Fi connections require separate setup with nmcli."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/grechman/dynamic-bar/blob/438a43d062632c9f17f468bcbc8b8d6e8b5a8284/SysPanel.qml",
+        "revision": "438a43d062632c9f17f468bcbc8b8d6e8b5a8284",
+        "path": "SysPanel.qml",
+        "sha256": "fcfb33cf27be2fbb1b73e719144db6d9aaef83961bec9ab25ee17bf3e813c5f4",
+        "evidence": "SysPanel.qml lines 39-45:\n    readonly property var wifi: {\n        var devs = Networking.devices ? Networking.devices.values : [];\n        for (var i = 0; i < devs.length; i++)\n            if (devs[i].type === DeviceType.Wifi)\n                return devs[i];\n        return null;\n    }\n\nSysPanel.qml lines 160-174:\n    function tapNetwork(net) {\n        askError = \"\";\n        if (net.connected) {\n            net.requestDisconnect();\n            return;\n        }\n        if (net.known || open(net.security)) {\n            asking = \"\";\n            net.requestConnect();\n            return;\n        }\n        if (enterprise(net.security)) {\n            askError = \"enterprise Wi-Fi needs nmcli\";\n            return;\n        }\n\nSysPanel.qml lines 520-523:\n                            text: netRow.modelData.name\n                            font.family: root.fontFamily\n                            font.pixelSize: 14\n                            color: netRow.modelData.connected ? root.fg : netRow.modelData.known ? root.fgAlt : Qt.rgba(root.fgAlt.r, root.fgAlt.g, root.fgAlt.b, 0.8)\n\nSysPanel.qml lines 616-622:\n                                onAccepted: {\n                                    if (!text.length)\n                                        return;\n                                    netRow.modelData.requestConnectWithPsk(text);\n                                    text = \"\";\n                                    root.asking = \"\";\n                                }"
+      },
+      "metadataHash": "34d1bb9e111ec3d12f424261e85f19ef7b410d90d7489834b2f27280811880d9",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "io.github.maajix.spotlight",
       "typeId": "network",
       "decision": "related",
@@ -5633,23 +5779,42 @@
     {
       "pluginId": "io.github.diegopluna.argus",
       "typeId": "network-diagnostics",
-      "contractVersion": 1,
-      "metadataHash": "7dc01caf54235cadf21ba0c6f31a1ea9359e4658f1f6e7922f9bb8bb589fa4b0",
       "decision": "qualified",
       "role": "substantial-secondary",
       "capabilities": [
         "inspect-network-activity"
       ],
-      "constraints": [],
-      "reason": "Inspects live network traffic or connection activity.",
-      "reviewedAt": "2026-10-12",
-      "provenance": "catalog-evidence",
+      "reason": "The NET tab charts live download and upload rates for each interface and the computer as a whole.",
+      "constraints": [
+        "Totals exclude virtual interfaces when Argus detects a physical one."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
       "source": {
-        "url": "https://plugins.omarchy.org/plugin.html?id=io.github.diegopluna.argus",
-        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
-        "path": "catalog.json",
-        "evidence": "plugins[504].description (io.github.diegopluna.argus): CPU, RAM, GPU, disk, network, battery, power, and temperature stats in the bar, with a full system panel: 2m/1h/24h history that survives restarts (the flight recorder), per-metric opt-in alerts with context snapshots, a filterable sortable process table, per-process GPU usage, drive SMART health, an alert hook for automation, and a GAME tab that configures your MangoHud in-game overlay live."
-      }
+        "url": "https://github.com/diegopluna/omarchy-argus/blob/62fa292c75f4cbd93ee453adbc363feedbf4e4ba/README.md",
+        "revision": "62fa292c75f4cbd93ee453adbc363feedbf4e4ba",
+        "path": "README.md",
+        "sha256": "0b7ad4543149a9769fba29d70c1ca345a0c84b4eeaae5f1b27cabe49f339e0d1",
+        "evidence": "README.md lines 44-44:\n- **NET** — total and per-interface download/upload rates with sparklines, each interface labeled with its kind (Wi-Fi/Ethernet), SSID, and IPv4 address; virtual interfaces (VPN tunnels, bridges, veth) are listed but kept out of the totals so VPN traffic isn't counted twice"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/diegopluna/omarchy-argus/blob/62fa292c75f4cbd93ee453adbc363feedbf4e4ba/README.md",
+          "revision": "62fa292c75f4cbd93ee453adbc363feedbf4e4ba",
+          "path": "README.md",
+          "sha256": "0b7ad4543149a9769fba29d70c1ca345a0c84b4eeaae5f1b27cabe49f339e0d1",
+          "evidence": "README.md lines 44-44:\n- **NET** — total and per-interface download/upload rates with sparklines, each interface labeled with its kind (Wi-Fi/Ethernet), SSID, and IPv4 address; virtual interfaces (VPN tunnels, bridges, veth) are listed but kept out of the totals so VPN traffic isn't counted twice"
+        },
+        {
+          "url": "https://github.com/diegopluna/omarchy-argus/blob/62fa292c75f4cbd93ee453adbc363feedbf4e4ba/Model.js",
+          "revision": "62fa292c75f4cbd93ee453adbc363feedbf4e4ba",
+          "path": "Model.js",
+          "sha256": "b3481b2a35f66339093dbf24f9bcc3516a032927fd2fdee2219609d6006f1ad3",
+          "evidence": "Model.js lines 1006-1011:\n// Total rx/tx bytes-per-second across interfaces between two samples.\n// With a `phys` set, virtual interfaces (veth, bridges, tun/wg) are kept\n// out of the totals — VPN traffic would otherwise count twice — but stay\n// in perIface, flagged. Without any known physical interface, everything\n// counts (containers/VMs see only virtual NICs).\nfunction netRates(prevNet, net, elapsedSec, phys) {\n\nModel.js lines 1026-1031:\n    var virtual = anyPhys && !(cur.iface in phys)\n    if (!virtual) {\n      down += rx\n      up += tx\n    }\n    perIface.push({ iface: cur.iface, down: rx, up: tx, total: cur.rx + cur.tx, virtual: virtual })"
+        }
+      ],
+      "metadataHash": "7dc01caf54235cadf21ba0c6f31a1ea9359e4658f1f6e7922f9bb8bb589fa4b0",
+      "contractVersion": 1
     },
     {
       "pluginId": "jvdp.netwatch",
@@ -5712,13 +5877,13 @@
         "Replaces ~/.config/hypr/hyprsunset.conf with a plugin-managed daily schedule once enabled (backing up the original file)."
       ],
       "reason": "Calculates daily local sunset schedules for hyprsunset and provides a bar popup with preset buttons, a manual color-temperature slider and timed overrides.",
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/agkrishnendu/omarchy-nightlight/blob/28e60530c1ad5782cc01f24bfb69d60e9be59652/README.md",
-        "revision": "28e60530c1ad5782cc01f24bfb69d60e9be59652",
+        "url": "https://github.com/agkrishnendu/omarchy-nightlight/blob/9189856e467453ab931ee60ac0e46d052c03ee12/README.md",
+        "revision": "9189856e467453ab931ee60ac0e46d052c03ee12",
         "path": "README.md",
-        "sha256": "92158e3d06d61eb6bb62e3ef20ad12c484d15144d2babf387633cb61cd9d7eaa",
+        "sha256": "7cae83aad3430fb710787b48d4866505c4375e29d5e3cb6bc23197314c97777c",
         "evidence": "README.md lines 9-25:\n- **Follows the sun.** Every day it works out sunset for your location and\n  schedules [hyprsunset](https://github.com/hyprwm/hyprsunset):\n  - 3400K at sunset\n  - 2700K three hours later\n  - off at 07:00\n\n  All of these are configurable.\n- **Bar icon.** A moon appears in the evening, or while an override is on, and\n  is hidden during the day. It is highlighted while an override is on and\n  shows a warning if hyprsunset stops responding.\n- **Popup.** Shows today's schedule, preset buttons (Off, the scheduled\n  temperatures), a temperature slider, and how long to hold an override: until\n  the next scheduled change, for an hour, or until morning. *Resume schedule*\n  ends an override.\n- **Overrides persist.** hyprsunset normally drops a manual temperature at its\n  next scheduled switch. The plugin re-applies an override until it expires,\n  even across hyprsunset restarts."
       }
     },
@@ -6975,7 +7140,7 @@
       "pluginId": "akshar.radio-atlas",
       "typeId": "radio",
       "contractVersion": 1,
-      "metadataHash": "993578ff053c030d5c648cc60877d04f898607231c09123cf79e43eda51b09d2",
+      "metadataHash": "cad84e3df9cd69e6367799c0d700037fbefe7ce8cdca01e16b8f10d58faf5bfd",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
@@ -6984,13 +7149,13 @@
       ],
       "constraints": [],
       "reason": "Browses internet radio stations on a globe or through search and plays a selected stream in mpv.",
-      "reviewedAt": "2026-11-16",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/AksharP5/omarchy-radio-atlas/blob/d8f10a5a2187efc5e0d9c3300e2e5409615fe1ea/README.md",
-        "revision": "d8f10a5a2187efc5e0d9c3300e2e5409615fe1ea",
+        "url": "https://github.com/AksharP5/omarchy-radio-atlas/blob/52424ddc7afec15e2ff97e325a62bf5556dde60b/README.md",
+        "revision": "52424ddc7afec15e2ff97e325a62bf5556dde60b",
         "path": "README.md",
-        "sha256": "27ffec0c15cf7b93e091f6b5ae34bf408f5af3c025a023b48809efb32d1adabd",
+        "sha256": "2fcbb9f27664e34edaf7876013cbd2fa088be77c569bfe5debb0b9a52d157f0d",
         "evidence": "README.md lines 7-10:\nExplore live radio on a rotatable globe from the Omarchy bar. Click a station\nsignal to play it, or click a country to browse its stations. Playback runs in\n`mpv`, with a dedicated MPRIS bridge so `omarchy.media` provides the usual play,\npause, previous, and next controls.\n\nREADME.md lines 18-34:\n- Kinetic drag rotation that highlights a nearby station when it settles, plus deep wheel and button zoom on a theme-aware globe\n- A fast cached world view that progressively adds thousands of stations and keeps the session catalog when closed\n- Country stations stay on the session globe and take priority over background signals\n- Country-level map estimates when a station has no published coordinates\n- Automatic country focus for the station that is actually playing\n- Current station identity, track metadata, and one-click favoriting in the player\n- Cached station logos in the player and desktop media controls, plus click-to-copy track text\n- Instant cached results while full-directory search and country browsing refresh from Radio Browser\n- Random tuning that avoids recent stations, plus favorites and listening history\n- Independent volume slider, mute, and bar-wheel volume control\n- Audio output picker that routes radio to any PipeWire sink, including AirPlay speakers exposed as RAOP sinks\n- Centered, floating window with normal Omarchy window-manager behavior\n- Window size fits the focused display when opened, including scaled and rotated outputs\n- Automatic dismissal when Omarchy starts its screensaver\n- Keyboard navigation\n- Persistent world and country caches with background refresh and transient retries\n- Keeps your chosen station selected if its stream fails, with explicit retry or next controls"
       }
     },
@@ -7470,11 +7635,11 @@
         "Window recordings capture the visible screen rectangle so overlapping windows can appear; the wf-recorder CPU fallback omits pause, portal capture, resolution caps and replay buffer; prebuilt engine targets Linux x86_64."
       ],
       "reason": "Starts, pauses/resumes, stops and saves window, monitor or region screen recordings (plus optional replay buffer, audio, webcam overlay and share exports) into ~/Videos/reel with recording history.",
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/tahadx/reel/blob/ec2f17409c0f138aef0490b7dae1d2e2d71b98d8/README.md",
-        "revision": "ec2f17409c0f138aef0490b7dae1d2e2d71b98d8",
+        "url": "https://github.com/tahadx/reel/blob/dc186851f63911b1dd89ff50c41004405d0d06d6/README.md",
+        "revision": "dc186851f63911b1dd89ff50c41004405d0d06d6",
         "path": "README.md",
         "sha256": "5385221d49a8f74d64719c5aa2ead6ad8214cf288ac03c841c001fb4bb57a52e",
         "evidence": "README.md lines 3-10:\nReel is a screen recorder for [Omarchy](https://omarchy.org). It lives in the\nbar, records a window, monitor, or selected area, and keeps your takes in a\nhistory you can open, trim with Omacut, or copy its path.\n\nIt uses `gpu-screen-recorder` for capture, with Omarchy's `wf-recorder` CPU\nfallback when the GPU recorder is missing or cannot capture the machine, and\nkeeps its state separate from Omarchy's stock recorder, so both can be used\nwithout stepping on each other.\n\nREADME.md lines 16-20:\n- Pick a window, monitor, or region with Omarchy's picker; recording starts\n  after the countdown. `Shift+R` skips the picker and records the focused\n  monitor at once.\n- Pause and resume without ending the file (GPU takes; the CPU fallback records\n  continuously).\n\nREADME.md lines 201-208:\n1. Press **Record** or click the preview, then click a window or monitor, or\n   drag an area. `Shift+R` records the focused monitor directly, with no\n   picker.\n2. After the countdown (0 by default), Reel records. The panel closes so it\n   does not appear in the take.\n\nPause or resume from the panel, the bar's right-click action, or `p`. Open\nhistory from the **History** tab in the panel's navigation strip, or with\n\nREADME.md lines 377-379:\nTakes are saved in the recordings folder, `~/Videos/reel` by default. Closing\nthe panel with `q` or `Esc` does not stop an active take; use `r` or the stop\naction."
@@ -7731,23 +7896,26 @@
     {
       "pluginId": "io.github.fabiopauli.oligarchy-screensaver",
       "typeId": "screensavers",
-      "contractVersion": 1,
-      "metadataHash": "7d0d231c6ee25a5c674e98b0e050a8fd77e8e3b27dc8fae5a2b9819c11a96bd6",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
         "manage-screensaver-visuals"
       ],
-      "constraints": [],
-      "reason": "Selects or configures screensaver visuals.",
-      "reviewedAt": "2026-10-12",
-      "provenance": "catalog-evidence",
+      "reason": "Replaces the screensaver banner and rotates a randomly chosen tagline every six seconds while the screensaver is open.",
+      "constraints": [
+        "All monitors share the same banner. This background service has no bar button."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
       "source": {
-        "url": "https://plugins.omarchy.org/plugin.html?id=io.github.fabiopauli.oligarchy-screensaver",
-        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
-        "path": "catalog.json",
-        "evidence": "plugins[1146].description (io.github.fabiopauli.oligarchy-screensaver): Rotates oligarchy.fyi taglines beneath Omarchy's screensaver banner."
-      }
+        "url": "https://github.com/fabiopauli/omarchy-oligarchy-plugin/blob/87e613073f3af4e42864e0a4334900fa96d33106/README.md",
+        "revision": "87e613073f3af4e42864e0a4334900fa96d33106",
+        "path": "README.md",
+        "sha256": "7bccf4f11c7cc6d472ba5fe0ff45e75eff8d4a0ec6c0980c55f86e31fe3aa9a1",
+        "evidence": "README.md lines 3-5:\nAn [oligarchy.fyi](https://oligarchy.fyi) skin for Omarchy Quattro's screensaver: the site's exact 100-column pixel `OLIGARCHY` banner plus its 13 rotating taglines.\n\nThis is a headless `service` plugin. It listens to Hyprland's window events inside `omarchy-shell`, starts a six-second timer while an `org.omarchy.screensaver` window exists, and stops the timer when the last screensaver window closes. It adds no bar button; a second launcher would duplicate existing screensaver controls without helping the rotation service.\n\nREADME.md lines 54-58:\nOmarchy opens a fullscreen terminal on each monitor and runs `ttfx` over `~/.config/omarchy/branding/screensaver.txt`. The file is otherwise static.\n\n`Service.qml` follows the same Hyprland window-event pattern as Omarchy's idle service. On the first screensaver window it runs the bundled writer immediately and every six seconds thereafter. Multiple monitor windows share one timer and one tagline. No polling process, `socat`, systemd user unit, PATH shim, or separate daemon is involved.\n\n`bin/oligarchy-screensaver-text` chooses a random tagline other than the one currently displayed, pads it against the banner's fixed 100-column width, and atomically swaps a temporary file into place. The rename prevents `ttfx` from seeing a torn banner if it reads during a rotation."
+      },
+      "metadataHash": "7d0d231c6ee25a5c674e98b0e050a8fd77e8e3b27dc8fae5a2b9819c11a96bd6",
+      "contractVersion": 1
     },
     {
       "pluginId": "omarchy-undercover",
@@ -8352,25 +8520,26 @@
     {
       "pluginId": "omarchy-philips-hue",
       "typeId": "smart-home",
-      "contractVersion": 1,
-      "metadataHash": "a8d42ebf129f456d49d1fe169912aab422e0dea2fa1a936bc47420ee34a458d3",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
         "control-home-devices"
       ],
+      "reason": "Switch Philips Hue rooms or individual lights on and off, adjust brightness and choose scenes from the bar.",
       "constraints": [
-        "Requires Philips Hue lights and a Hue Bridge."
+        "Controls lights through a Hue Bridge. Theme sync hides manual color controls for participating rooms."
       ],
-      "reason": "Controls connected home devices.",
-      "reviewedAt": "2026-10-12",
-      "provenance": "catalog-evidence",
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
       "source": {
-        "url": "https://plugins.omarchy.org/plugin.html?id=omarchy-philips-hue",
-        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
-        "path": "catalog.json",
-        "evidence": "plugins[731].description (omarchy-philips-hue): Control Philips Hue lights from the bar connected to Hue Bridge. Syncs with your active Omarchy theme!"
-      }
+        "url": "https://github.com/sethchev/omarchy-philips-hue/blob/8d150a51a4d8ad9aaeabb8c6a6be9f641571b94d/README.md",
+        "revision": "8d150a51a4d8ad9aaeabb8c6a6be9f641571b94d",
+        "path": "README.md",
+        "sha256": "16c06fe6660540d48462aa9c8c7d396226212bf4d63caae8ff3b89d352f425bd",
+        "evidence": "README.md lines 3-3:\nOmarchy / Quickshell bar widget for controlling Philips Hue lights over the bridge's local HTTPS APIs (v1 and v2).\n\nREADME.md lines 11-12:\n- Bar icon (lightbulb) that opens a control panel\n- Toggle all rooms, individual rooms, or single lights\n\nREADME.md lines 16-16:\n- Compact per-room scene browser for saved bridge scenes and four built-in presets; six tiles per page, with search for longer lists\n\nREADME.md lines 19-23:\n- Per-room brightness slider for dimming or brightening every light in a room together\n- Per-light brightness slider\n- Per-light color temperature slider (warm ⇄ cool white)\n- Per-light color wheel picker (hue + saturation) and color temperature slider;\n  both hidden for lights in rooms with theme sync enabled"
+      },
+      "metadataHash": "a8d42ebf129f456d49d1fe169912aab422e0dea2fa1a936bc47420ee34a458d3",
+      "contractVersion": 1
     },
     {
       "pluginId": "devbook.futbar",
@@ -8952,13 +9121,13 @@
       ],
       "constraints": [],
       "reason": "Shows CPU and RAM usage in the bar and opens CPU and memory tabs with usage history and an in-use, cache and free breakdown.",
-      "reviewedAt": "2026-12-08",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/diegopluna/omarchy-argus/blob/381b8b3c2598dd26df1b10215f5d30eea95ede36/README.md",
-        "revision": "381b8b3c2598dd26df1b10215f5d30eea95ede36",
+        "url": "https://github.com/diegopluna/omarchy-argus/blob/62fa292c75f4cbd93ee453adbc363feedbf4e4ba/README.md",
+        "revision": "62fa292c75f4cbd93ee453adbc363feedbf4e4ba",
         "path": "README.md",
-        "sha256": "0d9b8fe3c6e35438f70add3ce899fd1a43decefd60b48efec50d0c77c12b39de",
+        "sha256": "0b7ad4543149a9769fba29d70c1ca345a0c84b4eeaae5f1b27cabe49f339e0d1",
         "evidence": "README.md lines 31-35:\nCPU usage, CPU temperature, RAM usage, GPU usage, GPU temperature, VRAM\nusage, disk usage, disk I/O, network throughput, load average, and battery\n(shown only on machines that have one). Pick any subset and arrange the\norder in the panel's **SETUP** tab; the choice persists to\n`~/.config/omarchy/shell.json`.\n\nREADME.md lines 40-41:\n- **CPU** — processor model, overall usage with sparkline history, a core grid laid out like the silicon (SMT siblings fused, cores grouped by CCD with live clocks, efficiency cores drawn shorter on hybrid chips), frequency, temperature with its own chart and session peak, load, uptime, stall pressure, kernel version\n- **MEM** — RAM usage with sparkline history, an in use / cache / free split bar (free(1)'s accounting), dirty pages, swap with its backing named (zram-aware), PSI memory pressure"
       },
       "metadataHash": "7dc01caf54235cadf21ba0c6f31a1ea9359e4658f1f6e7922f9bb8bb589fa4b0",
@@ -9013,26 +9182,26 @@
     {
       "pluginId": "dizziee.system-updates",
       "typeId": "system-updates",
-      "contractVersion": 1,
-      "metadataHash": "f122205acb64ef380c6118883edcfde647660d29138c0c15692a1b209979ac52",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
         "check-software-updates"
       ],
+      "reason": "Checks for Arch package updates on a schedule or when the panel opens. Additional rows cover AUR, Flatpak, Omarchy, plugins and mise.",
       "constraints": [
-        "The Arch update button bypasses Omarchy’s managed update pipeline; use the Omarchy button for that flow."
+        "The Arch button bypasses Omarchy’s update guard and skips snapshots and migrations. Use the Omarchy button for the managed update process."
       ],
-      "reason": "Shows available updates from configured Arch, AUR, Flatpak, Omarchy, plugin and mise sources.",
-      "reviewedAt": "2026-11-09",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/JJDizz1L/dizziee.system-updates/blob/5bdd67ac3be06035dbc8ba20440a5a476156d4f2/README.md",
-        "revision": "5bdd67ac3be06035dbc8ba20440a5a476156d4f2",
+        "url": "https://github.com/JJDizz1L/dizziee.system-updates/blob/2bd2a6568aa23e85c20db6516d99820d01b1a48f/README.md",
+        "revision": "2bd2a6568aa23e85c20db6516d99820d01b1a48f",
         "path": "README.md",
-        "sha256": "591f7cd87400e4424a611d4a38616633e49da895aa409ea3c70ad9dfbf40d19c",
-        "evidence": "README.md lines 3-3:\nSystem update indicator for the Omarchy bar. Shows available updates from pacman, AUR, Flatpak, Omarchy, Omarchy shell plugins, and mise, with per-repo update buttons.\n\nREADME.md lines 7-11:\n- `checkupdates` (from `pacman-contrib`)\n- AUR helper (`yay`, `paru`, etc.) — optional, AUR detection is automatic\n- `flatpak` — optional\n- `mise` — optional, ships with Omarchy\n- `git` — optional, for the Plugins row (git-managed shell plugins)"
-      }
+        "sha256": "01071283459bbf505a7c550783621f6c16ae97a2fa0df18fb0a1f89a6b7258f4",
+        "evidence": "README.md lines 3-3:\nSystem update indicator for the Omarchy bar. Shows available updates from pacman, AUR, Flatpak, Omarchy, Omarchy shell plugins, and mise, with per-repo update buttons.\n\nREADME.md lines 46-48:\n| `refreshIntervalSec` | integer (300–7200) | 1800 | How often to check for updates (seconds) |\n| `alwaysShow` | boolean | true | Keep icon visible even when no updates are available |\n| `autoRefresh` | boolean | true | Check on the interval and once after startup. Off means checks run only when the panel is opened. |\n\nREADME.md lines 52-52:\nThe **Arch** update button runs a direct pacman system upgrade:\n\nREADME.md lines 58-58:\nOmarchy installs a pacman hook (`omarchy-update-pacman-guard`) that aborts a bare `sudo pacman -Syu` to route updates through `omarchy update` — which handles the transcript, snapshot, keyrings, migrations, and post-update hooks. The `OMARCHY_ALLOW_DIRECT_PACMAN=1` env var opts this one transaction past that guard: it upgrades packages directly and skips Omarchy's update pipeline. For the full managed flow, run `omarchy update` instead.\n\nREADME.md lines 62-62:\nThe **Omarchy** update button opens your terminal and runs `omarchy update` — the full managed Omarchy update pipeline (transcript, snapshot, keyrings, migrations, and post-update hooks)."
+      },
+      "metadataHash": "f122205acb64ef380c6118883edcfde647660d29138c0c15692a1b209979ac52",
+      "contractVersion": 1
     },
     {
       "pluginId": "gennaro.updater",
@@ -9343,6 +9512,30 @@
         "sha256": "c51c7275d886d10e9903d4ea7cbd580c97d97c92d61946b5a0ba54a6e5832b90",
         "evidence": "README.md lines 3-6:\nA popup to browse, search, install, uninstall, favorite and update the\n[Omarchy extra themes](https://omarchy.org/themes/), with a fullscreen preview,\nan optional top-bar icon, an optional Omarchy menu entry and an optional\nkeyboard shortcut.\n\nREADME.md lines 40-61:\n**Browse and search**\n- The full list of extra themes from omarchy.org (146 at the time of writing)\n  as a grid of preview cards, 2 to 4 columns depending on the popup width.\n- Search as you type, matching theme name, folder name and author. The counter\n  next to the search box shows matches out of the total.\n- Four filters with live counts: **All**, **Installed**, **Favorites**,\n  **Updates**.\n- Favorites are listed first, then installed themes, then the rest.\n- Badges on each card: **ACTIVE** (the theme in use), **INSTALLED**, **UPDATE**\n  (the theme has new commits upstream).\n- The theme list is cached for 24 hours and falls back to the cache when you\n  are offline. If it cannot be loaded at all you get an error screen that says\n  how to retry.\n\n**Install and manage**\n- **Install and apply** in one step, from any theme card.\n- **Apply** an installed theme, and **update** it with a fast-forward\n  `git pull`. Updating the active theme re-applies it.\n- **Uninstall** with a confirmation step. Only themes installed from git can be\n  removed, so a theme you wrote by hand with the same name is never deleted.\n  Uninstalling the active theme switches back to Tokyo Night, Omarchy's default.\n- **Favorites** that persist between sessions.\n\nREADME.md lines 70-72:\n- A ⤢ icon on every card opens a **fullscreen preview** of that theme. Browse\n  the previews of the neighbouring themes with the arrow keys, and go back to the\n  popup with the theme you were looking at selected."
       }
+    },
+    {
+      "pluginId": "kairos.theme-forge",
+      "typeId": "themes-appearance",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "manage-desktop-appearance"
+      ],
+      "reason": "Edit and preview a palette, save and apply it as an Omarchy theme, then revert to the theme active when the editor opened.",
+      "constraints": [
+        "Finish a draft before applying it. The editor protects bundled themes, Git checkouts and symlinked themes from overwrites."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/kairos-tech-oh/omarchy-theme-forge/blob/2969498c4ec9957d409ef358da5434b9a1e3c10c/README.md",
+        "revision": "2969498c4ec9957d409ef358da5434b9a1e3c10c",
+        "path": "README.md",
+        "sha256": "81a19defdb3c06ffdf6eaf04d73d9cc27b9e7f65deaf7d05acf077217db03a00",
+        "evidence": "README.md lines 69-71:\n**Edit by pointing at things.** Hover anything in the preview and it names the\ncolor it wears; click it and the color wheel opens on that color. Nobody\nneeds to know that a comment is `dark_foreground`.\n\nREADME.md lines 456-459:\nSaving an in-progress theme **as a theme** finishes it: the button reads\n**Finish it**, and the in-progress copy is cleared afterwards so the two cannot\ndrift apart. **Save and apply** is off while you are in in-progress mode, since\nan in-progress theme is deliberately not something Omarchy can be told to wear.\n\nREADME.md lines 463-465:\n| **Save** | Writes `colors.toml` and the background. Changes nothing on your desktop. |\n| **Save and apply** | The same, then hands it to `omarchy-theme-set`. |\n| **Revert** | Re-applies whichever theme was current when you opened the window. Greyed out until there is something to go back to. |\n\nREADME.md lines 470-474:\nThree names it will refuse, and says so as you type:\n\n- a theme **Omarchy ships** — saving over it would shadow the original\n- a theme **installed from a git repository** — that came from someone else\n- a theme directory that is a **symlink** to a working copy elsewhere"
+      },
+      "metadataHash": "4f444049b62f755f37403c76b5e7debd6a013d90cbcdf90023dd3e29f1d8ba84",
+      "contractVersion": 1
     },
     {
       "pluginId": "pretty.omagen",
@@ -9683,26 +9876,27 @@
     {
       "pluginId": "tharin.protonvpn",
       "typeId": "vpn",
-      "contractVersion": 2,
-      "metadataHash": "fd46243319fb0e30b9c02ee9a574573fce3d5e9756b716a5b63e7fde38c558b1",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
         "read-vpn-status",
         "control-vpn-connection"
       ],
+      "reason": "Shows Proton VPN server and tunnel details and connects to the fastest eligible server or disconnects from the bar.",
       "constraints": [
-        "Requires Proton VPN."
+        "On the Free plan, Proton selects the fastest available free server."
       ],
-      "reason": "Shows Proton server and tunnel details and connects to the fastest eligible server or disconnects.",
-      "reviewedAt": "2026-10-12",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/tharinfernando/omarchy-protonvpn#features",
-        "revision": "969ad60afb8af6609b41f54457eb54e4885d996a",
+        "url": "https://github.com/tharinfernando/omarchy-protonvpn/blob/f5cc1ee9b2ff4028867c889dda3e736acca00cc0/README.md",
+        "revision": "f5cc1ee9b2ff4028867c889dda3e736acca00cc0",
         "path": "README.md",
-        "evidence": "README.md, line 7: Features: connected server/state, an on/off panel switch, and right-click fastest-server connect/disconnect; Backend names official Proton CLI commands."
-      }
+        "sha256": "74e791ff91d1a3367992435339c914b3f111ff97c11809e02ec4a9a7d7aad342",
+        "evidence": "README.md lines 9-15:\n- Bar icon: theme-colored Proton VPN mark with connected/disconnected state.\n- Details panel with:\n  - Connected server and location\n  - Server load and protocol\n  - Session uptime (\"Connected for 2h 13m\")\n  - Live download/upload rates\n  - Tunnel IP\n\nREADME.md lines 20-23:\n- Left click opens the panel. The panel's on/off switch responds to the click\n  instantly (optimistically) and reconciles with the real VPN state.\n- Right click connects to the fastest eligible Proton server or disconnects.\n- Middle click refreshes status.\n\nREADME.md lines 37-40:\nThe official CLI performs server selection, NetworkManager setup, DNS, and\nfirewall handling. On a Free plan, Proton selects the fastest available free\nserver. The GUI and CLI cannot run simultaneously; close `protonvpn-app`\nbefore using the bar toggle with this backend."
+      },
+      "metadataHash": "fd46243319fb0e30b9c02ee9a574573fce3d5e9756b716a5b63e7fde38c558b1",
+      "contractVersion": 2
     },
     {
       "pluginId": "co.klair.wallarchy",
@@ -9746,6 +9940,46 @@
         "sha256": "0d3a1ad8264e92da3c78dda994e18949b2101c735c7a63144589954e03c1d786",
         "evidence": "README.md lines 311-314:\nEvery installed theme with a `colors.toml` (an empty folder such as a half-made\n`themes/aether` would apply a broken theme, so it is hidden), with previews and\na palette strip, and the active theme's wallpapers. Picking applies through\n`omarchy theme set` / `omarchy theme bg set`.\n\nREADME.md lines 318-318:\nOmaShuffle's engine, carried over: a new theme on every real boot, or Day &\n\nREADME.md lines 338-343:\n**All wallpapers…** (`w`), which opens Omarchy's own image picker with every\ninstalled theme's wallpapers, or **Other image…** (`f`), the desktop file\nchooser. Lacquer closes while you pick and comes back on Generate with your\nchoice. The palette preview uses `--extract-palette` and changes nothing. **Generate & apply** runs `aether --generate`, which switches\nthe whole desktop to a theme called `aether` and, unless unticked, writes theme\nfiles into Zed, VS Code and Neovim — so it asks twice. Saved blueprints apply"
       }
+    },
+    {
+      "pluginId": "kairos.theme-forge",
+      "typeId": "wallpaper",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "select-wallpaper"
+      ],
+      "reason": "Choose a PNG, JPEG or WebP image and apply it as the theme’s desktop background. The editor fits it to 3840 × 2160.",
+      "constraints": [
+        "Requires ImageMagick. Save and apply changes the whole theme, including the color palette."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/kairos-tech-oh/omarchy-theme-forge/blob/2969498c4ec9957d409ef358da5434b9a1e3c10c/README.md",
+        "revision": "2969498c4ec9957d409ef358da5434b9a1e3c10c",
+        "path": "README.md",
+        "sha256": "81a19defdb3c06ffdf6eaf04d73d9cc27b9e7f65deaf7d05acf077217db03a00",
+        "evidence": "README.md lines 98-98:\n| **ImageMagick** | required for images | Reading colors out of a picture, and drawing backgrounds. Already on a standard Omarchy install. Without it the palette editor still works and the image half greys out with a reason. |\n\nREADME.md lines 420-423:\n**Use an image** opens your desktop's own file chooser (PNG, JPEG, WebP). Theme\nForge takes the hue and the energy from the picture and solves every lightness\nitself, so a dark or washed-out photograph still produces a readable terminal.\nThe image also becomes the theme's background, fitted to 3840×2160.\n\nREADME.md lines 433-439:\nEvery saved theme gets one, at\n`~/.config/omarchy/themes/<name>/backgrounds/0-<name>.jpg`:\n\n- **no image chosen** — drawn from the palette: a ground gradient, an off-centre\n  accent bloom, four faint diagonal light traces and a little grain. About two\n  seconds.\n- **image chosen** — your picture, re-encoded and fitted to 3840×2160.\n\nREADME.md lines 463-464:\n| **Save** | Writes `colors.toml` and the background. Changes nothing on your desktop. |\n| **Save and apply** | The same, then hands it to `omarchy-theme-set`. |"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/kairos-tech-oh/omarchy-theme-forge/blob/2969498c4ec9957d409ef358da5434b9a1e3c10c/README.md",
+          "revision": "2969498c4ec9957d409ef358da5434b9a1e3c10c",
+          "path": "README.md",
+          "sha256": "81a19defdb3c06ffdf6eaf04d73d9cc27b9e7f65deaf7d05acf077217db03a00",
+          "evidence": "README.md lines 98-98:\n| **ImageMagick** | required for images | Reading colors out of a picture, and drawing backgrounds. Already on a standard Omarchy install. Without it the palette editor still works and the image half greys out with a reason. |\n\nREADME.md lines 420-423:\n**Use an image** opens your desktop's own file chooser (PNG, JPEG, WebP). Theme\nForge takes the hue and the energy from the picture and solves every lightness\nitself, so a dark or washed-out photograph still produces a readable terminal.\nThe image also becomes the theme's background, fitted to 3840×2160.\n\nREADME.md lines 433-439:\nEvery saved theme gets one, at\n`~/.config/omarchy/themes/<name>/backgrounds/0-<name>.jpg`:\n\n- **no image chosen** — drawn from the palette: a ground gradient, an off-centre\n  accent bloom, four faint diagonal light traces and a little grain. About two\n  seconds.\n- **image chosen** — your picture, re-encoded and fitted to 3840×2160.\n\nREADME.md lines 463-464:\n| **Save** | Writes `colors.toml` and the background. Changes nothing on your desktop. |\n| **Save and apply** | The same, then hands it to `omarchy-theme-set`. |"
+        },
+        {
+          "url": "https://github.com/kairos-tech-oh/omarchy-theme-forge/blob/2969498c4ec9957d409ef358da5434b9a1e3c10c/Panel.qml",
+          "revision": "2969498c4ec9957d409ef358da5434b9a1e3c10c",
+          "path": "Panel.qml",
+          "sha256": "00998bc246377d0e30cf9fee75413bbfbd8fc8740a9679c8dd51d7a326176929",
+          "evidence": "Panel.qml lines 694-701:\n  function startBackgroundStep() {\n    var name = Sanitise.themeName(root.themeName)\n    if (root.sourceImage !== \"\" && root.imagesUsable()) {\n      root.setStatus(\"Fitting your image to the desktop...\", \"info\")\n      adoptProc.command = root.helperCommand(\"adopt\", root.modeArgs([name, root.sourceImage]), 60)\n      adoptProc.running = true\n      return\n    }\n\nPanel.qml lines 741-747:\n    if (root.applyAfterSave) {\n      root.applyAfterSave = false\n      root.setStatus(\"Applying \" + name + \"...\", \"info\")\n      applyProc.command = root.helperCommand(\"apply\", [name], 90)\n      applyProc.running = true\n      return\n    }"
+        }
+      ],
+      "metadataHash": "4f444049b62f755f37403c76b5e7debd6a013d90cbcdf90023dd3e29f1d8ba84",
+      "contractVersion": 1
     },
     {
       "pluginId": "nosignal.motion-wallpaper",
