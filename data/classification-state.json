@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "classificationVersion": 3,
-  "generatedAt": "2026-12-21T15:39:38.843Z",
+  "generatedAt": "2026-12-23T08:55:33.033Z",
   "taxonomyHash": "bd2cf6b22cb1a8be783d261fbd3c169aad78e086e8532c99ec76558625e66eee",
   "plugins": [
     {
@@ -348,10 +348,8 @@
     {
       "id": "adii9669.island",
       "name": "Omarchy Island",
-      "metadataHash": "88a548cc4f97050db842a7e5e2a297982971bfe63b48d821354510e225d13cc0",
-      "types": [
-        "music"
-      ]
+      "metadataHash": "a8ae468704dae428832d50c1cd9ec757ddaea336142c9d22b7529700721633ec",
+      "types": []
     },
     {
       "id": "aditya.workspace-icons",
@@ -722,6 +720,12 @@
       "types": []
     },
     {
+      "id": "aldo.oma-gami",
+      "name": "oma-gami",
+      "metadataHash": "f002e22201a3ac34151d7000a2dc5205339ad4d1c0d5acd38f3a564293f174df",
+      "types": []
+    },
+    {
       "id": "aldo.oma-project",
       "name": "oma-project",
       "metadataHash": "d0780f5b2f82abcacb0de1ea23403cead3ab4cf2b83ccdeeaf98b3451b13f11f",
@@ -783,6 +787,18 @@
       "types": []
     },
     {
+      "id": "alexbic.reactor-ai-router",
+      "name": "Reactor AI Router",
+      "metadataHash": "6057d7bf32166094262acf551bfc2f06a8a18646b321394ef54f675185011e01",
+      "types": []
+    },
+    {
+      "id": "alexbic.remote-mic",
+      "name": "Omarchy Remote Mic",
+      "metadataHash": "6059fc66746fb198739b43786007e908c4a68d76b301bcde10718cc3a4716c44",
+      "types": []
+    },
+    {
       "id": "alexpomsft.keylane",
       "name": "Keylane",
       "metadataHash": "bf1146b00835640711182eae3b905c1c37bcc8215c2989f1ce0b5a4d0f522f3b",
@@ -800,6 +816,12 @@
       "id": "alexzeitler.ytdlp",
       "name": "yt-dlp",
       "metadataHash": "05451c1a4ab52ab470e31523d484f038fca0540ce83c6cc2dfea7bb1f4b3d836",
+      "types": []
+    },
+    {
+      "id": "aliaqil.audio-switch",
+      "name": "Audio Output Switcher",
+      "metadataHash": "e6f0ee3db8bf49aab3622ac9b8b3ea42882fed30344f16b1c79024e518cfc41f",
       "types": []
     },
     {
@@ -1052,6 +1074,12 @@
       "types": []
     },
     {
+      "id": "andrewbacon.canon-bsb",
+      "name": "Canon",
+      "metadataHash": "d9d8adeed63dab27ef2b6fd86d56444cff087876284c44ebe110d54261a329ff",
+      "types": []
+    },
+    {
       "id": "andrewf.battery-protection",
       "name": "Battery Protection",
       "metadataHash": "4242d42a531013367ea599076ae024363a2f0f6f2eca1ffbcc7ec0cea6ec89d2",
@@ -1157,8 +1185,9 @@
     {
       "id": "animated.dock",
       "name": "Animated Dock",
-      "metadataHash": "406cab3e3818456d80dfa88c3bb9661e087a01d46b36c8dbbd097d5bb99873a6",
+      "metadataHash": "fd7f73b569f26af1c259a08fec1fc762b832bcb0ff19a71052a926ae68394e91",
       "types": [
+        "music",
         "docks",
         "window-management"
       ]
@@ -3591,6 +3620,14 @@
       "types": []
     },
     {
+      "id": "coak.devout",
+      "name": "Devout",
+      "metadataHash": "e8883db4805b2bb48199ec92f7e86565600814991734021b9a904dbcab50041e",
+      "types": [
+        "wallpaper"
+      ]
+    },
+    {
       "id": "coak.omapreview",
       "name": "Omapreview",
       "metadataHash": "9d82baf03679cba0c24a7a9673852221398ab434355a680d52f5c22d473e0e31",
@@ -4500,7 +4537,10 @@
       "id": "crmne.hyprmoncfg",
       "name": "hyprmoncfg: Multi-Monitor Manager for Omarchy",
       "metadataHash": "ba501388a715177f55f3c4a1b27037cc1d8d1961271db03a1655b0633c9695ec",
-      "types": []
+      "types": [
+        "brightness",
+        "display-monitors"
+      ]
     },
     {
       "id": "crmne.hyprmoncfg-workspaces",
@@ -4597,7 +4637,7 @@
     {
       "id": "crueber.agent-meters",
       "name": "Agent Meters",
-      "metadataHash": "40ec25364be916e4f18676ea6717aa423ae4217e62f5157824b8b6dfe707d794",
+      "metadataHash": "f1fc4db8f2880a330c2cee13592a2c9fb7cb593f81b0037830938756a32b49f8",
       "types": []
     },
     {
@@ -5054,9 +5094,12 @@
     },
     {
       "id": "davedes.omcontrol",
-      "name": "OmaControl",
-      "metadataHash": "80113a007d26cf734de8667952743364a9d95ca470727574975a4da0bfff8e13",
-      "types": []
+      "name": "Omasense",
+      "metadataHash": "b90994d860945294d730f5dbe31e941a0ae5044395a18c6684a59c4fbf78438b",
+      "types": [
+        "system-monitor",
+        "network-diagnostics"
+      ]
     },
     {
       "id": "davedes.workspace-restorer",
@@ -5539,7 +5582,9 @@
       "id": "dev.jotpin",
       "name": "JotPin",
       "metadataHash": "a3f70979177d4657749bf53d254048fbe9639f84a9c41ac691d072ef736831d2",
-      "types": []
+      "types": [
+        "notes"
+      ]
     },
     {
       "id": "dev.martin.global-connect",
@@ -5649,7 +5694,9 @@
       "id": "devbook.futbar",
       "name": "FutBar",
       "metadataHash": "96004f2ca0e9c96b4839c4df9d94904b83062da5b355233cbf8b74617c22839e",
-      "types": []
+      "types": [
+        "sports-scores"
+      ]
     },
     {
       "id": "devfrp.audio-patchbay",
@@ -6224,7 +6271,9 @@
       "id": "dragos.hyprdrive",
       "name": "Hyprdrive",
       "metadataHash": "ca16d0214118ccc343f27dd74f75b83e7d375c866906b8a328a56f280d79d142",
-      "types": []
+      "types": [
+        "peripheral-battery"
+      ]
     },
     {
       "id": "drakahari.dlms",
@@ -6368,12 +6417,6 @@
       "types": [
         "weather"
       ]
-    },
-    {
-      "id": "echothreellc.omarpn",
-      "name": "OmaRPN",
-      "metadataHash": "36abd449d0d1f0c0365bbefcac7decb776d1429520c4cb576a59f1b10e1bbad3",
-      "types": []
     },
     {
       "id": "ecylmz.omarchy-pulse",
@@ -6865,6 +6908,14 @@
       "name": "BookOmarchy",
       "metadataHash": "6c9d354e8b87bfa9f6385b23b81f654ea1e02db920164f74020fd1c2cf825529",
       "types": []
+    },
+    {
+      "id": "eudunitrwe.w-manager",
+      "name": "W_Manager",
+      "metadataHash": "4afa8f939130e914820578cc82423ba2cf438a2467d5440286e275d73a577ce3",
+      "types": [
+        "display-monitors"
+      ]
     },
     {
       "id": "eusener.headphones",
@@ -8076,6 +8127,12 @@
       "id": "gigasolo.omavoice",
       "name": "Omavoice",
       "metadataHash": "062f71e4a261e112124f80d0e4854fa3ed7aca514e39ea21d5327b0c5038b819",
+      "types": []
+    },
+    {
+      "id": "gigeconomystudio.onspec",
+      "name": "OnSpec",
+      "metadataHash": "dc447e91f76ea37ed18bcb5304766d4c2e2dda3474aab00077e4bba793a6a299",
       "types": []
     },
     {
@@ -9515,6 +9572,12 @@
       "types": []
     },
     {
+      "id": "io.github.0-minus-0.hako",
+      "name": "Hako",
+      "metadataHash": "d0f152f0cc5a4aeb0784fdece57374c0a9a1966680535a02aaff0a96edadf764",
+      "types": []
+    },
+    {
       "id": "io.github.07dcolem.meeting-clipboard",
       "name": "Meeting clipboard",
       "metadataHash": "7f69ec29d36dd369527c826dd4b88512a49b0362f2a94a13cf7b7a3c55f753aa",
@@ -9763,6 +9826,12 @@
       "types": [
         "plugin-manager"
       ]
+    },
+    {
+      "id": "io.github.686f6c61.proton-mail",
+      "name": "Proton Mail",
+      "metadataHash": "946654afce10b1e916b0c9f17cbee42ae8a96324e125ea3666a4212e392fdca7",
+      "types": []
     },
     {
       "id": "io.github.69harold69.gadget-batteries",
@@ -10041,6 +10110,12 @@
       "types": []
     },
     {
+      "id": "io.github.advocu.black-hole-scope",
+      "name": "Black Hole Scope",
+      "metadataHash": "a93cb525dd63002cb8e88424522f70df267768c7fbbcd519bc0f31d68e8db23f",
+      "types": []
+    },
+    {
       "id": "io.github.advocu.bridge",
       "name": "Bridge",
       "metadataHash": "648e0823fd8f9fd792edbc733774cc93b1999ded6f6150370ff3bb7101544d30",
@@ -10078,6 +10153,12 @@
       "id": "io.github.advocu.periodic-table",
       "name": "Periodic Table",
       "metadataHash": "bf029e8b5d4b97a1366abe549d6976ff5ddb7c30c11575da2ec9e64215a1cb04",
+      "types": []
+    },
+    {
+      "id": "io.github.advocu.pm-thinking",
+      "name": "PM Thinking",
+      "metadataHash": "3f55f2c8744c353516e2ead0c2d617dc1c93d77004029e3e651a2121cfa5bf04",
       "types": []
     },
     {
@@ -10938,6 +11019,12 @@
       ]
     },
     {
+      "id": "io.github.atomosdovini.adhtab",
+      "name": "ADHTab",
+      "metadataHash": "e7fd10c3d543f45afda6e45b32cf7678fa699a3cfafd63a37fbdd20ab6ddc88c",
+      "types": []
+    },
+    {
       "id": "io.github.atomosdovini.archipelago",
       "name": "Archipelago",
       "metadataHash": "139c4b9c91a7950cf9011f049978c28a0e0b79dd131dd1454bef4558cc96c03a",
@@ -11066,7 +11153,9 @@
       "id": "io.github.avillagran.omarchy-task-manager",
       "name": "Task Manager",
       "metadataHash": "1e6192ab478072fa746ed6e94c9b8a737416a3c7f1b38a9e7b037a94ea72dad9",
-      "types": []
+      "types": [
+        "system-monitor"
+      ]
     },
     {
       "id": "io.github.avillagran.omarchy-x-panel",
@@ -13816,14 +13905,16 @@
     {
       "id": "io.github.elemri.watameen",
       "name": "Watameen",
-      "metadataHash": "31a0c17d322a10e14d1d495f872347b5a3f25fde8205f328d4bf08dc6d0e83e4",
+      "metadataHash": "40e43daee79d8b87bc3d0ab03f63be7b91e2f21e207f48bfe98479d33636e095",
       "types": []
     },
     {
       "id": "io.github.elevate08.qs-bitwarden-cli",
       "name": "Bitwarden",
       "metadataHash": "3a7be116d65c1d0ab6ff111443f49f0328646363ef868e511579925e46cd45d5",
-      "types": []
+      "types": [
+        "password-manager"
+      ]
     },
     {
       "id": "io.github.elevate08.ynab-glance",
@@ -14495,6 +14586,18 @@
       "types": []
     },
     {
+      "id": "io.github.frandevel.macarchy-theme",
+      "name": "Macarchy Theme",
+      "metadataHash": "05ead58a75ee8c64d297ef47fb3aec08b5b079dadacd30d78c0af66b352477cf",
+      "types": []
+    },
+    {
+      "id": "io.github.frandevel.snapboot-bar",
+      "name": "Snapboot Bar",
+      "metadataHash": "5fea3b865670a2cd44c0de39a4f8c1e09073e72d63a9fad233f73b8797290eb0",
+      "types": []
+    },
+    {
       "id": "io.github.fredimachado.omakeycast",
       "name": "Omakeycast",
       "metadataHash": "b0fd6307a0f5af49ac2718927a49f6b4dd7fa68d930afb7128176e2ded69fa80",
@@ -14685,6 +14788,7 @@
       "name": "HyprCapture",
       "metadataHash": "51a9996d6093522e79042a686c97854a2b581ba11d73ac1314d36aa6363ba744",
       "types": [
+        "screenshots",
         "screen-recording"
       ]
     },
@@ -15842,8 +15946,10 @@
     {
       "id": "io.github.itsvoid-tv.command-chroma",
       "name": "Omarchy Chroma Studio",
-      "metadataHash": "231bb3bd75d6add8f3601b4731eddc3142604695515e778eda8a7932acc5e8e5",
-      "types": []
+      "metadataHash": "4c8df6d8351dc9b8f86f5359587e2432363d1d37ba619d2002d512d97620e675",
+      "types": [
+        "agent-monitoring"
+      ]
     },
     {
       "id": "io.github.itsvoid-tv.rhythm-forge",
@@ -16710,7 +16816,11 @@
       "id": "io.github.jotenakis2.yassm",
       "name": "YASSM",
       "metadataHash": "5ef5decdfd8496160dea64299d191020c635c3ab7742d1a81092dd3947046e0f",
-      "types": []
+      "types": [
+        "system-monitor",
+        "network-diagnostics",
+        "endpoint-monitoring"
+      ]
     },
     {
       "id": "io.github.jpo.icloud-sync",
@@ -16919,6 +17029,15 @@
       ]
     },
     {
+      "id": "io.github.kallcyte.simple-prayer-times",
+      "name": "Simple Prayer Times",
+      "metadataHash": "e8dd86711b9a26962e24707ef6d0ca958f90c869f67147bd1da3207f27a90568",
+      "types": [
+        "timers-alarms",
+        "prayer-times"
+      ]
+    },
+    {
       "id": "io.github.kamachif05.basalt",
       "name": "Basalt Monitor",
       "metadataHash": "26dab2a610ecc189f784804abc2064e037ba1de556f86d9590e8dde96b3f1d48",
@@ -17077,7 +17196,10 @@
       "id": "io.github.kevixx.who-let-the-dock-bar",
       "name": "Omarchy Desktop Studio",
       "metadataHash": "bdbbc245e163ec2aa2340544ff7daaec4426d638bc8790b5fa1a377be83e90d1",
-      "types": []
+      "types": [
+        "docks",
+        "wallpaper"
+      ]
     },
     {
       "id": "io.github.kevzakaria.energy-meter",
@@ -17316,7 +17438,7 @@
     {
       "id": "io.github.kushalmeghani1644.island",
       "name": "OmaIsland",
-      "metadataHash": "58105f256f9ca1a1114971cd5cb10aa1bb47ded82a2178e120e17bdda1747432",
+      "metadataHash": "8d223617effb231910692a383bbbe8d736e9c76b1f842c359a736f5e3e75fe46",
       "types": [
         "weather",
         "desktop-clocks",
@@ -19327,7 +19449,9 @@
       "id": "io.github.nayvok.omahomo",
       "name": "Omahomo",
       "metadataHash": "6704ee52511780ed7cec6d65b3d52a434e38f4e592b7ab3714788873a3527bf8",
-      "types": []
+      "types": [
+        "vpn"
+      ]
     },
     {
       "id": "io.github.nchudleigh.omac",
@@ -19446,7 +19570,7 @@
     {
       "id": "io.github.nicholasnadel.mouse-keys",
       "name": "Mouse Keys",
-      "metadataHash": "7eec3946f6523f420915aadc85ec8823f86bd359a10e6da8722861680aed7ee6",
+      "metadataHash": "5ec9863421d187f68cdb7b2baed76a2e6ee7accd633f3932576e59ad30ed4196",
       "types": []
     },
     {
@@ -21994,8 +22118,8 @@
     },
     {
       "id": "io.github.shidesheng.omarchy-airplay-xiaomitv",
-      "name": "AirPlay Mirror",
-      "metadataHash": "a9bef12d15e4f7e2506ea5834dd2b61411ac6ea3dd2e6701c5307cd7d95bd431",
+      "name": "AirPlay Mirror (适配小米电视 / Xiaomi TV)",
+      "metadataHash": "1fa1f4d554be669395dc6a7750dd2269578887656c54baf460be45801cad1993",
       "types": []
     },
     {
@@ -23938,7 +24062,9 @@
       "id": "io.github.viganogabriele.agent-usage-plus",
       "name": "AI Agent Usage Plus",
       "metadataHash": "371dd3ff0d6ed0c9832c973120a813e1fb1634f9f52f734576b2065bf3012a39",
-      "types": []
+      "types": [
+        "ai-api-usage"
+      ]
     },
     {
       "id": "io.github.viganogabriele.fast-note-todo",
@@ -24176,7 +24302,7 @@
     {
       "id": "io.github.weissi29.window-menu",
       "name": "Window Menu",
-      "metadataHash": "cd9052fa5b3d3572a853ee5c53f33b348ac198bbfab89562cc80a5e34d06a9e8",
+      "metadataHash": "2d72f6592b54d0fc830f9a1c4538515f94b8119568e7d580498c027e3fcbe480",
       "types": []
     },
     {
@@ -24484,6 +24610,12 @@
       ]
     },
     {
+      "id": "io.github.yanntalhouarne.cine-lens",
+      "name": "CineLens",
+      "metadataHash": "9ad1117e24b932b811ddaf2b8c483bb047ca653ef83e80e7ba10a594a91e1e3b",
+      "types": []
+    },
+    {
       "id": "io.github.yanntalhouarne.core-lens",
       "name": "CoreLens",
       "metadataHash": "c7a9fc8d0d42f4e64190cb9d2e459552286df48f47691a962c945c74820c814b",
@@ -24747,9 +24879,7 @@
       "id": "io.github.yousefelghoul.image-usage",
       "name": "Image Usage",
       "metadataHash": "85888d5fe02be756a2d42e49f7cddf955c6c61f5488b2e57ee3018d3c5a14804",
-      "types": [
-        "ai-chat"
-      ]
+      "types": []
     },
     {
       "id": "io.github.youssofashraf.agent-relay",
@@ -24772,7 +24902,7 @@
     {
       "id": "io.github.youssofashraf.quran",
       "name": "Quran",
-      "metadataHash": "0dc9dbd9148c6be38e05e9697bb02f1e41db03a33e706b52b7742e367ad9d411",
+      "metadataHash": "c4d72c6e08546533406944e144f58d46997b17368890fbf7cf65c388b4030a26",
       "types": [
         "idle-sleep",
         "timers-alarms"
@@ -25139,13 +25269,13 @@
     {
       "id": "ismoil.fans",
       "name": "Cooling",
-      "metadataHash": "087e8c99307823054b87c3ed024f4c8db84d6ea1b27bc8932e15e5488cdb3023",
+      "metadataHash": "d110ce1e7d2de800f82122f56e2c981f264024a874300268d5ee495124fa18ba",
       "types": []
     },
     {
       "id": "ismoil.memory",
       "name": "Memory",
-      "metadataHash": "72bcf07f2b0452d7c3a45017c7e297124c5c6619deb9af0fb254f5b42554b0fd",
+      "metadataHash": "0a6e6c876b3bdc8961d8794154230b0e0f403fe3a1aa30e5e5ab9c67b59db421",
       "types": []
     },
     {
@@ -25751,7 +25881,9 @@
       "id": "jesseburlamaque.omarchy-find",
       "name": "Omarchy Find",
       "metadataHash": "178ca1ad56297d67685bb9199c41f3912f4c2eceee181dca645348531d6f1131",
-      "types": []
+      "types": [
+        "file-search"
+      ]
     },
     {
       "id": "jesusarchive.dynamic-menu",
@@ -26383,12 +26515,6 @@
       "id": "joshuagemvicente.github",
       "name": "GitHub",
       "metadataHash": "bc31036ca78638351040f3b2a550c0ef3b8d304a8c1d83aedaa85da93857aa78",
-      "types": []
-    },
-    {
-      "id": "joshuaraj.mta-transit",
-      "name": "MTA Transit",
-      "metadataHash": "099d39c94e022aaeecb7e4d058ef63dad6330bb97cf419ad928ba80a87599fa1",
       "types": []
     },
     {
@@ -27949,7 +28075,9 @@
       "id": "leninzapata.super-clipboard-snippet",
       "name": "Super Clipboard-Snippet",
       "metadataHash": "8f376f408ae15d646c9cea08c15da2544ddd866c58b1cc3fd5d786c716c430f0",
-      "types": []
+      "types": [
+        "clipboard"
+      ]
     },
     {
       "id": "leninzapata.super-folder-lock",
@@ -28353,7 +28481,7 @@
     {
       "id": "lochy.task-groups",
       "name": "Task Groups",
-      "metadataHash": "56b31291a7c69ff1d310497a1abeb5080ae9aeb0770b3ba71fde15756657dead",
+      "metadataHash": "52d2b8347b717c2279194694c4896238daee347ffd38c4c327a43b93b611d079",
       "types": [
         "timers-alarms"
       ]
@@ -28886,7 +29014,10 @@
       "id": "marcewing.omarock",
       "name": "omarock: multi-source mpd music player",
       "metadataHash": "3c18bcb7beefc772d2f59578430d37afdd10ec3a7eaeabfab318bd157000059a",
-      "types": []
+      "types": [
+        "music-players",
+        "radio"
+      ]
     },
     {
       "id": "marcford.brainfm",
@@ -30485,6 +30616,15 @@
       "types": []
     },
     {
+      "id": "nd-snow",
+      "name": "Snow",
+      "metadataHash": "dc14f1d591f741f7b752f0b6446630fa946cb5c0aff2cd0231807ad649513591",
+      "types": [
+        "weather",
+        "wallpaper"
+      ]
+    },
+    {
       "id": "neat.citadel",
       "name": "Citadel",
       "metadataHash": "5dbadd0a63672238e31fb45c0209f8377d0c6b35602587a434a6f184355fe06d",
@@ -31102,7 +31242,7 @@
     {
       "id": "nosignal.omaquarium",
       "name": "Omaquarium",
-      "metadataHash": "62208710c5dee740a09708e3fa2b1e364cc41965666e43a4c5542083f5c72319",
+      "metadataHash": "c4492a4c362b1daa4c9bdb6ef3205c764c6d386105590526fe45e916832ff1f2",
       "types": []
     },
     {
@@ -31999,8 +32139,10 @@
     {
       "id": "omarchy-undercover",
       "name": "Omarchy Undercover",
-      "metadataHash": "ee957538360aa4e22d6d91409b5c62397ce212ac25b37df490a18e00656ae313",
-      "types": []
+      "metadataHash": "f2891ea5b2edc9736d610a4762495863576031296ae5038f601546d46180c4c1",
+      "types": [
+        "screensavers"
+      ]
     },
     {
       "id": "omarchy-unicode-picker",
@@ -32810,6 +32952,15 @@
       "name": "Worms cursor",
       "metadataHash": "fb4064a981fa026f6166a238f00a47c27c4242ebc2d26355fb7416be46d5c6d5",
       "types": []
+    },
+    {
+      "id": "otsho-pr0.wallpaper-rotator",
+      "name": "Wallpaper Rotator",
+      "metadataHash": "9b42057ea0fd36f64801fd3122b85738ef452be973f468da1c85e8e2f7117020",
+      "types": [
+        "wallpaper",
+        "themes-appearance"
+      ]
     },
     {
       "id": "ottostern.mempeek",
@@ -34043,7 +34194,9 @@
       "id": "quickshell.spotify",
       "name": "Omarchy Spotify",
       "metadataHash": "cef3e7dd13bc1e07de97f07674bdbcc308b2220b6ef384bf9d87b0eff2be4ef6",
-      "types": []
+      "types": [
+        "music-players"
+      ]
     },
     {
       "id": "quokecola.omardeck",
@@ -34326,7 +34479,10 @@
       "id": "reclip",
       "name": "ReClip",
       "metadataHash": "93ab4aaa0e41325915204c080d9438bd7ee5a3b94f103fcad052a7eecb52b767",
-      "types": []
+      "types": [
+        "clipboard",
+        "ocr"
+      ]
     },
     {
       "id": "redeye1011.bluetooth-status",
@@ -35695,6 +35851,14 @@
       ]
     },
     {
+      "id": "sero.library",
+      "name": "Library",
+      "metadataHash": "e28c7e26e64b0f0c34df8cb0325c92e9e24185ab4423bb7f43f4495b323a6ed0",
+      "types": [
+        "notes"
+      ]
+    },
+    {
       "id": "sero.local-ai",
       "name": "Local AI",
       "metadataHash": "23cd09a3e25b8677064cf15b9734fe817bdff771bed58384c6de2d7c408eeed4",
@@ -35916,9 +36080,7 @@
       "id": "shienze.muster",
       "name": "Muster",
       "metadataHash": "984daef5c19f842a559995174cfbd87e2f131a36e41b4287caf0d71d3d1786e0",
-      "types": [
-        "agent-monitoring"
-      ]
+      "types": []
     },
     {
       "id": "shifty.agent-quota-bar",
@@ -36930,6 +37092,14 @@
       "types": []
     },
     {
+      "id": "sugan.monitor-control",
+      "name": "Monitor Control",
+      "metadataHash": "c518c24177138d01ff3a5277e8703b2fa33e4911d97314bfbd47d5d1d035bcd2",
+      "types": [
+        "display-monitors"
+      ]
+    },
+    {
       "id": "suhayb.background",
       "name": "Omarchy Monitor Wallpapers",
       "metadataHash": "9672529811d9c0b20f09767d532e6584a95e913a3ac937aa6e760ed62caaace2",
@@ -37162,7 +37332,9 @@
       "id": "swordfish.workspaces",
       "name": "HUD Workspaces",
       "metadataHash": "25669e524f246fd8979b95a9a7936510209b196a06b9a64966e95f900df6b20b",
-      "types": []
+      "types": [
+        "workspaces"
+      ]
     },
     {
       "id": "sxott.wgpvpn",
@@ -37277,6 +37449,12 @@
       "types": [
         "bluetooth"
       ]
+    },
+    {
+      "id": "tabanarchy",
+      "name": "Tabanarchy",
+      "metadataHash": "4ddd98eb0b69b1a91a3774c87738b3f2672446d2ab09a7d1842a8bf8a31b80e7",
+      "types": []
     },
     {
       "id": "tablerase.ardoise",
@@ -37515,7 +37693,7 @@
     {
       "id": "telchar-works.paper",
       "name": "Paper",
-      "metadataHash": "a8ca1973174dc4466d358e11d0e2243acfee3754399e4aaa2f42e7f3f93635bf",
+      "metadataHash": "21b04cbf7a9bd3172f2e3781759dfb82d6495c826bb6fa9b75e8abdda0877150",
       "types": []
     },
     {
@@ -38564,7 +38742,9 @@
       "id": "ubruckhaus.lights",
       "name": "Hue Lights",
       "metadataHash": "ecde233dc786898909003fb17a0d566e8ed078535c27ecd188e8b45631810af5",
-      "types": []
+      "types": [
+        "smart-home"
+      ]
     },
     {
       "id": "ubruckhaus.llm-usage",
@@ -38854,10 +39034,7 @@
       "id": "vesp.omasnitch",
       "name": "OmaSnitch",
       "metadataHash": "fe65c3913a4df74aa7eb88fcd570222e9bda76efda196a23334732ee6fae7366",
-      "types": [
-        "network-diagnostics",
-        "app-network-blocking"
-      ]
+      "types": []
     },
     {
       "id": "victorlcampos.slop-games",

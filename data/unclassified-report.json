@@ -1,37 +1,29 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T15:39:38.843Z",
-  "catalogCount": 6072,
-  "eligibleClassifiedCount": 1678,
-  "classificationAssignments": 2163,
-  "qualifiedAssignments": 127,
-  "pendingAssignments": 2005,
-  "uniqueUnclassifiedCount": 1795,
+  "generatedAt": "2026-12-23T08:55:33.033Z",
+  "catalogCount": 6092,
+  "eligibleClassifiedCount": 1701,
+  "classificationAssignments": 2197,
+  "qualifiedAssignments": 138,
+  "pendingAssignments": 2023,
+  "uniqueUnclassifiedCount": 1830,
   "excluded": {
     "suite": 2,
-    "omarchy-incompatible": 2483,
-    "compatibility-unchecked": 45,
-    "compatibility-failed": 11,
+    "omarchy-incompatible": 2479,
+    "compatibility-unchecked": 8,
+    "compatibility-failed": 9,
+    "repository-unreachable": 17,
     "not-installable": 1,
-    "repository-unreachable": 12,
     "built-in": 45
   },
   "excludedIncumbents": [
     {
-      "typeId": "network-diagnostics",
-      "typeName": "Network Traffic",
-      "place": "runner-up",
-      "id": "davedes.omcontrol",
-      "name": "OmaControl",
-      "reason": "compatibility-unchecked"
-    },
-    {
-      "typeId": "lock-screen",
-      "typeName": "Lock Screen Appearance",
+      "typeId": "app-network-blocking",
+      "typeName": "App Network Blocking",
       "place": "champion",
-      "id": "io.github.sirjul1337.lock-explorer",
-      "name": "Lock Screen Explorer",
-      "reason": "compatibility-unchecked"
+      "id": "vesp.omasnitch",
+      "name": "OmaSnitch",
+      "reason": "repository-unreachable"
     }
   ],
   "builtInWarnings": [],
@@ -718,11 +710,6 @@
       "category": "Appearance"
     },
     {
-      "id": "tripleu.tor",
-      "name": "Tormarchy",
-      "category": "System"
-    },
-    {
       "id": "space.passpage.shares",
       "name": "Passpage",
       "category": "Productivity"
@@ -771,6 +758,11 @@
       "id": "io.github.regionallyfamous.studio",
       "name": "WordPress Studio",
       "category": "Developer Tools"
+    },
+    {
+      "id": "io.github.moizibnyousaf.omawhatsapp",
+      "name": "OmaWhatsApp",
+      "category": "Productivity"
     },
     {
       "id": "elmorsy.autohide-bar",
@@ -2008,6 +2000,16 @@
       "category": "Other"
     },
     {
+      "id": "m0sthatedman.quickfile",
+      "name": "QuickFile",
+      "category": "Productivity"
+    },
+    {
+      "id": "archy.studio",
+      "name": "Archy Architecture Studio",
+      "category": "Developer Tools"
+    },
+    {
       "id": "io.github.benryanx.mote",
       "name": "Mote",
       "category": "Productivity"
@@ -2423,6 +2425,11 @@
       "category": "Widgets"
     },
     {
+      "id": "io.github.rmcdavid.iptv",
+      "name": "IPTV",
+      "category": "Desktop"
+    },
+    {
       "id": "io.github.artemisa81.lookaway",
       "name": "LookAway",
       "category": "Hardware"
@@ -2576,6 +2583,11 @@
       "id": "io.github.07dcolem.target-boot",
       "name": "Reboot into",
       "category": "System"
+    },
+    {
+      "id": "io.github.dragosol.pear-passwords",
+      "name": "Pear Passwords",
+      "category": "Productivity"
     },
     {
       "id": "jesusarchive.eyes",
@@ -2793,6 +2805,11 @@
       "category": "Hardware"
     },
     {
+      "id": "io.github.alxwolfenstein97.lock-sound",
+      "name": "Lock Sound",
+      "category": "System"
+    },
+    {
       "id": "io.github.alxwolfenstein97.omamenu",
       "name": "OmaMenu",
       "category": "Desktop"
@@ -2981,6 +2998,11 @@
       "id": "local.wax.player",
       "name": "Wax Player",
       "category": "Widgets"
+    },
+    {
+      "id": "io.github.atoslins.whatsapp",
+      "name": "WhatsApp for Omarchy",
+      "category": "Productivity"
     },
     {
       "id": "andy.language-switcher",
@@ -3196,6 +3218,11 @@
       "id": "alkis.pokeget",
       "name": "Pokeget Terminal",
       "category": "Appearance"
+    },
+    {
+      "id": "bramvanoploo.omarchy-t2-linux",
+      "name": "OmApple",
+      "category": "Hardware"
     },
     {
       "id": "hanoixan-moush",
@@ -3490,6 +3517,11 @@
     {
       "id": "io.github.lunanoir21.scribe",
       "name": "Scribe",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.dragosol.pear-messages",
+      "name": "Pear Messages",
       "category": "Productivity"
     },
     {
@@ -3788,6 +3820,11 @@
       "category": "Productivity"
     },
     {
+      "id": "io.github.yangass.nova",
+      "name": "NOVA",
+      "category": "Productivity"
+    },
+    {
       "id": "io.github.aishag80g-stack.hyprland-layout",
       "name": "Saved desktop layouts",
       "category": "Productivity"
@@ -4038,6 +4075,11 @@
       "category": "Productivity"
     },
     {
+      "id": "gruut.megamenu",
+      "name": "Omarchy Megamenu",
+      "category": "Productivity"
+    },
+    {
       "id": "reidenxerx.reserve",
       "name": "Reserve",
       "category": "System"
@@ -4121,6 +4163,11 @@
       "id": "nosignal.plex",
       "name": "OmaPlex",
       "category": "System"
+    },
+    {
+      "id": "p0werj0int.powerbar",
+      "name": "Powerbar",
+      "category": "Desktop"
     },
     {
       "id": "io.github.houtvongsak.power-byxax",
@@ -4570,6 +4617,11 @@
     {
       "id": "io.github.shinobix9x.linksy",
       "name": "Linksy",
+      "category": "Widgets"
+    },
+    {
+      "id": "ismoil.memory",
+      "name": "Memory",
       "category": "Widgets"
     },
     {
@@ -5156,6 +5208,11 @@
       "id": "pym.omamosaic",
       "name": "OmaMosaic",
       "category": "Desktop"
+    },
+    {
+      "id": "vornashev.hostdeck",
+      "name": "HostDeck",
+      "category": "Developer Tools"
     },
     {
       "id": "io.github.hominluo.lid",
@@ -5913,6 +5970,11 @@
       "category": "Widgets"
     },
     {
+      "id": "ismoil.fans",
+      "name": "Cooling",
+      "category": "Widgets"
+    },
+    {
       "id": "dmitriiweb.ngterm",
       "name": "ngterm for Omarchy",
       "category": "Developer Tools"
@@ -6138,6 +6200,11 @@
       "category": "System"
     },
     {
+      "id": "io.github.nicholasnadel.mouse-keys",
+      "name": "Mouse Keys",
+      "category": "System"
+    },
+    {
       "id": "mulm.github",
       "name": "GitHub",
       "category": "Developer Tools"
@@ -6200,6 +6267,11 @@
     {
       "id": "jmihbay.nerd-active-window",
       "name": "Nerd Font Active App",
+      "category": "Widgets"
+    },
+    {
+      "id": "aria",
+      "name": "Aria",
       "category": "Widgets"
     },
     {
@@ -6600,6 +6672,11 @@
     {
       "id": "meshwa.oma-quicky",
       "name": "Quicky",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.7eleven77.aeye",
+      "name": "Aeye",
       "category": "Productivity"
     },
     {
@@ -7468,6 +7545,11 @@
       "category": "Productivity"
     },
     {
+      "id": "kudos.notifications",
+      "name": "WatchOut",
+      "category": "Productivity"
+    },
+    {
       "id": "osean.audio-visualizer",
       "name": "Audio Visualizer",
       "category": "Appearance"
@@ -8298,6 +8380,11 @@
       "category": "Hardware"
     },
     {
+      "id": "ubruckhaus.ai-monitor",
+      "name": "AI Journal",
+      "category": "Productivity"
+    },
+    {
       "id": "jmplans.spectral-drift",
       "name": "Spectral Drift",
       "category": "Appearance"
@@ -8818,6 +8905,11 @@
       "category": "Developer Tools"
     },
     {
+      "id": "adii9669.island",
+      "name": "Omarchy Island",
+      "category": "Appearance"
+    },
+    {
       "id": "makunin.omadeploy",
       "name": "OmaDeploy",
       "category": "Developer Tools"
@@ -9004,13 +9096,88 @@
     },
     {
       "id": "io.github.shidesheng.omarchy-airplay-xiaomitv",
-      "name": "AirPlay Mirror",
+      "name": "AirPlay Mirror (适配小米电视 / Xiaomi TV)",
       "category": "Hardware"
     },
     {
       "id": "ubruckhaus.quick-starter",
       "name": "Quick Starter",
       "category": "Productivity"
+    },
+    {
+      "id": "io.github.686f6c61.proton-mail",
+      "name": "Proton Mail",
+      "category": "Productivity"
+    },
+    {
+      "id": "gigeconomystudio.onspec",
+      "name": "OnSpec",
+      "category": "Hardware"
+    },
+    {
+      "id": "io.github.0-minus-0.hako",
+      "name": "Hako",
+      "category": "System"
+    },
+    {
+      "id": "io.github.advocu.black-hole-scope",
+      "name": "Black Hole Scope",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.advocu.pm-thinking",
+      "name": "PM Thinking",
+      "category": "Widgets"
+    },
+    {
+      "id": "io.github.frandevel.snapboot-bar",
+      "name": "Snapboot Bar",
+      "category": "Desktop"
+    },
+    {
+      "id": "io.github.frandevel.macarchy-theme",
+      "name": "Macarchy Theme",
+      "category": "Appearance"
+    },
+    {
+      "id": "aldo.oma-gami",
+      "name": "oma-gami",
+      "category": "System"
+    },
+    {
+      "id": "tabanarchy",
+      "name": "Tabanarchy",
+      "category": "Desktop"
+    },
+    {
+      "id": "alexbic.reactor-ai-router",
+      "name": "Reactor AI Router",
+      "category": "Developer Tools"
+    },
+    {
+      "id": "aliaqil.audio-switch",
+      "name": "Audio Output Switcher",
+      "category": "System"
+    },
+    {
+      "id": "io.github.atomosdovini.adhtab",
+      "name": "ADHTab",
+      "category": "Productivity"
+    },
+    {
+      "id": "io.github.yanntalhouarne.cine-lens",
+      "name": "CineLens",
+      "category": "Widgets"
+    },
+    {
+      "id": "andrewbacon.canon-bsb",
+      "name": "Canon",
+      "category": "Widgets"
+    },
+    {
+      "id": "alexbic.remote-mic",
+      "name": "Omarchy Remote Mic",
+      "category": "Hardware"
     }
   ]
 }

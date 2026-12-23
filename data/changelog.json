@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "week": "2026-W52",
-  "generatedAt": "2026-12-21T15:39:38.843Z",
+  "generatedAt": "2026-12-23T08:55:33.033Z",
   "changes": [
     {
       "typeId": "docks",
@@ -83,6 +83,90 @@
         "name": "Nodi"
       },
       "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "audio",
+      "typeName": "System Audio",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "jakubkozera.audio-mixer",
+        "name": "Audio Mixer"
+      }
+    },
+    {
+      "typeId": "idle-sleep",
+      "typeName": "Idle & Sleep Settings",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "io.github.selfcrypto.power-saving",
+        "name": "Power Saving"
+      }
+    },
+    {
+      "typeId": "desktop-clocks",
+      "typeName": "Desktop Clocks",
+      "kind": "displaced",
+      "previous": {
+        "id": "mash2rafi.kronos",
+        "name": "Kronos"
+      },
+      "current": {
+        "id": "sirwizardlizard.calendar",
+        "name": "CalDav Calendar"
+      }
+    },
+    {
+      "typeId": "screen-recording",
+      "typeName": "Screen Recording",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "io.github.gfhdhytghd.hyprcapture",
+        "name": "HyprCapture"
+      }
+    },
+    {
+      "typeId": "ai-api-usage",
+      "typeName": "AI & API Usage",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "akitaonrails.ai-usagebar",
+        "name": "AI Usage"
+      }
+    },
+    {
+      "typeId": "dictionary",
+      "typeName": "Word Definitions",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "acme.lexicon",
+        "name": "Lexicon"
+      }
+    },
+    {
+      "typeId": "service-status",
+      "typeName": "Service Status & Incidents",
+      "kind": "new-champion",
+      "previous": null,
+      "current": {
+        "id": "io.github.ollieedgeley.ai-frontier-status",
+        "name": "Frontier Status"
+      }
+    },
+    {
+      "typeId": "app-network-blocking",
+      "typeName": "App Network Blocking",
+      "kind": "vacated",
+      "previous": {
+        "id": "vesp.omasnitch",
+        "name": "OmaSnitch"
+      },
+      "current": null,
+      "reason": "repository-unreachable"
     }
   ],
   "runnerUpChanges": [
@@ -179,6 +263,39 @@
       "current": {
         "id": "io.github.camerontucker.omaquickcalc",
         "name": "OmaQuickCalc"
+      }
+    },
+    {
+      "typeId": "calendar",
+      "typeName": "Calendar",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "sirwizardlizard.calendar",
+        "name": "CalDav Calendar"
+      }
+    },
+    {
+      "typeId": "desktop-clocks",
+      "typeName": "Desktop Clocks",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "crmne.omacal",
+        "name": "Calendar for Omarchy"
+      }
+    },
+    {
+      "typeId": "screenshots",
+      "typeName": "Screen Capture",
+      "kind": "displaced",
+      "previous": {
+        "id": "slylem0.screenshot-clip",
+        "name": "Screenshot Clip"
+      },
+      "current": {
+        "id": "io.github.gfhdhytghd.hyprcapture",
+        "name": "HyprCapture"
       }
     }
   ],
