@@ -2387,19 +2387,19 @@
       "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/gfhdhytghd/HyprCapture/blob/d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07/README.md",
-          "revision": "d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07",
+          "url": "https://github.com/gfhdhytghd/HyprCapture/blob/c309fc2cbda37413a3299f925fcb5faf5a6c04d8/README.md",
+          "revision": "c309fc2cbda37413a3299f925fcb5faf5a6c04d8",
           "path": "README.md",
-          "sha256": "9e1c366a167e55411115ef893f46b65e03356e373a50a45903001e0475ddc143",
+          "sha256": "f10b31a54e2bb0bd769967262f515e59588a9e6ed50ce9dd3d7f4168d99553f3",
           "evidence": "README.md lines 4-6:\n> `master` targets the latest official Hyprland release, currently v0.57.2 (`hyprwm/Hyprland` `11cbc6c5`); `flake.lock` pins that release.\n> For Hyprland's development `main`, use the `hyprland-master` branch.\n> The compositor and plugin must come from the same Hyprland revision; the plugin refuses to load when its headers do not match the running compositor.\n\nREADME.md lines 61-61:\nOn first enable a terminal opens, installs any missing build dependencies with `pacman` (it asks for your password), and compiles the plugin and its helper against the Hyprland you are running. The build lives in `~/.cache/io.github.gfhdhytghd.hyprcapture/`; nothing is installed system-wide. The build includes [HDR support](#hdr-support): native HDR preview and editing, and gain-map HEIC export built from checksum-verified libultrahdr/libheif sources. Optional AEC runtime/model installation runs in the background and does not block capture when offline or unsupported. Its progress is logged to `~/.cache/io.github.gfhdhytghd.hyprcapture/aec-install.log`; rerun setup to retry. The same terminal asks whether HyprCapture should handle the **Screenshot** and **Screenrecord** entries of the Omarchy menu. If you agree, a clearly marked block is added to `~/.config/omarchy/extensions/omarchy-menu.jsonc`; it is removed again when the plugin is disabled or removed. Change your answer later with `~/.config/omarchy/plugins/io.github.gfhdhytghd.hyprcapture/omarchy/plugin menu on` (or `off`).\n\nREADME.md lines 79-100:\n### Dependencies\n\n- Hyprland development headers for the exact Hyprland build you are running\n- `cmake`\n- `pkg-config`\n- a C++23-capable compiler\n- nlohmann-json\n- OpenSSL libcrypto (OCR API SHA-256 and base64)\n- ICU (Qt-free OCR grapheme counting)\n- `curl` (runtime, for the PaddleOCR HTTP API)\n- Qt 6 Core, Gui, Widgets, Svg, DBus, and Network\n- LayerShellQt `layer-shell-qt`\n- OpenCV CPU image registration, built from pinned sources and statically linked by default\n- libpipewire-0.3 development headers (`libpipewire` on Arch, `libpipewire-0.3-dev` on Debian/Ubuntu)\n- PipeWire development files, FFTW3 and FFmpeg libswresample/libavutil for the native DTLN-AEC candidate\n- Optional TensorFlow Lite 2.14.0 runtime (installed by `hyprcapture-install-aec`); OpenVINO is only needed for experimental NPU\n- libpulse development headers (`libpulse` on Arch, `libpulse-dev` on Debian/Ubuntu)\n- FFmpeg (including `ffprobe`, AAC and Opus encoders) for recording output\n- FFmpeg development libraries `libavformat`, `libavcodec`, and `libavutil` for timestamped RGBA transport (`ffmpeg` on Arch; `libavformat-dev libavcodec-dev libavutil-dev` on Debian/Ubuntu)\n- PulseAudio or PipeWire with its PulseAudio compatibility service for sound recording\n- HEIC gain-map encoding needs an HEVC encoder and decoder (`x265` and `libde265` development packages), patch and system libjpeg-turbo development files (`libjpeg-turbo` on Arch, `libjpeg-turbo8-dev` on Debian/Ubuntu). CMake builds SHA256-pinned private libultrahdr 2.0.2 / libheif dependencies on the first build; system libraries are not replaced. Set `-DHYPRCAPTURE_GAINMAP_HEIC=OFF` for an offline PNG-only build. Nix fetches and patches these dependencies separately.\n- `wl-clipboard` for persistent Wayland clipboard ownership"
         }
       ],
       "installationMode": "manual",
       "installationSource": {
-        "url": "https://github.com/gfhdhytghd/HyprCapture/blob/d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07/README.md",
-        "revision": "d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07",
+        "url": "https://github.com/gfhdhytghd/HyprCapture/blob/c309fc2cbda37413a3299f925fcb5faf5a6c04d8/README.md",
+        "revision": "c309fc2cbda37413a3299f925fcb5faf5a6c04d8",
         "path": "README.md",
-        "sha256": "9e1c366a167e55411115ef893f46b65e03356e373a50a45903001e0475ddc143",
+        "sha256": "f10b31a54e2bb0bd769967262f515e59588a9e6ed50ce9dd3d7f4168d99553f3",
         "evidence": "README.md lines 53-62:\n### Install on Omarchy\n\nHyprCapture ships as an [Omarchy](https://omarchy.org/) shell plugin. Add and enable it with:\n\n```sh\nomarchy plugin add https://github.com/gfhdhytghd/HyprCapture.git --enable\n```\n\nOn first enable a terminal opens, installs any missing build dependencies with `pacman` (it asks for your password), and compiles the plugin and its helper against the Hyprland you are running. The build lives in `~/.cache/io.github.gfhdhytghd.hyprcapture/`; nothing is installed system-wide. The build includes [HDR support](#hdr-support): native HDR preview and editing, and gain-map HEIC export built from checksum-verified libultrahdr/libheif sources. Optional AEC runtime/model installation runs in the background and does not block capture when offline or unsupported. Its progress is logged to `~/.cache/io.github.gfhdhytghd.hyprcapture/aec-install.log`; rerun setup to retry. The same terminal asks whether HyprCapture should handle the **Screenshot** and **Screenrecord** entries of the Omarchy menu. If you agree, a clearly marked block is added to `~/.config/omarchy/extensions/omarchy-menu.jsonc`; it is removed again when the plugin is disabled or removed. Change your answer later with `~/.config/omarchy/plugins/io.github.gfhdhytghd.hyprcapture/omarchy/plugin menu on` (or `off`).\n\n\nREADME.md lines 75-75:\nAfter a Hyprland update, a notification offers to rebuild. `omarchy plugin update` pulls new versions and asks for a rebuild only when the native code changed. If you previously installed HyprCapture with `hyprpm`, run `hyprpm disable hyprcapture` first so only one copy is loaded. The optional DTLN echo canceller is prepared in the background; failure leaves normal capture available.\n\nREADME.md lines 102-113:\n### Install with `hyprpm`\n\nInstall the [dependencies](#dependencies) before running `hyprpm`; it builds the plugin but does not install missing system packages. On Arch Linux, start with [Install on Arch Linux](#install-on-arch-linux), including its dependency command.\n\nUse `hyprpm` for the compositor plugin:\n\n```sh\nhyprpm update\nhyprpm add https://github.com/gfhdhytghd/HyprCapture\nhyprpm enable hyprcapture\nhyprpm reload\n```"
       }
     },
@@ -3790,10 +3790,10 @@
       "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/meviusisback/keybinds-plugin/blob/2b7b6ade8cd31b62ad5808dc9419ce02794a5535/README.md",
-          "revision": "2b7b6ade8cd31b62ad5808dc9419ce02794a5535",
+          "url": "https://github.com/meviusisback/keybinds-plugin/blob/6f886925bdf823f3f90629a76cd8e0b9f9b4cdc0/README.md",
+          "revision": "6f886925bdf823f3f90629a76cd8e0b9f9b4cdc0",
           "path": "README.md",
-          "sha256": "656df39712635544ac6d59f619ce2708b414a1b527fe36f8792c746ce305bc26",
+          "sha256": "0c975f70c08d7728f2ac4fbe157abc35da99f43a156fe252ea47c790048b1366",
           "evidence": "README.md lines 40-40:\nOn first launch, the plugin offers to add a **Keybindings Manager** entry to your Omarchy launcher (Setup → Keybindings → Keybindings Manager). It asks once per session — accept or dismiss — and you can toggle it anytime from the **📋 Add to Launcher** / **✓ In Launcher** button in the header bar.\n\nREADME.md lines 44-44:\nFrom the desktop: summon with `omarchy-shell shell summon meviusisback.keybinds` (or your launcher/keybinding), then search by shortcut (e.g. `SUPER + W`), action name (e.g. `Terminal`), category or command.\n\nREADME.md lines 113-118:\n- Omarchy Linux with Hyprland (bindings live in `~/.config/hypr/bindings.lua`; reload via `hyprctl`)\n- Quickshell / QML shell for the graphical frontend\n- Python 3.10+ (backend engine, standard library)\n- A trusted Lua compiler (`lua`/`luac`, e.g. the `lua` package) for saving and reloading bindings: every save is compiled with `luac -p` before it is committed, an explicit recovery compiles the backup before restoring it, and `reload` refuses a file it cannot validate. A host without a trusted one refuses those actions with a visible message instead of writing or reloading unchecked Lua.\n\nThe status colours bind the `warning` palette role, which needs Omarchy 4.6.0 or newer (released 5 December 2026). Omarchy 4.5.0 has no `warning` role; it is present in 4.6.0-rc1 and 4.6.0."
         }
       ]
@@ -3804,13 +3804,13 @@
       "requirements": [
         "Requires Omarchy with Quickshell, Python 3 (standard library only) and internet access to the public ESPN API and team logos (no API key needed)."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/meviusisback/omarchy-live-scores/blob/70a1391ecba16d97bb1c465dac254290c68fdd29/README.md",
-          "revision": "70a1391ecba16d97bb1c465dac254290c68fdd29",
+          "url": "https://github.com/meviusisback/omarchy-live-scores/blob/57c30658a8ca9915568d584d489949550f4e0052/README.md",
+          "revision": "57c30658a8ca9915568d584d489949550f4e0052",
           "path": "README.md",
-          "sha256": "addd6dc64301d20856c7b2486f5a61d81822f5b114d24b96a11efb225dfa8e1b",
+          "sha256": "80da734777426fd14325f95a1180b9ac501c4d0d18fb6e667d88ffee3115a94c",
           "evidence": "README.md lines 53-55:\n- Omarchy with the Quickshell shell\n- `python3` (standard library only, nothing to install)\n- Internet access (ESPN API + team logos)\n\nREADME.md lines 73-73:\nA stdlib-only fetcher (`fetch_scores.py`) polls the ESPN public API (`site.api.espn.com`, **no key needed**) covering soccer (Serie A, Premier League, LaLiga, Bundesliga, Ligue 1, Eredivisie, Liga Portugal, Champions League, Europa League, Euros, Nations League with national teams), basketball (NBA) and hockey (NHL) — but not the lower divisions, which is the gap vs the full FlashScore database. Competition coverage is limited to those leagues: the plugin only accepts the slugs it ships, so a competition outside that list (the EuroCup, domestic basketball leagues other than the NBA, the lower divisions, the World Cup) is not covered at all — supporting one takes a code change. EuroLeague and the Italian LBA (`basketball/euroleague`, `basketball/lba`) were listed until 1.5.0 and have been removed: ESPN stopped publishing their scoreboards (empty for every date, standings and team web pages 404, though the teams API still returns the club list), so the widget showed nothing for a team you could pick in the Teams tab. A saved setting that names only those removed leagues falls back to the full league list; in a mixed setting they are silently dropped. The \"FlashScore-style stats\" are the official match data presented the FlashScore way; the panel's **Open on FlashScore** button opens the FlashScore site (`flashscore.it`) — the ESPN button opens the exact match. `Panel.qml` renders bar and panel from the fetched JSON."
         }
       ]
@@ -4043,11 +4043,11 @@
       "requirements": [
         "Requires KDE Connect on this computer and the paired device, glib2, D-Bus, Python 3 and systemd's busctl. File sharing uses omarchy-menu-select; network firewalls must permit KDE Connect ports."
       ],
-      "reviewedAt": "2026-11-09",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/jitendradara12/omaconnect/blob/cd72bfd286b80dbebdaa160f7793097bb590fbfb/README.md",
-          "revision": "cd72bfd286b80dbebdaa160f7793097bb590fbfb",
+          "url": "https://github.com/jitendradara12/omaconnect/blob/171fd195c6a92ea463aa582eca32477b6d6d4b16/README.md",
+          "revision": "171fd195c6a92ea463aa582eca32477b6d6d4b16",
           "path": "README.md",
           "sha256": "68b022f775df8b51d4906cc7ea4e2e37f552fdf80fb70b82bdc8f9520ffe2b51",
           "evidence": "README.md lines 27-33:\n- **Device status.** Battery level, charging state, cellular network type, signal strength, and reachability.\n- **Quick actions.** Ring phone, sync clipboard, send files, share text or links, and ping devices.\n- **SMS launcher.** Open `kdeconnect-sms` for paired devices.\n- **Media playback.** Track metadata, playback controls, and player switching.\n- **File picker.** Pick recent files with `omarchy-menu-select`.\n- **Remote commands.** Run custom commands configured on paired devices.\n- **Pairing.** Manage requests, verification keys, and unpairing.\n\nREADME.md lines 69-73:\nRequires `kdeconnect`, `glib2`, `dbus`, `python` (Python 3), `systemd` (for `busctl`), and `omarchy-menu-select` (for file sharing). `tailscale` and `kdeconnect-sms` are optional.\n\n```bash\nsudo pacman -S --needed kdeconnect glib2 dbus python systemd\n```\n\nREADME.md lines 77-77:\nExpand **Network Discovery** to add detected Tailscale peers, or enter custom LAN and VPN IP addresses directly.\n\nREADME.md lines 81-87:\nKDE Connect requires ports `1714:1764` (TCP and UDP). Click **Allow in Firewall** in the panel when devices are offline, or allow them manually:\n\n![Firewall setup in OmaConnect](preview1.png)\n\n```bash\nsudo ufw allow 1714:1764/tcp comment 'KDE Connect'\nsudo ufw allow 1714:1764/udp comment 'KDE Connect'"
@@ -4691,11 +4691,11 @@
       "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/tmn73/omarchy-calendar/blob/2e9fa1ce8c534cf5a0f21fd3aa84f59b55f2e59b/README.md",
-          "revision": "2e9fa1ce8c534cf5a0f21fd3aa84f59b55f2e59b",
+          "url": "https://github.com/tmn73/omarchy-calendar/blob/90f6b7c5d08a19f484569ebd93d0ded0c89c42a8/README.md",
+          "revision": "90f6b7c5d08a19f484569ebd93d0ded0c89c42a8",
           "path": "README.md",
-          "sha256": "923aaa2598f34c4c22dd5a993ca51925f19bcec54c4527cb77425ea7f3332910",
-          "evidence": "README.md lines 3-5:\n**Your calendar, in your Omarchy bar.** A month view with your real events\non it, a bar that tells you what is coming before it starts, and a form to\ncreate or edit events without leaving the desktop.\n\nREADME.md lines 7-15:\nWhere your events come from:\n\n- **Google Calendar**, read and write. See [Sync your Google Calendar](#sync-your-google-calendar)\n- **iCloud, Nextcloud, Fastmail or any other CalDAV server**, read and write\n  (community-maintained). See [Sync from iCloud or CalDAV](#sync-from-icloud-or-caldav)\n- **Any iCal feed**, read only. See [Sync from the secret iCal address](#sync-from-the-secret-ical-address)\n- **Anything else**: the widget reads a plain JSON file, so caldir, khal or\n  vdirsyncer work just as well. See [Sync from caldir](#sync-from-caldir) and\n  [Use another source](#use-another-source)\n\nREADME.md lines 19-21:\nIt replaces the built-in clock rather than sitting beside it, so you keep one\nicon. Left click opens a month calendar with your real events on it. When\nsomething is close, the bar itself stops being just a clock and tells you:\n\nREADME.md lines 25-25:\nThe clock stays. This widget takes the desktop clock's place, so trading the\n\nREADME.md lines 102-105:\nOmarchy 4 with Quickshell. Google Calendar is optional, see\n[Use another source](#use-another-source). A Google Cloud project is optional\ntoo, see [Sync from the secret iCal address](#sync-from-the-secret-ical-address)\nor [Sync without a Google Cloud project](#sync-without-a-google-cloud-project).\n\nREADME.md lines 138-141:\n> **Only need to read your calendar?** `setup --ics` skips Google Cloud and\n> reads your calendar's secret iCal address instead. You cannot edit events\n> from the panel that way. See\n> [Sync from the secret iCal address](#sync-from-the-secret-ical-address).\n\nREADME.md lines 144-144:\n~/.config/omarchy/plugins/tmn73.calendar/sync/setup\n\nREADME.md lines 147-148:\nRun it in a real terminal. It pauses for input, and four steps have to be done\nby hand in the Google Cloud Console.\n\nREADME.md lines 150-154:\n**You need your own Google OAuth client.** There is no shared one, and that is\nnot laziness. `calendar.readonly` is a Google *sensitive* scope, so a publicly\ndistributed client would need Google verification and is capped at 100 users\nuntil it gets it. This is exactly why `gcalcli`'s shared token is currently\nrestricted. Every user brings their own credentials."
+          "sha256": "46a2b6dbac06c25c22f9ddc5257b63bc4480cd8b55e2c7a29bb24cb4ef1d6ddb",
+          "evidence": "README.md lines 3-5:\n**Your calendar, in your Omarchy bar.** A month view with your real events\non it, a bar that tells you what is coming before it starts, and a form to\ncreate or edit events without leaving the desktop.\n\nREADME.md lines 7-15:\nWhere your events come from:\n\n- **Google Calendar**, read and write. See [Sync your Google Calendar](#sync-your-google-calendar)\n- **iCloud, Nextcloud, Fastmail or any other CalDAV server**, read and write\n  (community-maintained). See [Sync from iCloud or CalDAV](#sync-from-icloud-or-caldav)\n- **Any iCal feed**, read only. See [Sync from the secret iCal address](#sync-from-the-secret-ical-address)\n- **Anything else**: the widget reads a plain JSON file, so caldir, khal or\n  vdirsyncer work just as well. See [Sync from caldir](#sync-from-caldir) and\n  [Use another source](#use-another-source)\n\nREADME.md lines 19-21:\nIt replaces the built-in clock rather than sitting beside it, so you keep one\nicon. Left click opens a month calendar with your real events on it. When\nsomething is close, the bar itself stops being just a clock and tells you:\n\nREADME.md lines 25-25:\nThe clock stays. This widget takes the desktop clock's place, so trading the\n\nREADME.md lines 104-107:\nOmarchy 4 with Quickshell. Google Calendar is optional, see\n[Use another source](#use-another-source). A Google Cloud project is optional\ntoo, see [Sync from the secret iCal address](#sync-from-the-secret-ical-address)\nor [Sync without a Google Cloud project](#sync-without-a-google-cloud-project).\n\nREADME.md lines 140-143:\n> **Only need to read your calendar?** `setup --ics` skips Google Cloud and\n> reads your calendar's secret iCal address instead. You cannot edit events\n> from the panel that way. See\n> [Sync from the secret iCal address](#sync-from-the-secret-ical-address).\n\nREADME.md lines 146-146:\n~/.config/omarchy/plugins/tmn73.calendar/sync/setup\n\nREADME.md lines 149-150:\nRun it in a real terminal. It pauses for input, and four steps have to be done\nby hand in the Google Cloud Console.\n\nREADME.md lines 152-156:\n**You need your own Google OAuth client.** There is no shared one, and that is\nnot laziness. `calendar.readonly` is a Google *sensitive* scope, so a publicly\ndistributed client would need Google verification and is capped at 100 users\nuntil it gets it. This is exactly why `gcalcli`'s shared token is currently\nrestricted. Every user brings their own credentials."
         }
       ]
     },
@@ -5212,16 +5212,17 @@
       "requirementsStatus": "reviewed",
       "requirements": [
         "Requires Philips Hue lights, a reachable Hue Bridge, Omarchy with Quickshell and Python 3. Press the bridge link button during pairing.",
-        "Automatic discovery can contact Philips if local discovery fails. Supply the bridge IP to skip discovery. Automatic theme sync needs a separate hook."
+        "Automatic discovery can contact Philips if local discovery fails. Supply the bridge IP to skip discovery. Automatic theme sync needs a separate hook.",
+        "Optional Screen Sync (beta) captures the full desktop with grim while enabled. It needs a second-generation or newer bridge, a matching Hue Entertainment area, separate pairing and OpenSSL with DTLS 1.2 PSK support."
       ],
       "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/sethchev/omarchy-philips-hue/blob/8d150a51a4d8ad9aaeabb8c6a6be9f641571b94d/README.md",
-          "revision": "8d150a51a4d8ad9aaeabb8c6a6be9f641571b94d",
+          "url": "https://github.com/sethchev/omarchy-philips-hue/blob/99ddf0de28769b5e0ae0848fa09adbc267b1b8f9/README.md",
+          "revision": "99ddf0de28769b5e0ae0848fa09adbc267b1b8f9",
           "path": "README.md",
-          "sha256": "16c06fe6660540d48462aa9c8c7d396226212bf4d63caae8ff3b89d352f425bd",
-          "evidence": "README.md lines 3-3:\nOmarchy / Quickshell bar widget for controlling Philips Hue lights over the bridge's local HTTPS APIs (v1 and v2).\n\nREADME.md lines 47-48:\n- Arch Linux + Omarchy (Quickshell-based shell)\n- `python3` (for the pairing script), `omarchy-shell`\n\nREADME.md lines 58-64:\nOn first run the bar shows a lightbulb icon. Click it to open the panel, then\nclick **Pair with bridge**. This opens a terminal — press the link button on\nyour Hue bridge when prompted. The script discovers the bridge, requests an\napplication key, checks whether v2 is available, and writes\n`~/.local/state/omarchy/settings/hue.json`. New pairings use v2 when the\nbridge supports it and otherwise use v1. The panel picks up the new\ncredentials automatically within seconds.\n\nREADME.md lines 337-342:\nThis copies `45-hue.sh` to `~/.config/omarchy/hooks/theme-set.d/` (making it\nexecutable) and writes a default `hue-theme.json` to\n`~/.config/omarchy/settings/` if you don't have one yet. Existing settings\nare preserved. Re-run the theme-sync installer after upgrading from a pre-v2 plugin so\nthe installed hook uses the shared v1/v2 client. No shell restart is needed —\nthe hook is picked up on the next `omarchy theme set`.\n\nREADME.md lines 433-436:\n- Automatic discovery tries **mDNS** first (`avahi-browse -t -r _hue._tcp`,\n  the same on-LAN mechanism the official Hue app uses), then falls back to\n  Philips' hosted lookup `discovery.meethue.com`. Pass an IP directly to\n  `pair.sh` to skip auto-discovery entirely."
+          "sha256": "27fef9817cf4c693e866dd23318c760305efe5b1a2c57eead7c4cd3b219a5f9a",
+          "evidence": "README.md lines 3-3:\nOmarchy / Quickshell bar widget for controlling Philips Hue lights over the bridge's local HTTPS APIs (v1 and v2).\n\nREADME.md lines 50-51:\n- Arch Linux + Omarchy (Quickshell-based shell)\n- `python3` (for the pairing script), `omarchy-shell`\n\nREADME.md lines 61-67:\nOn first run the bar shows a lightbulb icon. Click it to open the panel, then\nclick **Pair with bridge**. This opens a terminal — press the link button on\nyour Hue bridge when prompted. The script discovers the bridge, requests an\napplication key, checks whether v2 is available, and writes\n`~/.local/state/omarchy/settings/hue.json`. New pairings use v2 when the\nbridge supports it and otherwise use v1. The panel picks up the new\ncredentials automatically within seconds.\n\nREADME.md lines 160-171:\nMusic Sync and Screen Sync both require a bridge that supports the Hue\nEntertainment API:\n\n- A **second-generation (square) Hue Bridge or newer** (for example the Hue\n  Bridge Pro), with up-to-date firmware. First-generation **round** bridges do\n  not support Entertainment Areas or CLIP v2. Party Mode works on those bridges.\n- An **Entertainment Area** created in the Hue app that contains exactly the\n  color lights of the room you want to sync (Hue app → Settings → Entertainment\n  areas). The plugin uses existing areas and never changes their configuration.\n- **Entertainment pairing** — a separate application key and streaming key\n  requested once per bridge (see [Preparing Hue Entertainment](#preparing-hue-entertainment)).\n- System OpenSSL with DTLS 1.2 PSK support.\n\nREADME.md lines 279-281:\n**Screen Sync** mirrors your Wayland desktop colors onto a room's color lights.\nIt uses the same [Hue Entertainment requirements](#what-you-need-hub-support)\nas Music Sync, plus `grim` (install it with `omarchy pkg add grim` if needed).\n\nREADME.md lines 298-303:\nWhile Screen Sync is on, the local worker captures the whole desktop as a\nsmall downscaled PPM image with `grim` and samples the screen region around\neach light's saved position. The colors are streamed to the bridge over the\nHue Entertainment API at roughly 6–7 frames per second: each capture launches\n`grim` once, so this is intended for ambient/gaming bias lighting rather than\nframe-accurate TV synchronization. The whole desktop (all outputs) is sampled.\n\nREADME.md lines 341-347:\n### Privacy and screen handling\n\nScreenshots are held in memory as downscaled PPM data, never written to files,\nand never uploaded. Only the averaged RGB values for each light's region are\nsent to the local Hue bridge over the local network. Screen capture exists\nonly while Screen Sync is on and stops when it is turned off or the worker\nexits.\n\nREADME.md lines 432-437:\nThis copies `45-hue.sh` to `~/.config/omarchy/hooks/theme-set.d/` (making it\nexecutable) and writes a default `hue-theme.json` to\n`~/.config/omarchy/settings/` if you don't have one yet. Existing settings\nare preserved. Re-run the theme-sync installer after upgrading from a pre-v2 plugin so\nthe installed hook uses the shared v1/v2 client. No shell restart is needed —\nthe hook is picked up on the next `omarchy theme set`.\n\nREADME.md lines 528-531:\n- Automatic discovery tries **mDNS** first (`avahi-browse -t -r _hue._tcp`,\n  the same on-LAN mechanism the official Hue app uses), then falls back to\n  Philips' hosted lookup `discovery.meethue.com`. Pass an IP directly to\n  `pair.sh` to skip auto-discovery entirely."
         }
       ]
     },
@@ -5282,6 +5283,200 @@
           "path": "README.md",
           "sha256": "81a19defdb3c06ffdf6eaf04d73d9cc27b9e7f65deaf7d05acf077217db03a00",
           "evidence": "README.md lines 97-99:\n| Omarchy 4 | required | `omarchy-shell` and Quickshell |\n| **ImageMagick** | required for images | Reading colors out of a picture, and drawing backgrounds. Already on a standard Omarchy install. Without it the palette editor still works and the image half greys out with a reason. |\n| **python3** | required | Bounded, symlink-refusing file reads and the image header check. Part of a base Arch install. |\n\nREADME.md lines 130-130:\nThen restart the shell so it picks the plugin up:\n\nREADME.md lines 141-142:\nTheme Forge has no bar widget, so give it a way in. Omarchy configures Hyprland\nin Lua — add this to `~/.config/hypr/bindings.lua`:\n\nREADME.md lines 168-168:\nThe plugin ships a small CLI at `cli/theme-forge`. Put it on your PATH:\n\nREADME.md lines 212-212:\n1. `SUPER+SHIFT+T`, or run `theme-forge`."
+        }
+      ]
+    },
+    "lef.keyboard-layout": {
+      "repository": "https://github.com/Somnius/Keyboard-Layout-for-Omarchy",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy with Quickshell, Hyprland, xkbcli and Perl. Applying layout changes edits ~/.config/hypr/input.lua and saves a backup first."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/Somnius/Keyboard-Layout-for-Omarchy/blob/8c725607917a0aeedd8a34fe2095ef634be282b4/README.md",
+          "revision": "8c725607917a0aeedd8a34fe2095ef634be282b4",
+          "path": "README.md",
+          "sha256": "7865a42f633f32fff474ed020f2ae659ea794aef306f781b1ff18550e16a2bcb",
+          "evidence": "README.md lines 75-77:\n| `~/.config/hypr/input.lua` | Only when you press **Apply** or **Restore** | `kb_layout`, `kb_variant`, and the layout-switch part of `kb_options`. Everything else in the file is left as it is. |\n| `~/.config/omarchy/keyboard-layout/config.json` | When you change a panel setting | Placement, toast, and accent label |\n| `~/.config/omarchy/keyboard-layout/backups/` | Before every Apply or Restore, or on **Back up now** | Copies of `input.lua`. The newest 10 are kept. |\n\nREADME.md lines 83-83:\nOmarchy with its shell (Quickshell), Hyprland, `xkbcli`, and Perl with core modules only. All of these ship with Omarchy. Nothing extra needs installing."
+        }
+      ]
+    },
+    "eduard.power-timings": {
+      "repository": "https://github.com/eddygarcas/omarchy-power-timings",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Python 3 and Omarchy’s idle service. Suspend uses systemctl and relies on Omarchy’s sleep lock.",
+        "Writes to ~/.config/omarchy/shell.json. You must own the configuration directory and its path from your home directory must be free of symlinks."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/eddygarcas/omarchy-power-timings/blob/9b89cc2e30f381cf8c399dec2c714f857d231994/README.md",
+          "revision": "9b89cc2e30f381cf8c399dec2c714f857d231994",
+          "path": "README.md",
+          "sha256": "7e55fb9cd1fbccd8c3b51858f8ea5e391a42a44a713c9b8d1beac0464ce7731d",
+          "evidence": "README.md lines 53-55:\nSession locking before any suspend (manual or automatic) is already handled\nby Omarchy's own `omarchy-sleep-lock` service, so this plugin never needs to\nlock the screen itself before suspending.\n\nREADME.md lines 84-92:\n- Requires Python 3 on `PATH` — standard on any Omarchy install. No other\n  runtime dependencies, and no network access at all.\n- Reads `idle.*` in `~/.config/omarchy/shell.json` live through a Quickshell\n  `FileView` (same file the built-in idle service already owns). Writes go\n  through `power_timings_ctl.py` instead, never a direct path-based write:\n  the script opens `~/.config/omarchy` via an ancestor-nofollow,\n  owner-checked directory descriptor (refuses if any component from `$HOME`\n  down is a symlink, or if the directory isn't owned by you — but never\n  chmods it, since it's shared with the rest of Omarchy and every other\n\nREADME.md lines 100-104:\n- Reads `~/.local/state/omarchy/indicators/stay-awake` (the same file the\n  built-in \"Stay awake\" bar indicator manages) to pause auto-suspend.\n- Runs two commands, both already used by Omarchy's own system menu:\n  `omarchy-system-lock` (Lock now) and `systemctl suspend` (Suspend now, and\n  automatically once the configured suspend timeout elapses)."
+        }
+      ]
+    },
+    "brianirish.mouse-battery": {
+      "repository": "https://github.com/brianirish/omarchy-mouse-battery",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires a battery-reporting input device. UPower takes priority. Bluetooth mice need the Battery Service profile.",
+        "Logi Bolt devices that UPower misses need Solaar. The fallback checks every five minutes by default when UPower has no match."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/brianirish/omarchy-mouse-battery/blob/a0670bccf83bbfaae7f1b55aca99385b7c2eaaf0/README.md",
+          "revision": "a0670bccf83bbfaae7f1b55aca99385b7c2eaaf0",
+          "path": "README.md",
+          "sha256": "706399eef3be768e35404af1fe06e186cb369127698ff7442f775ffaf19d12f1",
+          "evidence": "README.md lines 6-9:\nA bar widget for [Omarchy](https://omarchy.org) that shows the battery level\nof your wireless mouse (or keyboard) — read straight from UPower, with no\npolling and no vendor daemon. Devices on a Logi Bolt receiver, which the\nkernel can't read, are picked up through [Solaar](https://github.com/pwr-Solaar/Solaar).\n\nREADME.md lines 117-122:\nThe fallback only runs while UPower reports no mouse or keyboard. It then runs\n`solaar show` every `solaarInterval` seconds (5 minutes by default; each run\ntakes a few seconds) and shows the first mouse, trackball, touchpad or\nkeyboard that reports a battery level. Without Solaar installed nothing\nhappens and the widget stays hidden as before. Devices UPower can see always\ntake priority, and for them nothing is polled.\n\nREADME.md lines 146-152:\n**Widget doesn't appear.** It's hidden when no device matches. Run\n`upower -e`; if your mouse isn't listed, UPower can't see it. On a Bolt\nreceiver (`lsusb | grep -i bolt`) install Solaar and check that `solaar show`\nprints a `Battery:` line for the device. For Logitech\nreceivers make sure `hid-logitech-hidpp` is loaded (`lsmod | grep hidpp`) —\nit is on stock Arch kernels. For Bluetooth mice the device must expose the\nBattery Service profile."
+        }
+      ]
+    },
+    "bvisagie.you-got-mail": {
+      "repository": "https://github.com/BVisagie/omarchy-you-got-mail",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4.5 or later and Python 3. Set up each mailbox in the terminal wizard.",
+        "Gmail needs gws and jq, HEY needs hey-cli and Outlook needs a Microsoft Graph app registration. Fastmail and IMAP use a token or app password.",
+        "Removing the plugin leaves account settings, secrets and cached data on disk."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/BVisagie/omarchy-you-got-mail/blob/5b558faf0c4a45c354c534e863f46576284f91e5/README.md",
+          "revision": "5b558faf0c4a45c354c534e863f46576284f91e5",
+          "path": "README.md",
+          "sha256": "fd06c2067db4c96f50766f65f0ea7cefdcc9c0a0958f9f186e6f75f04e8e1d48",
+          "evidence": "README.md lines 15-21:\n- [Omarchy](https://omarchy.org/) 4.5 or later. On Omarchy 4.0, use\n  [2.10.0](docs/UPDATING.md#staying-on-omarchy-40).\n- `python3`, and `jq` for Gmail.\n- For each mailbox, its provider's tool or credentials: [gws] for Gmail,\n  [hey-cli] for HEY, a Microsoft Graph app registration for Outlook, an API\n  token or app password for Fastmail and IMAP. [docs/ACCOUNTS.md](docs/ACCOUNTS.md)\n  has the steps.\n\nREADME.md lines 35-36:\nOpen the panel, press `m` for **Accounts**, then **Add account**: the setup\nwizard opens in a terminal. Or run it yourself:\n\nREADME.md lines 76-78:\nThat leaves `~/.config/omarchy-you-got-mail/` (accounts and secrets) and\n`~/.cache/omarchy-you-got-mail/` in place; delete them yourself if the machine\nis changing hands."
+        }
+      ]
+    },
+    "foamy.notification-center": {
+      "repository": "https://github.com/foamrider/foamy-notification-center",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4.5 or 4.6 with stock notifications or Foamy Notifications enabled, plus jq, wl-paste, GNU timeout and inotify-tools.",
+        "The bundled archive helper supports x86_64 and aarch64. Picture previews also need file and ImageMagick 7."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/foamrider/foamy-notification-center/blob/8c75a7d50a4dee9c960250578dbc9901d9320a6f/README.md",
+          "revision": "8c75a7d50a4dee9c960250578dbc9901d9320a6f",
+          "path": "README.md",
+          "sha256": "07afb4532a84f742c06ad32762b0d40446b30ce49614e8e7cf71b932410673aa",
+          "evidence": "README.md lines 9-15:\nRequires Omarchy 4.5 or 4.6 with stock notifications or Foamy Notifications enabled, `jq`, `wl-paste`, and GNU `timeout`, plus\n`inotify-tools`. The archive and the website favicon lookup are a bundled helper\n(`bin/x86_64`, `bin/aarch64`, built from `native/`); it needs no Python or Rust.\nOn other CPUs the center shows that the helper isn't available.\n\nFile-backed app icons, attached images, and picture previews require `file` and\nImageMagick 7 (`magick`). PNG, JPEG (including progressive JPEG), GIF, and WebP"
+        }
+      ]
+    },
+    "henri.clipvault": {
+      "repository": "https://github.com/Henri1130/omarchy-clipvault",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Replaces Omarchy’s built-in clipboard overlay and shares its history file.",
+        "Uses Omarchy’s wl-clipboard, wtype, hyprctl, jq, Perl, setpriv and Quickshell with Qt image support."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/Henri1130/omarchy-clipvault/blob/0b52198e612a68778304a97fa3bba4fed5812f25/README.md",
+          "revision": "0b52198e612a68778304a97fa3bba4fed5812f25",
+          "path": "README.md",
+          "sha256": "7de85330176b98bc5bd63f68d2b9d1908813e211ec985b5082e7d3c9cb628700",
+          "evidence": "README.md lines 20-20:\n- Shares the stock plugin's history file; pasting goes through the plugin's own `paste.sh`, which copies the exact entry and pastes it back into the window you were working in\n\nREADME.md lines 35-35:\nThat one command clones the plugin, validates the manifest, enables it, and disables `omarchy.clipboard`. Super+Ctrl+V then opens ClipVault.\n\nREADME.md lines 106-113:\nProvided by Omarchy; nothing extra to install:\n\n- `wl-clipboard` (`wl-paste` / `wl-copy`)\n- `wtype` and `hyprctl` (paste and refocus)\n- `jq`\n- `perl` (core modules only; image sanitizing)\n- `setpriv` (util-linux)\n- Quickshell / Qt image support"
+        }
+      ]
+    },
+    "io.github.cbayschm74.deepl-clipboard": {
+      "repository": "https://github.com/cbayschm74/deepl-omarchy",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy with Hyprland, Electron (electron43 preferred) and wl-clipboard. Error notices use libnotify.",
+        "DeepL processes submitted text. Signing in is optional and the browser profile persists between launches."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/cbayschm74/deepl-omarchy/blob/c43db86301d2ae75ee27ab53130317dabf7f2c2a/README.md",
+          "revision": "c43db86301d2ae75ee27ab53130317dabf7f2c2a",
+          "path": "README.md",
+          "sha256": "d4c00abd731c76bdb7b421a203862301e359c818140f95ce144330def87b4e35",
+          "evidence": "README.md lines 28-31:\n- Omarchy with Hyprland and the Omarchy shell\n- Electron (`electron43` is preferred and tested; `electron` is also detected)\n- `wl-clipboard`\n- `libnotify` (used only when clipboard text cannot be read)\n\nREADME.md lines 77-85:\nA DeepL account is not technically required for ordinary translation, but\nDeepL may present repeated human-verification challenges to logged-out embedded\nbrowsers. Signing in is therefore recommended for a smoother experience.\n\nThe first launch with a new profile shows the complete DeepL page so free and\npaid users can sign in through DeepL's normal login flow. Press `Ctrl+Shift+M`\nto switch between the complete page and compact translator at any time. The\naccount session remains available between launches in\n`~/.local/share/deepl-omarchy`.\n\nREADME.md lines 110-113:\nThe persistent browser profile is stored outside the repository at\n`~/.local/share/deepl-omarchy`. Never commit that directory. Text submitted\nfor translation is processed by DeepL under DeepL's own terms and privacy\npolicy."
+        }
+      ]
+    },
+    "com.columbiafoundry.loderunner": {
+      "repository": "https://github.com/gregoftheweb/omarchy-loderunner",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Open the overlay with Omarchy’s shell toggle or assign your own shortcut. No shortcut is set by default."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/gregoftheweb/omarchy-loderunner/blob/6b15e7a6e250ece4c5b02b0236c43e3f9b7b10ef/README.md",
+          "revision": "6b15e7a6e250ece4c5b02b0236c43e3f9b7b10ef",
+          "path": "README.md",
+          "sha256": "6c074905621ed692da4c6c81582d8c6fc6b50c654745a15e74c33111569e8f3e",
+          "evidence": "README.md lines 35-38:\n| `manifest.json`   | Omarchy plugin manifest (`kind: overlay`)                                                                                      |\n| `LodeRunner.qml`  | Overlay window + cabinet chrome + key routing + screen SM                                                                      |\n| `TitleScreen.qml` | Title screen (visual only)                                                                                                     |\n| `Playfield.qml`   | Renders a level, runs the loop, feeds input to the engine                                                                      |\n\nREADME.md lines 74-82:\n## Run\n\n```bash\nomarchy-shell shell toggle com.columbiafoundry.loderunner\n```\n\nNo shortcut key ships by default. Bind one yourself — either with Omaplug's\nkeyboard-shortcut recorder (plugin **⋮** menu → **Keyboard shortcut**), or by\nadding a line to `~/.config/hypr/bindings.lua`:"
+        }
+      ]
+    },
+    "yashwanth.link": {
+      "repository": "https://github.com/yashwk/OmaNetHub",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires UFW. The panel can list rules only if your user can read /etc/ufw/user.rules. Changes need authorization through noninteractive sudo or pkexec with Polkit.",
+        "The network panel uses Quickshell and NetworkManager. Tailnet features use Tailscale."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/yashwk/OmaNetHub/blob/1fbacd09ddec6f3a6a12173b86bca2028ab962f5/README.md",
+          "revision": "1fbacd09ddec6f3a6a12173b86bca2028ab962f5",
+          "path": "README.md",
+          "sha256": "8b364f3a98e0676a95616b801b043a9149d73f3c454c1dde1cb9132213929e30",
+          "evidence": "README.md lines 31-31:\n- Live connection and connectivity state from Quickshell's native `Networking` service (NetworkManager over D-Bus)\n\nREADME.md lines 42-44:\n### Tailnet (Tailscale)\n- Status card for this device: hostname, Tailscale IP, OS icon, online / `NeedsLogin` status with **Sign In** action, and toggle\n- Multi-account profile switcher (`tailscale switch --list`)\n\nREADME.md lines 53-58:\n### Firewall (UFW)\n- UFW status card: active/inactive, rule count, default incoming policy, and enable/disable toggle\n- Allowed/limited incoming rules list (parsed from `/etc/ufw/user.rules`) with per-rule close action\n- Open a port: port number, `TCP`/`UDP`, `Allow`/`Limit` mode, quick source presets (`Any` / `Tailnet 100.64.0.0/10` / custom CIDR), optional comment, and port presets (`22`, `80`, `3000`, `5173`, `8080`)\n- Uses passwordless `sudo -n` when configured, falling back to `pkexec` (Omarchy Polkit)\n- View verbose status in floating terminal"
+        },
+        {
+          "url": "https://github.com/yashwk/OmaNetHub/blob/1fbacd09ddec6f3a6a12173b86bca2028ab962f5/status.sh",
+          "revision": "1fbacd09ddec6f3a6a12173b86bca2028ab962f5",
+          "path": "status.sh",
+          "sha256": "da9dfafd320dcce86210c002d7ccd104f2f7a22b908dba65c62206245ca022e9",
+          "evidence": "status.sh lines 249-252:\n(\n  fw_state=$(timeout 3 systemctl is-active ufw 2>/dev/null)\n  [ \"$fw_state\" = \"active\" ] && a=1 || a=0\n  rules=$(grep -c \"^-A ufw-user-input\" /etc/ufw/user.rules 2>/dev/null || echo 0)\n\nstatus.sh lines 259-260:\n  if [ -r /etc/ufw/user.rules ]; then\n    awk '/^### tuple ###/ {"
+        }
+      ]
+    },
+    "neat.citadel": {
+      "repository": "https://github.com/NeatOuk/citadel",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "To block traffic, install the separate root helper citadel-helper and enable Settings → Enforcement. The plugin documents version 1.3.2 for all features. Monitoring works without the helper.",
+        "The helper applies nftables rules and restores policies at boot. Polkit allows an active local wheel user to invoke it without a password.",
+        "Requires Python, iproute2, pacman, libnotify and wl-clipboard."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/NeatOuk/citadel/blob/3e158b0ccd5eb5fa69484c80cba28aebdbaebbae/README.md",
+          "revision": "3e158b0ccd5eb5fa69484c80cba28aebdbaebbae",
+          "path": "README.md",
+          "sha256": "c02433f94729cbc8d147081cb2182acb7aa0452f9313f34f7618bbb09bfd3915",
+          "evidence": "README.md lines 37-40:\nCitadel watches and asks without any extra software. To actually **block**\ntraffic it needs **[citadel-helper](https://github.com/NeatOuk/citadel-helper)**,\na small root helper that turns your policies into nftables rules. This release\nis built and tested with **citadel-helper 1.3.2** ([tag `v1.3.2`](https://github.com/NeatOuk/citadel-helper/releases/tag/v1.3.2)).\n\nREADME.md lines 48-54:\n| Helper version | What works |\n|---|---|\n| older than 1.1.1, or the unreleased 1.2.0 build | nothing privileged: both have a security bug, so Citadel never sends them rules or kill requests, and Settings asks you to update |\n| 1.1.1 | blocking |\n| 1.2.1 | + catching very short connections |\n| 1.3.0 | + per-app proxy routing |\n| 1.3.2 | + real host names (lets Citadel read the names apps look up from systemd-resolved) |\n\nREADME.md lines 67-67:\nThen open Citadel from the tower icon in the bar. Go to **Settings → Enforcement** and turn it on.\n\nREADME.md lines 267-274:\nWatching and the gate work without root. To actually **drop** blocked traffic,\nCitadel uses [citadel-helper](https://github.com/NeatOuk/citadel-helper). See\n[Install](#install). Then switch **Settings → Enforcement** on. The helper provides:\n\n- `/usr/lib/citadel/citadel-enforcer`: root-owned. It accepts only validated IPs, ports and cgroups inside your own user slice, and only touches `table inet citadel`.\n- a polkit rule, so the active local `wheel` user can run exactly that helper without a password (anyone else is asked for an admin password)\n- `citadel-restore.service`, which restores your policies at boot\n- `citadel-off`, an emergency off switch for any terminal"
+        },
+        {
+          "url": "https://github.com/NeatOuk/citadel/blob/3e158b0ccd5eb5fa69484c80cba28aebdbaebbae/manifest.json",
+          "revision": "3e158b0ccd5eb5fa69484c80cba28aebdbaebbae",
+          "path": "manifest.json",
+          "sha256": "69da13df90f7986eb63a674f11d92983bc568a85bc6f0f88c30fc0d5acd43c45",
+          "evidence": "manifest.json lines 26-33:\n  \"requirements\": {\n    \"packages\": [\n      \"python\",\n      \"iproute2\",\n      \"pacman\",\n      \"libnotify\",\n      \"wl-clipboard\"\n    ],\n\nmanifest.json lines 37-37:\n      \"citadel-helper\": \">= 1.1.1 to block; 1.3.2 (tag v1.3.2) for every feature: short connections, proxy routing, host names. https://github.com/NeatOuk/citadel-helper (build with makepkg -si)\""
         }
       ]
     }

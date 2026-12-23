@@ -521,6 +521,56 @@
       "contractVersion": 3
     },
     {
+      "pluginId": "neat.citadel",
+      "typeId": "app-network-blocking",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "inspect-app-connections",
+        "block-app-network",
+        "unblock-app-network"
+      ],
+      "reason": "Inspect live connections by app in the Traffic tab. Block an app’s outbound traffic or select it again to remove the block.",
+      "constraints": [
+        "A first packet can leave before a decision. System services are exempt.",
+        "Commands sharing a terminal are filtered by destination. Blocking an interpreter affects every program using it."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/NeatOuk/citadel/blob/3e158b0ccd5eb5fa69484c80cba28aebdbaebbae/README.md",
+        "revision": "3e158b0ccd5eb5fa69484c80cba28aebdbaebbae",
+        "path": "README.md",
+        "sha256": "c02433f94729cbc8d147081cb2182acb7aa0452f9313f34f7618bbb09bfd3915",
+        "evidence": "README.md lines 140-141:\n| **Traffic** | Live connections grouped by app: host, country, ports, bytes and rate in both directions, and why each one is allowed or blocked. Allow or Block an app, or a single destination. With proxies set up, a **Proxy** tab shows each proxy's health, what it carries now and in the last 5 minutes, the policies routing through it, and recent failures. |\n| **Policies** | Your policies. Each can cover an app, a host (domains include subdomains), an IP or CIDR, a port, or a combination. Scope them to a zone or to all zones. The most specific policy wins, and Block wins ties. An Allow policy can also set a **Route** (direct or via a proxy, see [Proxy routing](#proxy-routing)). Search by app, host, IP or proxy; show only the ones **added by you**, **from the gate**, blocks or proxy routes; sort newest first or by precedence. Edit or remove them, or export and import through the clipboard. |\n\nREADME.md lines 280-284:\nBlocking is per app, not per address. nftables matches the app's own systemd scope (`socket cgroupv2`), so \"block Chromium\" stops Chromium while other apps can still reach the same server. Blocking a host also ends its live connections (`ss -K`).\n\nWhat the firewall never touches:\n- System services such as WARP, NetworkManager and DNS always pass.\n- Established connections are only cut on purpose.\n\nREADME.md lines 288-291:\n- **The first packet may leave.** Citadel sees a new connection within one refresh, and a moment before it answers the gate. Every later attempt follows your verdict.\n- **Very short connections** are caught through the kernel log when *Catch short connections* is on (helper 1.2+). Without it they can slip between refreshes.\n- **Command-line tools inside a terminal** share the terminal's scope, so their policies are enforced per destination within that scope. The policy is marked this way.\n- **Blocking an interpreter** (e.g. `python3.14`) blocks every program running on it."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/NeatOuk/citadel/blob/3e158b0ccd5eb5fa69484c80cba28aebdbaebbae/README.md",
+          "revision": "3e158b0ccd5eb5fa69484c80cba28aebdbaebbae",
+          "path": "README.md",
+          "sha256": "c02433f94729cbc8d147081cb2182acb7aa0452f9313f34f7618bbb09bfd3915",
+          "evidence": "README.md lines 140-141:\n| **Traffic** | Live connections grouped by app: host, country, ports, bytes and rate in both directions, and why each one is allowed or blocked. Allow or Block an app, or a single destination. With proxies set up, a **Proxy** tab shows each proxy's health, what it carries now and in the last 5 minutes, the policies routing through it, and recent failures. |\n| **Policies** | Your policies. Each can cover an app, a host (domains include subdomains), an IP or CIDR, a port, or a combination. Scope them to a zone or to all zones. The most specific policy wins, and Block wins ties. An Allow policy can also set a **Route** (direct or via a proxy, see [Proxy routing](#proxy-routing)). Search by app, host, IP or proxy; show only the ones **added by you**, **from the gate**, blocks or proxy routes; sort newest first or by precedence. Edit or remove them, or export and import through the clipboard. |\n\nREADME.md lines 280-284:\nBlocking is per app, not per address. nftables matches the app's own systemd scope (`socket cgroupv2`), so \"block Chromium\" stops Chromium while other apps can still reach the same server. Blocking a host also ends its live connections (`ss -K`).\n\nWhat the firewall never touches:\n- System services such as WARP, NetworkManager and DNS always pass.\n- Established connections are only cut on purpose.\n\nREADME.md lines 288-291:\n- **The first packet may leave.** Citadel sees a new connection within one refresh, and a moment before it answers the gate. Every later attempt follows your verdict.\n- **Very short connections** are caught through the kernel log when *Catch short connections* is on (helper 1.2+). Without it they can slip between refreshes.\n- **Command-line tools inside a terminal** share the terminal's scope, so their policies are enforced per destination within that scope. The policy is marked this way.\n- **Blocking an interpreter** (e.g. `python3.14`) blocks every program running on it."
+        },
+        {
+          "url": "https://github.com/NeatOuk/citadel/blob/3e158b0ccd5eb5fa69484c80cba28aebdbaebbae/views/TrafficView.qml",
+          "revision": "3e158b0ccd5eb5fa69484c80cba28aebdbaebbae",
+          "path": "views/TrafficView.qml",
+          "sha256": "1b0a587747de2c58f9ef963e1a9022a272a9e5a5818ef634de4bbbe13bb0b262",
+          "evidence": "views/TrafficView.qml lines 196-202:\n          LinkButton {\n            p: root.p\n            danger: true\n            visible: !grp.modelData.system && !!grp.modelData.exe\n            text: grp.appRule && grp.appRule.action === \"deny\" ? \"Blocked ✕\" : \"Block app\"\n            onClicked: grp.appRule && grp.appRule.action === \"deny\"\n              ? root.s.removeRule(grp.appRule.id) : root.s.denyApp(grp.modelData.exe, grp.modelData.viaId)"
+        },
+        {
+          "url": "https://github.com/NeatOuk/citadel/blob/3e158b0ccd5eb5fa69484c80cba28aebdbaebbae/Service.qml",
+          "revision": "3e158b0ccd5eb5fa69484c80cba28aebdbaebbae",
+          "path": "Service.qml",
+          "sha256": "5bb9df015ba69d55a8671969b7d9d4ad797980754e82d6ce31c4bd18096748c5",
+          "evidence": "Service.qml lines 513-517:\n  function removeRule(id) {\n    rules = rules.filter(function(r) { return r.id !== id })\n    save(); _sendConfig(); _reevaluate()\n    if (enforce) _syncEnforcement(true)\n  }\n\nService.qml lines 524-525:\n  function allowApp(exe, viaId) { addRule({ app: exe, via: viaId || \"*\", action: \"allow\" }) }\n  function denyApp(exe, viaId) { addRule({ app: exe, via: viaId || \"*\", action: \"deny\" }) }"
+        }
+      ],
+      "metadataHash": "77e4f364fc56abb277e0719396ad3a233e670b9639404f7ad1096805f4c61c7d",
+      "contractVersion": 3
+    },
+    {
       "pluginId": "vesp.omasnitch",
       "typeId": "app-network-blocking",
       "contractVersion": 3,
@@ -1437,10 +1487,10 @@
       "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/tmn73/omarchy-calendar/blob/2e9fa1ce8c534cf5a0f21fd3aa84f59b55f2e59b/README.md",
-        "revision": "2e9fa1ce8c534cf5a0f21fd3aa84f59b55f2e59b",
+        "url": "https://github.com/tmn73/omarchy-calendar/blob/90f6b7c5d08a19f484569ebd93d0ded0c89c42a8/README.md",
+        "revision": "90f6b7c5d08a19f484569ebd93d0ded0c89c42a8",
         "path": "README.md",
-        "sha256": "923aaa2598f34c4c22dd5a993ca51925f19bcec54c4527cb77425ea7f3332910",
+        "sha256": "46a2b6dbac06c25c22f9ddc5257b63bc4480cd8b55e2c7a29bb24cb4ef1d6ddb",
         "evidence": "README.md lines 3-5:\n**Your calendar, in your Omarchy bar.** A month view with your real events\non it, a bar that tells you what is coming before it starts, and a form to\ncreate or edit events without leaving the desktop.\n\nREADME.md lines 7-15:\nWhere your events come from:\n\n- **Google Calendar**, read and write. See [Sync your Google Calendar](#sync-your-google-calendar)\n- **iCloud, Nextcloud, Fastmail or any other CalDAV server**, read and write\n  (community-maintained). See [Sync from iCloud or CalDAV](#sync-from-icloud-or-caldav)\n- **Any iCal feed**, read only. See [Sync from the secret iCal address](#sync-from-the-secret-ical-address)\n- **Anything else**: the widget reads a plain JSON file, so caldir, khal or\n  vdirsyncer work just as well. See [Sync from caldir](#sync-from-caldir) and\n  [Use another source](#use-another-source)\n\nREADME.md lines 19-21:\nIt replaces the built-in clock rather than sitting beside it, so you keep one\nicon. Left click opens a month calendar with your real events on it. When\nsomething is close, the bar itself stops being just a clock and tells you:\n\nREADME.md lines 25-25:\nThe clock stays. This widget takes the desktop clock's place, so trading the"
       }
     },
@@ -1487,6 +1537,31 @@
         "path": "catalog.json",
         "evidence": "plugins[1147].description (clipbasket.clipboard): Clipboard history for Omarchy — search everything you have copied"
       }
+    },
+    {
+      "pluginId": "henri.clipvault",
+      "typeId": "clipboard",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "browse-clipboard-history",
+        "reuse-clipboard-entry"
+      ],
+      "reason": "Search saved text, images and files, pin entries, then paste a selection into the previous window or copy it again.",
+      "constraints": [
+        "Even unpinned history survives reboots. Text over 1 MiB and images over 50 MiB are dropped."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/Henri1130/omarchy-clipvault/blob/0b52198e612a68778304a97fa3bba4fed5812f25/README.md",
+        "revision": "0b52198e612a68778304a97fa3bba4fed5812f25",
+        "path": "README.md",
+        "sha256": "7de85330176b98bc5bd63f68d2b9d1908813e211ec985b5082e7d3c9cb628700",
+        "evidence": "README.md lines 15-23:\n- Searchable history of text, images, and copied files\n- Pin items so they stay at the top and survive **Clear all**\n- Unpinned history also persists across reboots (hybrid model)\n- Two-pane popup: filtered list on the left, full preview on the right\n- Per-row **📌** pin and **✕** delete buttons, plus **Clear all** in the header\n- Shares the stock plugin's history file; pasting goes through the plugin's own `paste.sh`, which copies the exact entry and pastes it back into the window you were working in\n- Reliable mouse use: clicks on a row always paste that row, scrolling is smooth, and pinning or deleting does not make the list jump\n- History and screenshot files are private (`600` / `700`); history is written under `umask 077` so a save never leaves the file world-readable; pasted text is shown as plain text, not HTML\n- Oversized clipboard payloads are dropped (1 MiB text, 50 MiB per image) before they are decoded, stored, or loaded into the overlay\n\nREADME.md lines 53-57:\n| Open / close | `Super+Ctrl+V` |\n| Filter | start typing right away, or click the search box to edit the text (caret, mouse selection) |\n| Clear search | `Ctrl+U`, or `Esc` |\n| Paste selected | `Enter` or click the row |\n| Copy selected (no paste) | `Shift+Enter` |"
+      },
+      "metadataHash": "d26b844893a36c73541c9a6d330cbb8dfe7d355bc6aaf75f1e7ca60710c63b0e",
+      "contractVersion": 1
     },
     {
       "pluginId": "io.github.maajix.spotlight",
@@ -3669,6 +3744,70 @@
       }
     },
     {
+      "pluginId": "yashwanth.link",
+      "typeId": "firewall",
+      "decision": "qualified",
+      "role": "substantial-secondary",
+      "capabilities": [
+        "inspect-host-firewall-rules",
+        "add-host-firewall-rule",
+        "remove-host-firewall-rule"
+      ],
+      "reason": "The network hub lists incoming UFW rules, lets you allow or limit a TCP or UDP port and can remove a selected port rule.",
+      "constraints": [
+        "The panel checks the first 50 entries in /etc/ufw/user.rules. It skips rules that cover all ports and omits the separate IPv6 rules file.",
+        "Use it for basic port rules. Check source restrictions in UFW before removing a rule."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/yashwk/OmaNetHub/blob/1fbacd09ddec6f3a6a12173b86bca2028ab962f5/README.md",
+        "revision": "1fbacd09ddec6f3a6a12173b86bca2028ab962f5",
+        "path": "README.md",
+        "sha256": "8b364f3a98e0676a95616b801b043a9149d73f3c454c1dde1cb9132213929e30",
+        "evidence": "README.md lines 53-58:\n### Firewall (UFW)\n- UFW status card: active/inactive, rule count, default incoming policy, and enable/disable toggle\n- Allowed/limited incoming rules list (parsed from `/etc/ufw/user.rules`) with per-rule close action\n- Open a port: port number, `TCP`/`UDP`, `Allow`/`Limit` mode, quick source presets (`Any` / `Tailnet 100.64.0.0/10` / custom CIDR), optional comment, and port presets (`22`, `80`, `3000`, `5173`, `8080`)\n- Uses passwordless `sudo -n` when configured, falling back to `pkexec` (Omarchy Polkit)\n- View verbose status in floating terminal\n\nREADME.md lines 101-103:\n- `1` / `2` / `3` or `Left` / `Right`: switch between Network, Tailnet, and Firewall tabs\n- `Up` / `Down`: move cursor through Wi-Fi networks, Tailnet peers, or UFW rules\n- `Enter` / `Space`: connect or open credentials on a Wi-Fi row, send Taildrop on a peer, or delete a selected UFW rule"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/yashwk/OmaNetHub/blob/1fbacd09ddec6f3a6a12173b86bca2028ab962f5/README.md",
+          "revision": "1fbacd09ddec6f3a6a12173b86bca2028ab962f5",
+          "path": "README.md",
+          "sha256": "8b364f3a98e0676a95616b801b043a9149d73f3c454c1dde1cb9132213929e30",
+          "evidence": "README.md lines 53-58:\n### Firewall (UFW)\n- UFW status card: active/inactive, rule count, default incoming policy, and enable/disable toggle\n- Allowed/limited incoming rules list (parsed from `/etc/ufw/user.rules`) with per-rule close action\n- Open a port: port number, `TCP`/`UDP`, `Allow`/`Limit` mode, quick source presets (`Any` / `Tailnet 100.64.0.0/10` / custom CIDR), optional comment, and port presets (`22`, `80`, `3000`, `5173`, `8080`)\n- Uses passwordless `sudo -n` when configured, falling back to `pkexec` (Omarchy Polkit)\n- View verbose status in floating terminal\n\nREADME.md lines 101-103:\n- `1` / `2` / `3` or `Left` / `Right`: switch between Network, Tailnet, and Firewall tabs\n- `Up` / `Down`: move cursor through Wi-Fi networks, Tailnet peers, or UFW rules\n- `Enter` / `Space`: connect or open credentials on a Wi-Fi row, send Taildrop on a peer, or delete a selected UFW rule"
+        },
+        {
+          "url": "https://github.com/yashwk/OmaNetHub/blob/1fbacd09ddec6f3a6a12173b86bca2028ab962f5/status.sh",
+          "revision": "1fbacd09ddec6f3a6a12173b86bca2028ab962f5",
+          "path": "status.sh",
+          "sha256": "da9dfafd320dcce86210c002d7ccd104f2f7a22b908dba65c62206245ca022e9",
+          "evidence": "status.sh lines 259-264:\n  if [ -r /etc/ufw/user.rules ]; then\n    awk '/^### tuple ###/ {\n      action = $4;\n      proto = $5;\n      port = $6;\n      src = $7;\n\nstatus.sh lines 271-276:\n      print action \"\\t\" proto \"\\t\" port \"\\t\" src \"\\t\" comment\n    }' /etc/ufw/user.rules 2>/dev/null | head -n 50 | while IFS=$'\\t' read -r action proto port src raw_comment; do\n      comment=$(decode_hex \"$raw_comment\")\n      clean_comment=$(strip_delims \"$comment\")\n      printf 'fwrule\\t%s\\t%s\\t%s\\t%s\\t%s\\n' \"$(strip_delims \"$action\")\" \"$(strip_delims \"$proto\")\" \"$(strip_delims \"$port\")\" \"$(strip_delims \"$src\")\" \"$clean_comment\"\n    done >>\"$tmp/fw\""
+        },
+        {
+          "url": "https://github.com/yashwk/OmaNetHub/blob/1fbacd09ddec6f3a6a12173b86bca2028ab962f5/Model.js",
+          "revision": "1fbacd09ddec6f3a6a12173b86bca2028ab962f5",
+          "path": "Model.js",
+          "sha256": "630c8692200a5347ce5f77326174048c4074ca3c190d7628ffbd1d513f94d58a",
+          "evidence": "Model.js lines 290-306:\n    } else if (parts[0] === \"fwrule\" && parts.length >= 4) {\n      var action = sanitizeText(parts[1])\n      var proto = sanitizeText(parts[2])\n      var port = sanitizeText(parts[3])\n      var src = (parts.length >= 5) ? sanitizeText(parts[4]) : \"\"\n      var comment = (parts.length >= 6) ? sanitizeText(parts[5]) : \"\"\n      var ruleKey = action + \":\" + port + \"/\" + proto + \":\" + src + \":\" + comment\n      if (!seenRules[ruleKey] && port && port !== \"any\" && fwRuleList.length < 50) {\n        seenRules[ruleKey] = true\n        fwRuleList.push({\n          action: action.toUpperCase(),\n          proto: proto.toUpperCase(),\n          port: port,\n          src: (src === \"0.0.0.0/0\" || src === \"::/0\" || src === \"\") ? \"Anywhere\" : src,\n          rawSrc: src,\n          comment: comment\n        })"
+        },
+        {
+          "url": "https://github.com/yashwk/OmaNetHub/blob/1fbacd09ddec6f3a6a12173b86bca2028ab962f5/Panel.qml",
+          "revision": "1fbacd09ddec6f3a6a12173b86bca2028ab962f5",
+          "path": "Panel.qml",
+          "sha256": "47e9742e2d7efdf13ba8bc9413933ba5ad40fa941b376964320f54e6c326f284",
+          "evidence": "Panel.qml lines 2650-2656:\n                        onClicked: root.runAction([\n                          \"fw-close\",\n                          modelData.port,\n                          modelData.proto.toLowerCase(),\n                          modelData.rawSrc || \"\",\n                          modelData.action.toLowerCase()\n                        ])\n\nPanel.qml lines 2756-2758:\n                  onClicked: {\n                    root.runAction([\"fw-open\", root.fwNewPort, root.fwNewProto, root.fwNewFrom, root.fwNewMode, root.fwNewComment])\n                    root.fwNewPort = \"\""
+        },
+        {
+          "url": "https://github.com/yashwk/OmaNetHub/blob/1fbacd09ddec6f3a6a12173b86bca2028ab962f5/action.sh",
+          "revision": "1fbacd09ddec6f3a6a12173b86bca2028ab962f5",
+          "path": "action.sh",
+          "sha256": "de9237919957923370a7e6c5ba6983cfe29726d4d3e7159a833f34f0a4fc4394",
+          "evidence": "action.sh lines 505-508:\n    rule=\"$port\"\n    [ -n \"$proto\" ] && rule=\"$port/$proto\"\n    if [ -z \"$from_src\" ] && [ -z \"$comment\" ]; then\n      run_priv ufw \"$mode\" \"$rule\" && notify \"Port $rule ($mode) opened\" || { fail \"Port $rule not opened\"; exit 1; }\n\naction.sh lines 538-540:\n    if [ \"$from_src\" = \"any\" ] || [ \"$from_src\" = \"Anywhere\" ] || [ \"$from_src\" = \"0.0.0.0/0\" ] || [ \"$from_src\" = \"::/0\" ]; then\n      from_src=\"\"\n    fi\n\naction.sh lines 547-550:\n    rule=\"$port\"\n    [ -n \"$proto\" ] && rule=\"$port/$proto\"\n    if [ -z \"$from_src\" ]; then\n      run_priv ufw delete \"$action_kind\" \"$rule\" && notify \"Port $rule closed\" || { fail \"Port $rule not closed\"; exit 1; }"
+        }
+      ],
+      "metadataHash": "537c2d12a51c88ac53e5dd6f8e785f6eae9a353d8c93ce540b5402509cfb59c4",
+      "contractVersion": 3
+    },
+    {
       "pluginId": "bibek.focusd",
       "typeId": "focus",
       "contractVersion": 1,
@@ -4032,6 +4171,48 @@
       }
     },
     {
+      "pluginId": "eduard.power-timings",
+      "typeId": "idle-sleep",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "configure-idle-timeouts",
+        "configure-idle-actions"
+      ],
+      "reason": "Sets screensaver and lock delays and lets you schedule automatic suspend or turn it off. Stay Awake pauses automatic suspend.",
+      "constraints": [
+        "Adjusting a timer can move the next one to a later preset. Screensaver and lock changes may need an idle cycle or a shell restart to take effect.",
+        "Removing the plugin stops automatic suspend but keeps the screensaver and lock settings."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/eddygarcas/omarchy-power-timings/blob/9b89cc2e30f381cf8c399dec2c714f857d231994/README.md",
+        "revision": "9b89cc2e30f381cf8c399dec2c714f857d231994",
+        "path": "README.md",
+        "sha256": "7e55fb9cd1fbccd8c3b51858f8ea5e391a42a44a713c9b8d1beac0464ce7731d",
+        "evidence": "README.md lines 36-49:\n- **Manage power timings** — a switch at the top. Turn it off to disable\n  everything below and let the system's own idle defaults apply (screensaver\n  and lock keep working as Omarchy ships them; auto-suspend is disabled).\n- **Screensaver after** / **Lock after** — sliders, marked at each preset\n  stop, that write straight into `idle.screensaver` / `idle.lock` in\n  `~/.config/omarchy/shell.json`, the same keys the built-in idle service\n  already reads.\n- **Suspend after** — a new `idle.suspend` timeout, also a marked slider\n  (\"Never\" at the low end). A background service (`Service.qml`) watches for\n  that much idle time and runs `systemctl suspend`. It respects the existing\n  \"Stay awake\" indicator, so turning that on also pauses auto-suspend.\n- The three sliders always keep screensaver < lock < suspend (\"Never\" is\n  exempt): dragging one past a neighbor pushes that neighbor forward to its\n  own next preset instead of landing on an invalid order.\n\nREADME.md lines 59-66:\nChanging `idle.screensaver` / `idle.lock` while the shell is already running\ndoesn't reliably re-arm a countdown that's already in flight — in testing, a\nnew short timeout sat for 90+ seconds with no effect until the shell was\nrestarted, at which point it fired right on schedule. This is a property of\nOmarchy's built-in idle-notify plumbing that these sliders write into, not\nsomething this plugin controls. If releasing a slider doesn't seem to take\neffect immediately, run `omarchy restart shell` (or just wait through one\nnatural idle → active cycle) to make it stick.\n\nREADME.md lines 74-78:\nThis deletes `~/.config/omarchy/plugins/eduard.power-timings/`, removes the\nwidget from your bar layout, and stops the background auto-suspend timer.\nIt does **not** revert `idle.screensaver` / `idle.lock` / `idle.suspend` in\n`shell.json` — whatever values were last set stay in effect (the built-in\nidle service keeps reading `idle.screensaver` / `idle.lock` either way)."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/eddygarcas/omarchy-power-timings/blob/9b89cc2e30f381cf8c399dec2c714f857d231994/README.md",
+          "revision": "9b89cc2e30f381cf8c399dec2c714f857d231994",
+          "path": "README.md",
+          "sha256": "7e55fb9cd1fbccd8c3b51858f8ea5e391a42a44a713c9b8d1beac0464ce7731d",
+          "evidence": "README.md lines 36-49:\n- **Manage power timings** — a switch at the top. Turn it off to disable\n  everything below and let the system's own idle defaults apply (screensaver\n  and lock keep working as Omarchy ships them; auto-suspend is disabled).\n- **Screensaver after** / **Lock after** — sliders, marked at each preset\n  stop, that write straight into `idle.screensaver` / `idle.lock` in\n  `~/.config/omarchy/shell.json`, the same keys the built-in idle service\n  already reads.\n- **Suspend after** — a new `idle.suspend` timeout, also a marked slider\n  (\"Never\" at the low end). A background service (`Service.qml`) watches for\n  that much idle time and runs `systemctl suspend`. It respects the existing\n  \"Stay awake\" indicator, so turning that on also pauses auto-suspend.\n- The three sliders always keep screensaver < lock < suspend (\"Never\" is\n  exempt): dragging one past a neighbor pushes that neighbor forward to its\n  own next preset instead of landing on an invalid order.\n\nREADME.md lines 59-66:\nChanging `idle.screensaver` / `idle.lock` while the shell is already running\ndoesn't reliably re-arm a countdown that's already in flight — in testing, a\nnew short timeout sat for 90+ seconds with no effect until the shell was\nrestarted, at which point it fired right on schedule. This is a property of\nOmarchy's built-in idle-notify plumbing that these sliders write into, not\nsomething this plugin controls. If releasing a slider doesn't seem to take\neffect immediately, run `omarchy restart shell` (or just wait through one\nnatural idle → active cycle) to make it stick.\n\nREADME.md lines 74-78:\nThis deletes `~/.config/omarchy/plugins/eduard.power-timings/`, removes the\nwidget from your bar layout, and stops the background auto-suspend timer.\nIt does **not** revert `idle.screensaver` / `idle.lock` / `idle.suspend` in\n`shell.json` — whatever values were last set stay in effect (the built-in\nidle service keeps reading `idle.screensaver` / `idle.lock` either way)."
+        },
+        {
+          "url": "https://github.com/eddygarcas/omarchy-power-timings/blob/9b89cc2e30f381cf8c399dec2c714f857d231994/Service.qml",
+          "revision": "9b89cc2e30f381cf8c399dec2c714f857d231994",
+          "path": "Service.qml",
+          "sha256": "cd36007642f7b2c15eb42c3fbfe33dc639ae3d9658d003838c8fe74cb86bfa63",
+          "evidence": "Service.qml lines 133-136:\n  readonly property int suspendTimeoutSeconds: Model.clampSeconds(idleConfig.suspend, 0)\n  readonly property bool suspendConfigured: suspendTimeoutSeconds > 0\n  readonly property bool timingsManaged: idleConfig.timingsManaged !== false\n  readonly property bool suspendEnabled: suspendConfigured && timingsManaged && stayAwakeStateLoaded && !stayAwake\n\nService.qml lines 165-175:\n  property var suspendMonitor: IdleMonitor {\n    enabled: root.suspendEnabled\n    timeout: Math.max(1, root.suspendTimeoutSeconds)\n    respectInhibitors: true\n    onIsIdleChanged: if (isIdle && root.suspendEnabled) root.triggerSuspend()\n  }\n\n  property Process suspendProcess: Process {\n    command: [\"systemctl\", \"suspend\"]\n    onExited: function(exitCode, exitStatus) { root.logEvent(\"suspend-exit code=\" + exitCode) }\n  }"
+        }
+      ],
+      "metadataHash": "31d684c92667c1aaa57fb7fbed471c05b82b0ddf6eb439d5c8401aed68b32d70",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "halmylyseas.ristretto",
       "typeId": "idle-sleep",
       "contractVersion": 2,
@@ -4376,23 +4557,23 @@
       "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/meviusisback/keybinds-plugin/blob/2b7b6ade8cd31b62ad5808dc9419ce02794a5535/README.md",
-        "revision": "2b7b6ade8cd31b62ad5808dc9419ce02794a5535",
+        "url": "https://github.com/meviusisback/keybinds-plugin/blob/6f886925bdf823f3f90629a76cd8e0b9f9b4cdc0/README.md",
+        "revision": "6f886925bdf823f3f90629a76cd8e0b9f9b4cdc0",
         "path": "README.md",
-        "sha256": "656df39712635544ac6d59f619ce2708b414a1b527fe36f8792c746ce305bc26",
+        "sha256": "0c975f70c08d7728f2ac4fbe157abc35da99f43a156fe252ea47c790048b1366",
         "evidence": "README.md lines 19-19:\nEditing Hyprland keybindings by hand means memorizing chords, guessing free combinations and hoping your Lua still parses. This plugin replaces that loop with a visual manager: see every binding sorted and searchable (Omarchy builds its workspace, group and bar-panel shortcuts inside Lua loops, which a static reader cannot see, so those are not listed; the active region's defaults from `regions/<region>.lua` — ChatGPT, YouTube and X on the global region, the Chinese app bundle on `cn` — are listed unless preinstalled bindings were removed), record a new chord by pressing it, get told about collisions before they bite, and let the plugin write `bindings.lua` safely — with a backup every time and a live reload, no session restart.\n\nREADME.md lines 25-25:\n- **Dedicated Modified & Custom section** — review all personal shortcut overrides and custom keybindings in one place, with 1-click **↺ Reset to Default** and **🗑️ Delete**. A shortcut you switched off stays listed there. Each row shows only the controls that can really work: Reset for an Omarchy default you switched off or overrode, Delete for a custom one, Enable when the file allows it. When Botty cannot read every binding in your file (a computed or escaped key, a bind nested in an `if` or inside an `hl.on(…)` body, a second statement on the line, CR line endings, a bind reached through an alias or a computed index, an unbind whose key it cannot read, a file it cannot decode) or another of your shortcuts occupies the same chord, the controls that rewrite the file are hidden on both tabs and the row carries the reason (an ⓘ that also appears in the remaining tooltips); Edit is hidden too, because every save would be refused. No control that can only fail.\n\nREADME.md lines 28-28:\n- **Collision detection & 1-click rebind** — shortcut conflicts surface in real time as detailed cards with 1-click rebind options for the colliding actions.\n\nREADME.md lines 125-127:\n- **Custom / rebound keybindings** — generated with `o.bind(...)` directives (or `o.bind_toggle(...)` for a toggle row, whose third argument stays the toggle name, and `o.bind_hold(...)` for a push-to-talk row, whose stop action and options are kept as written).\n- **Disabled keybindings** — generated with `hl.unbind(...)` directives.\n- **Safety backups** — the previous content is copied to `bindings.lua.bak` (beside the resolved target, so symlinked dotfiles work) before every rewrite; the very first write, when there is no file yet, has nothing to back up. A save refused by the final stale check leaves the previous backup exactly as it was, and `recover` restores it explicitly only after the backup itself compiles."
       },
       "sources": [
         {
-          "url": "https://github.com/meviusisback/keybinds-plugin/blob/2b7b6ade8cd31b62ad5808dc9419ce02794a5535/README.md",
-          "revision": "2b7b6ade8cd31b62ad5808dc9419ce02794a5535",
+          "url": "https://github.com/meviusisback/keybinds-plugin/blob/6f886925bdf823f3f90629a76cd8e0b9f9b4cdc0/README.md",
+          "revision": "6f886925bdf823f3f90629a76cd8e0b9f9b4cdc0",
           "path": "README.md",
-          "sha256": "656df39712635544ac6d59f619ce2708b414a1b527fe36f8792c746ce305bc26",
+          "sha256": "0c975f70c08d7728f2ac4fbe157abc35da99f43a156fe252ea47c790048b1366",
           "evidence": "README.md lines 19-19:\nEditing Hyprland keybindings by hand means memorizing chords, guessing free combinations and hoping your Lua still parses. This plugin replaces that loop with a visual manager: see every binding sorted and searchable (Omarchy builds its workspace, group and bar-panel shortcuts inside Lua loops, which a static reader cannot see, so those are not listed; the active region's defaults from `regions/<region>.lua` — ChatGPT, YouTube and X on the global region, the Chinese app bundle on `cn` — are listed unless preinstalled bindings were removed), record a new chord by pressing it, get told about collisions before they bite, and let the plugin write `bindings.lua` safely — with a backup every time and a live reload, no session restart.\n\nREADME.md lines 25-25:\n- **Dedicated Modified & Custom section** — review all personal shortcut overrides and custom keybindings in one place, with 1-click **↺ Reset to Default** and **🗑️ Delete**. A shortcut you switched off stays listed there. Each row shows only the controls that can really work: Reset for an Omarchy default you switched off or overrode, Delete for a custom one, Enable when the file allows it. When Botty cannot read every binding in your file (a computed or escaped key, a bind nested in an `if` or inside an `hl.on(…)` body, a second statement on the line, CR line endings, a bind reached through an alias or a computed index, an unbind whose key it cannot read, a file it cannot decode) or another of your shortcuts occupies the same chord, the controls that rewrite the file are hidden on both tabs and the row carries the reason (an ⓘ that also appears in the remaining tooltips); Edit is hidden too, because every save would be refused. No control that can only fail.\n\nREADME.md lines 28-28:\n- **Collision detection & 1-click rebind** — shortcut conflicts surface in real time as detailed cards with 1-click rebind options for the colliding actions.\n\nREADME.md lines 125-127:\n- **Custom / rebound keybindings** — generated with `o.bind(...)` directives (or `o.bind_toggle(...)` for a toggle row, whose third argument stays the toggle name, and `o.bind_hold(...)` for a push-to-talk row, whose stop action and options are kept as written).\n- **Disabled keybindings** — generated with `hl.unbind(...)` directives.\n- **Safety backups** — the previous content is copied to `bindings.lua.bak` (beside the resolved target, so symlinked dotfiles work) before every rewrite; the very first write, when there is no file yet, has nothing to back up. A save refused by the final stale check leaves the previous backup exactly as it was, and `recover` restores it explicitly only after the backup itself compiles."
         },
         {
-          "url": "https://github.com/meviusisback/keybinds-plugin/blob/2b7b6ade8cd31b62ad5808dc9419ce02794a5535/backend/keybinds_manager.py",
-          "revision": "2b7b6ade8cd31b62ad5808dc9419ce02794a5535",
+          "url": "https://github.com/meviusisback/keybinds-plugin/blob/6f886925bdf823f3f90629a76cd8e0b9f9b4cdc0/backend/keybinds_manager.py",
+          "revision": "6f886925bdf823f3f90629a76cd8e0b9f9b4cdc0",
           "path": "backend/keybinds_manager.py",
           "sha256": "59c864f6300725dadb62685a9546e48f5213b3964b662f068efc0a0847dda702",
           "evidence": "backend/keybinds_manager.py lines 711-715:\n    * a bind head must be the unit's own top-level statement (a bind nested in\n      ``if ... then`` or inside ``hl.on(..., function() ... end)`` is invisible to\n      ``parse_user_bindings``, so it must make the file unreadable instead);\n    * its chord must be one plain literal (\\x53 / \\83 / \\u{53} are a different\n      string to us than to Lua);\n\nbackend/keybinds_manager.py lines 877-883:\ndef _file_has_unreadable_binds() -> bool:\n    \"\"\"True when bindings.lua holds a bind whose chord the parser cannot read.\n\n    The writer refuses to guess in that state (a computed key could be on the chord\n    being enabled), so the model must not offer Enable/Reset either.\n    \"\"\"\n    return bool(_file_unreadable_reason())"
@@ -4450,23 +4631,43 @@
     {
       "pluginId": "lef.keyboard-layout",
       "typeId": "keyboard-layouts",
-      "contractVersion": 1,
-      "metadataHash": "cea396d830c1a6452e3debea8ee6c327b6d6bf95c7281db1c4b37da8e0cee1b5",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
-        "manage-keyboard-layouts"
+        "read-keyboard-layout",
+        "switch-keyboard-layout"
       ],
-      "constraints": [],
-      "reason": "Selects or configures keyboard input layouts.",
-      "reviewedAt": "2026-10-12",
-      "provenance": "catalog-evidence",
+      "reason": "Shows the active layout on the bar with its full name on hover. Right-click or scroll to switch layouts, or middle-click to return to the first.",
+      "constraints": [
+        "All connected keyboards switch together."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
       "source": {
-        "url": "https://plugins.omarchy.org/plugin.html?id=lef.keyboard-layout",
-        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
-        "path": "catalog.json",
-        "evidence": "plugins[1055].description (lef.keyboard-layout): Shows your keyboard layout on the bar and switches it with a click, scroll or key. Set up to four layouts with variants, choose the switch key, and edit input.lua safely with backups and one-click restore."
-      }
+        "url": "https://github.com/Somnius/Keyboard-Layout-for-Omarchy/blob/8c725607917a0aeedd8a34fe2095ef634be282b4/README.md",
+        "revision": "8c725607917a0aeedd8a34fe2095ef634be282b4",
+        "path": "README.md",
+        "sha256": "7865a42f633f32fff474ed020f2ae659ea794aef306f781b1ff18550e16a2bcb",
+        "evidence": "README.md lines 11-15:\n- **The layout on your bar.** A short label such as `EN`, `GR` or `DE`. Hover it for the full name, e.g. *Greek (polytonic)*.\n- **Switching your way.** Right-click or scroll on the label, press your switch key, or bind a Hyprland key. Middle-click jumps straight back to your main layout.\n- **Every keyboard at once.** Laptop keyboard, USB receiver, second keyboard: they all switch together and never end up on different layouts.\n- **Setup in a panel, not a text editor.** Pick layouts and variants from a searchable list of 750+, choose a switch key (Caps Lock, Alt+Shift, Ctrl+Shift, and 12 more), then press Apply.\n- **Safe with your config.** Only the layout settings in `~/.config/hypr/input.lua` are touched. Your comments and your other options stay as they are. A backup is taken before every change, and any backup can be restored with one click.\n\nREADME.md lines 32-36:\n| **Left-click** | Opens the panel |\n| **Right-click** or **scroll down** | Next layout |\n| **Scroll up** | Previous layout |\n| **Middle-click** | Main layout (layout 1) |\n| **Hover** | Full layout name |"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/Somnius/Keyboard-Layout-for-Omarchy/blob/8c725607917a0aeedd8a34fe2095ef634be282b4/README.md",
+          "revision": "8c725607917a0aeedd8a34fe2095ef634be282b4",
+          "path": "README.md",
+          "sha256": "7865a42f633f32fff474ed020f2ae659ea794aef306f781b1ff18550e16a2bcb",
+          "evidence": "README.md lines 11-15:\n- **The layout on your bar.** A short label such as `EN`, `GR` or `DE`. Hover it for the full name, e.g. *Greek (polytonic)*.\n- **Switching your way.** Right-click or scroll on the label, press your switch key, or bind a Hyprland key. Middle-click jumps straight back to your main layout.\n- **Every keyboard at once.** Laptop keyboard, USB receiver, second keyboard: they all switch together and never end up on different layouts.\n- **Setup in a panel, not a text editor.** Pick layouts and variants from a searchable list of 750+, choose a switch key (Caps Lock, Alt+Shift, Ctrl+Shift, and 12 more), then press Apply.\n- **Safe with your config.** Only the layout settings in `~/.config/hypr/input.lua` are touched. Your comments and your other options stay as they are. A backup is taken before every change, and any backup can be restored with one click.\n\nREADME.md lines 32-36:\n| **Left-click** | Opens the panel |\n| **Right-click** or **scroll down** | Next layout |\n| **Scroll up** | Previous layout |\n| **Middle-click** | Main layout (layout 1) |\n| **Hover** | Full layout name |"
+        },
+        {
+          "url": "https://github.com/Somnius/Keyboard-Layout-for-Omarchy/blob/8c725607917a0aeedd8a34fe2095ef634be282b4/BarWidget.qml",
+          "revision": "8c725607917a0aeedd8a34fe2095ef634be282b4",
+          "path": "BarWidget.qml",
+          "sha256": "a4d1d1632d41f964ecdbb0d5fe3ac71a071dc9dd98912ca3a31d3c52720c0dae",
+          "evidence": "BarWidget.qml lines 91-106:\n      if (!root.ready) return\n      if (mouse.button === Qt.RightButton) root.service.nextLayout()\n      else if (mouse.button === Qt.MiddleButton) root.service.mainLayout()\n      else root.toggle()\n    }\n    onWheel: function (wheel) {\n      if (!root.ready) return\n      var delta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x\n      var now = Date.now()\n      if (delta === 0 || now - lastWheel < 150) return\n      lastWheel = now\n      if (delta < 0) root.service.nextLayout()\n      else root.service.prevLayout()\n    }\n    onEntered: if (root.bar) root.bar.showTooltip(root,\n      root.ready && service.currentKeymap !== \"\" ? service.currentKeymap : \"Keyboard Layout\")"
+        }
+      ],
+      "metadataHash": "cea396d830c1a6452e3debea8ee6c327b6d6bf95c7281db1c4b37da8e0cee1b5",
+      "contractVersion": 2
     },
     {
       "pluginId": "xarishark.language-input",
@@ -4890,6 +5091,30 @@
       }
     },
     {
+      "pluginId": "bvisagie.you-got-mail",
+      "typeId": "mail",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-mail-status"
+      ],
+      "reason": "Combines unread messages across accounts in one panel and opens mail in the browser.",
+      "constraints": [
+        "Read messages are hidden. IMAP accounts open webmail only if you configured a webmail address."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/BVisagie/omarchy-you-got-mail/blob/5b558faf0c4a45c354c534e863f46576284f91e5/README.md",
+        "revision": "5b558faf0c4a45c354c534e863f46576284f91e5",
+        "path": "README.md",
+        "sha256": "fd06c2067db4c96f50766f65f0ea7cefdcc9c0a0958f9f186e6f75f04e8e1d48",
+        "evidence": "README.md lines 3-5:\nAn Omarchy bar widget for **unread mail only**. One pile across every account\nyou add; click a row to open that message in the browser. Read mail is never\nlisted. Gmail, HEY, Outlook, Fastmail and IMAP are built in.\n\nREADME.md lines 47-51:\nClick the bar icon to open the panel, and a message to open it in the browser\nand take it off the pile (an IMAP account opens its webmail, if you gave\none). Middle-click refreshes; right-click opens every inbox with unread mail. In the panel, `?` lists every key and `m` shows your\naccounts. A `!` on the mailbox means mail needs attention, and the tooltip\nsays why."
+      },
+      "metadataHash": "75bc6915de2a75aa2b2f32d9fbb1f2d785c6ca4d253a83d36d52021189aecacc",
+      "contractVersion": 1
+    },
+    {
       "pluginId": "caseonline.omarchy.office365",
       "typeId": "mail",
       "contractVersion": 1,
@@ -4976,6 +5201,30 @@
         "path": "catalog.json",
         "evidence": "plugins[1870].description (promaa.clock): Every calendar you own, in your Omarchy bar: two-way sync with Google, CalDAV, Fastmail JMAP and any .ics or webcal feed"
       }
+    },
+    {
+      "pluginId": "com.columbiafoundry.loderunner",
+      "typeId": "mini-games",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "play-desktop-game"
+      ],
+      "reason": "Play a keyboard-controlled arcade game in an overlay. Collect gold, dig traps and evade guards to reach the exit.",
+      "constraints": [
+        "This version has no score, sound or level selection."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/gregoftheweb/omarchy-loderunner/blob/6b15e7a6e250ece4c5b02b0236c43e3f9b7b10ef/README.md",
+        "revision": "6b15e7a6e250ece4c5b02b0236c43e3f9b7b10ef",
+        "path": "README.md",
+        "sha256": "6c074905621ed692da4c6c81582d8c6fc6b50c654745a15e74c33111569e8f3e",
+        "evidence": "README.md lines 6-13:\n**Status:** v0.8 — run, climb ladders, cross ropes, dig holes to trap the guards, collect all the gold to reveal the exit, climb out the top. Five  \nlives; a death resets the level. All 150 classic levels.\n\nA guard that falls into a hole coughs up any coin it was carrying onto the\nlip — dash across the top of the trapped guard and you can pinch it back.\nGuards always climb out, never drop into the same hole twice, and can grab\nthe coin again on the way past. **Not yet:** score, sound, an authentic\nguard-AI algorithm, a level-select menu.  \n\nREADME.md lines 22-27:\n| `←` `→` / `A` `D` | run                                                                      |\n| `↑` `↓` / `W` `S` | climb ladders / drop off ropes                                           |\n| `Z` `X`           | dig left / right                                                         |\n| `Space`           | start (title) · next level (after LEVEL CLEAR) · title (after GAME OVER) |\n| `R`               | restart the level                                                        |\n| `Esc`             | back to the title · `Esc`/`Q` on the title closes the overlay            |"
+      },
+      "metadataHash": "88a8789e958b93a0116885a8448128a3bbd1d58e27046d07d36c29cc0f3e193c",
+      "contractVersion": 1
     },
     {
       "pluginId": "io.github.ejuro.blow-off-some-steam",
@@ -5235,11 +5484,11 @@
       ],
       "constraints": [],
       "reason": "Controls playback on paired KDE Connect devices rather than a player on this computer.",
-      "reviewedAt": "2026-11-09",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/jitendradara12/omaconnect/blob/cd72bfd286b80dbebdaa160f7793097bb590fbfb/README.md",
-        "revision": "cd72bfd286b80dbebdaa160f7793097bb590fbfb",
+        "url": "https://github.com/jitendradara12/omaconnect/blob/171fd195c6a92ea463aa582eca32477b6d6d4b16/README.md",
+        "revision": "171fd195c6a92ea463aa582eca32477b6d6d4b16",
         "path": "README.md",
         "sha256": "68b022f775df8b51d4906cc7ea4e2e37f552fdf80fb70b82bdc8f9520ffe2b51",
         "evidence": "README.md lines 27-35:\n- **Device status.** Battery level, charging state, cellular network type, signal strength, and reachability.\n- **Quick actions.** Ring phone, sync clipboard, send files, share text or links, and ping devices.\n- **SMS launcher.** Open `kdeconnect-sms` for paired devices.\n- **Media playback.** Track metadata, playback controls, and player switching.\n- **File picker.** Pick recent files with `omarchy-menu-select`.\n- **Remote commands.** Run custom commands configured on paired devices.\n- **Pairing.** Manage requests, verification keys, and unpairing.\n- **Network discovery.** Add Tailscale peers or custom LAN and VPN IP addresses.\n- **Bar widget.** Show connection and battery status directly in the Omarchy bar.\n\nREADME.md lines 39-39:\nConfigure OmaConnect in Omarchy bar widget settings.\n\nREADME.md lines 41-41:\n| Setting               | Default | Description                                    |\n\nREADME.md lines 43-46:\n| `showBatteryStats`    | `true`  | Battery percentage and charging state          |\n| `showBarBattery`      | `false` | Battery percentage next to the icon in the bar |\n| `showNetworkStats`    | `true`  | Cellular network type and signal strength      |\n| `showTailscale`       | `true`  | Tailscale and custom IP discovery              |"
@@ -6219,6 +6468,30 @@
       }
     },
     {
+      "pluginId": "foamy.notification-center",
+      "typeId": "notifications",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "manage-desktop-notifications"
+      ],
+      "reason": "Search notification history, expand app stacks, dismiss individual alerts or whole stacks, and snooze notifications.",
+      "constraints": [
+        "On stock Omarchy 4.5, clearing the center leaves the system’s own history and visible popups intact."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/foamrider/foamy-notification-center/blob/8c75a7d50a4dee9c960250578dbc9901d9320a6f/README.md",
+        "revision": "8c75a7d50a4dee9c960250578dbc9901d9320a6f",
+        "path": "README.md",
+        "sha256": "07afb4532a84f742c06ad32762b0d40446b30ce49614e8e7cf71b932410673aa",
+        "evidence": "README.md lines 3-3:\nNotification history with app stacks, search, and do not disturb.\n\nREADME.md lines 41-48:\n- Click the bell to open the center. Click an app heading to expand its stack.\n- Click a notification body to open its picture or focus the sending app,\n  including the visible card in a collapsed stack.\n- Hover to dismiss a stack or individual notification. The trash clears the panel.\n- Click search or press `/` to filter. The search field opens over the\n  header's title and buttons, and the list stays where it is. Press Escape to\n  close search. An empty search also closes when you click elsewhere or press\n  Down or Enter.\n\nREADME.md lines 54-55:\n- Open **More options (⋯)** to silence/allow notifications, snooze them, or open\n  **Settings** (last in the menu; `s` opens it too).\n\nREADME.md lines 65-66:\n- Scrolling to the end loads the next 500 notifications; search covers the\n  whole archive, not just the loaded part.\n\nREADME.md lines 294-303:\nStock Omarchy 4.5 stores arrays in `live.json` and `history.json`. The reader\naccepts those arrays as well as the older per-file format (one file per\nnotification) that Foamy Notifications keeps. Stock\nidentities stay stable across updates and moves into history; updates do not\nbecome unread again. Only changed stock rows are ingested. Malformed or oversized\narrays report a read error rather than silently returning an empty history.\nStock aggregate files are read-only: center removal/clear affects the center's\narchive, not stock's own history panel or visible popups. Notification text in\nhistory rows follows stock 4.5 `Markup.oneLine` (entities decoded, markup dropped). Stock 4.5 does not save\nimages, so those entries generally have app icons rather than historical avatars."
+      },
+      "metadataHash": "4ef689f12628f9a145e0ccfe6a14a43bc8d09155c31b08fa513f00a797db85ff",
+      "contractVersion": 1
+    },
+    {
       "pluginId": "jankeesvw.notification-center",
       "typeId": "notifications",
       "contractVersion": 1,
@@ -6555,6 +6828,31 @@
       }
     },
     {
+      "pluginId": "brianirish.mouse-battery",
+      "typeId": "peripheral-battery",
+      "decision": "qualified",
+      "role": "core",
+      "capabilities": [
+        "read-peripheral-battery",
+        "identify-peripheral-device"
+      ],
+      "reason": "Shows a peripheral’s charge on the bar and its model, percentage and charging state in the tooltip.",
+      "constraints": [
+        "Shows the first matching device. There is no device picker."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/brianirish/omarchy-mouse-battery/blob/a0670bccf83bbfaae7f1b55aca99385b7c2eaaf0/README.md",
+        "revision": "a0670bccf83bbfaae7f1b55aca99385b7c2eaaf0",
+        "path": "README.md",
+        "sha256": "706399eef3be768e35404af1fe06e186cb369127698ff7442f775ffaf19d12f1",
+        "evidence": "README.md lines 17-21:\n- **Mouse glyph · percentage · battery glyph** in the bar, following your theme\n- Battery glyph tracks level and charging state, same icon set as the stock\n  power widget\n- Tooltip with the device model, percentage, and state\n  (`Logitech MX Master 2S · 55% · Discharging`)\n\nREADME.md lines 95-101:\nThe widget binds to `UPower.devices` from Quickshell's UPower service and picks\nthe first present device whose type is Mouse, Keyboard, Touchpad, or\nGamingInput. Everything to the left of the widget in the diagram is already\nrunning on a stock Omarchy install; the widget adds no polling, no timers, and\nnever talks to the device. Updates arrive as D-Bus property-change signals.\nThe one exception is the [Bolt fallback](#bolt-receivers), which only runs\nwhen UPower has no device to offer.\n\nREADME.md lines 154-157:\n**Wrong device.** The widget picks the first matching device in UPower's\norder. If you have several, the model name in the tooltip tells you which one\nwon. Per-device selection is on the [roadmap](#roadmap) — open an issue if you\nneed it."
+      },
+      "metadataHash": "86f7a79de8df6aff2dbeaeb18e5ecdb21f8c6abded5b4c24be4bf86201c7c7bb",
+      "contractVersion": 1
+    },
+    {
       "pluginId": "davedes.mouse-keybind-settings",
       "typeId": "peripheral-battery",
       "contractVersion": 1,
@@ -6777,11 +7075,11 @@
       ],
       "constraints": [],
       "reason": "Pairs KDE Connect devices and exchanges files, clipboard content and supported phone actions.",
-      "reviewedAt": "2026-11-09",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/jitendradara12/omaconnect/blob/cd72bfd286b80dbebdaa160f7793097bb590fbfb/README.md",
-        "revision": "cd72bfd286b80dbebdaa160f7793097bb590fbfb",
+        "url": "https://github.com/jitendradara12/omaconnect/blob/171fd195c6a92ea463aa582eca32477b6d6d4b16/README.md",
+        "revision": "171fd195c6a92ea463aa582eca32477b6d6d4b16",
         "path": "README.md",
         "sha256": "68b022f775df8b51d4906cc7ea4e2e37f552fdf80fb70b82bdc8f9520ffe2b51",
         "evidence": "README.md lines 27-35:\n- **Device status.** Battery level, charging state, cellular network type, signal strength, and reachability.\n- **Quick actions.** Ring phone, sync clipboard, send files, share text or links, and ping devices.\n- **SMS launcher.** Open `kdeconnect-sms` for paired devices.\n- **Media playback.** Track metadata, playback controls, and player switching.\n- **File picker.** Pick recent files with `omarchy-menu-select`.\n- **Remote commands.** Run custom commands configured on paired devices.\n- **Pairing.** Manage requests, verification keys, and unpairing.\n- **Network discovery.** Add Tailscale peers or custom LAN and VPN IP addresses.\n- **Bar widget.** Show connection and battery status directly in the Omarchy bar.\n\nREADME.md lines 39-39:\nConfigure OmaConnect in Omarchy bar widget settings.\n\nREADME.md lines 41-41:\n| Setting               | Default | Description                                    |\n\nREADME.md lines 43-46:\n| `showBatteryStats`    | `true`  | Battery percentage and charging state          |\n| `showBarBattery`      | `false` | Battery percentage next to the icon in the bar |\n| `showNetworkStats`    | `true`  | Cellular network type and signal strength      |\n| `showTailscale`       | `true`  | Tailscale and custom IP discovery              |"
@@ -7610,11 +7908,11 @@
       "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/gfhdhytghd/HyprCapture/blob/d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07/README.md",
-        "revision": "d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07",
+        "url": "https://github.com/gfhdhytghd/HyprCapture/blob/c309fc2cbda37413a3299f925fcb5faf5a6c04d8/README.md",
+        "revision": "c309fc2cbda37413a3299f925fcb5faf5a6c04d8",
         "path": "README.md",
-        "sha256": "9e1c366a167e55411115ef893f46b65e03356e373a50a45903001e0475ddc143",
-        "evidence": "README.md lines 30-30:\n- Fullscreen, region, and window recording as video or fixed-duration GIF/APNG/WebP animations\n\nREADME.md lines 69-71:\n| `Alt + Print` | Open the overlay in recording mode, or stop the active recording | Screenrecording |\n| Menu › Capture › Screenshot | Select a target, then annotate | omarchy-capture-screenshot |\n| Menu › Capture › Screenrecord | Open the overlay in recording mode, or stop the active recording | Screenrecord submenu |\n\nREADME.md lines 529-535:\n### Recording\n\nRecording is toggled from the normal screenshot overlay toolbar. Click the record icon, choose an output format and backend, then choose fullscreen, drag a region, or choose a window exactly like a screenshot. The default `auto` backend uses HyprCapture's compositor renderer for windows and `gpu-screen-recorder` for fullscreen or region video. Virtual-output targets always use the compositor because GPU Screen Recorder cannot address them.\n\nTo stop an active recording, open the same overlay and click the checked record icon.\n\nCurrent recording output is a single file under `record_save_dir`. With `record_window_backend = \"auto\"`, normal fullscreen and region video use `gpu-screen-recorder`, while windows, virtual outputs, GIF, APNG, and WebP use compositor RGBA readback. Codec limits are checked against the scaled physical capture size: H.264 is used through 4096 pixels per axis, HEVC through 8192, and larger fullscreen canvases go directly to compositor recording. If the preferred backend fails during startup, HyprCapture tries the compatible alternate backend; a GSR process that exits without producing data also falls back to compositor recording. Transparent recordings and virtual outputs stay on compositor because GSR is not an equivalent fallback. Compositor FFmpeg exit status and output size are validated, and failed encodes are removed instead of being reported as completed zero-byte recordings. APNG records a hidden 60 fps MKV intermediate first, then the helper transcodes it to APNG while showing the thumbnail with progress when thumbnails are enabled. Animation formats require a fixed duration of 3, 5, 10, 15, or 30 seconds and default to 5 seconds. `gsr-visible` records a selected on-screen window rectangle with lower overhead, without portal or managed screenshare sessions, but captures what is visibly present in that region. Finished recordings use the same `clipboard` and `show_thumbnail` settings as screenshots; clipboard output is a local file URI.\n\nREADME.md lines 751-753:\n| `record_save_dir` | string | `$XDG_VIDEOS_DIR/Screenrecords` | Output directory for recordings. `$XDG_VIDEOS_DIR` is read from XDG user-dirs with `~/Videos` as fallback. Finished recordings can be copied to the clipboard as local file URIs and shown in the thumbnail when those global output settings are enabled. |\n| `record_filename_template` | string | `Recording-%Y-%m-%d-%H%M%S.mp4` | `strftime` template for saved recording filenames. |\n| `record_format` | string | `mp4` | Default recording format shown in the overlay for non-transparent window backgrounds, fullscreen recording, and region recording. Supports `mp4`, `mov`, `webm`, `mkv`, `gif`, `apng`, and `webp`; the selected value replaces the filename extension. |"
+        "sha256": "f10b31a54e2bb0bd769967262f515e59588a9e6ed50ce9dd3d7f4168d99553f3",
+        "evidence": "README.md lines 30-30:\n- Fullscreen, region, and window recording as video or fixed-duration GIF/APNG/WebP animations\n\nREADME.md lines 69-71:\n| `Alt + Print` | Open the overlay in recording mode, or stop the active recording | Screenrecording |\n| Menu › Capture › Screenshot | Select a target, then annotate | omarchy-capture-screenshot |\n| Menu › Capture › Screenrecord | Open the overlay in recording mode, or stop the active recording | Screenrecord submenu |\n\nREADME.md lines 530-536:\n### Recording\n\nRecording is toggled from the normal screenshot overlay toolbar. Click the record icon, choose an output format and backend, then choose fullscreen, drag a region, or choose a window exactly like a screenshot. The default `auto` backend uses HyprCapture's compositor renderer for windows and `gpu-screen-recorder` for fullscreen or region video. Virtual-output targets always use the compositor because GPU Screen Recorder cannot address them.\n\nTo stop an active recording, open the same overlay and click the checked record icon.\n\nCurrent recording output is a single file under `record_save_dir`. With `record_window_backend = \"auto\"`, normal fullscreen and region video use `gpu-screen-recorder`, while windows, virtual outputs, GIF, APNG, and WebP use compositor RGBA readback. Codec limits are checked against the scaled physical capture size: H.264 is used through 4096 pixels per axis, HEVC through 8192, and larger fullscreen canvases go directly to compositor recording. If the preferred backend fails during startup, HyprCapture tries the compatible alternate backend; a GSR process that exits without producing data also falls back to compositor recording. Transparent recordings and virtual outputs stay on compositor because GSR is not an equivalent fallback. Compositor FFmpeg exit status and output size are validated, and failed encodes are removed instead of being reported as completed zero-byte recordings. APNG records a hidden 60 fps MKV intermediate first, then the helper transcodes it to APNG while showing the thumbnail with progress when thumbnails are enabled. Animation formats require a fixed duration of 3, 5, 10, 15, or 30 seconds and default to 5 seconds. `gsr-visible` records a selected on-screen window rectangle with lower overhead, without portal or managed screenshare sessions, but captures what is visibly present in that region. Finished recordings use the same `clipboard` and `show_thumbnail` settings as screenshots; clipboard output is a local file URI.\n\nREADME.md lines 752-754:\n| `record_save_dir` | string | `$XDG_VIDEOS_DIR/Screenrecords` | Output directory for recordings. `$XDG_VIDEOS_DIR` is read from XDG user-dirs with `~/Videos` as fallback. Finished recordings can be copied to the clipboard as local file URIs and shown in the thumbnail when those global output settings are enabled. |\n| `record_filename_template` | string | `Recording-%Y-%m-%d-%H%M%S.mp4` | `strftime` template for saved recording filenames. |\n| `record_format` | string | `mp4` | Default recording format shown in the overlay for non-transparent window backgrounds, fullscreen recording, and region recording. Supports `mp4`, `mov`, `webm`, `mkv`, `gif`, `apng`, and `webp`; the selected value replaces the filename extension. |"
       }
     },
     {
@@ -8064,11 +8362,11 @@
       "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/gfhdhytghd/HyprCapture/blob/d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07/README.md",
-        "revision": "d4a35ef6b5d1d168d8a6c0c5306e42a3eddcda07",
+        "url": "https://github.com/gfhdhytghd/HyprCapture/blob/c309fc2cbda37413a3299f925fcb5faf5a6c04d8/README.md",
+        "revision": "c309fc2cbda37413a3299f925fcb5faf5a6c04d8",
         "path": "README.md",
-        "sha256": "9e1c366a167e55411115ef893f46b65e03356e373a50a45903001e0475ddc143",
-        "evidence": "README.md lines 8-8:\nHyprCapture is a Hyprland-only screenshot tool split into a compositor plugin and a Qt layer-shell helper. The plugin captures frozen compositor artifacts and launches the helper; the helper provides the selection overlay, output rendering, clipboard integration, and result thumbnail.\n\nREADME.md lines 29-29:\n- Fullscreen, region, and window capture modes\n\nREADME.md lines 38-38:\n- Optional in-place screenshot editing with annotations and desktop pinning\n\nREADME.md lines 41-42:\n- Save-to-file and clipboard output\n- Stable Wayland clipboard writes through `wl-copy` when available, with Qt clipboard fallback\n\nREADME.md lines 453-456:\n- Region mode: drag a rectangle, then release or press Enter.\n- Fullscreen mode: captures according to `fullscreen_scope`.\n- Window mode: hover a window and press Enter or click it. With `window_wheel_scroll` enabled, scroll down to select a lower window or scroll up to move back toward the top; selection stops at each end of the stack. `window_wheel_scope` chooses between every window on the pointer's current workspace/output and only windows directly under the pointer.\n- Fusion mode: the toolbar keeps the fullscreen action and configuration controls; drag anywhere to capture a region, single-click a window to capture that window, or use the same wheel selection before clicking. A region drag still takes precedence over a wheel-selected window.\n\nREADME.md lines 462-464:\nAfter selecting a region or window in `open_editor()` (or an `open()` confirmation session), scroll inside it to start a long screenshot. Ordinary `open()` and `quick()` retain their direct-output behavior. Use **Ctrl + wheel** to zoom while editing. The separate scrolling-mode button is no longer needed.\n\nScroll in either direction, including back over captured content. A live preview appears at the bottom right; click it or **Finish** to move the image smoothly into the central editor. Pausing does not finish the session. **Cancel** restores the original selection, annotations and undo history; the source application stays at its current scroll position."
+        "sha256": "f10b31a54e2bb0bd769967262f515e59588a9e6ed50ce9dd3d7f4168d99553f3",
+        "evidence": "README.md lines 8-8:\nHyprCapture is a Hyprland-only screenshot tool split into a compositor plugin and a Qt layer-shell helper. The plugin captures frozen compositor artifacts and launches the helper; the helper provides the selection overlay, output rendering, clipboard integration, and result thumbnail.\n\nREADME.md lines 29-29:\n- Fullscreen, region, and window capture modes\n\nREADME.md lines 38-38:\n- Optional in-place screenshot editing with annotations and desktop pinning\n\nREADME.md lines 41-42:\n- Save-to-file and clipboard output\n- Stable Wayland clipboard writes through `wl-copy` when available, with Qt clipboard fallback\n\nREADME.md lines 454-457:\n- Region mode: drag a rectangle, then release or press Enter.\n- Fullscreen mode: captures according to `fullscreen_scope`.\n- Window mode: hover a window and press Enter or click it. With `window_wheel_scroll` enabled, scroll down to select a lower window or scroll up to move back toward the top; selection stops at each end of the stack. `window_wheel_scope` chooses between every window on the pointer's current workspace/output and only windows directly under the pointer.\n- Fusion mode: the toolbar keeps the fullscreen action and configuration controls; drag anywhere to capture a region, single-click a window to capture that window, or use the same wheel selection before clicking. A region drag still takes precedence over a wheel-selected window.\n\nREADME.md lines 463-465:\nAfter selecting a region or window in `open_editor()` (or an `open()` confirmation session), scroll inside it to start a long screenshot. Ordinary `open()` and `quick()` retain their direct-output behavior. Use **Ctrl + wheel** to zoom while editing. The separate scrolling-mode button is no longer needed.\n\nScroll in either direction, including back over captured content. A live preview appears at the bottom right; click it or **Finish** to move the image smoothly into the central editor. Pausing does not finish the session. **Cancel** restores the original selection, annotations and undo history; the source application stays at its current scroll position."
       }
     },
     {
@@ -8544,16 +8842,16 @@
       ],
       "reason": "Switch Philips Hue rooms or individual lights on and off, adjust brightness and choose scenes from the bar.",
       "constraints": [
-        "Controls lights through a Hue Bridge. Theme sync hides manual color controls for participating rooms."
+        "Theme sync hides manual color controls for lights in participating rooms."
       ],
       "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/sethchev/omarchy-philips-hue/blob/8d150a51a4d8ad9aaeabb8c6a6be9f641571b94d/README.md",
-        "revision": "8d150a51a4d8ad9aaeabb8c6a6be9f641571b94d",
+        "url": "https://github.com/sethchev/omarchy-philips-hue/blob/99ddf0de28769b5e0ae0848fa09adbc267b1b8f9/README.md",
+        "revision": "99ddf0de28769b5e0ae0848fa09adbc267b1b8f9",
         "path": "README.md",
-        "sha256": "16c06fe6660540d48462aa9c8c7d396226212bf4d63caae8ff3b89d352f425bd",
-        "evidence": "README.md lines 3-3:\nOmarchy / Quickshell bar widget for controlling Philips Hue lights over the bridge's local HTTPS APIs (v1 and v2).\n\nREADME.md lines 11-12:\n- Bar icon (lightbulb) that opens a control panel\n- Toggle all rooms, individual rooms, or single lights\n\nREADME.md lines 16-16:\n- Compact per-room scene browser for saved bridge scenes and four built-in presets; six tiles per page, with search for longer lists\n\nREADME.md lines 19-23:\n- Per-room brightness slider for dimming or brightening every light in a room together\n- Per-light brightness slider\n- Per-light color temperature slider (warm ⇄ cool white)\n- Per-light color wheel picker (hue + saturation) and color temperature slider;\n  both hidden for lights in rooms with theme sync enabled"
+        "sha256": "27fef9817cf4c693e866dd23318c760305efe5b1a2c57eead7c4cd3b219a5f9a",
+        "evidence": "README.md lines 3-3:\nOmarchy / Quickshell bar widget for controlling Philips Hue lights over the bridge's local HTTPS APIs (v1 and v2).\n\nREADME.md lines 11-12:\n- Bar icon (lightbulb) that opens a control panel\n- Toggle all rooms, individual rooms, or single lights\n\nREADME.md lines 18-18:\n- Compact per-room scene browser for saved bridge scenes and four built-in presets; six tiles per page, with search for longer lists\n\nREADME.md lines 21-26:\n- Per-room brightness slider for dimming or brightening every light in a room together\n- Collapsible **Individual lights** controls for each room\n- Per-light brightness slider\n- Per-light color temperature slider (warm ⇄ cool white)\n- Per-light color wheel picker (hue + saturation) and color temperature slider;\n  both hidden for lights in rooms with theme sync enabled\n\nREADME.md lines 95-98:\nClick the arrow beside a room to expand its controls. The room's power switch\nstays in the header. On wider displays, the Party Mode, Music Sync, and Screen\nSync switches share one row. Open **Individual lights** for per-bulb controls,\nor **Other lights** for bulbs outside rooms. These lists start collapsed."
       },
       "metadataHash": "a8d42ebf129f456d49d1fe169912aab422e0dea2fa1a936bc47420ee34a458d3",
       "contractVersion": 1
@@ -8615,13 +8913,13 @@
         "Covers only the shipped ESPN soccer, UEFA, NBA and NHL leagues; other competitions and lower divisions are not supported without a code change."
       ],
       "reason": "Displays live scores, clocks, recent final results, match stats, scoring timelines, lineups and upcoming fixtures for favorite teams in the bar and panel via the ESPN API.",
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
       "source": {
-        "url": "https://github.com/meviusisback/omarchy-live-scores/blob/70a1391ecba16d97bb1c465dac254290c68fdd29/README.md",
-        "revision": "70a1391ecba16d97bb1c465dac254290c68fdd29",
+        "url": "https://github.com/meviusisback/omarchy-live-scores/blob/57c30658a8ca9915568d584d489949550f4e0052/README.md",
+        "revision": "57c30658a8ca9915568d584d489949550f4e0052",
         "path": "README.md",
-        "sha256": "addd6dc64301d20856c7b2486f5a61d81822f5b114d24b96a11efb225dfa8e1b",
+        "sha256": "80da734777426fd14325f95a1180b9ac501c4d0d18fb6e667d88ffee3115a94c",
         "evidence": "README.md lines 5-5:\n**Live scores of your favorite teams in the Omarchy bar — logos, score and clock at a glance, the last result kept on the bar for about a day, or until you dismiss it, FlashScore-style stats, fixtures and news in the panel.**\n\nREADME.md lines 22-28:\n- **In the bar** — while a favorite is playing: team logos, score and clock (`INT 2–1 FIO 67'`, `LAL 98–101 BOS Q3 5:23`). On a goal the score **leans in and settles**, taking the theme accent for a moment, in the bar and in the panel row for that match; the movement is off when the shell's own animations are off, or with `goalBumpEnabled` set to `false` (the accent still marks the change).\n- **Readable on any bar** — the bar glyphs, the clock and the finished `FT` are drawn in the bar's own ink (`barForeground`), and the live mark keeps the theme's red only where that red holds 4.5:1 against the bar surface; where it does not, the mark is the bar ink. A light or clear bar no longer swallows the score. The panel keeps the theme's own text colour, because it sits on its own surface.\n- **Result stays on the bar** — when no match is live, the most recent final stays visible with a ✓ and `FT` / `Final` in the dim colour until about a day after kick-off (the window is kick-off + an estimated match length + 24 h), so an evening game is still there the next morning. The panel opens on it with its full stats. **Right-click the result to dismiss it** when you have seen enough.\n- **Live tab** — score with logos, FlashScore-style stats per sport (soccer: possession, shots, corners, cards; basketball: field goals, rebounds, assists, turnovers; hockey: shots, power play, faceoffs), scoring timeline, and textual play-by-play in English, as provided by ESPN. Lineups follow the sport: **11 starters per side** in soccer, the **starting five with their points** in basketball, and five of that side's forwards in hockey, in the order ESPN lists them (it marks no starters there). Works the same for a finished match.\n- **Upcoming tab** — only your favorites' matches (3 days ahead), plus a **Results** section limited to the finals still inside the window above and not dismissed. With no favorite teams set, the favorites filter is off, so every match in the configured leagues is eligible; the Live, Upcoming and Results lists each show the first ten.\n- **News tab** — league news for the competitions your teams appear in; Serie A is used when none of your favorites resolves to a league among the ones you configured — the usual case for the ESPN ids added from the Teams tab — and none of their matches is in the current boards. Click to open.\n- **Teams tab** — **search as you type** (2+ letters) across every configured league, with logo: press ＋ to follow, ✕ to remove, then Save. National teams are included (search \"italia\"); the search matches team names and their short tokens, while free words (e.g. `como`) and raw ESPN ids are accepted in the `favoriteTeams` setting.\n\nREADME.md lines 73-73:\nA stdlib-only fetcher (`fetch_scores.py`) polls the ESPN public API (`site.api.espn.com`, **no key needed**) covering soccer (Serie A, Premier League, LaLiga, Bundesliga, Ligue 1, Eredivisie, Liga Portugal, Champions League, Europa League, Euros, Nations League with national teams), basketball (NBA) and hockey (NHL) — but not the lower divisions, which is the gap vs the full FlashScore database. Competition coverage is limited to those leagues: the plugin only accepts the slugs it ships, so a competition outside that list (the EuroCup, domestic basketball leagues other than the NBA, the lower divisions, the World Cup) is not covered at all — supporting one takes a code change. EuroLeague and the Italian LBA (`basketball/euroleague`, `basketball/lba`) were listed until 1.5.0 and have been removed: ESPN stopped publishing their scoreboards (empty for every date, standings and team web pages 404, though the teams API still returns the club list), so the widget showed nothing for a team you could pick in the Teams tab. A saved setting that names only those removed leagues falls back to the full league list; in a mixed setting they are silently dropped. The \"FlashScore-style stats\" are the official match data presented the FlashScore way; the panel's **Open on FlashScore** button opens the FlashScore site (`flashscore.it`) — the ESPN button opens the exact match. `Panel.qml` renders bar and panel from the fetched JSON."
       }
     },
@@ -9775,6 +10073,44 @@
         "path": "catalog.json",
         "evidence": "plugins[3519].description (godofjoper.translate): Google Translate overlay — select any text and translate it with a hotkey"
       }
+    },
+    {
+      "pluginId": "io.github.cbayschm74.deepl-clipboard",
+      "typeId": "translation",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [],
+      "reason": "Pastes clipboard text into DeepL’s website in an Electron window. The website provides the translation controls and result.",
+      "constraints": [
+        "Only plain text up to 1 MiB is passed to the page. Other clipboard formats open an empty translator."
+      ],
+      "reviewedAt": "2026-12-23",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/cbayschm74/deepl-omarchy/blob/c43db86301d2ae75ee27ab53130317dabf7f2c2a/README.md",
+        "revision": "c43db86301d2ae75ee27ab53130317dabf7f2c2a",
+        "path": "README.md",
+        "sha256": "d4c00abd731c76bdb7b421a203862301e359c818140f95ce144330def87b4e35",
+        "evidence": "README.md lines 3-5:\nAn unofficial clipboard translator that integrates the DeepL web translator\nwith the Omarchy desktop. Copy text, press `Ctrl+Alt+C` or click the bar icon,\nand the text is inserted into a compact, floating translator window.\n\nREADME.md lines 15-24:\n- Reuses one centered, floating translator window.\n- Reads the clipboard only when explicitly launched.\n- Accepts only advertised plain-text clipboard formats; images and other\n  binary formats open an empty translator instead of being submitted.\n- Supports clipboard text from browsers and other Wayland applications.\n- Preserves DeepL login cookies in a private application profile.\n- Applies the current Omarchy color palette, including styled scrollbars.\n- Hides the surrounding website for a compact translator-focused view.\n- Provides an Omarchy bar widget and works with a Hyprland shortcut.\n- Press `Ctrl+Shift+M` in the translator to toggle the full DeepL page.\n\nREADME.md lines 101-104:\nClipboard text is handed to Electron through a mode-`0600` request file under\nthe current user's Wayland runtime directory. Electron copies it into memory\nand immediately clears the text from that file. Requests larger than 1 MiB are\ndiscarded before Electron starts, and the translator opens empty. Clipboard\n\nREADME.md lines 110-113:\nThe persistent browser profile is stored outside the repository at\n`~/.local/share/deepl-omarchy`. Never commit that directory. Text submitted\nfor translation is processed by DeepL under DeepL's own terms and privacy\npolicy."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/cbayschm74/deepl-omarchy/blob/c43db86301d2ae75ee27ab53130317dabf7f2c2a/README.md",
+          "revision": "c43db86301d2ae75ee27ab53130317dabf7f2c2a",
+          "path": "README.md",
+          "sha256": "d4c00abd731c76bdb7b421a203862301e359c818140f95ce144330def87b4e35",
+          "evidence": "README.md lines 3-5:\nAn unofficial clipboard translator that integrates the DeepL web translator\nwith the Omarchy desktop. Copy text, press `Ctrl+Alt+C` or click the bar icon,\nand the text is inserted into a compact, floating translator window.\n\nREADME.md lines 15-24:\n- Reuses one centered, floating translator window.\n- Reads the clipboard only when explicitly launched.\n- Accepts only advertised plain-text clipboard formats; images and other\n  binary formats open an empty translator instead of being submitted.\n- Supports clipboard text from browsers and other Wayland applications.\n- Preserves DeepL login cookies in a private application profile.\n- Applies the current Omarchy color palette, including styled scrollbars.\n- Hides the surrounding website for a compact translator-focused view.\n- Provides an Omarchy bar widget and works with a Hyprland shortcut.\n- Press `Ctrl+Shift+M` in the translator to toggle the full DeepL page.\n\nREADME.md lines 101-104:\nClipboard text is handed to Electron through a mode-`0600` request file under\nthe current user's Wayland runtime directory. Electron copies it into memory\nand immediately clears the text from that file. Requests larger than 1 MiB are\ndiscarded before Electron starts, and the translator opens empty. Clipboard\n\nREADME.md lines 110-113:\nThe persistent browser profile is stored outside the repository at\n`~/.local/share/deepl-omarchy`. Never commit that directory. Text submitted\nfor translation is processed by DeepL under DeepL's own terms and privacy\npolicy."
+        },
+        {
+          "url": "https://github.com/cbayschm74/deepl-omarchy/blob/c43db86301d2ae75ee27ab53130317dabf7f2c2a/electron-app/main.js",
+          "revision": "c43db86301d2ae75ee27ab53130317dabf7f2c2a",
+          "path": "electron-app/main.js",
+          "sha256": "0c16d089b1a08ab8a11a4f6a1d76db2a647a8581a9c9b8caf7bc46320ce24145",
+          "evidence": "electron-app/main.js lines 6-6:\nconst TRANSLATOR_URL = \"https://www.deepl.com/translator\";\n\nelectron-app/main.js lines 588-595:\nfunction injectionScript(text) {\n  return `(${function insertSourceText(value) {\n    const selectors = [\n      \"textarea[data-testid='translator-source-input']\",\n      \"[data-testid='translator-source-input'] textarea\",\n      \"[data-testid='translator-source-input'][contenteditable='true']\",\n      \"[data-testid='translator-source-input'] [contenteditable='true']\",\n      \".lmt__source_textarea\",\n\nelectron-app/main.js lines 627-633:\n    input.dispatchEvent(new InputEvent(\"input\", {\n      bubbles: true,\n      cancelable: true,\n      inputType: \"insertText\",\n      data: value,\n    }));\n    input.dispatchEvent(new Event(\"change\", { bubbles: true }));\n\nelectron-app/main.js lines 795-795:\n  mainWindow.loadURL(TRANSLATOR_URL);"
+        }
+      ],
+      "metadataHash": "79ee888a7320eedd9f49f6d3c81730c1b6f7e1c9dcdfe87f9928e1b23f000c01",
+      "contractVersion": 1
     },
     {
       "pluginId": "io.github.tcballard.bartranslate",
