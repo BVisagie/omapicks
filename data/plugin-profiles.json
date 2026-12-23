@@ -307,16 +307,17 @@
       "repository": "https://github.com/AksharP5/omarchy-radio-atlas",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires network access to radio directories and streams, mpv and standard Omarchy playback tools. Playback is independent and should be stopped before plugin removal."
+        "Uses mpv, bubblewrap and the standard Omarchy playback tools. Search pasting uses wl-clipboard. Stop the independent player before removing the plugin.",
+        "Needs network access to Radio Browser and station streams. Radio Browser also receives a request to count each station start."
       ],
-      "reviewedAt": "2026-11-16",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/AksharP5/omarchy-radio-atlas/blob/d8f10a5a2187efc5e0d9c3300e2e5409615fe1ea/README.md",
-          "revision": "d8f10a5a2187efc5e0d9c3300e2e5409615fe1ea",
+          "url": "https://github.com/AksharP5/omarchy-radio-atlas/blob/52424ddc7afec15e2ff97e325a62bf5556dde60b/README.md",
+          "revision": "52424ddc7afec15e2ff97e325a62bf5556dde60b",
           "path": "README.md",
-          "sha256": "27ffec0c15cf7b93e091f6b5ae34bf408f5af3c025a023b48809efb32d1adabd",
-          "evidence": "README.md lines 39-39:\nomarchy plugin add https://github.com/AksharP5/omarchy-radio-atlas.git --enable\n\nREADME.md lines 42-48:\nRadio Atlas uses `bubblewrap`, `curl`, `iproute2`, `jq`, `mpv`, `python`,\n`python-dbus`, `python-gobject`, `socat`, `coreutils`, and `util-linux`. These\npackages ship with Omarchy, including `python-dbus` through `uwsm`. Radio Atlas\nprovides its own MPRIS controls and disables automatic mpv script loading for\nthis player instance.\nSearch pasting uses `wl-paste` from `wl-clipboard`. Track copying uses the shell's\nclipboard directly.\n\nREADME.md lines 52-52:\nStop the independent radio player before removing the plugin:\n\nREADME.md lines 55-56:\n~/.config/omarchy/plugins/akshar.radio-atlas/radio-player stop\nomarchy plugin remove akshar.radio-atlas"
+          "sha256": "2fcbb9f27664e34edaf7876013cbd2fa088be77c569bfe5debb0b9a52d157f0d",
+          "evidence": "README.md lines 42-48:\nRadio Atlas uses `bubblewrap`, `curl`, `iproute2`, `jq`, `mpv`, `python`,\n`python-dbus`, `python-gobject`, `socat`, `coreutils`, and `util-linux`. These\npackages ship with Omarchy, including `python-dbus` through `uwsm`. Radio Atlas\nprovides its own MPRIS controls and disables automatic mpv script loading for\nthis player instance.\nSearch pasting uses `wl-paste` from `wl-clipboard`. Track copying uses the shell's\nclipboard directly.\n\nREADME.md lines 52-52:\nStop the independent radio player before removing the plugin:\n\nREADME.md lines 212-216:\nStation data comes from the community-run\n[Radio Browser](https://www.radio-browser.info/). Radio Atlas sends its name\nand version as the HTTP user agent. Starting a station calls Radio Browser's\nclick-count endpoint. Favorites and history stay in\n`~/.local/share/radio-atlas/state.json`."
         }
       ]
     },
@@ -1198,16 +1199,24 @@
       "repository": "https://github.com/JJDizz1L/dizziee.system-updates",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires checkupdates; additional sources need their own installed tools. Package update actions may prompt for administrator authentication."
+        "Requires Python 3 and checkupdates from pacman-contrib. AUR, Flatpak, mise and Git plugin checks use their respective tools.",
+        "Direct Arch upgrades use sudo. The optional mise cleanup prompt uses gum and defaults to keeping old versions."
       ],
-      "reviewedAt": "2026-11-09",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/JJDizz1L/dizziee.system-updates/blob/5bdd67ac3be06035dbc8ba20440a5a476156d4f2/README.md",
-          "revision": "5bdd67ac3be06035dbc8ba20440a5a476156d4f2",
+          "url": "https://github.com/JJDizz1L/dizziee.system-updates/blob/2bd2a6568aa23e85c20db6516d99820d01b1a48f/README.md",
+          "revision": "2bd2a6568aa23e85c20db6516d99820d01b1a48f",
           "path": "README.md",
-          "sha256": "591f7cd87400e4424a611d4a38616633e49da895aa409ea3c70ad9dfbf40d19c",
-          "evidence": "README.md lines 7-11:\n- `checkupdates` (from `pacman-contrib`)\n- AUR helper (`yay`, `paru`, etc.) — optional, AUR detection is automatic\n- `flatpak` — optional\n- `mise` — optional, ships with Omarchy\n- `git` — optional, for the Plugins row (git-managed shell plugins)\n\nREADME.md lines 52-52:\nThe **Arch** update button runs a direct pacman system upgrade:\n\nREADME.md lines 55-55:\nsudo env OMARCHY_ALLOW_DIRECT_PACMAN=1 pacman -Syu\n\nREADME.md lines 58-58:\nOmarchy installs a pacman hook (`omarchy-update-pacman-guard`) that aborts a bare `sudo pacman -Syu` to route updates through `omarchy update` — which handles the transcript, snapshot, keyrings, migrations, and post-update hooks. The `OMARCHY_ALLOW_DIRECT_PACMAN=1` env var opts this one transaction past that guard: it upgrades packages directly and skips Omarchy's update pipeline. For the full managed flow, run `omarchy update` instead.\n\nREADME.md lines 60-60:\nAUR updates run through your helper (`yay -Sua` / `paru -Sua`), Flatpak through `flatpak update`, and mise through `mise up`.\n\nREADME.md lines 62-62:\nThe **Omarchy** update button opens your terminal and runs `omarchy update` — the full managed Omarchy update pipeline (transcript, snapshot, keyrings, migrations, and post-update hooks)."
+          "sha256": "01071283459bbf505a7c550783621f6c16ae97a2fa0df18fb0a1f89a6b7258f4",
+          "evidence": "README.md lines 7-11:\n- `checkupdates` (from `pacman-contrib`)\n- AUR helper (`yay`, `paru`, etc.) — optional, AUR detection is automatic\n- `flatpak` — optional\n- `mise` — optional, ships with Omarchy\n- `git` — optional, for the Plugins row (git-managed shell plugins)\n\nREADME.md lines 52-55:\nThe **Arch** update button runs a direct pacman system upgrade:\n\n```sh\nsudo env OMARCHY_ALLOW_DIRECT_PACMAN=1 pacman -Syu\n\nREADME.md lines 84-84:\nAfter `mise up` finishes, the update terminal asks via `gum confirm` (defaulting to No) whether to prune unused tool versions and clear the mise cache to reclaim disk space. Choosing Yes runs:\n\nREADME.md lines 91-91:\nOmarchy disables mise's automatic pruning (`upgrade.auto_prune = false`) so ordinary updates leave old versions in place; the prompt makes cleanup explicit without doing it silently."
+        },
+        {
+          "url": "https://github.com/JJDizz1L/dizziee.system-updates/blob/2bd2a6568aa23e85c20db6516d99820d01b1a48f/scripts/check_updates.py",
+          "revision": "2bd2a6568aa23e85c20db6516d99820d01b1a48f",
+          "path": "scripts/check_updates.py",
+          "sha256": "bc8831115dd371c12efb60b6bd3425f60d02c31567fb61db240dea1d8fceec3e",
+          "evidence": "scripts/check_updates.py lines 1-2:\n#!/usr/bin/env python3\n\"\"\"Check Arch, AUR, Flatpak, Omarchy, and mise for available updates.\"\"\"\n\nscripts/check_updates.py lines 306-308:\ndef check_pacman() -> list[dict[str, str]]:\n    if shutil.which(\"checkupdates\") is None:\n        return []"
         }
       ]
     },
@@ -1703,13 +1712,13 @@
         "Uses stock Omarchy and Hyprland tools: hyprsunset, python3 (standard library only), hyprctl, pgrep, pkill, and uwsm-app (falls back to a detached process without uwsm-app).",
         "Uses network access to wttr.in for IP geolocation only when Omarchy's weather widget has no location set; enabling backs up and replaces ~/.config/hypr/hyprsunset.conf with a generated daily schedule."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/agkrishnendu/omarchy-nightlight/blob/28e60530c1ad5782cc01f24bfb69d60e9be59652/README.md",
-          "revision": "28e60530c1ad5782cc01f24bfb69d60e9be59652",
+          "url": "https://github.com/agkrishnendu/omarchy-nightlight/blob/9189856e467453ab931ee60ac0e46d052c03ee12/README.md",
+          "revision": "9189856e467453ab931ee60ac0e46d052c03ee12",
           "path": "README.md",
-          "sha256": "92158e3d06d61eb6bb62e3ef20ad12c484d15144d2babf387633cb61cd9d7eaa",
+          "sha256": "7cae83aad3430fb710787b48d4866505c4375e29d5e3cb6bc23197314c97777c",
           "evidence": "README.md lines 35-40:\n**The plugin changes nothing until you enable it.** Enabling does two things:\n\n1. It moves your `~/.config/hypr/hyprsunset.conf` to\n   `~/.config/hypr/hyprsunset.conf.pre-nightlight`.\n2. It replaces that file with a generated schedule, which it rewrites daily as\n   sunset shifts.\n\nREADME.md lines 62-70:\n## Dependencies\n\n| Dependency | Needed for | Notes |\n|------------|------------|-------|\n| [hyprsunset](https://github.com/hyprwm/hyprsunset) | Changing the screen temperature | Ships with Omarchy. The plugin starts it if it isn't running. |\n| `python3` | The schedule script | Ships with Omarchy. Uses the standard library only. |\n| `hyprctl`, `pgrep`, `pkill` | Talking to and restarting hyprsunset | Ship with Hyprland and Arch. |\n| `uwsm-app` | Starting hyprsunset in its own systemd scope | Ships with Omarchy. Falls back to a detached process without it. |\n| Network access to [wttr.in](https://wttr.in) | Finding your location from your IP address | Only used when the weather widget has no location set. The result is cached. |"
         }
       ]
@@ -2128,16 +2137,17 @@
       "repository": "https://github.com/diegopluna/omarchy-argus",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Battery readings require a computer battery; optional GPU, SMART and power readings depend on the available driver, udisks2 and readable energy counters."
+        "Uses standard Omarchy tools and Linux system counters. The NET tab uses ip and iw for address and Wi-Fi details.",
+        "Battery readings require a system battery. GPU, drive health and power readings depend on drivers, udisks2 and access to energy counters."
       ],
-      "reviewedAt": "2026-11-17",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/diegopluna/omarchy-argus/blob/381b8b3c2598dd26df1b10215f5d30eea95ede36/README.md",
-          "revision": "381b8b3c2598dd26df1b10215f5d30eea95ede36",
+          "url": "https://github.com/diegopluna/omarchy-argus/blob/62fa292c75f4cbd93ee453adbc363feedbf4e4ba/README.md",
+          "revision": "62fa292c75f4cbd93ee453adbc363feedbf4e4ba",
           "path": "README.md",
-          "sha256": "0d9b8fe3c6e35438f70add3ce899fd1a43decefd60b48efec50d0c77c12b39de",
-          "evidence": "README.md lines 39-48:\n- **HOME** — the overview: a configurable grid of glance tiles (CPU, memory, GPU, network, disk I/O, disk, battery), each with its live value, a subline, and a sparkline or meter; click a tile to open its tab, pick tiles in the SETUP tab\n- **CPU** — processor model, overall usage with sparkline history, a core grid laid out like the silicon (SMT siblings fused, cores grouped by CCD with live clocks, efficiency cores drawn shorter on hybrid chips), frequency, temperature with its own chart and session peak, load, uptime, stall pressure, kernel version\n- **MEM** — RAM usage with sparkline history, an in use / cache / free split bar (free(1)'s accounting), dirty pages, swap with its backing named (zram-aware), PSI memory pressure\n- **GPU** — every GPU (AMD via amdgpu sysfs, NVIDIA via nvidia-smi, Intel via hwmon): name, usage with sparkline history, VRAM, temperature with session peak, power draw, and each card's busiest processes with GPU usage and VRAM (via DRM fdinfo; not available for the proprietary NVIDIA driver). An AMD iGPU's memory meter covers its real pool — the BIOS carve-out plus GTT (shared system RAM) — not just the misleading carve-out, with the split shown underneath\n- **DISK** — every real filesystem with its physical disk model (LUKS/LVM resolved via lsblk), live read/write rates per physical disk, PSI I/O pressure, and per-drive SMART health (wear, power-on time, warnings) via udisks2 — a failing or worn-out drive turns urgent, and notifies once per session when its alert is enabled\n- **NET** — total and per-interface download/upload rates with sparklines, each interface labeled with its kind (Wi-Fi/Ethernet), SSID, and IPv4 address; virtual interfaces (VPN tunnels, bridges, veth) are listed but kept out of the totals so VPN traffic isn't counted twice\n- **PROC** — the full process table: filter live (`/`) by name, user, or pid; sort by any column; walk rows with j/k; expand a row for the complete command line, owner, and thread count; Terminate or Kill −9 after confirmation\n- **TEMP** — every hwmon sensor, grouped by device with friendly names (CPU, GPU, NVMe with drive model, RAM, Wi-Fi, …), plus fan speeds; each sensor row can carry its own alert threshold, set inline, and noisy sensors can be hidden (hidden sensors keep alerting)\n- **BAT** — per-battery charge, status, power draw, health, and time estimate (tab appears only when a system battery exists)\n- **PWR** — measured power draw per source: CPU package and friends via RAPL (with an honest hint when the kernel keeps the counters root-only — see Power below), every GPU, battery discharge, draw sparklines with session peaks, and session energy totals in Wh"
+          "sha256": "0b7ad4543149a9769fba29d70c1ca345a0c84b4eeaae5f1b27cabe49f339e0d1",
+          "evidence": "README.md lines 47-48:\n- **BAT** — per-battery charge, status, power draw, health, and time estimate (tab appears only when a system battery exists)\n- **PWR** — measured power draw per source: CPU package and friends via RAPL (with an honest hint when the kernel keeps the counters root-only — see Power below), every GPU, battery discharge, draw sparklines with session peaks, and session energy totals in Wh\n\nREADME.md lines 107-111:\nRequires only tools an Omarchy install already has: `bash`, `coreutils`,\n`df`, `ps` (procps), `lsblk` and `lscpu` (util-linux), `lspci` (pciutils)\nfor GPU names, `ip` and `iw` for the NET tab, `busctl` (systemd) to read\ndrive health from udisks2, and `notify-send` for alerts. On NVIDIA\nsystems, `nvidia-smi` (which ships with the driver) provides GPU stats.\n\nREADME.md lines 359-364:\n`/proc` (stat, meminfo, loadavg, uptime, net/dev, cpuinfo, diskstats,\nswaps), `df`, `lsblk`, `ps`, `/sys/devices/system/cpu` for core topology\nand frequencies, `ip` and `iw` (when present) for interface addresses and\nthe Wi-Fi SSID, `/sys/class/hwmon` for temperatures and fans,\n`/sys/class/power_supply` for batteries (peripheral batteries such as mice\nare filtered out via the sysfs `scope` attribute), and"
         }
       ]
     },
@@ -3247,11 +3257,11 @@
         "Requires Omarchy with Quattro shell (omarchy-shell), gpu-screen-recorder (recommended) or wf-recorder (CPU fallback), ffmpeg (ffprobe), omarchy-capture-region, slurp, grim, mpv, wl-clipboard, LocalSend (for omarchy share), and optional omacut for trimming.",
         "Ships a prebuilt native engine for Linux x86_64 (other architectures require building from Go source); optional install.sh adds Hyprland shortcuts, /dev/input read access (input group) enables pointer telemetry/auto zoom/click effects, and Hyprland 0.57+ Lua events enable Show shortcuts."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/tahadx/reel/blob/ec2f17409c0f138aef0490b7dae1d2e2d71b98d8/README.md",
-          "revision": "ec2f17409c0f138aef0490b7dae1d2e2d71b98d8",
+          "url": "https://github.com/tahadx/reel/blob/dc186851f63911b1dd89ff50c41004405d0d06d6/README.md",
+          "revision": "dc186851f63911b1dd89ff50c41004405d0d06d6",
           "path": "README.md",
           "sha256": "5385221d49a8f74d64719c5aa2ead6ad8214cf288ac03c841c001fb4bb57a52e",
           "evidence": "README.md lines 54-76:\n## Requirements\n\n- Omarchy with the Quattro shell (`omarchy-shell`).\n- `gpu-screen-recorder` (recommended) or `wf-recorder`, and `ffmpeg` (which\n  provides `ffprobe`). Without `gpu-screen-recorder`, Reel records with\n  `wf-recorder` on the CPU: pause, portal capture, and resolution limits are\n  unavailable on that path.\n- Omarchy's `omarchy-capture-region` picker and `slurp` for selection.\n- `grim` for still previews.\n- `mpv` for history playback and the webcam overlay.\n- `wl-clipboard` for the history path-copy action and bounded pastes in the\n  name fields.\n- LocalSend for sharing takes through `omarchy share`.\n- Optional: `omacut` for cutting takes.\n- Linux x86_64 for the prebuilt engine. Other architectures must build from\n  source; see [Development](docs/development.md).\n\nInstall these with Omarchy's package installer: `gpu-screen-recorder`,\n`wf-recorder` (the CPU fallback), `ffmpeg`, `grim`, `slurp`, `mpv`, and\n`wl-clipboard`.\n\n`omacut` is optional: takes still open in `mpv` without it, but the Cut action\nneeds it.\n\nREADME.md lines 87-95:\n**Run `install.sh` after installing if you want the optional Hyprland\nkeybindings:**\n\n```sh\n~/.config/omarchy/plugins/io.github.tahadx.reel/install.sh\n```\n\nThe installer also checks the core dependencies. It asks before adding the\nshortcuts; `--yes` adds them and `--no-binds` skips them.\n\nREADME.md lines 323-325:\nThat needs read access to `/dev/input`; add your user to the `input` group and\nlog in again. If the devices cannot be read, the take still records without\npointer telemetry.\n\nREADME.md lines 363-364:\nfocus or clicks. It needs Hyprland 0.57+ with Lua events; without it the take\nstill records normally, just without the card."
@@ -3774,16 +3784,17 @@
       "repository": "https://github.com/meviusisback/keybinds-plugin",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires Omarchy 4.6.0 or newer (for the warning palette role), Hyprland with bindings.lua, Python 3.10+ and a trusted Lua compiler (lua/luac) to validate saves, recoveries and reloads. As a panel plugin, it must be summoned via IPC/keybind or its optional launcher entry."
+        "Requires Omarchy 4.6.0 or later, Hyprland with bindings.lua, Quickshell and Python 3.10 or later. A trusted Lua compiler must validate saves, recovery and reloads.",
+        "Open the panel with a shell command, a keybinding or the optional launcher entry."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-23",
       "sources": [
         {
-          "url": "https://github.com/meviusisback/keybinds-plugin/blob/95b6c6d4dec570c737b016edef2207eab625bd67/README.md",
-          "revision": "95b6c6d4dec570c737b016edef2207eab625bd67",
+          "url": "https://github.com/meviusisback/keybinds-plugin/blob/2b7b6ade8cd31b62ad5808dc9419ce02794a5535/README.md",
+          "revision": "2b7b6ade8cd31b62ad5808dc9419ce02794a5535",
           "path": "README.md",
-          "sha256": "385ddb6f047066027f94df638ad1c3eb0f69fb9f570dc4f4ecad8923ee9b7163",
-          "evidence": "README.md lines 23-23:\n- **On-demand launch** — summon the floating manager anytime via `omarchy-shell shell summon meviusisback.keybinds` (or bind it to a key); as a `panel` plugin, nothing sits in the top bar until summoned.\n\nREADME.md lines 32-32:\n- **Safe Lua sync & live reload** — writes directly to `~/.config/hypr/bindings.lua` (a `.bak` copy of the previous content sits next to the file it resolves to, dotfile symlinks are preserved, and group/world write permission on the file is cleared because Hyprland executes it) and invokes `hyprctl reload` for instantaneous application without session restarts.\n\nREADME.md lines 40-40:\nOn first launch, the plugin offers to add a **Keybindings Manager** entry to your Omarchy launcher (Setup → Keybindings → Keybindings Manager). It asks once per session — accept or dismiss — and you can toggle it anytime from the **📋 Add to Launcher** / **✓ In Launcher** button in the header bar.\n\nREADME.md lines 111-118:\n## Requirements\n\n- Omarchy Linux with Hyprland (bindings live in `~/.config/hypr/bindings.lua`; reload via `hyprctl`)\n- Quickshell / QML shell for the graphical frontend\n- Python 3.10+ (backend engine, standard library)\n- A trusted Lua compiler (`lua`/`luac`, e.g. the `lua` package) for saving and reloading bindings: every save is compiled with `luac -p` before it is committed, an explicit recovery compiles the backup before restoring it, and `reload` refuses a file it cannot validate. A host without a trusted one refuses those actions with a visible message instead of writing or reloading unchecked Lua.\n\nThe status colours bind the `warning` palette role, which needs Omarchy 4.6.0 or newer (released 5 December 2026). Omarchy 4.5.0 has no `warning` role; it is present in 4.6.0-rc1 and 4.6.0."
+          "sha256": "656df39712635544ac6d59f619ce2708b414a1b527fe36f8792c746ce305bc26",
+          "evidence": "README.md lines 40-40:\nOn first launch, the plugin offers to add a **Keybindings Manager** entry to your Omarchy launcher (Setup → Keybindings → Keybindings Manager). It asks once per session — accept or dismiss — and you can toggle it anytime from the **📋 Add to Launcher** / **✓ In Launcher** button in the header bar.\n\nREADME.md lines 44-44:\nFrom the desktop: summon with `omarchy-shell shell summon meviusisback.keybinds` (or your launcher/keybinding), then search by shortcut (e.g. `SUPER + W`), action name (e.g. `Terminal`), category or command.\n\nREADME.md lines 113-118:\n- Omarchy Linux with Hyprland (bindings live in `~/.config/hypr/bindings.lua`; reload via `hyprctl`)\n- Quickshell / QML shell for the graphical frontend\n- Python 3.10+ (backend engine, standard library)\n- A trusted Lua compiler (`lua`/`luac`, e.g. the `lua` package) for saving and reloading bindings: every save is compiled with `luac -p` before it is committed, an explicit recovery compiles the backup before restoring it, and `reload` refuses a file it cannot validate. A host without a trusted one refuses those actions with a visible message instead of writing or reloading unchecked Lua.\n\nThe status colours bind the `warning` palette role, which needs Omarchy 4.6.0 or newer (released 5 December 2026). Omarchy 4.5.0 has no `warning` role; it is present in 4.6.0-rc1 and 4.6.0."
         }
       ]
     },
@@ -5124,6 +5135,153 @@
           "path": "README.md",
           "sha256": "c94d4d662addf3b9ebec62bd3950e3bc33ab554daaf391c51276885fd56d1110",
           "evidence": "README.md lines 100-112:\n## Requirements\n\n- Omarchy 4 with the Quattro shell plugin system\n- For HEY:\n  - **hey-cli 1.3.0 or newer**, signed in (`hey setup`). 1.3.0 is the version\n  Omarchy installs, so a stock system works as is.\n  - `jq` (part of Omarchy)\n- For Google Calendar: [gws](https://github.com/googleworkspace/cli), the\n  Google Workspace CLI (Arch's `googleworkspace-cli` package), signed in with\n  Calendar access (see [Google Calendar](#google-calendar))\n- For Google Calendar and feeds: `/usr/bin/python3` (part of Omarchy); only\n  its standard library is used\n- For reminders: `/usr/bin/python3` with PyGObject (both part of Omarchy)\n\nREADME.md lines 194-206:\n## Install\n\nReview the source first: Omarchy plugins run as unsandboxed code inside the\nshell.\n\n```bash\nomarchy plugin add https://github.com/crmne/omarchy-calendar.git --enable\nomarchy plugin disable omarchy.clock\n```\n\nCalendar for Omarchy replaces the stock clock, so the second line takes that\none off the bar. Point the bar's center anchor at Calendar for Omarchy so the\ncenter section stays put when hover-only widgets appear:"
+        }
+      ]
+    },
+    "halmylyseas.github-status": {
+      "repository": "https://github.com/HalmyLyseas/omarchy-github-status",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy’s scoped plugin API (4.0.3 or later) and a signed-in GitHub CLI (gh). Pasting into search uses wl-clipboard."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/HalmyLyseas/omarchy-github-status/blob/3dc3331864e022cab2598c000e839d7aab941dce/README.md",
+          "revision": "3dc3331864e022cab2598c000e839d7aab941dce",
+          "path": "README.md",
+          "sha256": "bee966183a429119e352a1a82f4fc862fd69ddfdd1b0f2ecc5ccdd94b79d0632",
+          "evidence": "README.md lines 76-89:\nThis plugin never touches a credential of its own. Every GitHub call goes\nthrough the GitHub CLI (`gh`), using whichever account you've already\nauthenticated it with — the plugin reads and displays only what `gh` is\nalready allowed to see. Install and sign in to the GitHub CLI first; see\n[cli.github.com](https://cli.github.com/) for instructions for your system,\nthen run its sign-in flow once from a terminal. If `gh` is missing or not\nsigned in, the bar tells you so instead of failing silently.\n\nPasting into the search field uses `wl-paste` from `wl-clipboard`. If that\ntool is unavailable, typing still works and paste is ignored.\n\nOmarchy 4.5.0 and 4.0.5 — the current release and its predecessor, on\nQt 6.12. The scoped plugin API (4.0.3+) is required; earlier 4.0.x builds are\noutside the tested compatibility contract."
+        }
+      ]
+    },
+    "io.github.fabiopauli.oligarchy-screensaver": {
+      "repository": "https://github.com/fabiopauli/omarchy-oligarchy-plugin",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Uses Hyprland window events and Omarchy’s ttfx screensaver. The first write backs up the old banner. Disable the service before manually restoring that backup."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/fabiopauli/omarchy-oligarchy-plugin/blob/87e613073f3af4e42864e0a4334900fa96d33106/README.md",
+          "revision": "87e613073f3af4e42864e0a4334900fa96d33106",
+          "path": "README.md",
+          "sha256": "7bccf4f11c7cc6d472ba5fe0ff45e75eff8d4a0ec6c0980c55f86e31fe3aa9a1",
+          "evidence": "README.md lines 5-5:\nThis is a headless `service` plugin. It listens to Hyprland's window events inside `omarchy-shell`, starts a six-second timer while an `org.omarchy.screensaver` window exists, and stops the timer when the last screensaver window closes. It adds no bar button; a second launcher would duplicate existing screensaver controls without helping the rotation service.\n\nREADME.md lines 27-33:\nThe first write backs up the previous banner to:\n\n```text\n~/.local/share/oligarchy/screensaver.txt.omarchy-backup\n```\n\nThe backup is outside the plugin checkout, so removing the plugin does not discard it.\n\nREADME.md lines 37-37:\nDisable the service before restoring the banner so it cannot overwrite the restored file during a running screensaver:\n\nREADME.md lines 54-56:\nOmarchy opens a fullscreen terminal on each monitor and runs `ttfx` over `~/.config/omarchy/branding/screensaver.txt`. The file is otherwise static.\n\n`Service.qml` follows the same Hyprland window-event pattern as Omarchy's idle service. On the first screensaver window it runs the bundled writer immediately and every six seconds thereafter. Multiple monitor windows share one timer and one tagline. No polling process, `socat`, systemd user unit, PATH shim, or separate daemon is involved."
+        }
+      ]
+    },
+    "io.github.grechman.dynamic-bar": {
+      "repository": "https://github.com/grechman/dynamic-bar",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Select Dynamic Bar as your Omarchy bar after enabling it. It runs along the top edge and requires Hyprland 0.55+, Quickshell 0.3+, Python 3.11+ and a Nerd Font.",
+        "The bar detects AI accounts from local credentials. It can refresh an expired Claude Code login and rewrite its credentials file when Claude is closed."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/grechman/dynamic-bar/blob/438a43d062632c9f17f468bcbc8b8d6e8b5a8284/README.md",
+          "revision": "438a43d062632c9f17f468bcbc8b8d6e8b5a8284",
+          "path": "README.md",
+          "sha256": "36487c3a20f2abeb4578bde38239b75a9afaea1d8de201becb926bc847bfbdc2",
+          "evidence": "README.md lines 42-46:\n- Hyprland 0.55 or newer (the Lua dispatcher API is used).\n- Quickshell 0.3 or newer.\n- `python3` (3.11+, standard library only).\n- A Nerd Font. Omarchy's monospace alias is used when running as a plugin,\n  `JetBrainsMono Nerd Font` standalone; set `font` in the config to override.\n\nREADME.md lines 70-74:\nThen pick it as the bar: `omarchy bar set` or edit `~/.config/omarchy/shell.json`\nand set `\"bar\": { \"id\": \"io.github.grechman.dynamic-bar\" }`. The plugin starts its own\nstate daemon (`island.py`) inside the shell; nothing else needs to run. The\nbar is top-only; `omarchy bar position` is ignored. The `bar-off` toggle is\nrespected.\n\nREADME.md lines 131-137:\nProviders are detected from their own credential files; nothing is copied or\nstored. Claude is the one exception to read-only access: when the Claude Code\nsign-in has expired and no `claude` process is running, the plugin refreshes\nthe OAuth token itself and rewrites `~/.claude/.credentials.json` in place, so\nthe numbers stay live between sessions. All other tokens are never refreshed\nor rewritten: when a sign-in expires the last numbers stay visible until their\nwindow resets and the panel says what to run.\n\nREADME.md lines 159-161:\nConfig keys under `\"usage\"`: `\"providers\"` restricts the list (empty means\nautodetect), `\"pinned\"` picks the two shown in the collapsed pill (empty means\nthe first two detected)."
+        }
+      ]
+    },
+    "nosignal.quattrolitaire": {
+      "repository": "https://github.com/28allday/Quattrolitaire",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4 and its shell. On first open, the plugin uses jq to add its entry to shell.json if missing so the shortcut still works without the bar icon."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/28allday/Quattrolitaire/blob/121196cca6825b074505c53e74b380a3d77737ad/README.md",
+          "revision": "121196cca6825b074505c53e74b380a3d77737ad",
+          "path": "README.md",
+          "sha256": "5e072080684c7adff54ec8433a3f3f4b9c3703270ecd1cec1c0609301f287bcd",
+          "evidence": "README.md lines 54-55:\nOmarchy 4 and its shell — no other runtime dependency for play itself. One\npiece of plumbing needs **`jq`**, which Omarchy already installs: see below.\n\nREADME.md lines 59-66:\n- `~/.local/state/omarchy-quattrolitaire/state.json` — the game in progress,\n  the draw mode and the win record. Written after each move.\n- `~/.config/omarchy/shell.json` — **on first open**, the plugin appends its\n  own `{\"id\": \"nosignal.quattrolitaire\"}` entry to `plugins[]` if one is not\n  already there, using `jq`. This is a workaround: `omarchy plugin enable`\n  writes only the bar-layout entry for a plugin that is both a panel and a\n  bar widget, so without that entry the keybinding stops working the moment\n  the bar icon is removed. The edit is idempotent, appends only, changes no"
+        }
+      ]
+    },
+    "omarchy-philips-hue": {
+      "repository": "https://github.com/sethchev/omarchy-philips-hue",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Philips Hue lights, a reachable Hue Bridge, Omarchy with Quickshell and Python 3. Press the bridge link button during pairing.",
+        "Automatic discovery can contact Philips if local discovery fails. Supply the bridge IP to skip discovery. Automatic theme sync needs a separate hook."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/sethchev/omarchy-philips-hue/blob/8d150a51a4d8ad9aaeabb8c6a6be9f641571b94d/README.md",
+          "revision": "8d150a51a4d8ad9aaeabb8c6a6be9f641571b94d",
+          "path": "README.md",
+          "sha256": "16c06fe6660540d48462aa9c8c7d396226212bf4d63caae8ff3b89d352f425bd",
+          "evidence": "README.md lines 3-3:\nOmarchy / Quickshell bar widget for controlling Philips Hue lights over the bridge's local HTTPS APIs (v1 and v2).\n\nREADME.md lines 47-48:\n- Arch Linux + Omarchy (Quickshell-based shell)\n- `python3` (for the pairing script), `omarchy-shell`\n\nREADME.md lines 58-64:\nOn first run the bar shows a lightbulb icon. Click it to open the panel, then\nclick **Pair with bridge**. This opens a terminal — press the link button on\nyour Hue bridge when prompted. The script discovers the bridge, requests an\napplication key, checks whether v2 is available, and writes\n`~/.local/state/omarchy/settings/hue.json`. New pairings use v2 when the\nbridge supports it and otherwise use v1. The panel picks up the new\ncredentials automatically within seconds.\n\nREADME.md lines 337-342:\nThis copies `45-hue.sh` to `~/.config/omarchy/hooks/theme-set.d/` (making it\nexecutable) and writes a default `hue-theme.json` to\n`~/.config/omarchy/settings/` if you don't have one yet. Existing settings\nare preserved. Re-run the theme-sync installer after upgrading from a pre-v2 plugin so\nthe installed hook uses the shared v1/v2 client. No shell restart is needed —\nthe hook is picked up on the next `omarchy theme set`.\n\nREADME.md lines 433-436:\n- Automatic discovery tries **mDNS** first (`avahi-browse -t -r _hue._tcp`,\n  the same on-LAN mechanism the official Hue app uses), then falls back to\n  Philips' hosted lookup `discovery.meethue.com`. Pass an IP directly to\n  `pair.sh` to skip auto-discovery entirely."
+        }
+      ]
+    },
+    "tharin.protonvpn": {
+      "repository": "https://github.com/tharinfernando/omarchy-protonvpn",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires a signed-in official Proton VPN Linux CLI (proton-vpn-cli). Close the Proton VPN graphical app before using the toggle.",
+        "Copy actions use wl-copy. Desktop notifications use notify-send and can be disabled."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/tharinfernando/omarchy-protonvpn/blob/f5cc1ee9b2ff4028867c889dda3e736acca00cc0/README.md",
+          "revision": "f5cc1ee9b2ff4028867c889dda3e736acca00cc0",
+          "path": "README.md",
+          "sha256": "74e791ff91d1a3367992435339c914b3f111ff97c11809e02ec4a9a7d7aad342",
+          "evidence": "README.md lines 37-40:\nThe official CLI performs server selection, NetworkManager setup, DNS, and\nfirewall handling. On a Free plan, Proton selects the fastest available free\nserver. The GUI and CLI cannot run simultaneously; close `protonvpn-app`\nbefore using the bar toggle with this backend.\n\nREADME.md lines 44-47:\n- `proton-vpn-cli` installed and signed in\n- `wl-copy` for copy actions\n- `notify-send` for desktop notifications (disable with the\n  `notificationsEnabled` setting if it is not installed)"
+        }
+      ]
+    },
+    "io.github.linuxg33k76.hey-im-gaming-here": {
+      "repository": "https://github.com/linuxg33k76/hey-im-gaming-here",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy’s Stay Awake control. The detector uses pgrep and jq and reads process environments for game markers."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/linuxg33k76/hey-im-gaming-here/blob/81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb/README.md",
+          "revision": "81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb",
+          "path": "README.md",
+          "sha256": "8b22c8cfdb6c25bfc504c13e145dd20215d305029e8a76aec4ee9ff1d9d3b502",
+          "evidence": "README.md lines 49-54:\n- **A game actually running** — every real game process carries a signature\n  environment variable set by its launcher, checked via `/proc/*/environ`:\n  - Steam (native or Proton): `SteamAppId`\n  - Lutris: `LUTRIS_GAME_UUID`\n  - Heroic: a `WINEPREFIX` path containing `heroic`\n  - Bottles: a `WINEPREFIX` path under `.../bottles/`\n\nREADME.md lines 59-64:\nWhen a game is detected, the plugin checks `omarchy-toggle-idle status`: if\nstay-awake isn't already on, it turns it on and remembers that *it* did so.\nWhen the game process disappears for 15 straight seconds (a grace period to\nride out loading screens), it turns stay-awake back off — but only if it was\nthe one that enabled it, so it never clobbers a stay-awake you turned on by\nhand."
+        },
+        {
+          "url": "https://github.com/linuxg33k76/hey-im-gaming-here/blob/81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb/detect.sh",
+          "revision": "81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb",
+          "path": "detect.sh",
+          "sha256": "dc9274e4be133cbbff22277605d65bade16deeffc2dbf5792d0b98165600bd11",
+          "evidence": "detect.sh lines 15-17:\nfor name in \"${LAUNCHER_NAMES[@]}\"; do\n  pgrep -x \"$name\" >/dev/null 2>&1 && launchers+=(\"$name\")\ndone\n\ndetect.sh lines 42-42:\nlaunchers_json=$(printf '%s\\n' \"${launchers[@]:-}\" | jq -R 'select(length > 0)' | jq -s .)"
+        }
+      ]
+    },
+    "kairos.theme-forge": {
+      "repository": "https://github.com/kairos-tech-oh/omarchy-theme-forge",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4 with Quickshell and Python 3. ImageMagick enables image import and background generation.",
+        "Restart the shell after enabling the plugin. Set up a keybinding or link the supplied command to open the editor."
+      ],
+      "reviewedAt": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://github.com/kairos-tech-oh/omarchy-theme-forge/blob/2969498c4ec9957d409ef358da5434b9a1e3c10c/README.md",
+          "revision": "2969498c4ec9957d409ef358da5434b9a1e3c10c",
+          "path": "README.md",
+          "sha256": "81a19defdb3c06ffdf6eaf04d73d9cc27b9e7f65deaf7d05acf077217db03a00",
+          "evidence": "README.md lines 97-99:\n| Omarchy 4 | required | `omarchy-shell` and Quickshell |\n| **ImageMagick** | required for images | Reading colors out of a picture, and drawing backgrounds. Already on a standard Omarchy install. Without it the palette editor still works and the image half greys out with a reason. |\n| **python3** | required | Bounded, symlink-refusing file reads and the image header check. Part of a base Arch install. |\n\nREADME.md lines 130-130:\nThen restart the shell so it picks the plugin up:\n\nREADME.md lines 141-142:\nTheme Forge has no bar widget, so give it a way in. Omarchy configures Hyprland\nin Lua — add this to `~/.config/hypr/bindings.lua`:\n\nREADME.md lines 168-168:\nThe plugin ships a small CLI at `cli/theme-forge`. Put it on your PATH:\n\nREADME.md lines 212-212:\n1. `SUPER+SHIFT+T`, or run `theme-forge`."
         }
       ]
     }
