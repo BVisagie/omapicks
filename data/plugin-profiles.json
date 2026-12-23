@@ -5247,8 +5247,7 @@
       "repository": "https://github.com/linuxg33k76/hey-im-gaming-here",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires Omarchy’s Stay Awake control. The detector uses pgrep and jq and reads process environments for Steam, Lutris, Heroic and Bottles game markers.",
-        "Unusual Wine paths and native Heroic games can escape detection. Restarting the shell during a game can leave Stay Awake enabled."
+        "Requires Omarchy’s Stay Awake control. The detector uses pgrep and jq and reads process environments for game markers."
       ],
       "reviewedAt": "2026-12-23",
       "sources": [
@@ -5257,7 +5256,7 @@
           "revision": "81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb",
           "path": "README.md",
           "sha256": "8b22c8cfdb6c25bfc504c13e145dd20215d305029e8a76aec4ee9ff1d9d3b502",
-          "evidence": "README.md lines 49-54:\n- **A game actually running** — every real game process carries a signature\n  environment variable set by its launcher, checked via `/proc/*/environ`:\n  - Steam (native or Proton): `SteamAppId`\n  - Lutris: `LUTRIS_GAME_UUID`\n  - Heroic: a `WINEPREFIX` path containing `heroic`\n  - Bottles: a `WINEPREFIX` path under `.../bottles/`\n\nREADME.md lines 59-64:\nWhen a game is detected, the plugin checks `omarchy-toggle-idle status`: if\nstay-awake isn't already on, it turns it on and remembers that *it* did so.\nWhen the game process disappears for 15 straight seconds (a grace period to\nride out loading screens), it turns stay-awake back off — but only if it was\nthe one that enabled it, so it never clobbers a stay-awake you turned on by\nhand.\n\nREADME.md lines 73-81:\n- Heroic/Bottles detection is a `WINEPREFIX` path heuristic, not a documented\n  API, so an unusual prefix layout could miss it.\n- Native (non-Steam) Linux games launched directly by Heroic without Wine\n  have no signature env var and won't be detected as \"a game\" — only as\n  \"Heroic is open\" — since there's currently no generic way to distinguish\n  the game process from an unrelated one.\n- If `omarchy-shell` restarts mid-session, the plugin loses track of whether\n  it was the one who enabled stay-awake, which can leave it on until the next\n  detected session ends."
+          "evidence": "README.md lines 49-54:\n- **A game actually running** — every real game process carries a signature\n  environment variable set by its launcher, checked via `/proc/*/environ`:\n  - Steam (native or Proton): `SteamAppId`\n  - Lutris: `LUTRIS_GAME_UUID`\n  - Heroic: a `WINEPREFIX` path containing `heroic`\n  - Bottles: a `WINEPREFIX` path under `.../bottles/`\n\nREADME.md lines 59-64:\nWhen a game is detected, the plugin checks `omarchy-toggle-idle status`: if\nstay-awake isn't already on, it turns it on and remembers that *it* did so.\nWhen the game process disappears for 15 straight seconds (a grace period to\nride out loading screens), it turns stay-awake back off — but only if it was\nthe one that enabled it, so it never clobbers a stay-awake you turned on by\nhand."
         },
         {
           "url": "https://github.com/linuxg33k76/hey-im-gaming-here/blob/81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb/detect.sh",

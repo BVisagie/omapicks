@@ -1046,7 +1046,7 @@
       ],
       "reason": "Turn the Bluetooth adapter on or off, scan for devices and click a device to connect or disconnect.",
       "constraints": [
-        "Uses the default Bluetooth adapter."
+        "Uses the default Bluetooth adapter. The panel has no dedicated pairing or passkey controls."
       ],
       "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
@@ -1055,7 +1055,7 @@
         "revision": "438a43d062632c9f17f468bcbc8b8d6e8b5a8284",
         "path": "SysPanel.qml",
         "sha256": "fcfb33cf27be2fbb1b73e719144db6d9aaef83961bec9ab25ee17bf3e813c5f4",
-        "evidence": "SysPanel.qml lines 47-47:\n    readonly property var adapter: Bluetooth.defaultAdapter\n\nSysPanel.qml lines 660-667:\n            label: \"bluetooth\"\n            detail: root.btDetail\n            busy: root.adapter ? (root.adapter.discovering || root.btBusy) : false\n            toggled: root.adapter ? root.adapter.enabled : false\n            onFlipped: {\n                if (root.adapter)\n                    root.adapter.enabled = !root.adapter.enabled;\n            }\n\nSysPanel.qml lines 754-754:\n                            text: btRow.modelData.name || btRow.modelData.address\n\nSysPanel.qml lines 779-779:\n                            onClicked: btRow.modelData.connected = !btRow.modelData.connected\n\nSysPanel.qml lines 852-855:\n                    onClicked: {\n                        if (root.adapter)\n                            root.adapter.discovering = !root.adapter.discovering;\n                    }"
+        "evidence": "SysPanel.qml lines 47-47:\n    readonly property var adapter: Bluetooth.defaultAdapter\n\nSysPanel.qml lines 109-115:\n    function btStatus(device) {\n        if (device.pairing)\n            return \"pairing\";\n        if (device.state === BluetoothDeviceState.Connecting)\n            return \"connecting\";\n        if (device.state === BluetoothDeviceState.Disconnecting)\n            return \"disconnecting\";\n\nSysPanel.qml lines 660-667:\n            label: \"bluetooth\"\n            detail: root.btDetail\n            busy: root.adapter ? (root.adapter.discovering || root.btBusy) : false\n            toggled: root.adapter ? root.adapter.enabled : false\n            onFlipped: {\n                if (root.adapter)\n                    root.adapter.enabled = !root.adapter.enabled;\n            }\n\nSysPanel.qml lines 754-754:\n                            text: btRow.modelData.name || btRow.modelData.address\n\nSysPanel.qml lines 767-767:\n                            text: root.btStatus(btRow.modelData)\n\nSysPanel.qml lines 773-780:\n                        MouseArea {\n                            id: btHit\n\n                            anchors.fill: parent\n                            hoverEnabled: true\n                            cursorShape: Qt.PointingHandCursor\n                            onClicked: btRow.modelData.connected = !btRow.modelData.connected\n                        }\n\nSysPanel.qml lines 852-855:\n                    onClicked: {\n                        if (root.adapter)\n                            root.adapter.discovering = !root.adapter.discovering;\n                    }"
       },
       "metadataHash": "34d1bb9e111ec3d12f424261e85f19ef7b410d90d7489834b2f27280811880d9",
       "contractVersion": 1
@@ -4264,9 +4264,10 @@
         "inhibit-idle",
         "resume-idle-policy"
       ],
-      "reason": "Pauses the screensaver and idle lock during detected games. After 15 seconds without a game, it releases a hold it started.",
+      "reason": "Automatically pauses the screensaver and idle lock during detected games. After 15 seconds without a game, it releases a hold it started.",
       "constraints": [
-        "A shell restart during play can leave the hold active."
+        "Only detected Steam, Lutris, Heroic (Wine) and Bottles games trigger the hold. The bar icon shows status only. Unusual Wine paths and native Heroic games can escape detection.",
+        "The documented hold covers the screensaver and idle lock. Display blanking and system suspend are unverified. A shell restart during play can leave the hold active."
       ],
       "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
@@ -4275,8 +4276,24 @@
         "revision": "81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb",
         "path": "README.md",
         "sha256": "8b22c8cfdb6c25bfc504c13e145dd20215d305029e8a76aec4ee9ff1d9d3b502",
-        "evidence": "README.md lines 3-6:\nOmarchy shell plugin (service + bar widget). Keeps the screensaver and lock\nscreen off while you're actually playing a game — not just while\nSteam/Lutris/Heroic/Bottles happens to be open — and sends a notification\nwhen it kicks in and when it lets go.\n\nREADME.md lines 59-64:\nWhen a game is detected, the plugin checks `omarchy-toggle-idle status`: if\nstay-awake isn't already on, it turns it on and remembers that *it* did so.\nWhen the game process disappears for 15 straight seconds (a grace period to\nride out loading screens), it turns stay-awake back off — but only if it was\nthe one that enabled it, so it never clobbers a stay-awake you turned on by\nhand.\n\nREADME.md lines 79-81:\n- If `omarchy-shell` restarts mid-session, the plugin loses track of whether\n  it was the one who enabled stay-awake, which can leave it on until the next\n  detected session ends."
+        "evidence": "README.md lines 3-6:\nOmarchy shell plugin (service + bar widget). Keeps the screensaver and lock\nscreen off while you're actually playing a game — not just while\nSteam/Lutris/Heroic/Bottles happens to be open — and sends a notification\nwhen it kicks in and when it lets go.\n\nREADME.md lines 36-39:\nA gamepad icon sits in the bar — its presence means the plugin is installed,\nand it lights up in the theme's active color whenever a session is live\n(idle-lock is being held off) and stays dim the rest of the time. Hover it\nfor a tooltip with the current state and source launcher.\n\nREADME.md lines 49-54:\n- **A game actually running** — every real game process carries a signature\n  environment variable set by its launcher, checked via `/proc/*/environ`:\n  - Steam (native or Proton): `SteamAppId`\n  - Lutris: `LUTRIS_GAME_UUID`\n  - Heroic: a `WINEPREFIX` path containing `heroic`\n  - Bottles: a `WINEPREFIX` path under `.../bottles/`\n\nREADME.md lines 59-64:\nWhen a game is detected, the plugin checks `omarchy-toggle-idle status`: if\nstay-awake isn't already on, it turns it on and remembers that *it* did so.\nWhen the game process disappears for 15 straight seconds (a grace period to\nride out loading screens), it turns stay-awake back off — but only if it was\nthe one that enabled it, so it never clobbers a stay-awake you turned on by\nhand.\n\nREADME.md lines 73-81:\n- Heroic/Bottles detection is a `WINEPREFIX` path heuristic, not a documented\n  API, so an unusual prefix layout could miss it.\n- Native (non-Steam) Linux games launched directly by Heroic without Wine\n  have no signature env var and won't be detected as \"a game\" — only as\n  \"Heroic is open\" — since there's currently no generic way to distinguish\n  the game process from an unrelated one.\n- If `omarchy-shell` restarts mid-session, the plugin loses track of whether\n  it was the one who enabled stay-awake, which can leave it on until the next\n  detected session ends."
       },
+      "sources": [
+        {
+          "url": "https://github.com/linuxg33k76/hey-im-gaming-here/blob/81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb/README.md",
+          "revision": "81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb",
+          "path": "README.md",
+          "sha256": "8b22c8cfdb6c25bfc504c13e145dd20215d305029e8a76aec4ee9ff1d9d3b502",
+          "evidence": "README.md lines 3-6:\nOmarchy shell plugin (service + bar widget). Keeps the screensaver and lock\nscreen off while you're actually playing a game — not just while\nSteam/Lutris/Heroic/Bottles happens to be open — and sends a notification\nwhen it kicks in and when it lets go.\n\nREADME.md lines 36-39:\nA gamepad icon sits in the bar — its presence means the plugin is installed,\nand it lights up in the theme's active color whenever a session is live\n(idle-lock is being held off) and stays dim the rest of the time. Hover it\nfor a tooltip with the current state and source launcher.\n\nREADME.md lines 49-54:\n- **A game actually running** — every real game process carries a signature\n  environment variable set by its launcher, checked via `/proc/*/environ`:\n  - Steam (native or Proton): `SteamAppId`\n  - Lutris: `LUTRIS_GAME_UUID`\n  - Heroic: a `WINEPREFIX` path containing `heroic`\n  - Bottles: a `WINEPREFIX` path under `.../bottles/`\n\nREADME.md lines 59-64:\nWhen a game is detected, the plugin checks `omarchy-toggle-idle status`: if\nstay-awake isn't already on, it turns it on and remembers that *it* did so.\nWhen the game process disappears for 15 straight seconds (a grace period to\nride out loading screens), it turns stay-awake back off — but only if it was\nthe one that enabled it, so it never clobbers a stay-awake you turned on by\nhand.\n\nREADME.md lines 73-81:\n- Heroic/Bottles detection is a `WINEPREFIX` path heuristic, not a documented\n  API, so an unusual prefix layout could miss it.\n- Native (non-Steam) Linux games launched directly by Heroic without Wine\n  have no signature env var and won't be detected as \"a game\" — only as\n  \"Heroic is open\" — since there's currently no generic way to distinguish\n  the game process from an unrelated one.\n- If `omarchy-shell` restarts mid-session, the plugin loses track of whether\n  it was the one who enabled stay-awake, which can leave it on until the next\n  detected session ends."
+        },
+        {
+          "url": "https://github.com/linuxg33k76/hey-im-gaming-here/blob/81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb/BarWidget.qml",
+          "revision": "81f7c57af3dc54a2c1f720e388e2eb8e82d9e2cb",
+          "path": "BarWidget.qml",
+          "sha256": "f1e5f0788ea6be400f8e8212e255ec309ac42e0fbfabf2fba3eec35ed80fb6f2",
+          "evidence": "BarWidget.qml lines 19-22:\n  BarIconButton {\n    id: button\n    anchors.fill: parent\n    bar: root.bar\n\nBarWidget.qml lines 25-31:\n    text: \"\"\n    active: root.sessionActive\n    tooltipText: root.sessionActive\n      ? \"Hey! I'm Gaming Here! — enabled (\" + root.sessionSourceLabel + \" session, idle-lock held off)\"\n      : \"Hey! I'm Gaming Here! — disabled (no game session detected)\"\n  }\n}"
+        }
+      ],
       "metadataHash": "bbb4d3c05b9533b0a04a2a6e797f3a99dba055441a501a14951fab9d25e9a7a7",
       "contractVersion": 2
     },
@@ -9944,14 +9961,14 @@
     {
       "pluginId": "kairos.theme-forge",
       "typeId": "wallpaper",
-      "decision": "qualified",
-      "role": "substantial-secondary",
+      "decision": "related",
+      "role": "integration",
       "capabilities": [
-        "select-wallpaper"
+        "manage-desktop-appearance"
       ],
-      "reason": "Choose a PNG, JPEG or WebP image and apply it as the theme’s desktop background. The editor fits it to 3840 × 2160.",
+      "reason": "The chosen image seeds a palette and becomes part of a saved theme. Applying it switches the entire theme, with no separate wallpaper control.",
       "constraints": [
-        "Requires ImageMagick. Save and apply changes the whole theme, including the color palette."
+        "Image import requires ImageMagick."
       ],
       "reviewedAt": "2026-12-23",
       "provenance": "repository-evidence",
@@ -9975,7 +9992,7 @@
           "revision": "2969498c4ec9957d409ef358da5434b9a1e3c10c",
           "path": "Panel.qml",
           "sha256": "00998bc246377d0e30cf9fee75413bbfbd8fc8740a9679c8dd51d7a326176929",
-          "evidence": "Panel.qml lines 694-701:\n  function startBackgroundStep() {\n    var name = Sanitise.themeName(root.themeName)\n    if (root.sourceImage !== \"\" && root.imagesUsable()) {\n      root.setStatus(\"Fitting your image to the desktop...\", \"info\")\n      adoptProc.command = root.helperCommand(\"adopt\", root.modeArgs([name, root.sourceImage]), 60)\n      adoptProc.running = true\n      return\n    }\n\nPanel.qml lines 741-747:\n    if (root.applyAfterSave) {\n      root.applyAfterSave = false\n      root.setStatus(\"Applying \" + name + \"...\", \"info\")\n      applyProc.command = root.helperCommand(\"apply\", [name], 90)\n      applyProc.running = true\n      return\n    }"
+          "evidence": "Panel.qml lines 653-656:\n  // Save is a chain: colors.toml, then the background, and only then -- if this\n  // was an Apply -- omarchy-theme-set. Each step waits for the one before,\n  // because a theme with a half-written colors.toml is one Omarchy will\n  // cheerfully apply.\n\nPanel.qml lines 694-701:\n  function startBackgroundStep() {\n    var name = Sanitise.themeName(root.themeName)\n    if (root.sourceImage !== \"\" && root.imagesUsable()) {\n      root.setStatus(\"Fitting your image to the desktop...\", \"info\")\n      adoptProc.command = root.helperCommand(\"adopt\", root.modeArgs([name, root.sourceImage]), 60)\n      adoptProc.running = true\n      return\n    }\n\nPanel.qml lines 741-747:\n    if (root.applyAfterSave) {\n      root.applyAfterSave = false\n      root.setStatus(\"Applying \" + name + \"...\", \"info\")\n      applyProc.command = root.helperCommand(\"apply\", [name], 90)\n      applyProc.running = true\n      return\n    }\n\nPanel.qml lines 1038-1046:\n      var hexes = Sanitise.hexList(quantizeProc.outText)\n      var seeded = Palette.fromImage(hexes, root.spec.mode)\n      if (!seeded) {\n        root.busy = false\n        root.setStatus(\"No usable colours came out of that image.\", \"error\")\n        return\n      }\n      root.setSpec(seeded)\n      root.setStatus(\"Palette seeded from \" + Sanitise.baseName(root.sourceImage) + \".\", \"ok\")"
         }
       ],
       "metadataHash": "4f444049b62f755f37403c76b5e7debd6a013d90cbcdf90023dd3e29f1d8ba84",
