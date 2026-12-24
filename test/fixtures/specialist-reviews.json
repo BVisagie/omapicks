@@ -1,0 +1,51 @@
+[
+  {
+    "pluginId": "devgtv.docker",
+    "typeId": "containers",
+    "contractVersion": 3,
+    "metadataHash": "20008fa331bf82fa26e2f36c0da5711c914ec3670c2fcb2e9d4f1f0b538ea81e",
+    "decision": "related",
+    "role": "core",
+    "capabilities": [
+      "list-containers",
+      "change-container-memory-limit"
+    ],
+    "constraints": [
+      "Docker only; operation is scoped to RAM-limit changes rather than lifecycle management."
+    ],
+    "reason": "Lists running Docker containers and changes RAM limits; it does not provide the required start and stop lifecycle controls.",
+    "reviewedAt": "2026-10-30",
+    "provenance": "repository-evidence",
+    "source": {
+      "url": "https://github.com/devgtv/omarchy-docker/blob/55c5d9225e6a178f20e2b5465875026a57589937/README.md",
+      "revision": "55c5d9225e6a178f20e2b5465875026a57589937",
+      "path": "README.md",
+      "sha256": "d78686d1cd2dd6bcea2706bdce22c3d94813dc73b482eb566106156a4c314978",
+      "evidence": "README.md lines 3-3:\n`devgtv.docker` — bar widget for the Omarchy Shell (Quickshell) that shows running Docker containers and lets you control the RAM limit of each one.\n\nREADME.md lines 9-13:\n- Adds a Docker icon to the bar.\n- Click the icon to open a popup with the running containers and the host's memory usage.\n- For each container you can see its status, CPU and used memory.\n- A slider sets the RAM limit of the selected container (`docker update --memory ... --memory-swap -1`).\n- The popup auto-refreshes every 3 seconds.\n\nREADME.md lines 59-61:\n- Data is collected by a Quickshell `Process` running `docker ps`, `docker inspect` and `docker stats`.\n- The limit change uses `docker update --memory <MB>m --memory-swap -1 <container>`.\n- The user must be a member of the `docker` group so no elevated permissions are required."
+    }
+  },
+  {
+    "pluginId": "donnes.tinycast",
+    "typeId": "stock-quotes",
+    "decision": "related",
+    "role": "integration",
+    "capabilities": [
+      "read-stock-quotes"
+    ],
+    "constraints": [
+      "Provides on-demand launcher stock lookups and an opt-in launcher Stocks widget card rather than a documented persistent user-managed stock watchlist."
+    ],
+    "reason": "Looks up individual stock quotes inline in the Tinycast launcher and includes an opt-in Stocks widget card, but its documentation does not describe managing a configurable stock watchlist.",
+    "reviewedAt": "2026-12-18",
+    "provenance": "repository-evidence",
+    "source": {
+      "url": "https://github.com/codemode-studio/tinycast-omarchy/blob/6528660bfbf890ba04143a7c244abebf4096f845/README.md",
+      "revision": "6528660bfbf890ba04143a7c244abebf4096f845",
+      "path": "README.md",
+      "sha256": "7884518db9529b9922b1ef179d82ee4aa0c00f985e3ac45882906f944fccf32c",
+      "evidence": "README.md lines 40-40:\n**Stocks and crypto.** `$AAPL`, `apple stock`, `0.5 btc in brl`.\n\nREADME.md lines 54-57:\n**Widgets.** A strip of cards above the empty search: Now Playing with track controls, AI usage\nlimits, battery and clocks, plus opt-in weather and stocks. `↑` from the first result selects the\nstrip, `←`/`→` moves between cards, `Enter` acts and `Shift+←`/`→` skips tracks. Search Manage\nWidgets to arrange them.\n\nREADME.md lines 103-105:\nExchange rates come from open.er-api.com (cached locally for 12 hours); stock and crypto quotes\ncome from Yahoo Finance only when a search asks for them. The Weather and Stocks widgets are off\nby default; once placed, they fetch from Open-Meteo and Yahoo Finance while the launcher is open. Quick AI talks to your agent CLIs"
+    },
+    "metadataHash": "1bf39ec617d1da63a3313ca521102925b10a96b4a9848efad33b5f2c86aed352",
+    "contractVersion": 1
+  }
+]

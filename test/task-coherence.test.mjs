@@ -14,9 +14,9 @@ const now = new Date("2026-11-01T12:00:00Z");
 // Counterfactual engagement isolates task eligibility from the production source observer.
 // The 1.2 engine has the same contract gate but no external-observation prerequisite;
 // source freshness, profiles and revision binding are tested in evidence.test.mjs.
-function scopedRanking(typeId, pluginIds, popularId) {
+function scopedRanking(typeId, pluginIds, popularId, judgments = byReview) {
   const type = byType.get(typeId);
-  const assignments = pluginIds.map((id) => byReview.get(`${id}/${typeId}`)).filter(Boolean);
+  const assignments = pluginIds.map((id) => judgments.get(`${id}/${typeId}`)).filter(Boolean);
   const catalog = pluginIds.map((id) => {
     const reference = assignments.find((review) => review.pluginId === id) ?? reviews.assignments.find((review) => review.pluginId === id);
     assert.ok(reference, `Missing reviewed fixture plugin ${id}`);
@@ -32,7 +32,12 @@ function scopedRanking(typeId, pluginIds, popularId) {
       : { copies: 5, hearts: 1, views: 30 }])), now, methodology: methodologyFor("1.2.0") });
 }
 
-test("popular specialist features cannot displace the complete common task", () => {
+test("popular specialist features cannot displace the complete common task", async () => {
+  // Keep the earlier reviews that established only memory limits or quote lookup.
+  // The current Docker and Tinycast controls are tested separately below.
+  const earlier = JSON.parse(await readFile(new URL("./fixtures/specialist-reviews.json", import.meta.url)));
+  const judgments = new Map(byReview);
+  for (const review of earlier) judgments.set(`${review.pluginId}/${review.typeId}`, review);
   const counterexamples = [
     ["system-monitor", "harshith.system-monitor", "agnibha.diskspace"],
     ["system-monitor", "harshith.system-monitor", "abdullahmansoor.omapodman"],
@@ -43,6 +48,9 @@ test("popular specialist features cannot displace the complete common task", () 
     ["notes", "io.github.huligabuliga.omasticky", "luca.obsidian-daily"],
     ["containers", "io.github.majkelll.omarchy-docker", "io.github.randazraik.xray"],
     ["containers", "io.github.majkelll.omarchy-docker", "devgtv.docker"],
+    ["calendar", "tmn73.calendar", "io.github.avillagran.omarchy-supernotch"],
+    ["idle-sleep", "onlyvishesh.power-manager", "io.github.jfdnet.auto-power"],
+    ["screen-recording", "io.github.ofa14-prog.dynamic-island", "vinicgobbi.nowbar"],
     ["timers-alarms", "io.github.pjgeutjens.clockwork", "pnkm0nk.omodoro"],
     ["firewall", "io.github.sahzudin.omawall", "io.github.chris.snitch"],
     ["stock-quotes", "grvc.stonks", "donnes.tinycast"],
@@ -52,13 +60,13 @@ test("popular specialist features cannot displace the complete common task", () 
     ["currency-conversion", "forcey.reckon", "io.github.simonschubert.crypto-market"]
   ];
   for (const [typeId, complete, specialist] of counterexamples) {
-    const result = scopedRanking(typeId, [complete, specialist], specialist);
+    const result = scopedRanking(typeId, [complete, specialist], specialist, judgments);
     const type = result.rankings.types[0];
     assert.equal(type.winner?.id, complete, `${typeId}: popular ${specialist} is not a substitute`);
     assert.equal(type.runnerUp, null, `${typeId}: do not manufacture a second reviewed option`);
     assert.equal(type.eligibleCount, 1);
     assert.ok(type.relatedTools.some((plugin) => plugin.id === specialist));
-    const alone = scopedRanking(typeId, [specialist], specialist).rankings.types[0];
+    const alone = scopedRanking(typeId, [specialist], specialist, judgments).rankings.types[0];
     assert.equal(alone.winner, null, `${typeId}: abstain when only the specialist is available`);
     assert.equal(alone.runnerUp, null);
   }
@@ -86,7 +94,9 @@ test("complete native capabilities can qualify separately without preserving wro
   for (const [pluginId, typeId] of [
     ["luca.obsidian-daily", "tasks"], ["abdullahmansoor.omapodman", "containers"],
     ["community.network", "network"], ["community.network", "hotspots"],
-    ["io.github.chris.snitch", "app-network-blocking"], ["ssupt.bluetooth-audio", "bluetooth"]
+    ["io.github.chris.snitch", "app-network-blocking"], ["ssupt.bluetooth-audio", "bluetooth"],
+    ["devgtv.docker", "containers"], ["donnes.tinycast", "stock-quotes"],
+    ["bibek.menu", "launcher"], ["io.github.jfdnet.auto-power", "keep-awake"]
   ]) {
     const record = byReview.get(`${pluginId}/${typeId}`);
     assert.equal(record?.decision, "qualified", `${pluginId}/${typeId}`);
@@ -104,6 +114,7 @@ test("the stricter contracts reject generic labels and incomplete operations", (
     ["audio", ["configure-headset-audio", "select-audio-devices"]],
     ["notes", ["capture-notes", "read-notes"]],
     ["containers", ["list-containers", "restart-container-target"]],
+    ["containers", ["list-containers", "change-container-memory-limit"]],
     ["firewall", ["manage-firewall"]],
     ["workspaces", ["show-workspace-state"]],
     ["window-management", ["configure-window-behavior"]],
