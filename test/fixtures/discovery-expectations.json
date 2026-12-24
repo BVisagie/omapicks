@@ -10775,6 +10775,22 @@
       "listingSha256": "84dc00cdb8edb6fd296c6489334a4c555072c87bc4d0bb4887cf3fcedc0df0b9"
     },
     {
+      "pluginId": "reidenxerx.cockpit",
+      "typeId": "ai-assistant",
+      "expectedTargets": [
+        "agent-monitoring",
+        "agent-history"
+      ],
+      "reason": "The listing describes both live session status and reopening a finished chat. Check live window focus and saved conversation selection separately.",
+      "evidence": [
+        {
+          "field": "description",
+          "quote": "which AI sessions are working, waiting for you or done (and a finished chat back in one click)"
+        }
+      ],
+      "listingSha256": "621658472f703d82596056c12ca713efba306aea7cb227dce5d69d9ff0144d86"
+    },
+    {
       "pluginId": "reidenxerx.tile-blueprints",
       "typeId": "window-management",
       "expectedTargets": [],
