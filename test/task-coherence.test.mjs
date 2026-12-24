@@ -51,6 +51,9 @@ test("popular specialist features cannot displace the complete common task", asy
     ["calendar", "tmn73.calendar", "io.github.avillagran.omarchy-supernotch"],
     ["idle-sleep", "onlyvishesh.power-manager", "io.github.jfdnet.auto-power"],
     ["idle-sleep", "io.github.selfcrypto.power-saving", "io.github.sohanemon.auto-suspend"],
+    ["idle-sleep", "eduard.power-timings", "io.github.manateelazycat.power-awake"],
+    ["notifications", "foamy.notification-center", "slylem0.locked-in"],
+    ["password-manager", "icyleaf.bitwarden", "fooblahblah.otp"],
     ["radio", "akshar.radio-atlas", "io.github.demedus.radio-tui"],
     ["docks", "omadock", "crazybadger.app-dock"],
     ["screen-recording", "io.github.ofa14-prog.dynamic-island", "vinicgobbi.nowbar"],
@@ -100,7 +103,12 @@ test("complete native capabilities can qualify separately without preserving wro
     ["io.github.chris.snitch", "app-network-blocking"], ["ssupt.bluetooth-audio", "bluetooth"],
     ["devgtv.docker", "containers"], ["donnes.tinycast", "stock-quotes"],
     ["bibek.menu", "launcher"], ["io.github.jfdnet.auto-power", "keep-awake"],
-    ["foamy.clock", "desktop-clocks"], ["foamy.clock", "calendar"]
+    ["foamy.clock", "desktop-clocks"], ["foamy.clock", "calendar"],
+    ["io.github.brm-src.calendar-agenda", "calendar"],
+    ["io.github.manateelazycat.power-awake", "keep-awake"],
+    ["slylem0.locked-in", "focus"],
+    ["io.github.bethropolis.kcd", "phone-integration"],
+    ["io.github.djunho.zmk-split-battery", "peripheral-battery"]
   ]) {
     const record = byReview.get(`${pluginId}/${typeId}`);
     assert.equal(record?.decision, "qualified", `${pluginId}/${typeId}`);
@@ -108,6 +116,8 @@ test("complete native capabilities can qualify separately without preserving wro
   }
   assert.equal(byReview.get("luca.obsidian-daily/notes").decision, "related");
   assert.equal(byReview.get("abdullahmansoor.omapodman/system-monitor").decision, "related");
+  assert.equal(byReview.get("io.github.bethropolis.kcd/music").decision, "related");
+  assert.equal(byReview.get("io.github.djunho.zmk-split-battery/battery").decision, "rejected");
 });
 
 test("the stricter contracts reject generic labels and incomplete operations", () => {
@@ -130,6 +140,8 @@ test("the stricter contracts reject generic labels and incomplete operations", (
     ["world-clocks", ["read-time"]],
     ["idle-sleep", ["configure-idle-timeouts"]],
     ["idle-sleep", ["configure-idle-actions"]],
+    ["idle-sleep", ["inhibit-idle", "resume-idle-policy"]],
+    ["battery", ["read-peripheral-battery", "identify-peripheral-device"]],
     ["keep-awake", ["configure-idle-timeouts", "configure-idle-actions"]],
     ["app-network-blocking", ["inspect-app-connections"]],
     ["stock-quotes", ["read-stock-quotes"]],
