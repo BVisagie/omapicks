@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "classificationVersion": 3,
-  "generatedAt": "2026-12-24T05:06:52.294Z",
+  "generatedAt": "2026-12-24T07:10:59.296Z",
   "taxonomyHash": "aa0a798ee2e8d85d41f9f353c90f7776161d025a873f1bd912f8fbee1aac9ffd",
   "plugins": [
     {
@@ -2359,7 +2359,9 @@
       "id": "bibek.menu",
       "name": "Better Menu",
       "metadataHash": "eac5d78800a698396720d7a0e2568abd9e26394d1f920ef18cb9e69f407445a4",
-      "types": []
+      "types": [
+        "launcher"
+      ]
     },
     {
       "id": "bibek.obsidian-search",
@@ -9218,6 +9220,12 @@
       "types": []
     },
     {
+      "id": "himanshu.docktree",
+      "name": "Docktree",
+      "metadataHash": "7c62fc4c5c62f72ae3310fb29cfd6e9eac824179f9cde4f6b0336d1feecee1cb",
+      "types": []
+    },
+    {
       "id": "himanshu.resource-monitor",
       "name": "Resource monitor",
       "metadataHash": "471d93a14889ff15407eae184dbf6c5bd3373591a98628bab8bbf5c88feacdb4",
@@ -10163,6 +10171,12 @@
       "types": [
         "peripheral-battery"
       ]
+    },
+    {
+      "id": "io.github.abid-m0hamed.quran-omarchy",
+      "name": "Quran Audio Player",
+      "metadataHash": "b0450455be8e065d64d9fd95f59a3b631d10de7236bded834f0435f1e6fe5782",
+      "types": []
     },
     {
       "id": "io.github.abort-retry-ignore.ff-drive",
@@ -11367,9 +11381,7 @@
       "metadataHash": "4af1573266dcd689ce5fee1995697f66d2a31916716a225fc26d023691986b80",
       "types": [
         "music",
-        "calendar",
-        "timers-alarms",
-        "focus"
+        "calendar"
       ]
     },
     {
@@ -14050,10 +14062,7 @@
       "id": "io.github.edmooredop.omakeylight",
       "name": "omakeylight",
       "metadataHash": "44c9fec2e2565fed09b723f1387fde35efd690f3bffae649a3224eb135b4ea44",
-      "types": [
-        "brightness",
-        "wallpaper"
-      ]
+      "types": []
     },
     {
       "id": "io.github.edneymatias.omacolor",
@@ -16086,6 +16095,12 @@
       "types": []
     },
     {
+      "id": "io.github.ilifalk.l1-translator",
+      "name": "L1 Translator",
+      "metadataHash": "cbf16ce2b1e6913abb67af8a1fd48e6e2a7a5e18d6c69f5b953635efb5eefd22",
+      "types": []
+    },
+    {
       "id": "io.github.ilkaydnc.omargb",
       "name": "OmaRGB",
       "metadataHash": "9dc519d923fca1bef6fa90650fcdc990f9e5191e0b409549f1a3dd63342df5c0",
@@ -17336,7 +17351,7 @@
     {
       "id": "io.github.kamachif05.basalt",
       "name": "Basalt Monitor",
-      "metadataHash": "26dab2a610ecc189f784804abc2064e037ba1de556f86d9590e8dde96b3f1d48",
+      "metadataHash": "a583b5716a2ce1feb8e322f7358b164df621f1dff4ec5e4d52cd5609b63f8b27",
       "types": []
     },
     {
@@ -20036,10 +20051,7 @@
       "id": "io.github.nobledoodle.omarchroma",
       "name": "Omarchroma",
       "metadataHash": "5b1607e9a518285a89a00b10bd73f84fcfd60facd3de57c0b8fd56b5ff5aa3de",
-      "types": [
-        "mail",
-        "music-players"
-      ]
+      "types": []
     },
     {
       "id": "io.github.nobledoodle.omascayl",
@@ -21178,6 +21190,12 @@
       "types": [
         "display-monitors"
       ]
+    },
+    {
+      "id": "io.github.quitefoundry.omakeycastr",
+      "name": "OmaKeyCastr",
+      "metadataHash": "9d8799f8c25263a7f67c8a742ccb51b4a8a75e2e8761f7ca336c9eaa6b8d5273",
+      "types": []
     },
     {
       "id": "io.github.qwlp.workspace-apps",
@@ -24032,6 +24050,12 @@
       "types": []
     },
     {
+      "id": "io.github.tomkubik.typo-tolerant-search",
+      "name": "Typo-Tolerant Menu Search",
+      "metadataHash": "0776e34376a4ec9367d87101b3821098c7f326d643e0bd3d566954e039e15770",
+      "types": []
+    },
+    {
       "id": "io.github.tomtorggler.asana",
       "name": "Asana",
       "metadataHash": "9e948b57e8ab0e7d83d4801f1a97823e70a7096d7e26d528edf5f5b83a7b328b",
@@ -26605,6 +26629,12 @@
       "id": "jlc.radial-menu",
       "name": "Radial Menu",
       "metadataHash": "8f8f743b72e96ea5cd95f4930734c9ca831182fcaf001bfe12099ddc6f0d194f",
+      "types": []
+    },
+    {
+      "id": "jledesma44.mighty-mouse",
+      "name": "Mighty Mouse",
+      "metadataHash": "70170bd49ec1bf44cf9335b94271fc14c560b87ce0ea001b956a3ab111eb6433",
       "types": []
     },
     {
@@ -37410,7 +37440,8 @@
       "name": "Advanced Bluetooth Audio",
       "metadataHash": "4f2e2839210ac1596cd10aa99a48027921ac4bd0a8e7a0e127ef96afecb230b2",
       "types": [
-        "bluetooth"
+        "bluetooth",
+        "audio"
       ]
     },
     {
