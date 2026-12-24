@@ -305,6 +305,10 @@ test("production reviews preserve corrective task boundaries without requiring a
     ["io.github.sspaeti.timezones", "world-clocks"],
     ["meviusisback.agent-orchestr", "agent-monitoring"],
     ["sid.sessions", "agent-history"],
+    ["reidenxerx.cockpit", "agent-monitoring"],
+    ["reidenxerx.cockpit", "agent-history"],
+    ["io.github.ofa14-prog.dynamic-island", "screen-recording"],
+    ["omadock", "launcher"],
     ["io.github.dupontbertrand.omastatus", "endpoint-monitoring"],
     ["bottelet.is-it-down", "service-status"],
     ["eduardodallecort.weather-radar", "weather-radar"],
@@ -319,13 +323,21 @@ test("production reviews preserve corrective task boundaries without requiring a
   for (const [pluginId, typeId] of [
     ["eduardodallecort.weather-radar", "weather"],
     ["io.github.shivamnarkar47.omarchy-hotspot", "network"],
+    ["io.github.selfcrypto.wireguard", "network"],
+    ["jim.claude-context", "agent-history"],
+    ["angeeeld.omaltbar", "screen-recording"],
+    ["omamail", "calendar"],
+    ["omamail", "mail"],
     ["io.github.chris.snitch", "firewall"]
   ]) {
     assert.equal(byReview.get(`${pluginId}/${typeId}`)?.decision, "related", `${pluginId} cannot supply the narrowed ${typeId} task`);
   }
   assert.ok(!decisions.assignments.some((p) => p.pluginId === "io.github.ilyazar.syncthing" && p.typeId === "screenshots" && p.decision === "qualified"));
-  const source = decisions.assignments.find((p) => p.pluginId === "io.github.ofa14-prog.dynamic-island" && p.typeId === "screen-recording");
-  assert.equal(source.decision, "related");
+  // Dynamic Island now starts capture and sends the stop request that finalizes the file.
+  const recorder = byReview.get("io.github.ofa14-prog.dynamic-island/screen-recording");
+  assert.deepEqual(recorder.capabilities, ["start-recording", "stop-recording", "save-recording"]);
+  assert.match(recorder.source.evidence, /captureThen\(\["omarchy-capture-screenrecording"\]\)/);
+  assert.ok(recorder.sources.some((source) => source.evidence.includes("--stop-recording")));
   assert.equal(prepared.size, decisions.assignments.length);
 });
 
@@ -391,8 +403,11 @@ test("the VPN contract requires connection controls and its reviewed tools docum
   const decisions = JSON.parse(await readFile(new URL("../data/task-reviews.json", import.meta.url)));
   const vpn = production.types.find((t) => t.id === "vpn");
   assert.equal(vpn.contract.version, 2);
-  const assignments = decisions.assignments.filter((r) => r.typeId === "vpn");
-  assert.equal(assignments.length, 4);
+  const assignments = decisions.assignments.filter((r) => r.typeId === "vpn" && r.decision === "qualified");
+  for (const id of ["io.github.grichard99.omaproton-vpn", "io.github.nepomuk-software.multivpn",
+    "io.github.selfcrypto.wireguard", "jkoestinger.vpn", "tharin.protonvpn"]) {
+    assert.ok(assignments.some((r) => r.pluginId === id), id);
+  }
   for (const r of assignments) {
     assert.deepEqual(r.capabilities, ["read-vpn-status", "control-vpn-connection"]);
     assert.equal(r.provenance, "repository-evidence");

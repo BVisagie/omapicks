@@ -298,6 +298,24 @@ test("successor-only gains and losses cannot fall outside the inventory", () => 
   assert.ok(result.decisions.some((r) => r.typeId === "ai-assistant" && r.issues.includes("missing-expectation")), "new current matches enter the inventory without a baseline assignment");
 });
 
+test("Cockpit's live and saved session leads expire with the listing and need separate reviews", () => {
+  const id = "reidenxerx.cockpit";
+  const listing = plugins.get(id);
+  const sessionTasks = ["agent-monitoring", "agent-history"];
+  const sessions = (plugin) => classifyPlugin(plugin, prepared).filter((task) => sessionTasks.includes(task));
+  assert.deepEqual(sessions(listing).sort(), [...sessionTasks].sort());
+  assert.deepEqual(sessions({ ...listing, description: "Listening ports and file transfers." }), []);
+  assert.deepEqual(sessions({ ...listing, id: "another.hub" }), []);
+
+  const catalog = [{ ...listing, repo: "https://github.com/ReidenXerx/omarchy-cockpit", installAvailable: true,
+    installCommand: "install cockpit", upstreamCheckStatus: "passed", omarchyCompat: { status: "ready" } }];
+  const { rankings, reviewQueue } = rankPlugins({ catalog, stats: {}, taxonomy, now: new Date(fixture.capturedAt) });
+  for (const typeId of sessionTasks) {
+    assert.equal(reviewQueue.find((row) => row.pluginId === id && row.typeId === typeId)?.status, "pending");
+    assert.equal(rankings.types.find((type) => type.id === typeId).winner, null);
+  }
+});
+
 test("the two firewall listings enter separate queues and still need source review", () => {
   const leads = [
     ["yashwanth.link", "firewall"],

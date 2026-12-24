@@ -936,16 +936,24 @@
       "repository": "https://github.com/crmne/omarchy-hyprmoncfg",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires hyprmoncfg 1.24.0 or newer, installed separately through the offered AUR package flow. It manages monitor profiles through a user daemon."
+        "Requires Omarchy Quattro and hyprmoncfg 1.24.0 or newer. The panel offers to install hyprmoncfg-bin from the AUR with administrator approval and enable the hyprmoncfgd user service.",
+        "Keep the widget in the bar configuration. Enabling management gives hyprmoncfg control of Hyprland display settings. Use hyprmoncfg unmanage to return control to Omarchy before removing the plugin."
       ],
-      "reviewedAt": "2026-11-17",
+      "reviewedAt": "2026-12-24",
       "sources": [
         {
-          "url": "https://github.com/crmne/omarchy-hyprmoncfg/blob/0dfa8528d199df2041ad3d9435b0b7ad7512a87c/README.md",
-          "revision": "0dfa8528d199df2041ad3d9435b0b7ad7512a87c",
+          "url": "https://github.com/crmne/omarchy-hyprmoncfg/blob/2c0b257b1ea78aa805506ec17a011c2abda4eea3/README.md",
+          "revision": "2c0b257b1ea78aa805506ec17a011c2abda4eea3",
           "path": "README.md",
-          "sha256": "f89b8aba12a9f28ee656792c71eef4cd86aeb8e18b26aec382241123d8d4ee49",
-          "evidence": "README.md lines 187-187:\nomarchy plugin add https://github.com/crmne/omarchy-hyprmoncfg.git --enable\n\nREADME.md lines 190-190:\nIf hyprmoncfg is missing, open the panel and choose **Install hyprmoncfg**. The panel closes before Omarchy opens its presented terminal, so the terminal can receive keyboard input at the password prompt. Installation monitoring continues while the panel is closed. The terminal runs:\n\nREADME.md lines 193-204:\nif pacman -Q hyprmoncfg-bin >/dev/null 2>&1; then\n  yay -S --needed --cleanafter hyprmoncfg-bin\nelif pacman -Q hyprmoncfg >/dev/null 2>&1; then\n  yay -S --needed --cleanafter hyprmoncfg\nelif pacman -Q hyprmoncfg-git >/dev/null 2>&1; then\n  yay -S --needed --cleanafter hyprmoncfg-git\nelse\n  omarchy pkg aur add hyprmoncfg-bin\nfi\nsystemctl --user enable hyprmoncfgd.service\nsystemctl --user restart hyprmoncfgd.service\nsetsid -f gtk-launch hyprmoncfg-omarchy >/dev/null 2>&1\n\nREADME.md lines 207-207:\nA fresh install takes `hyprmoncfg-bin`, the ready-made build; a machine that already has one of these packages keeps it and upgrades it directly through `yay` (`hyprmoncfg` builds from source, as the AUR asks of packages under the plain name). Upgrades keep `yay` interactive so the user can review AUR changes. Both commands run in Omarchy's presented terminal, never invisibly inside `omarchy-shell`. After a successful install or upgrade it explicitly restarts the daemon, so an already-running service immediately uses the new binary, then opens hyprmoncfg through its hidden Omarchy desktop launcher. That launcher ships with the main package and carries Omarchy's standard `TUI.float` window identity, so the editor opens centered at the normal floating size without putting Omarchy-specific window logic in the panel. Saving a profile updates the panel immediately over IPC.\n\nREADME.md lines 220-221:\n- Omarchy Quattro with third-party shell plugins\n- hyprmoncfg 1.24.0 or newer\n\nREADME.md lines 225-225:\nUse Omarchy's standard plugin update command to review and install updates:\n\nREADME.md lines 228-228:\nomarchy plugin update crmne.hyprmoncfg\n\nREADME.md lines 231-231:\nThe panel does not fetch upstream Git commits, change its checkout, or show a permanent update action when no update has been detected. The [marketplace listing](https://plugins.omarchy.org/plugin.html?id=crmne.hyprmoncfg) records the version and exact commit most recently verified for publication; that verification status is informational and is not an update notification.\n\nREADME.md lines 233-233:\nUpgrading the hyprmoncfg package is a separate matter: installing runs as root and cannot restart a user service, so the previous daemon keeps serving profiles until someone restarts it. When the running daemon is older than the installed binary, the panel offers **Restart daemon**. The hyprmoncfg TUI says the same in its status line, where the message is also the button."
+          "sha256": "4ff9468c4e298ca2fe0908c00f76e0b9eaeba76e7d0693dcf86bd229df5df1e9",
+          "evidence": "README.md lines 36-40:\nThe bar icon is optional. Set `\"showBarIcon\": false` on the\n`crmne.hyprmoncfg` bar entry in `~/.config/omarchy/shell.json` to collapse its\nicon while keeping the editor, IPC routing and persistent preview guard loaded.\nThe default is `true`. Keep the entry in the bar configuration; removing it\nalso removes the route to the editor.\n\nREADME.md lines 203-203:\nIf hyprmoncfg is missing, open the panel and choose **Install hyprmoncfg**. The panel closes before Omarchy opens its presented terminal, so the terminal can receive keyboard input at the password prompt. Installation monitoring continues while the panel is closed. The terminal runs:\n\nREADME.md lines 213-216:\n  omarchy pkg aur add hyprmoncfg-bin\nfi\nsystemctl --user enable hyprmoncfgd.service\nsystemctl --user restart hyprmoncfgd.service\n\nREADME.md lines 233-234:\n- Omarchy Quattro with third-party shell plugins\n- hyprmoncfg 1.24.0 or newer\n\nREADME.md lines 246-246:\nUpgrading the hyprmoncfg package is a separate matter: installing runs as root and cannot restart a user service, so the previous daemon keeps serving profiles until someone restarts it. When the running daemon is older than the installed binary, the panel offers **Restart daemon**. The hyprmoncfg TUI says the same in its status line, where the message is also the button.\n\nREADME.md lines 250-257:\n### Hand display management back to Omarchy\n\n```sh\nhyprmoncfg unmanage\nomarchy plugin remove crmne.hyprmoncfg\n```\n\n`unmanage` stops automatic switching, removes the hyprmoncfg include from your Hyprland configuration, hands Omarchy's monitor watcher back, and reloads Hyprland. Omarchy or any other display tool can then control your monitor configuration normally."
+        },
+        {
+          "url": "https://github.com/crmne/omarchy-hyprmoncfg/blob/2c0b257b1ea78aa805506ec17a011c2abda4eea3/Panel.qml",
+          "revision": "2c0b257b1ea78aa805506ec17a011c2abda4eea3",
+          "path": "Panel.qml",
+          "sha256": "68e20aff391867630250a85e1f074b30af98e7855aa8b2bf603b0c5a40e3235d",
+          "evidence": "Panel.qml lines 755-757:\n    serviceProcess.command = enabled === true\n      ? [\"sh\", \"-c\", \"systemctl --user enable --now hyprmoncfgd.service && hyprmoncfg manage\"]\n      : [\"hyprmoncfg\", \"unmanage\"]\n\nPanel.qml lines 2199-2200:\n      var probedInstalled = exitCode === 0\n      var probedCompatible = probedInstalled && Model.versionAtLeast(versionOutput.text, \"1.24.0\")"
         }
       ]
     },
@@ -1095,16 +1103,39 @@
       "repository": "https://github.com/Davedes83/OmaControl",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires sqlite3 and Python 3; GPU metrics need nvidia-smi. Add the widget to the bar, and enable its optional user service to record history while the shell is closed."
+        "Requires Python 3 and sqlite3. Add the widget to the bar and restart the shell. Per-app traffic needs ss from iproute2, drive health needs udisks2 and NVIDIA readings need the NVIDIA driver.",
+        "Omasense records app activity and camera, microphone and location access events locally. It keeps usage summaries for up to 60 days.",
+        "The optional user service continues recording and enforcing app blocking rules while the shell is closed. Blocking an app terminates matching processes. Raising process priority requires root."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-24",
       "sources": [
         {
-          "url": "https://github.com/Davedes83/OmaControl/blob/21c90f05e5a4560984b8327fc2b217e6da5b16eb/README.md",
-          "revision": "21c90f05e5a4560984b8327fc2b217e6da5b16eb",
+          "url": "https://github.com/Davedes83/OmaControl/blob/d4f9e09ec35e6234687c7dc06d7dac3707c6b0c4/README.md",
+          "revision": "d4f9e09ec35e6234687c7dc06d7dac3707c6b0c4",
           "path": "README.md",
-          "sha256": "49a1c57b03a5d2da55493cd3bc6ddedab070785bbae03e51b81b067e192f11b6",
-          "evidence": "README.md lines 28-31:\n## Installation\n\n```bash\nomarchy plugin add https://github.com/Davedes83/OmaControl.git --enable\n\nREADME.md lines 50-57:\n### Optional: background history sampler\n\nThe bar widget and CLI record while the shell is running. To also fill history\nwhen the shell is closed, enable the hardened user service (fixed `PATH`,\n`LC_ALL=C`, strict umask, process-group timeouts on every helper):\n\n```bash\nsystemctl --user enable --now ~/.config/omarchy/plugins/davedes.omcontrol/systemd/omcontrol-collect.service\n\nREADME.md lines 85-88:\n## Requirements\n\n- [Omarchy](https://omarchy.org/) Linux, Hyprland, Quickshell\n- `sqlite3`, `python3`, `nvidia-smi` (optional, for GPU metrics)"
+          "sha256": "92c9ff3a925f8b2b7d244773b0397d92d85e1f2afcd2356efd842af2556297eb",
+          "evidence": "README.md lines 42-51:\n| What | Kept for |\n| --- | --- |\n| Detailed readings (every 5 seconds) | 7 days |\n| One average per minute, and app totals per hour | 60 days |\n| Which processes were running, per minute | 1 day |\n| Events | 30 days, at most 5,000 |\n\nA computer that is on day and night for two months ends up at roughly 50 MB.\nIf the data ever passes 75 MB, the oldest goes first. Freed space is given back\nto the disk. The file is `~/.local/share/omcontrol/history.db`.\n\nREADME.md lines 108-118:\nAdd the widget to `~/.config/omarchy/shell.json`:\n\n```json\n{\n  \"bar\": {\n    \"layout\": {\n      \"right\": [{ \"id\": \"davedes.omcontrol\" }]\n    }\n  }\n}\n```\n\nREADME.md lines 121-121:\nomarchy restart shell\n\nREADME.md lines 126-128:\nThe bar widget and CLI record while the shell is running. To also fill history\nwhen the shell is closed, enable the hardened user service (fixed `PATH`,\n`LC_ALL=C`, strict umask, process-group timeouts on every helper):\n\nREADME.md lines 142-148:\nDisable rules are kill-on-launch: the engine re-checks them at every reading (every\nfew seconds), and the optional `omcontrol-collect` service keeps doing so while the bar is not\nrunning. Core desktop processes (Hyprland, quickshell, the interpreters\nOmasense runs on, PipeWire, D-Bus, login/auth daemons — see\n`backend/protected-names.txt`) can never be killed, suspended or disabled from\nOmasense; old rules naming one of them are ignored and reported.\n\"Speed up\" (raising priority) needs root and reports a failure event otherwise.\n\nREADME.md lines 170-172:\n- [Omarchy](https://omarchy.org/) Linux, Hyprland, Quickshell\n- `sqlite3`, `python3`; the NVIDIA driver for NVIDIA GPU readings\n- Optional: `udisks2` for drive health, `iproute2` (`ss`) for network use per app"
+        },
+        {
+          "url": "https://github.com/Davedes83/OmaControl/blob/d4f9e09ec35e6234687c7dc06d7dac3707c6b0c4/backend/engine.py",
+          "revision": "d4f9e09ec35e6234687c7dc06d7dac3707c6b0c4",
+          "path": "backend/engine.py",
+          "sha256": "436af2638ea93e6bc16e53927c8cb4bcc17879d0d101152e64b6c3a24855ced4",
+          "evidence": "backend/engine.py lines 350-352:\n    # ---- privacy ----\n    def track_privacy(self, now, mono):\n        self.cam = camera_holders()\n\nbackend/engine.py lines 363-372:\n        cur = sorted(set(self.cam + self.mic + self.loc))\n        old = sorted(set(self.devices))\n        if cur == old:\n            return\n        lines = [\"privacy\\t%d\\t%s\\t%s\\t%s\\t%d\" % (now, act, d[0], d[2], d[1])\n                 for act, ds in ((\"start\", [d for d in cur if d not in old]),\n                                 (\"stop\", [d for d in old if d not in cur])) for d in ds]\n        self.devices = cur\n        self._write(\"privacy_state.json\", \"\".join(\"%s|%d|%s\\n\" % d for d in cur))\n        self.jobs.put((\"events\", self.write_events, (lines,)))"
+        },
+        {
+          "url": "https://github.com/Davedes83/OmaControl/blob/d4f9e09ec35e6234687c7dc06d7dac3707c6b0c4/backend/omc_store.py",
+          "revision": "d4f9e09ec35e6234687c7dc06d7dac3707c6b0c4",
+          "path": "backend/omc_store.py",
+          "sha256": "fec980c413fae966efa2201c2089d59c570ced5c575a23ab8425fa420995c211",
+          "evidence": "backend/omc_store.py lines 19-22:\nKEEP_RAW = 7 * DAY\nKEEP_LONG = 60 * DAY           # 30 days of charts, and as much again to compare with\nKEEP_PROCS = DAY\nKEEP_EVENTS = 30 * DAY\n\nbackend/omc_store.py lines 143-146:\n            for table, col, keep in ((\"metrics\", \"ts\", KEEP_RAW), (\"metrics_min\", \"ts\", KEEP_LONG),\n                                     (\"app_hour\", \"hour\", KEEP_LONG), (\"proc_history\", \"ts\", KEEP_PROCS),\n                                     (\"events\", \"ts\", KEEP_EVENTS), (\"privacy_events\", \"ts\", KEEP_EVENTS)):\n                self.con.execute(\"DELETE FROM %s WHERE %s < ?\" % (table, col), (now - keep,))"
+        },
+        {
+          "url": "https://github.com/Davedes83/OmaControl/blob/d4f9e09ec35e6234687c7dc06d7dac3707c6b0c4/backend/omc_gpu.py",
+          "revision": "d4f9e09ec35e6234687c7dc06d7dac3707c6b0c4",
+          "path": "backend/omc_gpu.py",
+          "sha256": "36b635d8885a669b8e4de8451faca02984b89c40263a231fc21e19ce6cb86f4b",
+          "evidence": "backend/omc_gpu.py lines 4-7:\nNVIDIA is read through the driver's own library (libnvidia-ml, in-process, no\nnvidia-smi launches); nvidia-smi is only a fallback. AMD and Intel come from\nsysfs. A laptop GPU that is asleep is never woken: its power state is checked\nfirst, and a GPU that is allowed to sleep is released when it goes idle."
         }
       ]
     },
@@ -1378,16 +1409,31 @@
       "repository": "https://github.com/kristofferR/omarchy-expose",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires Omarchy Quattro and jq. The top-left hot corner and four-finger swipe work immediately; optional keyboard shortcuts go in ~/.config/hypr/bindings.lua and pausing workspace swipes while open optionally loads a helper in ~/.config/hypr/input.lua."
+        "Requires Omarchy Quattro and jq. The blur helper uses hyprctl, flock, GNU timeout and Python 3 when available. Exposé runs with your permissions, reads window and workspace details and temporarily adjusts Hyprland blur.",
+        "Use the top-left hot corner or swipe up with four fingers. Gestures register automatically. Optional keyboard shortcuts go in ~/.config/hypr/bindings.lua and need a Hyprland reload. Custom command actions run in a login shell."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-24",
       "sources": [
         {
-          "url": "https://github.com/kristofferR/omarchy-expose/blob/d9064adf5ebea647c45df9c10e84b9f74ff1ce2a/README.md",
-          "revision": "d9064adf5ebea647c45df9c10e84b9f74ff1ce2a",
+          "url": "https://github.com/kristofferR/omarchy-expose/blob/fb0fc3b9f77152ae4957ce4f04c2b694957dfea4/README.md",
+          "revision": "fb0fc3b9f77152ae4957ce4f04c2b694957dfea4",
           "path": "README.md",
-          "sha256": "aa3da0798725723033fff3035451b77b37f2aa8ba477577a000ed62bc9bfc5c9",
-          "evidence": "README.md lines 29-30:\n- Omarchy Quattro with the native shell plugin system\n- `jq`\n\nREADME.md lines 32-32:\nThe underlying Quickshell, Hyprland, Bash, and coreutils support ships with Omarchy, so no separate compositor setup is needed.\n\nREADME.md lines 40-40:\nThat's it: the top-left hot corner and a four-finger swipe up work right away, and so does a four-finger swipe down for App windows once Omarchy's own (fullscreen) is off. Choose an action for each corner and gesture under **Settings → Corners & gestures**, or see [Hot corners](#hot-corners) and [Trackpad gestures](#trackpad-gestures). Optionally, bind keys in `~/.config/hypr/bindings.lua`, then run `hyprctl reload`:\n\nREADME.md lines 55-55:\nTo keep workspace swipes from changing the desktop behind Exposé, load its gesture helper once from `~/.config/hypr/input.lua`, then run `hyprctl reload`:\n\nREADME.md lines 253-253:\n- No network, no privilege escalation, no package installs, no services."
+          "sha256": "27b42e1d11d87093c1a537c0fde3db5a6f042b10d73779aff7fd5296ea9999bf",
+          "evidence": "README.md lines 29-32:\n- Omarchy Quattro with the native shell plugin system\n- `jq`\n\nThe underlying Quickshell, Hyprland, Bash, and coreutils support ships with Omarchy, so no separate compositor setup is needed.\n\nREADME.md lines 40-40:\nThat's it: the top-left hot corner and a four-finger swipe up work right away, and so does a four-finger swipe down for App windows once you choose it over Omarchy's own (fullscreen). Choose an action for each corner and gesture under **Settings → Corners & gestures**, or see [Hot corners](#hot-corners) and [Trackpad gestures](#trackpad-gestures). Optionally, bind keys in `~/.config/hypr/bindings.lua`, then run `hyprctl reload`:\n\nREADME.md lines 121-121:\n- Notifications, Apps, Screensaver, Lock screen, and Command close Exposé first if it is open, so what they open is not hidden behind it. A command runs in a login shell (`bash -lc`), so it sees the same PATH as your terminal.\n\nREADME.md lines 133-133:\nExposé registers its gestures with Hyprland itself, and again after every `hyprctl reload`, so `input.lua` needs nothing for them.\n\nREADME.md lines 278-278:\nExposé runs unsandboxed inside Omarchy Shell with your user's permissions.\n\nREADME.md lines 280-283:\n- Its blur helper is plain Bash calling `hyprctl`, `jq`, `flock`, and `timeout`. Window focus goes through Omarchy Shell's own Hyprland connection.\n- It reads window, workspace, and monitor state from Quickshell's native Hyprland model, activates or closes the windows you select, and temporarily raises Hyprland's blur while open, restoring the previous value on close.\n- Settings writes touch only the plugin's entry in `~/.config/omarchy/shell.json`.\n- No network requests of its own: the links at the foot of Settings open in your browser. No privilege escalation, no package installs, no services."
+        },
+        {
+          "url": "https://github.com/kristofferR/omarchy-expose/blob/fb0fc3b9f77152ae4957ce4f04c2b694957dfea4/background-blur-session",
+          "revision": "fb0fc3b9f77152ae4957ce4f04c2b694957dfea4",
+          "path": "background-blur-session",
+          "sha256": "841a18a595f8c0ef0a98b172ff5dd9c4ece51d7173192c8f1b11b8b9985fe979",
+          "evidence": "background-blur-session lines 4-9:\ncommand -v jq >/dev/null || { echo \"expose: jq is required\" >&2; exit 1; }\ncommand -v timeout >/dev/null || { echo \"expose: GNU timeout is required\" >&2; exit 1; }\ncommand -v flock >/dev/null || { echo \"expose: flock is required\" >&2; exit 1; }\n\nrun_hyprctl() {\n  timeout --signal=TERM --kill-after=1 2 hyprctl \"$@\"\n\nbackground-blur-session lines 26-27:\nif [[ ${1:-} == --resident ]] && command -v python3 >/dev/null 2>&1; then\n  exec python3 -I -u -c '\n\nbackground-blur-session lines 413-416:\nresident_fallback=false\nif [[ ${1:-} == --resident ]]; then\n  resident_fallback=true\nfi"
+        },
+        {
+          "url": "https://github.com/kristofferR/omarchy-expose/blob/fb0fc3b9f77152ae4957ce4f04c2b694957dfea4/Overview.qml",
+          "revision": "fb0fc3b9f77152ae4957ce4f04c2b694957dfea4",
+          "path": "Overview.qml",
+          "sha256": "334f8b0082c232835832112a09aa3c38237bb945424de08c63dc6b7ccd5a98b2",
+          "evidence": "Overview.qml lines 249-250:\n        gestureSync.command = [root.pluginDir + \"/trackpad-gestures\"].concat(root.gestureHelperArguments);\n        gestureSync.running = true;\n\nOverview.qml lines 1235-1237:\n        var argv = HotCorners.argvFor(action, command);\n        if (!argv)\n            return;\n\nOverview.qml lines 1242-1242:\n        Quickshell.execDetached(argv);\n\nOverview.qml lines 2878-2881:\n    Process {\n        id: backgroundBlurSession\n        command: [root.pluginDir + \"/background-blur-session\", \"--resident\"]\n        stdinEnabled: true"
         }
       ]
     },
@@ -2877,17 +2923,77 @@
       "repository": "https://github.com/ofa14-prog/omarchy-dynamic-island",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires Omarchy 4 (omarchy-shell) on Hyprland and standard Omarchy tools (python3, jq, wl-clipboard, wtype, tmux, pw-play, notify-send, xdg-open, nautilus and ImageMagick). Works on the stock bar, though designed for the lobo.islands bar with an empty center.",
-        "Live coding-agent monitoring requires running Connect or dynamic-island-agent-setup, which adds hooks or an OpenCode plugin symlink to your agent config. Optional audio-reactive ambient light needs cava, timer chimes need sound-theme-freedesktop, and real refracting Liquid Glass needs the optional HyprGlass Hyprland plugin."
+        "Requires Omarchy 4 on Hyprland with omarchy-shell, Python 3, jq, wl-clipboard, wtype, tmux, notify-send, xdg-open and Nautilus.",
+        "The stock bar works. The optional recommended setup installs or enables the Islands bar and moves center widgets to the right. Back up shell.json before using the bar setup’s undo command. It deletes the current file if its own backup is missing.",
+        "At startup the plugin scans local processes and agent files. It can display prompts, replies, tool output and permission requests. Connect edits agent hook settings or adds an OpenCode plugin link for live events and permission decisions. The bridge needs XDG_RUNTIME_DIR.",
+        "With multiple displays, mini islands watch the clipboard by default to show the type and size of copies. Text and images pasted onto the shelf are saved locally.",
+        "Music uses MPRIS. The plugin processes artwork with ImageMagick and can fetch remote images with curl. Recording uses Omarchy’s gpu-screen-recorder integration. Timer chimes need sound-theme-freedesktop and pw-play or paplay.",
+        "Liquid Glass changes Hyprland blur at runtime by default. HyprGlass is optional for refraction and cava for sound-reactive lighting."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-24",
       "sources": [
         {
-          "url": "https://github.com/ofa14-prog/omarchy-dynamic-island/blob/fe09021183a9f60bc80a6aed3564191f25e65af8/README.md",
-          "revision": "fe09021183a9f60bc80a6aed3564191f25e65af8",
+          "url": "https://github.com/ofa14-prog/omarchy-dynamic-island/blob/aaad069e18ce97d32909acbb7e8d2ef2f29796d8/README.md",
+          "revision": "aaad069e18ce97d32909acbb7e8d2ef2f29796d8",
           "path": "README.md",
-          "sha256": "3035f9a45d127283f73f87dff8a7e6338b85ee8ab0f67ee3ff183ce8f5a2e26f",
-          "evidence": "README.md lines 209-222:\n## Requirements\n\n- Omarchy 4 (the Quickshell-based `omarchy-shell`) on Hyprland\n- Already part of Omarchy: `python3`, `jq`, `wl-clipboard`, `wtype`, `tmux`, `pw-play`,\n  `notify-send`, `xdg-open`, `nautilus`, ImageMagick (`magick`, for album art)\n- Optional:\n  - [`cava`](https://github.com/karlstav/cava) (`sudo pacman -S cava`): the ambient light moves with\n    the sound; without it the light holds still\n  - `sound-theme-freedesktop`: the chime when a timer ends; without it the timer ends silently\n    (the notification still shows)\n  - any of the agents above\n\nNothing is installed or changed on your system when you enable the plugin. Connecting an agent\nand making room in the bar are separate, explicit steps (below), and both can be undone.\n\nREADME.md lines 233-247:\nThe island is designed for the [Islands](https://github.com/DanielLob-o/Islands) bar\n(`lobo.islands`, also on plugins.omarchy.org) with an empty bar center. On any other bar, or with\nwidgets in the center, the island's Home page shows a **Set up** card that does this for you;\nnothing changes until you press it. From a terminal:\n\n```sh\n~/.config/omarchy/plugins/io.github.ofa14-prog.dynamic-island/bin/dynamic-island-bar-setup --recommended\n# only clear the center, keep your bar: …/bin/dynamic-island-bar-setup\n# undo (restores your previous bar and layout): …/bin/dynamic-island-bar-setup --undo\n```\n\n`--recommended` adds the Islands bar with `omarchy plugin add` if it is missing and switches to\nit, then moves the center widgets to the start of the right section with `omarchy bar move`.\nYour previous `~/.config/omarchy/shell.json` is backed up first. The island also works on\nOmarchy's stock bar.\n\nREADME.md lines 249-266:\nConnect your agents, either with the **Connect** button on the island's agent page (for the\ndefault agent) or:\n\n```sh\n~/.config/omarchy/plugins/io.github.ofa14-prog.dynamic-island/bin/dynamic-island-agent-setup claude codex\n# any of: claude codex antigravity opencode all · --remove … · --status\n```\n\n| Agent | What it changes |\n|---|---|\n| Claude Code | hooks in `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR`) |\n| Codex | hooks in `~/.codex/hooks.json` (or `$CODEX_HOME`) |\n| Antigravity CLI | hooks in `~/.gemini/config/hooks.json` (shared by the Antigravity CLI, IDE and app) |\n| OpenCode | a plugin symlink in `~/.config/opencode/plugins/` |\n\nEach file is backed up first and only the island's own entries are added or removed. State events\nrun asynchronously where the agent supports it. When the island is not running, the hooks print\nnothing and the agent behaves exactly as without them.\n\nREADME.md lines 307-311:\nThe frosted backdrop comes from Hyprland. Omarchy ships with blur off, so\n`bin/dynamic-island-glass on` turns blur on at runtime with every window opted out (`no_blur`) and\nblurs only the `dynamic-island` layer; if you already use blur, it only adds that layer rule.\nNothing is written to your config; `\"glass\": false` (or `dynamic-island-glass off`) restores the\nvalues it saved, and Hyprland's own reload resets everything anyway. A program cannot see what is\n\nREADME.md lines 317-328:\nThe compositor does see what is behind the island. With the\n[HyprGlass](https://github.com/hyprnux/hyprglass) Hyprland plugin loaded, Hyprland draws real\nrefracting glass (blur, lens, chromatic edges, adaptive tone) behind the island's layer, and the\nisland notices it on its own (`bin/dynamic-island-hyprglass status`, checked every 15 s): it drops\nits own smoky / milky tint, painted rim and shadow, moves the music's ambient glow to a layer of\nits own (`dynamic-island-glow`, one level below, which HyprGlass leaves alone, so the glow stays\nplain light instead of turning into glass), and switches HyprGlass's dark / light look with its\nappearance. The glass follows the island's anti-aliased shape (`mask_mode = \"alpha\"` with a\nfeather), so its rounded corners stay smooth; a blur region (`mask_mode = \"region\"`) would be\nmade of whole-pixel rectangles and step at the corners. HyprGlass's layer glass is only\non while the island runs with the Liquid Glass theme: switching the theme off turns it off, and\nwith the island gone nothing asks for glass. Without the plugin nothing changes."
+          "sha256": "bce665a4703728ae599f97530966caa6b8eca1909269930d5deeaf5ad5b5cc40",
+          "evidence": "README.md lines 113-113:\n- **Music**: any MPRIS player; artwork, a draggable scrubber, transport. The waveform takes the artwork's color.\n\nREADME.md lines 135-144:\n- **Live feed** (Claude Code, Codex, Antigravity CLI): under the sessions, the last prompts, replies, tool calls and\n  their output, drawn the way the agent's terminal draws them. With several sessions, click a row\n  to watch that one. It scrolls (wheel or drag) and follows new output while you are at the\n  bottom; the corner arrow makes it taller and shows every line of output, nothing cut.\n- **Message box**: type under the feed and press Enter to send it to that session's prompt. In\n  tmux it goes straight to the pane in the background; otherwise the session's own terminal window\n  is focused and the text typed into it (`wtype`). It never guesses a window: if the session's\n  window can't be found exactly, nothing is typed. Disabled while a permission or question is open.\n- **Permissions**: tool, file or command, colored diff; **Allow / Always / Deny**. The agent races\n  the island against its own terminal prompt: answer in either place, the other one closes.\n\nREADME.md lines 212-219:\n- Omarchy 4 (the Quickshell-based `omarchy-shell`) on Hyprland\n- Already part of Omarchy: `python3`, `jq`, `wl-clipboard`, `wtype`, `tmux`, `pw-play`,\n  `notify-send`, `xdg-open`, `nautilus`, ImageMagick (`magick`, for album art)\n- Optional:\n  - [`cava`](https://github.com/karlstav/cava) (`sudo pacman -S cava`): the ambient light moves with\n    the sound; without it the light holds still\n  - `sound-theme-freedesktop`: the chime when a timer ends; without it the timer ends silently\n    (the notification still shows)\n\nREADME.md lines 245-251:\n`--recommended` adds the Islands bar with `omarchy plugin add` if it is missing and switches to\nit, then moves the center widgets to the start of the right section with `omarchy bar move`.\nYour previous `~/.config/omarchy/shell.json` is backed up first. The island also works on\nOmarchy's stock bar.\n\nConnect your agents, either with the **Connect** button on the island's agent page (for the\ndefault agent) or:\n\nREADME.md lines 260-265:\n| Claude Code | hooks in `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR`) |\n| Codex | hooks in `~/.codex/hooks.json` (or `$CODEX_HOME`) |\n| Antigravity CLI | hooks in `~/.gemini/config/hooks.json` (shared by the Antigravity CLI, IDE and app) |\n| OpenCode | a plugin symlink in `~/.config/opencode/plugins/` |\n\nEach file is backed up first and only the island's own entries are added or removed. State events\n\nREADME.md lines 310-314:\nThe frosted backdrop comes from Hyprland. Omarchy ships with blur off, so\n`bin/dynamic-island-glass on` turns blur on at runtime with every window opted out (`no_blur`) and\nblurs only the `dynamic-island` layer; if you already use blur, it only adds that layer rule.\nNothing is written to your config; `\"glass\": false` (or `dynamic-island-glass off`) restores the\nvalues it saved, and Hyprland's own reload resets everything anyway. A program cannot see what is\n\nREADME.md lines 320-322:\nThe compositor does see what is behind the island. With the\n[HyprGlass](https://github.com/hyprnux/hyprglass) Hyprland plugin loaded, Hyprland draws real\nrefracting glass (blur, lens, chromatic edges, adaptive tone) behind the island's layer, and the\n\nREADME.md lines 430-435:\n## Uninstall\n\n```sh\n~/.config/omarchy/plugins/io.github.ofa14-prog.dynamic-island/bin/dynamic-island-agent-setup --remove all\n~/.config/omarchy/plugins/io.github.ofa14-prog.dynamic-island/bin/dynamic-island-bar-setup --undo\nomarchy plugin remove io.github.ofa14-prog.dynamic-island"
+        },
+        {
+          "url": "https://github.com/ofa14-prog/omarchy-dynamic-island/blob/aaad069e18ce97d32909acbb7e8d2ef2f29796d8/bin/dynamic-island-bar-setup",
+          "revision": "aaad069e18ce97d32909acbb7e8d2ef2f29796d8",
+          "path": "bin/dynamic-island-bar-setup",
+          "sha256": "f481cd1cdd25ac1ee18fa7cbf9a20e1db3e876879d9a4f63b52ec3a19a840d69",
+          "evidence": "bin/dynamic-island-bar-setup lines 22-23:\nconfig=\"$HOME/.config/omarchy/shell.json\"\nbackup=\"$config.bak.dynamic-island\"\n\nbin/dynamic-island-bar-setup lines 34-40:\nif [[ ${1:-} == \"--undo\" ]]; then\n  if [[ -f $backup ]]; then\n    safe_copy \"$backup\" \"$config\"\n  else\n    # There was no shell.json before: going back means Omarchy's defaults.\n    rm -f \"$config\"\n  fi\n\nbin/dynamic-island-bar-setup lines 53-60:\n[[ -f $config && ! -e $backup && ! -L $backup ]] && safe_copy \"$config\" \"$backup\"\n\nif [[ ${1:-} == \"--recommended\" ]]; then\n  if omarchy plugin list --json | jq -e '.[] | select(.id == \"lobo.islands\")' >/dev/null; then\n    omarchy plugin enable lobo.islands >/dev/null\n  else\n    omarchy plugin add https://github.com/DanielLob-o/Islands.git --enable --yes >/dev/null\n  fi"
+        },
+        {
+          "url": "https://github.com/ofa14-prog/omarchy-dynamic-island/blob/aaad069e18ce97d32909acbb7e8d2ef2f29796d8/services/AgentBridge.qml",
+          "revision": "aaad069e18ce97d32909acbb7e8d2ef2f29796d8",
+          "path": "services/AgentBridge.qml",
+          "sha256": "422f9c674577e398f055d9c14d9f9fa24d8a3adfe140368d3c38ea644da675cf",
+          "evidence": "services/AgentBridge.qml lines 97-100:\n  // No XDG_RUNTIME_DIR: no bridge at all (a /tmp fallback is predictable, and\n  // the hooks would look under /run/user/<uid> anyway).\n  readonly property string runtimeDir: Quickshell.env(\"XDG_RUNTIME_DIR\") ? Quickshell.env(\"XDG_RUNTIME_DIR\") + \"/dynamic-island\" : \"\"\n  readonly property string socketPath: runtimeDir + \"/agents.sock\"\n\nservices/AgentBridge.qml lines 991-996:\n  // Finds the agent sessions open right now (bin/dynamic-island-scan), for\n  // when no hook has spoken yet: after a shell restart, or a session started\n  // before the island. Run at start and from the AI page's refresh button.\n  // Known sessions only get missing details; new ones come in idle (or\n  // working, when Claude Code says it is busy). A session found without an\n  // id (\"agy-<pid>\"…) is replaced by the real one at its first hook event.\n\nservices/AgentBridge.qml lines 1000-1002:\n  Process {\n    id: scanner\n    command: [bridge.pluginDir + \"/bin/dynamic-island-scan\"]\n\nservices/AgentBridge.qml lines 1025-1025:\n  Timer { running: bridge.pluginDir !== \"\"; interval: 1500; onTriggered: bridge.scan() }"
+        },
+        {
+          "url": "https://github.com/ofa14-prog/omarchy-dynamic-island/blob/aaad069e18ce97d32909acbb7e8d2ef2f29796d8/bin/dynamic-island-scan",
+          "revision": "aaad069e18ce97d32909acbb7e8d2ef2f29796d8",
+          "path": "bin/dynamic-island-scan",
+          "sha256": "a4c3428aebc89ecce3029c1c972ca3c1a22caf69cc2674a1a0f26837adc70c90",
+          "evidence": "bin/dynamic-island-scan lines 2-4:\n\"\"\"Find the coding-agent sessions that are open right now, without waiting\nfor a hook event (after a shell restart, or for a session started before the\nisland). Read-only: it looks at /proc and the agents' own state files.\n\nbin/dynamic-island-scan lines 10-16:\n  Claude Code   ~/.claude/sessions/<pid>.json (session id, folder, status)\n  Antigravity   the agy process's own log (last conversation id)\n  Codex         the rollout file the codex process keeps open\n  OpenCode      the process only (no session id: \"opencode-<pid>\")\n\nOnly processes attached to a terminal count, so helpers and headless runs\n(claude -p, agy -p, the browser bridge) are left out."
+        },
+        {
+          "url": "https://github.com/ofa14-prog/omarchy-dynamic-island/blob/aaad069e18ce97d32909acbb7e8d2ef2f29796d8/Island.qml",
+          "revision": "aaad069e18ce97d32909acbb7e8d2ef2f29796d8",
+          "path": "Island.qml",
+          "sha256": "807c5f08e643b0672f3d188d50d4e1b0a7eed8d2bfc8e0097070f84da37ca363",
+          "evidence": "Island.qml lines 102-105:\n    hideOnFullscreen: true,\n    miniIslands: true,      // a small island on every other screen (time, music, timer, notifications)\n    hidden: false,          // put away by the eye button / hide IPC; a faint handle brings it back\n    glass: true,            // Liquid Glass: translucent, blurred, light on the edges, liquid merges\n\nIsland.qml lines 1239-1239:\n  readonly property bool miniOn: cfg(\"miniIslands\") !== false\n\nIsland.qml lines 1353-1366:\n  // What was just copied, for the mini islands: kind (text, image, files,\n  // secret) and a count (characters or files). Never the contents.\n  signal copied(string kind, int count)\n  Process {\n    id: copyWatch\n    property double startedAt: 0\n    property double lastAt: 0\n    running: island.miniOn && Quickshell.screens.length > 1\n    onRunningChanged: if (running) startedAt = Date.now()\n    // Only the kind and a size ever leave this script, never the content.\n    // Every read is bounded in time and bytes (a clipboard owner may send\n    // endlessly): text is counted up to 1 MiB, a file list read up to 64 KiB,\n    // and an image or a secret is not read at all.\n    command: [\"wl-paste\", \"--watch\", \"sh\", \"-c\", `"
+        },
+        {
+          "url": "https://github.com/ofa14-prog/omarchy-dynamic-island/blob/aaad069e18ce97d32909acbb7e8d2ef2f29796d8/services/ShelfService.qml",
+          "revision": "aaad069e18ce97d32909acbb7e8d2ef2f29796d8",
+          "path": "services/ShelfService.qml",
+          "sha256": "bf07f5e706394a58da5c931a65cb5b270640b3ca5be1f65abf593e0812e31527",
+          "evidence": "services/ShelfService.qml lines 11-13:\n  readonly property string stateDir: (Quickshell.env(\"XDG_STATE_HOME\") || (Quickshell.env(\"HOME\") + \"/.local/state\")) + \"/dynamic-island\"\n  readonly property string storePath: stateDir + \"/shelf.json\"\n  property var items: []           // [{ path, name, ext, isImage, added }] (persisted; set via setItems)\n\nservices/ShelfService.qml lines 21-23:\n  // Images and text pasted onto the shelf are saved here, named by content\n  // so the same clip is never stored twice. They go when they leave the shelf.\n  readonly property string clipDir: stateDir + \"/clips\""
+        },
+        {
+          "url": "https://github.com/ofa14-prog/omarchy-dynamic-island/blob/aaad069e18ce97d32909acbb7e8d2ef2f29796d8/bin/dynamic-island-art",
+          "revision": "aaad069e18ce97d32909acbb7e8d2ef2f29796d8",
+          "path": "bin/dynamic-island-art",
+          "sha256": "00df39402698c9406b19174c764dbdd1a98faa982844ec31b2ec464ca747bfda",
+          "evidence": "bin/dynamic-island-art lines 6-8:\n# Reads one image URL on stdin (file://, http(s):// or data:image/...;base64,\n# as a media player or the shelf gives it), and prints the file:// URL of a\n# small PNG made from it, or nothing if it is not a plain, reasonably sized\n\nbin/dynamic-island-art lines 79-80:\n  https://* | http://*)\n    command -v curl >/dev/null || exit 0\n\nbin/dynamic-island-art lines 94-97:\n    printf 'url = \"%s\"\\n' \"$quoted\" |\n      curl -K - -fsSL --proto '=https,http' --proto-redir '=https' --max-redirs 3 \\\n        --connect-timeout 5 --max-time 15 --max-filesize \"$MAX_BYTES\" 2>/dev/null |\n      head -c $((MAX_BYTES + 1)) >\"$src\""
+        },
+        {
+          "url": "https://github.com/ofa14-prog/omarchy-dynamic-island/blob/aaad069e18ce97d32909acbb7e8d2ef2f29796d8/services/RecordingService.qml",
+          "revision": "aaad069e18ce97d32909acbb7e8d2ef2f29796d8",
+          "path": "services/RecordingService.qml",
+          "sha256": "aaa0939533a77fb1d2551c32c325b5a3df104cfbd362bb35dcd73eae1f8b7f63",
+          "evidence": "services/RecordingService.qml lines 5-7:\n// Screen recording started by Omarchy (gpu-screen-recorder), shown as the\n// red recording activity iPhone users know. Stopping goes through Omarchy's\n// own script so the file is finalized and its notification fires.\n\nservices/RecordingService.qml lines 14-16:\n  function stop() {\n    Quickshell.execDetached([\"omarchy-capture-screenrecording\", \"--stop-recording\"])\n  }"
+        },
+        {
+          "url": "https://github.com/ofa14-prog/omarchy-dynamic-island/blob/aaad069e18ce97d32909acbb7e8d2ef2f29796d8/services/TimerService.qml",
+          "revision": "aaad069e18ce97d32909acbb7e8d2ef2f29796d8",
+          "path": "services/TimerService.qml",
+          "sha256": "c7ae32a84bb8ae2a8a22397335a2d18fa9b463559eb90f7115367ac0dbac2d21",
+          "evidence": "services/TimerService.qml lines 106-108:\n      if (count++ >= 5) { stop(); return }\n      // pw-play, else paplay; silent when neither exists (the notification still fires).\n      Quickshell.execDetached([\"sh\", \"-c\", \"f=/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga; command -v pw-play >/dev/null && exec pw-play \\\"$f\\\"; command -v paplay >/dev/null && exec paplay \\\"$f\\\"; exit 0\"])"
         }
       ]
     },
@@ -3050,16 +3156,53 @@
       "repository": "https://github.com/Saikomantisu/omarchy-commandbar",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires only tools shipped with Omarchy (including fd for file search) and daily HTTPS exchange-rate fetches; optional AI prompts invoke your installed Omarchy agent with auto-approve."
+        "Uses fd for files, uwsm-app and gtk-launch for apps, and Python 3, wl-copy and hyprctl for clipboard actions.",
+        "By default, search includes browser bookmarks and Omarchy 4 clipboard history. Command Bar stores bookmarks, pinned clips and app launch counts in its local cache.",
+        "Currency queries use curl to fetch daily rates from open.er-api.com. Web searches send your query to the chosen site. The optional AI command lets your installed Omarchy agent run commands without asking."
       ],
-      "reviewedAt": "2026-12-18",
+      "reviewedAt": "2026-12-24",
       "sources": [
         {
-          "url": "https://github.com/Saikomantisu/omarchy-commandbar/blob/8772190ab54183e0d18adb8fa0672b3e3fa55c94/README.md",
-          "revision": "8772190ab54183e0d18adb8fa0672b3e3fa55c94",
+          "url": "https://github.com/Saikomantisu/omarchy-commandbar/blob/68beef7312f8563e9ef0c03d59365b79f2c2ff60/README.md",
+          "revision": "68beef7312f8563e9ef0c03d59365b79f2c2ff60",
           "path": "README.md",
-          "sha256": "3df7d342695044a2ce06d63036b8993d5ad17918953726578b6bc9dac72ec575",
-          "evidence": "README.md lines 36-36:\nThen press **Super + Period** to open it. Everything it needs comes with Omarchy.\n\nREADME.md lines 61-61:\nOmarchy already has an emoji picker, a calculator and an agent picker, each on its own key. I wanted one key for all of that, plus currency, time zones, units, windows and killing processes. Command Bar is that key. It sits on Super + Period, leaves the menu on Super + Space alone and needs nothing Omarchy doesn't already ship.\n\nREADME.md lines 80-86:\n> [!WARNING]\n> `ai` starts your Omarchy agent with its auto-approve setting, so the agent runs commands without asking. The row says so before you press Enter.\n\n## Privacy\n\n- The only network request is for exchange rates, at most once a day. What you type isn't sent anywhere, except web keyword searches like `g` and prompts you give your agent with `ai`.\n- File search and browsing run `fd` only while files are on screen. They read file names, not their contents. Searching by name covers your home folder and leaves out hidden files; browsing lists the folder you type."
+          "sha256": "2891a1b9aa97e041493e57f2b55f48e77359e71853e1b04f372fd55d1300a3e8",
+          "evidence": "README.md lines 36-36:\nThen press **Super + Period** to open it. Everything it needs comes with Omarchy.\n\nREADME.md lines 94-94:\nTo keep bookmarks out of normal search and show them only after `b `, set `\"bookmarks\": { \"inGlobalSearch\": false }`. The same goes for clipboard history with `\"clipboard\": { \"inGlobalSearch\": false }`, or leave `\"clipboard\"` out of `\"providers\"` to turn it off.\n\nREADME.md lines 97-97:\n> `ai` starts your Omarchy agent with its auto-approve setting, so the agent runs commands without asking. The row says so before you press Enter.\n\nREADME.md lines 101-102:\n- The only network request is for exchange rates, at most once a day. What you type isn't sent anywhere, except web keyword searches like `g` and prompts you give your agent with `ai`.\n- File search and browsing run `fd` only while files are on screen. They read file names, not their contents. Searching by name covers your home folder and leaves out hidden files; browsing lists the folder you type.\n\nREADME.md lines 104-106:\n- Bookmarks come from your default browser's profile folder, and only `http` and `https` ones are listed. The list is kept in `~/.cache/omarchy-commandbar/bookmarks.json` and read again only when the browser's bookmark files change. Firefox-family bookmarks are read from a copy made in `~/.cache/omarchy-commandbar/` and removed straight after, even if reading it fails. At most 20,000 bookmarks are listed, and a profile is left out when its bookmark file is over 32 MB (256 MB for Firefox-family browsers, whose file also holds the history).\n- Clipboard history is read from Omarchy's own file and never changed. Nothing is recorded by the bar itself, and copies that a password manager marks as secret don't show up, because Omarchy skips them. Clips are shown as plain text with control and hidden characters taken out, and the preview says when an entry holds hidden characters. A clip is pasted only through `wl-copy`'s input, never a command line. Links open only when they are plain `http`, `https` or `mailto` addresses, a copied file is never opened or run, only its folder is shown, and images are previewed only from Omarchy's own image folder. Pins are copies kept in `~/.cache/omarchy-commandbar/clipboard-pins.json`, readable only by you.\n- It writes only to `~/.cache/omarchy-commandbar/` and never changes your Hyprland or Omarchy config files."
+        },
+        {
+          "url": "https://github.com/Saikomantisu/omarchy-commandbar/blob/68beef7312f8563e9ef0c03d59365b79f2c2ff60/services/Apps.qml",
+          "revision": "68beef7312f8563e9ef0c03d59365b79f2c2ff60",
+          "path": "services/Apps.qml",
+          "sha256": "93fd6bc374fd519ed27bf3737d24b0683ba86c52001ba9c70d4d3e6a9ac88d7a",
+          "evidence": "services/Apps.qml lines 57-64:\n      Quickshell.execDetached([\"uwsm-app\", \"--\"].concat(cmd))\n    } else {\n      Quickshell.execDetached([\"uwsm-app\", \"--\", \"gtk-launch\", id + \".desktop\"])\n    }\n    var next = Object.assign({}, apps.launches)\n    next[id] = (next[id] || 0) + 1\n    apps.launches = next\n    apps.cache.write(\"launches.json\", JSON.stringify(next))"
+        },
+        {
+          "url": "https://github.com/Saikomantisu/omarchy-commandbar/blob/68beef7312f8563e9ef0c03d59365b79f2c2ff60/services/Clipboard.qml",
+          "revision": "68beef7312f8563e9ef0c03d59365b79f2c2ff60",
+          "path": "services/Clipboard.qml",
+          "sha256": "ff11d3b93e093c3a530f290c7aa655b96bdb3eefb5a399b1e2945381b7d5e88a",
+          "evidence": "services/Clipboard.qml lines 51-55:\n  function refresh() {\n    if (!clipboard.active) return\n    if (lister.running) { clipboard.again = true; return }\n    lister.command = [\"python3\", \"-I\", clipboard.helper, \"list\", clipboard.stamp]\n    lister.running = true"
+        },
+        {
+          "url": "https://github.com/Saikomantisu/omarchy-commandbar/blob/68beef7312f8563e9ef0c03d59365b79f2c2ff60/providers/clipboard.js",
+          "revision": "68beef7312f8563e9ef0c03d59365b79f2c2ff60",
+          "path": "providers/clipboard.js",
+          "sha256": "dff9054bbac2368c54dfd82e09c331dc1853361276cd168d46578a2fa11b113e",
+          "evidence": "providers/clipboard.js lines 65-66:\n      if (!clip.available && entries.length === 0)\n        return note(\"No clipboard history to show\", clip.problem || \"It comes from Omarchy's own clipboard history, new in Omarchy 4\")"
+        },
+        {
+          "url": "https://github.com/Saikomantisu/omarchy-commandbar/blob/68beef7312f8563e9ef0c03d59365b79f2c2ff60/bin/commandbar-clipboard",
+          "revision": "68beef7312f8563e9ef0c03d59365b79f2c2ff60",
+          "path": "bin/commandbar-clipboard",
+          "sha256": "7084915007a5e71d5900197472f75803fb758301ae80650bf1233513ed463997",
+          "evidence": "bin/commandbar-clipboard lines 405-406:\n        r = subprocess.run([\"wl-copy\", \"--type\", mime], input=data, stdout=subprocess.DEVNULL,\n                           stderr=subprocess.DEVNULL, timeout=5)\n\nbin/commandbar-clipboard lines 420-425:\n    for command in ([\"o.universal_paste\"],\n                    ['hl.dsp.send_shortcut({ mods = \"SHIFT\", key = \"Insert\" })'],\n                    [\"sendshortcut\", \"SHIFT, Insert, activewindow\"]):\n        try:\n            r = subprocess.run([\"hyprctl\", \"dispatch\"] + command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,\n                               stderr=subprocess.DEVNULL, timeout=2)"
+        },
+        {
+          "url": "https://github.com/Saikomantisu/omarchy-commandbar/blob/68beef7312f8563e9ef0c03d59365b79f2c2ff60/services/Rates.qml",
+          "revision": "68beef7312f8563e9ef0c03d59365b79f2c2ff60",
+          "path": "services/Rates.qml",
+          "sha256": "b931fc9fed91553477e38baf611da4050df576ab99970ebbfc4700b8995feb25",
+          "evidence": "services/Rates.qml lines 4-8:\n// Exchange rates. refresh() is called by the currency provider\n// (ctx.requestRates) only while a currency query is on screen, so someone who\n// never converts money never contacts the API. open.er-api.com says when its\n// next daily update is, and the cache is refetched only after that. Failed\n// attempts back off for ten minutes; the last good file keeps working offline.\n\nservices/Rates.qml lines 12-12:\n  readonly property string url: \"https://open.er-api.com/v6/latest/USD\"\n\nservices/Rates.qml lines 56-59:\n    command: [\"bash\", \"-c\",\n      \"set -o pipefail; d=$(curl -fsS --max-time 8 --max-filesize \\\"$3\\\" \\\"$2\\\" | head -c \\\"$(($3 + 1))\\\") \" +\n      \"&& printf '%s' \\\"$d\\\" | python3 \\\"$1\\\" write rates.json\",\n      \"_\", rates.cache.helper, rates.url, String(rates.maxBytes)]"
         }
       ]
     },
@@ -3084,16 +3227,39 @@
       "repository": "https://github.com/salemsayed/omawarden",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires a Bitwarden account and bitwarden-cli, wl-clipboard and pinentry; the panel offers to install missing packages."
+        "Requires Omarchy 4.0 or newer, Python 3, a Bitwarden account, bitwarden-cli and wl-clipboard. The panel can install the CLI, clipboard tools and pinentry for the default unlock prompt through omarchy pkg add.",
+        "If you use an EU or self-hosted server, set its URL before signing in with the CLI. Unlock with your master password through Pinentry or the optional shell prompt. The helper keeps a session key and a search index in memory.",
+        "For client certificates, use the Node.js Bitwarden CLI with an owner-only private key without a passphrase."
       ],
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-24",
       "sources": [
         {
-          "url": "https://github.com/salemsayed/omawarden/blob/5b0f681c25b21ee0ce987feffa773528a0ec9955/README.md",
-          "revision": "5b0f681c25b21ee0ce987feffa773528a0ec9955",
+          "url": "https://github.com/salemsayed/omawarden/blob/6c0e2a85d9e6aeb8fffbeea6b1db10bc4f48e523/README.md",
+          "revision": "6c0e2a85d9e6aeb8fffbeea6b1db10bc4f48e523",
           "path": "README.md",
-          "sha256": "ad1bd8bb177269029aee2ccc8c1bd8dddb8088c86a19410e1e2b71e48582c8ec",
-          "evidence": "README.md lines 49-51:\n- Omarchy 4.0 or newer\n- `bitwarden-cli`, `wl-clipboard` and `pinentry` — the panel offers to\n  install whatever is missing\n\nREADME.md lines 131-136:\n- **Pinentry** (default) — the GnuPG-style prompt runs as a separate\n  process; the master password never enters the shell. `auto` uses the\n  first of `pinentry-gnome3`, `pinentry-qt`, `pinentry` that is installed.\n- **Native** — an Omarchy-themed prompt drawn by the shell, like the lock\n  screen. The password is handed to the helper over a private pipe and\n  cleared at once. Pick this for looks; Pinentry for isolation.\n\nREADME.md lines 142-144:\nSet **Server URL** before you sign in; it is applied as part of sign-in.\nTo change servers later, sign out from the Account section and sign in\nagain. A second account gets its own **CLI profile folder**."
+          "sha256": "d0e6c16fe429ae24ec9d850241f5131c569f0282bfc47d279c7ef6b25272f775",
+          "evidence": "README.md lines 49-51:\n- Omarchy 4.0 or newer\n- `bitwarden-cli`, `wl-clipboard` and `pinentry` — the panel offers to\n  install whatever is missing\n\nREADME.md lines 61-64:\n1. **Install** — one click installs the missing packages in a terminal.\n2. **Sign in** — `bw login` runs in a terminal, so your email, master\n   password and two-step code go straight to Bitwarden.\n3. **Unlock** — enter your master password. Done.\n\nREADME.md lines 124-124:\n| `serverUrl` | *(empty)* | Self-hosted or EU server, applied at sign-in |\n\nREADME.md lines 131-136:\n- **Pinentry** (default) — the GnuPG-style prompt runs as a separate\n  process; the master password never enters the shell. `auto` uses the\n  first of `pinentry-gnome3`, `pinentry-qt`, `pinentry` that is installed.\n- **Native** — an Omarchy-themed prompt drawn by the shell, like the lock\n  screen. The password is handed to the helper over a private pipe and\n  cleared at once. Pick this for looks; Pinentry for isolation.\n\nREADME.md lines 142-147:\nSet **Server URL** before you sign in; it is applied as part of sign-in.\nTo change servers later, sign out from the Account section and sign in\nagain. A second account gets its own **CLI profile folder**.\n\nIf your server requires a client certificate (mTLS), follow\n[docs/CLIENT-CERTIFICATES.md](docs/CLIENT-CERTIFICATES.md).\n\nREADME.md lines 179-180:\n- The session key lives only in the helper's memory and reaches `bw`\n  through its environment, never its arguments.\n\nREADME.md lines 187-187:\n- The index is memory-only and wiped on lock, sign-out and exit."
+        },
+        {
+          "url": "https://github.com/salemsayed/omawarden/blob/6c0e2a85d9e6aeb8fffbeea6b1db10bc4f48e523/Service.qml",
+          "revision": "6c0e2a85d9e6aeb8fffbeea6b1db10bc4f48e523",
+          "path": "Service.qml",
+          "sha256": "410c9999c4deccc5dedc7436e7821c0a8a26e3e0bf946dfe1a5fb5d6d83a6c45",
+          "evidence": "Service.qml lines 31-32:\n  readonly property bool ready: dependencies.bw === true && dependencies.wlCopy === true\n    && (unlockPrompt === \"native\" || dependencies.pinentry === true)\n\nService.qml lines 337-341:\n  function installRequirements() {\n    if (helperPath === \"\") return\n    var command = [\"omarchy-launch-terminal\", \"python3\", helperPath, \"install-terminal\"]\n    if (unlockPrompt === \"pinentry\") command.push(\"--with-pinentry\")\n    Quickshell.execDetached(command)"
+        },
+        {
+          "url": "https://github.com/salemsayed/omawarden/blob/6c0e2a85d9e6aeb8fffbeea6b1db10bc4f48e523/omawarden-agent.py",
+          "revision": "6c0e2a85d9e6aeb8fffbeea6b1db10bc4f48e523",
+          "path": "omawarden-agent.py",
+          "sha256": "5cefba950338ffc50b1e77342c7278a70c84faf77dd38957cf80a75b38b57a99",
+          "evidence": "omawarden-agent.py lines 1810-1816:\n        host = urllib.parse.urlparse(wanted or current).netloc or \"bitwarden.com\"\n        print(f\"\\nSigning in to {host}.\")\n        print(\"Bitwarden will ask for your email, master password and,\")\n        print(\"if enabled, a two-step code.\\n\")\n        completed = subprocess.run(argv + [\"login\"], env=env, check=False)\n        if completed.returncode == 0:\n            _retire_printed_session(argv, env)\n\nomawarden-agent.py lines 1842-1848:\n    packages = [\"bitwarden-cli\", \"wl-clipboard\"]\n    if args.with_pinentry:\n        packages.append(\"pinentry\")\n    completed = subprocess.run(\n        [omarchy, \"pkg\", \"add\"] + packages,\n        check=False,\n    )"
+        },
+        {
+          "url": "https://github.com/salemsayed/omawarden/blob/6c0e2a85d9e6aeb8fffbeea6b1db10bc4f48e523/docs/CLIENT-CERTIFICATES.md",
+          "revision": "6c0e2a85d9e6aeb8fffbeea6b1db10bc4f48e523",
+          "path": "docs/CLIENT-CERTIFICATES.md",
+          "sha256": "8f1d94d938634aa29136057954c8e4419c0488352485ec4b0956d55acad86111",
+          "evidence": "docs/CLIENT-CERTIFICATES.md lines 8-13:\nThe Bitwarden CLI has no client-certificate option. OmaWarden ships a small\npreload, [`tools/client-certificate.cjs`](../tools/client-certificate.cjs),\nthat hands your certificate to the CLI's HTTPS connections. It works with\nthe Node.js CLI: Arch's `bitwarden-cli` package, which OmaWarden's installer\nsets up, or `npm install -g @bitwarden/cli`. The standalone `bw` binary from\nbitwarden.com ignores it; see [the end of this page](#standalone-bw-binary).\n\ndocs/CLIENT-CERTIFICATES.md lines 17-18:\nYou need one PEM file holding the certificate and its private key, without\na passphrase, readable only by you. From the `.p12` file the mobile apps"
         }
       ]
     },
@@ -4067,16 +4233,53 @@
       "repository": "https://github.com/thepathless/omadock",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires Omarchy with Quickshell and Hyprland (tested against Omarchy 4.5+). Re-enable omarchy.dock after removal if you want Omarchy's built-in floating dock back; optional keybindings can be added to ~/.config/hypr/bindings.lua."
+        "OmaDock uses Quickshell and Hyprland. Upstream reports testing on Omarchy 4.5 or newer. The fallback launcher uses uwsm-app and gtk-launch. Re-enable omarchy.dock after removal to restore the built-in dock.",
+        "The dock saves pins in ~/.config/omarchy/dock.json. Its optional shortcut installer edits ~/.config/hypr/bindings.lua.",
+        "Python 3 helpers read active notifications for badges and local process names to identify terminal apps. Enabling launch animations from anywhere monitors GIO launches on the session bus with busctl."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-24",
       "sources": [
         {
-          "url": "https://github.com/thepathless/omadock/blob/a12889c684695f58a77b34e669e43014f38a5357/README.md",
-          "revision": "a12889c684695f58a77b34e669e43014f38a5357",
+          "url": "https://github.com/thepathless/omadock/blob/16e42537235024ba9bef358be0676e35d9ffec5f/README.md",
+          "revision": "16e42537235024ba9bef358be0676e35d9ffec5f",
           "path": "README.md",
-          "sha256": "444ad754b386c2fe5ec532914021389e4bba4a04ac577513233d4797ce1eac52",
-          "evidence": "README.md lines 3-3:\nZero-CPU, Wayland-native application dock for [Omarchy](https://omarchy.org) built with Quickshell and Hyprland.\n\nREADME.md lines 20-22:\n# Remove (and restore Omarchy's built-in floating dock if desired)\nomarchy plugin remove omadock --yes\nomarchy plugin enable omarchy.dock\n\nREADME.md lines 85-85:\nTested against Omarchy 4.5+ (`omarchy 4.5.0`, `quickshell 0.3.2`, `hyprland 0.56.2`, `qt6 6.12.0`). Parked windows are stored on Hyprland's `special:minimized` workspace and restore to their original or active workspace cleanly."
+          "sha256": "30e4de698a8f7f46145e558cbd36cbc9d45a0715f2a93bd30d21a71b93ab8a1f",
+          "evidence": "README.md lines 3-3:\nZero-CPU, Wayland-native application dock for [Omarchy](https://omarchy.org) built with Quickshell and Hyprland.\n\nREADME.md lines 20-22:\n# Remove (and restore Omarchy's built-in floating dock if desired)\nomarchy plugin remove omadock --yes\nomarchy plugin enable omarchy.dock\n\nREADME.md lines 25-28:\nInstall recommended Hyprland keybindings (`Super+D`, `Super+M`, `Super+Shift+M`) into `~/.config/hypr/bindings.lua`:\n\n```bash\n~/.config/omarchy/plugins/omadock/scripts/bind-keys.sh\n\nREADME.md lines 86-86:\nTested against Omarchy 4.5+ (`omarchy 4.5.0`, `quickshell 0.3.2`, `hyprland 0.56.2`, `qt6 6.12.0`). Parked windows are stored on Hyprland's `special:minimized` workspace and restore to their original or active workspace cleanly."
+        },
+        {
+          "url": "https://github.com/thepathless/omadock/blob/16e42537235024ba9bef358be0676e35d9ffec5f/docs/CONFIGURATION.md",
+          "revision": "16e42537235024ba9bef358be0676e35d9ffec5f",
+          "path": "docs/CONFIGURATION.md",
+          "sha256": "522097afc3932836c98a5cd6896f10fe2448151e34c6b73495c07ff2b77d9a1c",
+          "evidence": "docs/CONFIGURATION.md lines 3-3:\n`omadock` stores settings in `~/.config/omarchy/omadock.json`, pinned applications in `~/.config/omarchy/dock.json`, and sticky notification state in `~/.local/state/omarchy/omadock-badges.json`. File changes reload live through the bounded `CappedFileView` reader.\n\ndocs/CONFIGURATION.md lines 135-135:\n| `launchBounceFrom` | `string` | `\"dock\"` | Which launches bounce: those started from the dock (`\"dock\"`), or also apps launched through GIO elsewhere, such as non-terminal apps from Omarchy's launcher or an app's Open With (`\"anywhere\"`, as on macOS; watches the session bus with `busctl`). Terminal entries, command keybindings and launches that bypass GIO through `uwsm-app` directly are not seen. |"
+        },
+        {
+          "url": "https://github.com/thepathless/omadock/blob/16e42537235024ba9bef358be0676e35d9ffec5f/Dock.qml",
+          "revision": "16e42537235024ba9bef358be0676e35d9ffec5f",
+          "path": "Dock.qml",
+          "sha256": "3b98f26ac7ed88f953787250bdadba85d5a79794f7282bc2f17768d7e5bb3d84",
+          "evidence": "Dock.qml lines 155-155:\n  readonly property var appLibrary: (shell && shell.appLibrary) ? shell.appLibrary : localAppLibrary\n\nDock.qml lines 1505-1510:\n  // Read-only, event-driven watcher over the shell's active notification files\n  // for dock badges, urgency bounce, and late-created quiet.json DND reloads.\n  property bool _popupWatchPrimed: false\n  Process {\n    id: notificationPopupWatch\n    running: root.showNotificationBadges || (root.showUrgentHint && root.urgentOnNotification)\n\nDock.qml lines 1514-1514:\n    command: [\"python3\", decodeURIComponent(Qt.resolvedUrl(\"scripts/notification-popups.py\").toString().replace(/^file:\\/\\//, \"\"))]"
+        },
+        {
+          "url": "https://github.com/thepathless/omadock/blob/16e42537235024ba9bef358be0676e35d9ffec5f/components/LocalAppLibrary.qml",
+          "revision": "16e42537235024ba9bef358be0676e35d9ffec5f",
+          "path": "components/LocalAppLibrary.qml",
+          "sha256": "8f4b0acd2781439c29fcba9cd3f8894989593e79951a4f123dcea211eb37e171",
+          "evidence": "components/LocalAppLibrary.qml lines 228-230:\n    function launch(desktopId, name) {\n      var id = String(desktopId || \"\")\n      if (id === \"\") return\n\ncomponents/LocalAppLibrary.qml lines 235-235:\n      var args = [\"bash\", \"-c\", \"exec uwsm-app -- gtk-launch -- \\\"$1\\\" >/dev/null 2>&1\", \"_\", id + \".desktop\"]"
+        },
+        {
+          "url": "https://github.com/thepathless/omadock/blob/16e42537235024ba9bef358be0676e35d9ffec5f/scripts/launch-watch.py",
+          "revision": "16e42537235024ba9bef358be0676e35d9ffec5f",
+          "path": "scripts/launch-watch.py",
+          "sha256": "db5e336b13d491b83f9317b17c6bc824b1daa97dfefc62aae0ed571ee541caea",
+          "evidence": "scripts/launch-watch.py lines 1-9:\n#!/usr/bin/env python3\n\"\"\"Report desktop entries launched through GIO, one JSON line each.\n\nGIO announces every desktop entry it launches (gtk-launch, which Omarchy's\nlauncher uses; an app's Open With; a file manager) with the session-bus signal\norg.gtk.gio.DesktopAppInfo.Launched, whose first argument is the entry's path.\nThis follows that signal through `busctl --user monitor` and prints\n{\"id\": \"<desktop id>\"} for each launch, so the dock can bounce the app's tile\n(DockLaunch.js, launchBounceFrom: \"anywhere\")."
+        },
+        {
+          "url": "https://github.com/thepathless/omadock/blob/16e42537235024ba9bef358be0676e35d9ffec5f/scripts/terminal-hosts.py",
+          "revision": "16e42537235024ba9bef358be0676e35d9ffec5f",
+          "path": "scripts/terminal-hosts.py",
+          "sha256": "2a281aae8f702e2d23b2890c94e8c2e861bf9e6d857e6f5a052666272eaf6090",
+          "evidence": "scripts/terminal-hosts.py lines 1-2:\n#!/usr/bin/env python3\n\"\"\"Map Hyprland windows to their terminal and known CLI application.\"\"\"\n\nscripts/terminal-hosts.py lines 71-72:\n            with open(f\"/proc/{current}/comm\", encoding=\"utf-8\") as stream:\n                app = CLI_APPS.get(stream.read(64).strip())"
         }
       ]
     },
@@ -4101,16 +4304,39 @@
       "repository": "https://github.com/huacnlee/omamail",
       "requirementsStatus": "reviewed",
       "requirements": [
-        "Requires installing the separate standalone Omamail desktop application (via its release installer script for Linux x86_64/aarch64) plus a supported mail account. Outlook/Microsoft 365 need a Microsoft app registration, HEY uses the official HEY CLI, and JMAP/IMAP use an app password or API token."
+        "Install the separate Omamail app for Linux x86_64 or aarch64 without administrator access. The bar widget passes old plugin preferences to the app.",
+        "Add a supported account. Gmail uses OAuth. HEY uses its official CLI. JMAP and IMAP usually need an app password or token. Outlook and Microsoft 365 require an app registration. Microsoft 365 asks for mail and calendar access that may require admin consent.",
+        "The app stores credentials in the Linux keyring and caches mail and calendar data locally. Usage statistics are opt-in. Asking the AI assistant about a message shares its content with the selected tool."
       ],
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-24",
       "sources": [
         {
-          "url": "https://github.com/huacnlee/omamail/blob/f76adce1fdc19cbf8286bec81ef003db0436074b/README.md",
-          "revision": "f76adce1fdc19cbf8286bec81ef003db0436074b",
+          "url": "https://github.com/huacnlee/omamail/blob/d34c6df459f96f359b93cffa68fbf5b363acc0fe/README.md",
+          "revision": "d34c6df459f96f359b93cffa68fbf5b363acc0fe",
           "path": "README.md",
-          "sha256": "26d02e8a248340ab01438b02d24d0a883bcc0e9b76d3b99d012f9d4e5cccf7c1",
-          "evidence": "README.md lines 15-15:\nmacOS (Apple silicon) and Linux (x86_64 and aarch64):\n\nREADME.md lines 17-19:\n```sh\ncurl -fsSL https://huacnlee.github.io/omamail/install.sh | sh\n```\n\nREADME.md lines 27-27:\nThe installer picks the latest release for your system and checks it against the release's `SHA256SUMS` before installing. It needs no administrator access, and it replaces Omamail 0.12 or earlier while keeping your accounts and settings. From then on Omamail updates itself. For a specific version, another location, removal or a manual install, see the [installation guide](docs/install.md).\n\nREADME.md lines 31-31:\nOn [Omarchy](https://omarchy.org), the plugin puts an envelope in the bar that opens Omamail, or this page when the app is not installed yet:\n\nREADME.md lines 50-50:\nChoose a provider in Settings. Released builds of Gmail sign in with an included Google OAuth client, and you can use your own instead; Outlook and Microsoft 365 need a Microsoft app registration. HEY uses the official [HEY CLI](https://github.com/basecamp/hey-cli). JMAP and IMAP usually use an app password or API token."
+          "sha256": "abded89e52f0fc0ce00eb1fe11898d1e4a1d79aea1bb2e40f34fb9f996a2277d",
+          "evidence": "README.md lines 15-15:\nmacOS (Apple silicon) and Linux (x86_64 and aarch64):\n\nREADME.md lines 27-27:\nThe installer picks the latest release for your system and checks it against the release's `SHA256SUMS` before installing. It needs no administrator access, and it replaces Omamail 0.12 or earlier while keeping your accounts and settings. From then on Omamail updates itself. For a specific version, another location, removal or a manual install, see the [installation guide](docs/install.md).\n\nREADME.md lines 31-31:\nOn [Omarchy](https://omarchy.org), the plugin puts an envelope in the bar that opens Omamail, or this page when the app is not installed yet:\n\nREADME.md lines 50-50:\nChoose a provider in Settings. Released builds of Gmail sign in with an included Google OAuth client, and you can use your own instead; Outlook and Microsoft 365 need a Microsoft app registration. HEY uses the official [HEY CLI](https://github.com/basecamp/hey-cli). JMAP and IMAP usually use an app password or API token."
+        },
+        {
+          "url": "https://github.com/huacnlee/omamail/blob/d34c6df459f96f359b93cffa68fbf5b363acc0fe/omarchy/notice/omamail-app.sh",
+          "revision": "d34c6df459f96f359b93cffa68fbf5b363acc0fe",
+          "path": "omarchy/notice/omamail-app.sh",
+          "sha256": "91fb9585492fd1581362054f45dd7bf2d1116d29130fd74c1c80b17ca23688f9",
+          "evidence": "omarchy/notice/omamail-app.sh lines 2-4:\n# The Omarchy plugin's only helper: finds the standalone Omamail app, opens\n# it, and hands the plugin's settings over once. Fixed commands only: the\n# plugin passes no arguments of its own to anything this runs.\n\nomarchy/notice/omamail-app.sh lines 14-15:\nEXPORT_DIR=\"${XDG_CONFIG_HOME:-$HOME/.config}/omamail\"\nEXPORT_FILE=\"$EXPORT_DIR/plugin-settings.json\"\n\nomarchy/notice/omamail-app.sh lines 57-58:\n  export-settings)\n    # Settings are preferences, never credentials; still private to the owner."
+        },
+        {
+          "url": "https://github.com/huacnlee/omamail/blob/d34c6df459f96f359b93cffa68fbf5b363acc0fe/docs/MAILBOXES.md",
+          "revision": "d34c6df459f96f359b93cffa68fbf5b363acc0fe",
+          "path": "docs/MAILBOXES.md",
+          "sha256": "1e4e878cbf68e482a73b93b74fff839c7b7e4689b7c1caf44854fc32d0e7b619",
+          "evidence": "docs/MAILBOXES.md lines 46-47:\n2. Under *Authentication*, add *Mobile and desktop applications* with the redirect URI `http://127.0.0.1/oauth2callback`. Enable *Allow public client flows* if you also use device codes.\n3. Under *API permissions*, add the delegated Microsoft Graph permissions `Mail.ReadWrite`, `Mail.Send`, `Calendars.ReadWrite`, `openid`, `profile`, `email` and `offline_access`. If your organization requires administrator approval, ask an administrator to grant consent."
+        },
+        {
+          "url": "https://github.com/huacnlee/omamail/blob/d34c6df459f96f359b93cffa68fbf5b363acc0fe/docs/privacy.html",
+          "revision": "d34c6df459f96f359b93cffa68fbf5b363acc0fe",
+          "path": "docs/privacy.html",
+          "sha256": "31190bea4e81fbec818e2e04507a53344614ad7a2ea186c9035a462b21635832",
+          "evidence": "docs/privacy.html lines 59-59:\n      <li><b>Credentials</b>, such as OAuth refresh tokens and passwords, are stored in your operating system's credential store: Keychain on macOS, Credential Manager on Windows, or the Secret Service keyring on Linux. Access tokens are kept in memory only and are never written to disk.</li>\n\ndocs/privacy.html lines 61-61:\n      <li><b>Cached mail and calendar data</b>, drafts, unsent mail waiting in the outbox, and your settings are stored in Omamail's application directories on your device, so that Omamail can start quickly and keep working while you are offline.</li>\n\ndocs/privacy.html lines 66-66:\n    <p>Omamail asks for permission at startup if you have not made a choice. If you allow statistics, Omamail sends the names of feature screens you open, event times, the app version and operating system information to the developer’s self-hosted NsMetry instance on Cloudflare. Cloudflare provides the country from the network connection. Omamail does not measure your precise location, send an IP address in the statistics payload, or store IP addresses in NsMetry’s analytics records.</p>\n\ndocs/privacy.html lines 74-74:\n      <li><b>AI assistant (optional, off unless you use it).</b> Omamail can work with an AI coding assistant command-line tool that you have installed and signed in to yourself, such as Claude Code, Codex or OpenCode. Only when you explicitly ask the assistant about a message or conversation does Omamail pass the content of that message or conversation to the tool you selected, which then processes it under the terms and privacy policy of its provider and your account with it. The developer of Omamail does not receive this content. Any reply, draft or action the assistant proposes is shown to you, and nothing is sent or changed until you approve it. If you never use the assistant, no mail content is passed to any AI tool.</li>"
         }
       ]
     },
@@ -5816,6 +6042,580 @@
           "path": "README.md",
           "sha256": "73aef65fdca2941f6def27ff8abce07e8af4457a874163459b6b5c2d0ee6fd5b",
           "evidence": "README.md lines 121-129:\nTwo things, by design: `date` (coreutils, read-only) — one call per\nconfigured world-clock zone per minute, as `TZ=<zone> date +%-I:%M %p`, with\nthe output shape-validated before display; and `omarchy-notification-send`\nonce per pomodoro phase flip (Omarchy's own notifier helper). Each run starts\nunder `timeout(1)` with a hard deadline (2 s for `date`, 5 s for the\nnotification), so a stalled helper is killed with its descendants and the\nnext tick runs a fresh one (v0.5.1, below). No network, no package manager,\nno writes anywhere outside Omarchy's own settings API\n(`shell.setBarWidget` / `updateEntryInline`). The unit tests run\n\nREADME.md lines 187-190:\n  browsed month back to today. Keep the stock clock plugin disabled while\n  this one runs: Quickshell keeps the first handler registered on a target\n  and ignores the next one with a warning, so with both enabled the ping\n  could reach the stock widget instead. Tests:\n\nREADME.md lines 224-230:\n**Remove:** `omarchy plugin remove gdeyoung.timepiece --yes` (then re-enable the\nstock clock with `omarchy plugin enable omarchy.clock` and put it back on\nthe bar). Disable or remove this plugin first: while it runs it also answers\nthe stock clock's IPC target (`omarchy.clock`), and with both plugins enabled\nQuickshell keeps whichever handler registered first on that target. All\nsettings live in the `gdeyoung.timepiece` entry of\n`~/.config/omarchy/shell.json` — nothing else is written outside Omarchy's"
+        }
+      ]
+    },
+    "quran": {
+      "repository": "https://github.com/ronald2wing/Omarchy-Quran",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Prayer times use coordinates from Omarchy’s weather settings, a saved location or an offline lookup of the system time zone.",
+        "The Node.js helper saves coordinates and reading position locally. Alerts use notify-send, and optional Adhan audio uses paplay."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/ronald2wing/Omarchy-Quran/blob/1c16f06632c2bfbc1c26a1ebe2c447c631ae5612/README.md",
+          "revision": "1c16f06632c2bfbc1c26a1ebe2c447c631ae5612",
+          "path": "README.md",
+          "sha256": "752ef976f1dadb19f96056157c2b28af15c3a58a60eb7104af115531c9243a64",
+          "evidence": "README.md lines 3-3:\nAn offline Quran reader for the [Omarchy](https://omarchy.org) desktop shell. Quran and Hadith search, prayer times with adhan, bilingual UI — no API keys, no network calls.\n\nREADME.md lines 23-23:\nPrayer-time coordinates are auto-read from the weather plugin (`~/.local/state/omarchy/settings/weather.json`)."
+        },
+        {
+          "url": "https://github.com/ronald2wing/Omarchy-Quran/blob/1c16f06632c2bfbc1c26a1ebe2c447c631ae5612/PrayerService.qml",
+          "revision": "1c16f06632c2bfbc1c26a1ebe2c447c631ae5612",
+          "path": "PrayerService.qml",
+          "sha256": "d7cdba5bf0e19048ff03ce0c66233e9695ddade7730524c78108c7c2bb826015",
+          "evidence": "PrayerService.qml lines 54-56:\n  // --- location --------------------------------------------------------------\n  // Priority: weather (from weather.json FileView) > persisted (Shell pushes\n  // after state restore) > tz probe (offline fallback).\n\nPrayerService.qml lines 80-85:\n  // Offline timezone -> coordinate fallback. Resolve the system timezone name,\n  // look it up in the local zone tab, and parse the ISO 6709 coordinate via\n  // the pure-JS parser (no awk needed).\n  function resolveCoordinates() {\n    if (root.hasLocation()) return\n    tzProbe.running = true\n\nPrayerService.qml lines 127-129:\n      var coords = PT.resolveTimezoneCoordinate(tab, tz)\n      if (!coords) return\n      root.setLocation(coords.latitude, coords.longitude, \"tz\")\n\nPrayerService.qml lines 133-134:\n  FileView {\n    path: Quickshell.env(\"HOME\") + \"/.local/state/omarchy/settings/weather.json\"\n\nPrayerService.qml lines 199-210:\n  function alertPrayer(name) {\n    var nameAr = __(\"prayer.\" + name)\n    if (root.adhanEnabled && root.adhanPath !== \"\") {\n      Quickshell.execDetached([\"paplay\", root.adhanPath])\n      root.soundPlaying = true\n      adhanStopTimer.restart()\n    }\n    var body = _(\"notify.body\", {name: nameAr})\n    if (root.adhanEnabled) body += \" — \" + _(\"notify.stopHint\", {})\n    Quickshell.execDetached([\n      \"notify-send\",\n      \"--urgency=normal\","
+        },
+        {
+          "url": "https://github.com/ronald2wing/Omarchy-Quran/blob/1c16f06632c2bfbc1c26a1ebe2c447c631ae5612/Shell.qml",
+          "revision": "1c16f06632c2bfbc1c26a1ebe2c447c631ae5612",
+          "path": "Shell.qml",
+          "sha256": "839395d90a8029d055458bcfc1c85d9535392a61efd7ec6ef6d18b33d8465a4e",
+          "evidence": "Shell.qml lines 155-157:\n  // --- paths ---\n  readonly property string stateDir: Quickshell.env(\"HOME\") + \"/.local/state/omarchy/settings\"\n  readonly property string stateHelperPath: Model.fileUrlToPath(Qt.resolvedUrl(\"bin/omarchy-statefile\"))\n\nShell.qml lines 174-177:\n  StateFile {\n    id: stateFile\n    path: root.stateDir + \"/quran-state.json\"\n    helperPath: root.stateHelperPath\n\nShell.qml lines 264-270:\n    stateFile.setText(JSON.stringify({\n      surahId: root.surah, ayahN: root.ayah,\n      dailyAyat: root.dailyAyat, language: root.language,\n      adhanEnabled: root.adhanEnabled,\n      prayerLatitude: lat,\n      prayerLongitude: lon\n    }))"
+        },
+        {
+          "url": "https://github.com/ronald2wing/Omarchy-Quran/blob/1c16f06632c2bfbc1c26a1ebe2c447c631ae5612/bin/omarchy-statefile",
+          "revision": "1c16f06632c2bfbc1c26a1ebe2c447c631ae5612",
+          "path": "bin/omarchy-statefile",
+          "sha256": "c0273546b6eb1af07aaeab31ee7eb4f12d474a5f5e97f70efa46efb70622431a",
+          "evidence": "bin/omarchy-statefile lines 1-3:\n#!/usr/bin/env node\n\"use strict\"\n// Pinned read/write for the panel's three JSON state files. Check-and-use in"
+        }
+      ]
+    },
+    "bishu.minimalist-worldclock": {
+      "repository": "https://github.com/bishalber/omarchy-minimalist-worldclock",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "City clocks use Bash, date and the system’s tzdata. Edit the city list in Service.qml to change the locations."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/bishalber/omarchy-minimalist-worldclock/blob/3f0619c02acb47736946364df254785ac88bc8a4/README.md",
+          "revision": "3f0619c02acb47736946364df254785ac88bc8a4",
+          "path": "README.md",
+          "sha256": "569d7fcf85d9acb0fecf0dc3e02dad67cb5f033e20a4f9e55968f38e0910acab",
+          "evidence": "README.md lines 21-23:\nPure QML/Quickshell — no compiled binary, no network access at runtime.\nUses the system `date` command (via `bash`) to read each city's local time\nper IANA timezone, so timezone data comes from your system's `tzdata`.\n\nREADME.md lines 34-36:\nEdit the `cities` list at the top of `Service.qml` to add, remove, or\nrelocate cities (name, IANA timezone, latitude, longitude). Saved changes\nhot-reload automatically."
+        },
+        {
+          "url": "https://github.com/bishalber/omarchy-minimalist-worldclock/blob/3f0619c02acb47736946364df254785ac88bc8a4/Service.qml",
+          "revision": "3f0619c02acb47736946364df254785ac88bc8a4",
+          "path": "Service.qml",
+          "sha256": "5cd8b8a7068d173f57807aed506c3fcb58971e8ce712795818a7211c9de6c85c",
+          "evidence": "Service.qml lines 13-16:\n  // Major cities: name, IANA timezone, latitude, longitude (equirectangular projection).\n  readonly property var cities: [\n    { name: \"Los Angeles\", tz: \"America/Los_Angeles\", lat: 34.0522, lon: -118.2437 },\n    { name: \"New York\",    tz: \"America/New_York\",    lat: 40.7128, lon: -74.0060 },\n\nService.qml lines 36-41:\n  function buildTzScript() {\n    var parts = []\n    for (var i = 0; i < root.cities.length; i++) {\n      parts.push(\"printf '%s=%s|' \" + i + \" \\\"$(TZ=\" + root.cities[i].tz + \" date +%H:%M:%S)\\\"\")\n    }\n    return parts.join(\"; \")\n\nService.qml lines 63-65:\n  Process {\n    id: tzProc\n    command: [\"bash\", \"-c\", root.buildTzScript()]"
+        }
+      ]
+    },
+    "kayooliveira.omadocker": {
+      "repository": "https://github.com/kayooliveira/omadocker",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Add OmaDocker to the bar and configure the Docker CLI to reach a running daemon without sudo. Membership in the docker group grants root-equivalent access.",
+        "Copy actions use wl-copy. Logs and shells open in a terminal through omarchy-launch-tui. The optional D shortcut opens lazydocker."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/kayooliveira/omadocker/blob/716d87f35d74c55ebd0de7b7a3053f0189461857/README.md",
+          "revision": "716d87f35d74c55ebd0de7b7a3053f0189461857",
+          "path": "README.md",
+          "sha256": "173877944520c037f058f7e94b81b1333f1cbc0b7bd623904bffa7ebbe306dc9",
+          "evidence": "README.md lines 77-77:\n| `d` | Open lazydocker |\n\nREADME.md lines 91-95:\nThen add it to your bar layout, either via `~/.config/omarchy/shell.json` or the CLI:\n\n```bash\nomarchy bar move kayooliveira.omadocker --section right\n```\n\nREADME.md lines 105-116:\nOmaDocker's UI talks to the Docker daemon over the local socket. Installing the\nplugin does **not** grant that access — configure Docker separately before the\npanel can list or manage anything (manual setup).\n\n- [Docker](https://docs.docker.com/engine/install/) installed and running.\n- Socket access without typing `sudo` on every call. On Linux, adding your user\n  to the `docker` group grants that access **and is root-equivalent**: anyone\n  who can talk to the daemon can effectively root the machine. Omarchy keeps\n  accounts out of that group on purpose; prefer\n  `omarchy setup security sudoless-docker` and a reboot for the safer path.\n- `wl-copy`, for the copy actions.\n- A terminal, for logs and shells — OmaDocker uses whatever `omarchy-launch-tui` picks."
+        },
+        {
+          "url": "https://github.com/kayooliveira/omadocker/blob/716d87f35d74c55ebd0de7b7a3053f0189461857/Panel.qml",
+          "revision": "716d87f35d74c55ebd0de7b7a3053f0189461857",
+          "path": "Panel.qml",
+          "sha256": "4e93fffd487ef4842ad841c326a61875e032c08ff4d6f63007605c19f6355b49",
+          "evidence": "Panel.qml lines 337-340:\n    Quickshell.execDetached([\"omarchy-launch-tui\", \"--app-id=org.omarchy.docker-logs\",\n      \"sh\", \"-c\",\n      \"docker logs --tail 200 --follow \\\"$1\\\"; printf '\\\\n[logs ended — press enter to close]'; read -r _\",\n      \"sh\", id])\n\nPanel.qml lines 346-349:\n    Quickshell.execDetached([\"omarchy-launch-tui\", \"--app-id=org.omarchy.docker-shell\",\n      \"sh\", \"-c\",\n      \"docker exec -it \\\"$1\\\" sh -c 'command -v bash >/dev/null 2>&1 && exec bash || exec sh'\",\n      \"sh\", id])\n\nPanel.qml lines 352-355:\n  function launchTui() {\n    root.close()\n    Quickshell.execDetached([\"omarchy-launch-or-focus-tui\", \"lazydocker\"])\n  }\n\nPanel.qml lines 421-424:\n    id: listProcess\n    command: root.showStopped\n      ? [\"sh\", \"-c\", \"docker ps --all --format \\\"$1\\\" | head -c 1M\", \"sh\", root.listFormat]\n      : [\"sh\", \"-c\", \"docker ps --format \\\"$1\\\" | head -c 1M\", \"sh\", root.listFormat]"
+        }
+      ]
+    },
+    "murankar.eso-server-status": {
+      "repository": "https://github.com/murankar/omarchy-eso-server-status",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Uses Omarchy’s Quickshell bar, curl and a Nerd Font. Browser links and alerts use omarchy-launch-browser and omarchy-notification-send.",
+        "Polls esoserverstatus.net over HTTPS without an API key. The site sees your IP address and curl user agent. Restart the shell after updates."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/murankar/omarchy-eso-server-status/blob/d3e9beb8f2b3d11c61a09a4663e949de2bcc0bdc/README.md",
+          "revision": "d3e9beb8f2b3d11c61a09a4663e949de2bcc0bdc",
+          "path": "README.md",
+          "sha256": "0cabc5669fdf20267340ad8a3afdb361b1b610b3bb922b79cff0adb0d4fb2bc2",
+          "evidence": "README.md lines 51-61:\n- Omarchy with the Quickshell-based `omarchy-shell` bar (developed and verified\n  against Omarchy on Hyprland 0.56.2, Quickshell 0.3.1)\n- `curl` on `PATH` — the plugin shells out to it for each poll\n- `omarchy-launch-browser` and `omarchy-notification-send` (both ship with\n  Omarchy)\n- Outbound HTTPS to `esoserverstatus.net`\n- A Nerd Font covering U+EB50 for the glyph to render\n\nThere is no build step and no runtime dependency beyond the above. The plugin\nreads `https://esoserverstatus.net/api/refresh`, the same public JSON endpoint\nthe website's own page uses. No API key is required.\n\nREADME.md lines 98-100:\n- After an update, run `omarchy restart shell`. The plugin's service is\n  declared `keepLoaded`, so bar-widget changes hot-reload on their own but\n  service changes need a restart to take effect.\n\nREADME.md lines 327-330:\n**What the site can see.** Like any HTTP client, the request necessarily reveals\nyour IP address and the `curl` user agent to the site, plus the two headers the\nendpoint requires. The plugin sets no cookies and stores none — `curl` is\ninvoked without a cookie jar, so any session cookie in the response is ignored"
+        },
+        {
+          "url": "https://github.com/murankar/omarchy-eso-server-status/blob/d3e9beb8f2b3d11c61a09a4663e949de2bcc0bdc/Service.qml",
+          "revision": "d3e9beb8f2b3d11c61a09a4663e949de2bcc0bdc",
+          "path": "Service.qml",
+          "sha256": "dd68f414ffc9d3e8fd9babc96352e7318fa3c0899b5b1d3e726605d9fbbee898",
+          "evidence": "Service.qml lines 28-28:\n  readonly property string apiUrl: \"https://esoserverstatus.net/api/refresh\"\n\nService.qml lines 317-321:\n  function announceRecovery() {\n    Quickshell.execDetached([\"omarchy-notification-send\",\n      \"-g\", \"\",\n      \"ESO Server Status\",\n      \"All \" + totalCount + \" servers are back online.\"])\n\nService.qml lines 360-364:\n    command: [\"curl\", \"-q\", \"-fsS\", \"--max-time\", \"10\",\n      \"--max-filesize\", \"1048576\",\n      \"-H\", \"X-Requested-With: XMLHttpRequest\",\n      \"-H\", \"Accept: application/json\",\n      root.apiUrl]"
+        }
+      ]
+    },
+    "archguima.capture-toolkit": {
+      "repository": "https://github.com/ArchGuima/omarchy-capture-toolkit",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Add the widget to the bar. It uses Omarchy’s capture tools, including omarchy-capture-text for OCR and omarchy-capture-screenrecording for video.",
+        "Color copying uses hyprpicker’s automatic clipboard mode. Recording needs gpu-screen-recorder or wf-recorder. The widget saves capture preferences locally."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/ArchGuima/omarchy-capture-toolkit/blob/dc2f15df10e0e31afe43c7e2c00f46922775a888/README.md",
+          "revision": "dc2f15df10e0e31afe43c7e2c00f46922775a888",
+          "path": "README.md",
+          "sha256": "cf14e7c1c2e107d5f9acf567f8f3c90eea6070a7b93520e7810b4d1ab83443eb",
+          "evidence": "README.md lines 15-15:\n- **Persistent Preferences:** Automatically saves your last capture and recording settings to `${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/capture-toolkit-settings.json`\n\nREADME.md lines 25-26:\nomarchy plugin add https://github.com/ArchGuima/omarchy-capture-toolkit --enable\nomarchy bar put archguima.capture-toolkit --section right\n\nREADME.md lines 37-42:\nUses only unprivileged tools bundled with Omarchy:\n\n- `omarchy-capture-screenshot`, `omarchy-capture-screenrecording`, `omarchy-capture-webcam-resize`, `omarchy-capture-text`, `omarchy-capture-qr`, `omarchy-transcode`, `omarchy-hw-webcam`\n- `gpu-screen-recorder` (recommended, required for custom `480p`/`720p`/`1080p` scaling) or `wf-recorder`\n- `hyprpicker` (color picker)\n- `xdg-user-dir` and `xdg-open` (opening Screenshots and Videos folders)"
+        },
+        {
+          "url": "https://github.com/ArchGuima/omarchy-capture-toolkit/blob/dc2f15df10e0e31afe43c7e2c00f46922775a888/Model.js",
+          "revision": "dc2f15df10e0e31afe43c7e2c00f46922775a888",
+          "path": "Model.js",
+          "sha256": "9305231574591d23f20af4cbd22719579b206214c30a4a6356979a58b47aca0e",
+          "evidence": "Model.js lines 46-50:\nvar TOOL_COMMANDS = {\n  ocr: \"omarchy-capture-text\",\n  qr: \"omarchy-capture-qr\",\n  color: \"pkill hyprpicker || hyprpicker -a\",\n  transcode: \"omarchy-transcode\"\n\nModel.js lines 108-114:\n  var recorderBackend = hasGsr ? \"gsr\" : (hasWfr ? \"wfr\" : \"none\")\n  return {\n    recorderBackend: recorderBackend,\n    hasRecorder: recorderBackend !== \"none\",\n    supportsResolution: recorderBackend === \"gsr\",\n    hasHyprpicker: hasHyprpicker\n  }"
+        }
+      ]
+    },
+    "jim.claude-context": {
+      "repository": "https://github.com/jchisholm59/omarchy-claude-context",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Claude Code and Python 3. Plan limits and token totals use Omarchy’s Agents collector. The panel reads local transcripts and can show account emails and excerpts from first prompts.",
+        "For spending and extra profiles, install the separate claude-credit helper. It uses your Claude Code login to query Anthropic. Set a starting balance to estimate prepaid credit."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/jchisholm59/omarchy-claude-context/blob/8dfb10f8d5eeb3ece05b3f10144918ebba259811/README.md",
+          "revision": "8dfb10f8d5eeb3ece05b3f10144918ebba259811",
+          "path": "README.md",
+          "sha256": "f0257943ea180e7d13d711e2681827f030e96c9b70b4e4300cd88b3cf7436cc6",
+          "evidence": "README.md lines 22-28:\n- **Two accounts** (v1.3): with a second Claude Code login in its own config folder (`~/.claude-<name>`, e.g. a\n  `claude-dal` launcher with `CLAUDE_CONFIG_DIR=~/.claude-dal`), the tab shows a Plan limits block per account (name,\n  signed-in e-mail, 5-hour and weekly meters, last check) at the top of the tab, and the bar shows both, lettered by\n  each account's e-mail domain (gmail.com = G, dal.ca = D): `G 19% · D 15% · $6.59`\n  (`wk 85%` when the weekly limit is the nearer one, `⚠ 2h 10m` when one is hit, `–` before it has numbers).\n  The numbers come from `claude-credit --profile <name>`; the credit, spend, cap and tokens below stay the home\n  account's and say so (`SPEND · GMAIL`).\n\nREADME.md lines 33-41:\n- Plan limits and tokens come from Omarchy's own Agents collector (`~/.local/state/omarchy/agents/usage/claude.json`);\n  the bar warning uses `claude-credit`'s `~/.local/state/claude-credit/plan.json` instead when it is newer\n  (5-hour %, weekly %, extra usage on/off and spent this month, every 2 min while Claude Code is in use).\n- The credit numbers come from a companion `claude-credit` script on a 10-minute timer, which asks Anthropic's\n  OAuth usage endpoint with Claude Code's own login. That endpoint has the monthly cap and what's been spent, but\n  not the prepaid balance, so `claude-credit --set <balance>` (the \"Available for any task\" figure on claude.ai's\n  Usage page) starts an estimate that subtracts spend from then on. It also pops up a desktop warning near the\n  reload line and again below it. **Refresh** on the tab runs it straight away.\n  Without `claude-credit` the tab shows plan limits and tokens only.\n\nREADME.md lines 80-81:\n- **Nothing is sent anywhere.** The plugin reads transcripts under `~/.claude/projects` locally and makes\n  no network requests of its own.\n\nREADME.md lines 89-92:\nNeeds [Claude Code](https://claude.com/claude-code) and `python3` (part of a stock Omarchy install).\nNo sudo or pkexec is required.\nThe script looks for `claude` on `PATH`, then in `~/.local/bin`, `~/.claude/local` and mise's install directory,\nsince Omarchy's shell doesn't see a terminal's PATH."
+        },
+        {
+          "url": "https://github.com/jchisholm59/omarchy-claude-context/blob/8dfb10f8d5eeb3ece05b3f10144918ebba259811/Panel.qml",
+          "revision": "8dfb10f8d5eeb3ece05b3f10144918ebba259811",
+          "path": "Panel.qml",
+          "sha256": "b7f6305dbc0283e73ff717ec45581a22e7446db4962adee639170e2a533c67a3",
+          "evidence": "Panel.qml lines 48-49:\n  readonly property string usageHelper: Qt.resolvedUrl(\"bin/claude-usage\").toString().replace(/^file:\\/\\//, \"\")\n  readonly property string creditTool: home + \"/.local/bin/claude-credit\"\n\nPanel.qml lines 192-200:\n  function refreshUsage(withCredit) {\n    if (usageProc.running) return\n    usageProc.command = withCredit\n      // home login, then each second login (~/.claude-<name>) claude-credit can track\n      ? [\"sh\", \"-c\", \"[ -x \\\"$1\\\" ] && { \\\"$1\\\"; for d in \\\"$HOME\\\"/.claude-*/; do n=${d%/}; n=${n##*/.claude-};\"\n         + \" [ -f \\\"$d.credentials.json\\\" ] && \\\"$1\\\" --profile \\\"$n\\\"; done; } >/dev/null 2>&1; exec \\\"$2\\\"\",\n         \"sh\", creditTool, usageHelper]\n      : [usageHelper]\n    usageProc.running = true\n\nPanel.qml lines 455-457:\n                  Layout.fillWidth: true\n                  visible: !!acc.modelData.email\n                  text: acc.modelData.email || \"\"\n\nPanel.qml lines 895-896:\n                  Label { Layout.fillWidth: true; text: item.info.title; font.bold: item.current; color: item.current ? Commons.Color.accent : Commons.Color.popups.text }\n                  Label { Layout.fillWidth: true; text: item.info.meta; color: root.dim; font.pixelSize: Style.font.bodySmall }"
+        },
+        {
+          "url": "https://github.com/jchisholm59/omarchy-claude-context/blob/8dfb10f8d5eeb3ece05b3f10144918ebba259811/bin/claude-usage",
+          "revision": "8dfb10f8d5eeb3ece05b3f10144918ebba259811",
+          "path": "bin/claude-usage",
+          "sha256": "6d579498a66a1333fe381ca0cdd9f501baccfbb8f8d2143aabaad9d88db4bf33",
+          "evidence": "bin/claude-usage lines 4-11:\nReads only local files, makes no network requests:\n  ~/.local/state/omarchy/agents/usage/claude.json         Omarchy's Agents collector: plan limits, tokens\n  ~/.local/state/omarchy/agents/usage/claude-credit.json  claude-credit: prepaid balance (estimated) / cap\n  ~/.local/state/claude-credit/ledger.json                claude-credit: where the estimate started, auto-reload\n  ~/.local/state/claude-credit/history.jsonl              claude-credit: one sample per check, for spend rate\n  ~/.local/state/claude-credit/plan.json                  claude-credit: 5-hour / weekly %, extra usage spent\n  ~/.local/state/claude-credit/<name>/plan.json           the same for a second login (~/.claude-<name>)\n  ~/.claude.json, ~/.claude-<name>/.claude.json           only the signed-in account's e-mail"
+        },
+        {
+          "url": "https://github.com/jchisholm59/omarchy-claude-context/blob/8dfb10f8d5eeb3ece05b3f10144918ebba259811/bin/claude-context",
+          "revision": "8dfb10f8d5eeb3ece05b3f10144918ebba259811",
+          "path": "bin/claude-context",
+          "sha256": "e0fd8e2a14155230e04b06d5e2d8e5ee5777eb2e3f7f1e01e63aca7c6f18be81",
+          "evidence": "bin/claude-context lines 78-81:\n                    if kind == \"user\" and not info[\"firstPrompt\"] and not rec.get(\"isMeta\"):\n                        content = (rec.get(\"message\") or {}).get(\"content\")\n                        if isinstance(content, str) and not content.startswith(\"<\"):\n                            info[\"firstPrompt\"] = \" \".join(content.split())[:80]\n\nbin/claude-context lines 95-96:\n        info[\"title\"] = info[\"title\"] or info[\"firstPrompt\"] or info[\"id\"][:8]\n        out.append(info)"
+        }
+      ]
+    },
+    "io.github.advocu.latin-maxims": {
+      "repository": "https://github.com/advocu/omarchy-latin-maxims",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "The dictionary ships with the widget and loads into memory on first use. Searches run offline."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/advocu/omarchy-latin-maxims/blob/5de3221424e424da605fd97f5cacf141ff47504a/README.md",
+          "revision": "5de3221424e424da605fd97f5cacf141ff47504a",
+          "path": "README.md",
+          "sha256": "13f0633eb9e7df1fcead70e5a587089d25136a485aa96fbafa99b9defa66de83",
+          "evidence": "README.md lines 41-43:\n## Privacy\n\nThe dictionary ships inside the plugin. The plugin makes no network requests, starts no processes, and writes no files. The data loads the first time you open the panel and stays in memory until the shell restarts."
+        },
+        {
+          "url": "https://github.com/advocu/omarchy-latin-maxims/blob/5de3221424e424da605fd97f5cacf141ff47504a/Panel.qml",
+          "revision": "5de3221424e424da605fd97f5cacf141ff47504a",
+          "path": "Panel.qml",
+          "sha256": "2699e79aa9dc2af8b4494a240c33bd9fc8bd610c9e362f8c0c52f1952d2cf5ee",
+          "evidence": "Panel.qml lines 228-236:\n    function requestStore() {\n        if (root.store || root.storeFailed) return\n        var importer = null\n        try {\n            importer = Qt.createQmlObject(\n                'import QtQuick; import \"MaximsData.js\" as MD; QtObject { readonly property var data: MD.DATA }',\n                root,\n                Qt.resolvedUrl(\"Panel.qml\").toString()\n            )\n\nPanel.qml lines 253-257:\n        storeHolder.bundle = data\n        storeHolder.entries = data.entries\n        storeHolder.index = Search.buildIndex(data.entries)\n        storeHolder.letters = Search.letterSet(storeHolder.index)\n        storeHolder.entryCount = data.entries.length"
+        }
+      ]
+    },
+    "easternvikings.fogg": {
+      "repository": "https://github.com/easternvikings/fogg",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Python 3.11+, uv, wtype, wl-clipboard, grim and PipeWire. First use downloads a speech recognition model of about 75 MB. The optional installer enables local Kokoro speech and offers to edit Hyprland hotkeys.",
+        "For AI routing, use a signed-in CLI, a provider API key or a local model. Cloud providers can receive prompts, window titles, recent context and requested screen or clipboard content. Fogg saves replies locally, including text read aloud."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/easternvikings/fogg/blob/d63571bdcf9ff7cc7416b4dda18d378a5d8374e6/README.md",
+          "revision": "d63571bdcf9ff7cc7416b4dda18d378a5d8374e6",
+          "path": "README.md",
+          "sha256": "47ee44198441009c62847feebbd7ea6e1539fd0e98168354fa013a135e03ad20",
+          "evidence": "README.md lines 28-28:\nStandard plugin install needs no setup script. Run `install.sh` anytime to add global `Left Alt` / `Right Alt` Hyprland bindings (asks before editing `~/.config/hypr/bindings.lua`), symlink `~/.local/bin/fogg`, and enable optional local Kokoro-82M spoken replies:\n\nREADME.md lines 41-45:\nDefaults to your signed-in `claude` CLI with automatic quota/error failover (`model.fallback = \"auto\"`).\n\n- **Subscription CLIs (no API key):** `claude`, `codex`, `opencode`, `antigravity` (`agy`)\n- **API keys (`~/.config/fogg/keys/`, `0600`):** `gemini`, `anthropic`, `openai`, `openrouter`\n- **100% offline:** `local` (Ollama, llama.cpp, vLLM, LM Studio)\n\nREADME.md lines 73-75:\n- **No `sudo` required:** runs in user space on stock Omarchy (`omarchy-shell`/Hyprland, Python 3.11+, `uv`, `wtype`, `wl-clipboard`, `grim`, PipeWire). Optional: `whisper-server` (Whisper STT backend), Kokoro-82M TTS, `playerctl`, `t3code-bin` (T3 Code).\n- **Local downloads:** first run provisions pinned `sherpa-onnx` and the SHA-256-verified ~75 MB Kroko Transducer model in `~/.local/share/fogg/` (see [docs/streaming-transducer.md](docs/streaming-transducer.md)). Optional Kokoro-ONNX is SHA-256-verified; optional Whisper/PyTorch models download from Hugging Face.\n- **Privacy:** STT and TTS run locally; standard dictation never touches an LLM or logs, and opt-in Clean Dictation runs strictly in-process offline rules unless `dictation.clean_allow_cloud = true` is explicitly enabled (which permits sending the dictated transcript, focused app class, and extracted project vocabulary to your configured LLM server or cloud provider). Cloud/CLI providers only receive your spoken prompt, focused window title, recent memory, and screen/clipboard/log context you request (local folder names stay on-device unless `model.send_folder_names = true`). With `provider = \"local\"`, nothing leaves your machine. Daily update checks use `git ls-remote --tags` (`fogg updates off` to disable). Optional usage telemetry is **explicit opt-in and off by default** (prompted once on install or update; sends a locally generated, user-resettable random client ID, daily usage/latency/error counts, coarse hardware/environment tiers, and built-in provider/preset/feature flags — custom LLM model names, custom speech-model filenames, and custom route names are always redacted to `\"custom\"`; never sends audio, transcripts, prompts, replies, window titles, filenames, or hardware/account IDs; inspect exact payloads with `fogg telemetry preview`, rotate ID with `fogg telemetry reset-id`, or override with `DO_NOT_TRACK=1`)."
+        },
+        {
+          "url": "https://github.com/easternvikings/fogg/blob/d63571bdcf9ff7cc7416b4dda18d378a5d8374e6/fogg_core/skills.py",
+          "revision": "d63571bdcf9ff7cc7416b4dda18d378a5d8374e6",
+          "path": "fogg_core/skills.py",
+          "sha256": "2685270a66af84038c4f376e9d395fb8b52c81aec6c596a4199f9c70b690c5e6",
+          "evidence": "fogg_core/skills.py lines 593-605:\ndef record_last_reply(text, heard=\"\", source=\"\"):\n    \"\"\"Persist the latest verbatim reply fogg spoke or showed.\"\"\"\n    cleaned = str(text or \"\").strip()\n    if not cleaned:\n        return\n    try:\n        _write_json_atomic(last_reply_path(), {\n            \"time\": time.strftime(\"%Y-%m-%d %H:%M:%S\"),\n            \"ts\": time.time(),\n            \"text\": cleaned,\n            \"heard\": str(heard or \"\").strip(),\n            \"source\": str(source or \"\").strip(),\n        })"
+        },
+        {
+          "url": "https://github.com/easternvikings/fogg/blob/d63571bdcf9ff7cc7416b4dda18d378a5d8374e6/fogg_core/core.py",
+          "revision": "d63571bdcf9ff7cc7416b4dda18d378a5d8374e6",
+          "path": "fogg_core/core.py",
+          "sha256": "8e2de9fddb0c3df21d24551bcd2562b72974407089f9d77044f812ae0adbeda0",
+          "evidence": "fogg_core/core.py lines 4023-4027:\ndef _deliver_answer(cfg, event, answer, said_line, *, voice_stream=None,\n                    hold_ms=None, confirm=False, by_voice=False, bug_id=None,\n                    spark=None, state_changed=None):\n    \"\"\"Speak `answer` aloud (if enabled) or show it on the overlay.\"\"\"\n    record_last_reply(answer, heard=event.get(\"heard\", \"\"), source=\"answer\")"
+        }
+      ]
+    },
+    "io.github.chillboy0101.omarchy-hotspot": {
+      "repository": "https://github.com/chillboy0101/omarchy-hotspot",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires a Wi-Fi driver that supports simultaneous client and access point modes. The widget uses NetworkManager, iw, iptables, polkit, qrencode, Python 3 and wl-clipboard.",
+        "Choose Set up hotspot in the panel and authenticate as an administrator. Setup installs hostapd, dnsmasq and a root helper. A polkit rule lets your account run the helper without a password. NetworkManager leaves ap0 unmanaged. Credentials and client names are stored locally.",
+        "The helper enables IPv4 forwarding and adds a firewall rule accepting all IPv4 traffic from hotspot clients. Stopping removes the hotspot rules but leaves forwarding enabled."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/chillboy0101/omarchy-hotspot/blob/9247d17b157aa1a5e8c45ee9b84bab103355e225/README.md",
+          "revision": "9247d17b157aa1a5e8c45ee9b84bab103355e225",
+          "path": "README.md",
+          "sha256": "fc81cf0a4c331874c08973f6efb26332449d83ca22a3bc962df6dd02aa265946",
+          "evidence": "README.md lines 88-92:\n| Operating system | Omarchy (Arch Linux, Hyprland, and the Omarchy shell) |\n| Installed by the installer | `hostapd`, `dnsmasq` |\n| Provided by Omarchy | NetworkManager (`nmcli`), `iw`, `iptables`, `polkit`, `qrencode`, `python3`, `wl-clipboard` |\n| Privileges | One administrator authentication during installation |\n| Wi-Fi hardware | A driver that supports concurrent station (managed) and AP interfaces |\n\nREADME.md lines 158-161:\nClick the hotspot icon in the bar, then **Set up hotspot**. The panel runs the\nplugin's own digest-verified installer (`install.sh` in the plugin folder), and\nyou enter your password once. When it finishes, the switch appears and the\nhotspot is ready.\n\nREADME.md lines 173-173:\n| `/usr/local/bin/omarchy-hotspot-helper` | Privileged helper invoked by the panel | `root` / `0755` |\n\nREADME.md lines 178-182:\n| `/etc/polkit-1/rules.d/50-omarchy-hotspot.rules` | Passwordless `pkexec` for the helper, installing user only | `root` / `0644` |\n| `/etc/NetworkManager/conf.d/99-unmanaged-ap0.conf` | Keeps NetworkManager off `ap0` | `root` / `0644` |\n| `/var/lib/omarchy-hotspot/` | Network name, passphrase, client names, block list | `root` / `0700`, files `0600` |\n\nThe installer also installs `hostapd` and `dnsmasq` with `pacman --needed`."
+        },
+        {
+          "url": "https://github.com/chillboy0101/omarchy-hotspot/blob/9247d17b157aa1a5e8c45ee9b84bab103355e225/src/omarchy-hotspot-helper",
+          "revision": "9247d17b157aa1a5e8c45ee9b84bab103355e225",
+          "path": "src/omarchy-hotspot-helper",
+          "sha256": "f4fbe6208952e2355769d5eb0e9d70b9d480bc6298d7cbaf91ba47dc6e957b54",
+          "evidence": "src/omarchy-hotspot-helper lines 475-476:\n  # Forward + NAT through the default route (any uplink, VLAN included).\n  sysctl -q -w net.ipv4.ip_forward=1\n\nsrc/omarchy-hotspot-helper lines 483-486:\n  # INPUT: UFW's default DROP policy eats client DHCP/DNS (ports 67/53).\n  # WPA2-authenticated AP clients are trusted; accept everything from ap0.\n  iptables -C INPUT -i \"$VIF\" -j ACCEPT 2>/dev/null \\\n    || iptables -I INPUT -i \"$VIF\" -j ACCEPT\n\nsrc/omarchy-hotspot-helper lines 518-527:\nstop_ap() {\n  systemctl stop omarchy-hotspot 2>/dev/null || true\n  systemctl stop omarchy-hotspot-dns 2>/dev/null || true\n  iptables -D INPUT -i \"$VIF\" -j ACCEPT 2>/dev/null || true\n  iptables -t nat -D POSTROUTING -s \"$AP_SUBNET\" ! -d \"$AP_SUBNET\" -j MASQUERADE 2>/dev/null || true\n  iptables -D FORWARD -i \"$VIF\" -j ACCEPT 2>/dev/null || true\n  iptables -D FORWARD -o \"$VIF\" -m state --state RELATED,ESTABLISHED -j ACCEPT 2>/dev/null || true\n  # Fresh AP-mode vif on next start (hostapd/wpa leaves stale state otherwise).\n  iw dev \"$VIF\" del 2>/dev/null || true\n}"
+        }
+      ],
+      "installationMode": "manual",
+      "installationSource": {
+        "url": "https://github.com/chillboy0101/omarchy-hotspot/blob/9247d17b157aa1a5e8c45ee9b84bab103355e225/README.md",
+        "revision": "9247d17b157aa1a5e8c45ee9b84bab103355e225",
+        "path": "README.md",
+        "sha256": "fc81cf0a4c331874c08973f6efb26332449d83ca22a3bc962df6dd02aa265946",
+        "evidence": "README.md lines 145-161:\n### Step 1. Add the bar widget\n\nRun this in a terminal:\n\n```sh\nomarchy plugin add https://github.com/chillboy0101/omarchy-hotspot.git --enable\n```\n\nOmarchy asks you to confirm, clones and validates the plugin, and then asks\nwhere to place the hotspot icon in the bar (right is preselected).\n\n### Step 2. Run the one-time setup from the panel\n\nClick the hotspot icon in the bar, then **Set up hotspot**. The panel runs the\nplugin's own digest-verified installer (`install.sh` in the plugin folder), and\nyou enter your password once. When it finishes, the switch appears and the\nhotspot is ready."
+      }
+    },
+    "acrogenesis.breakout": {
+      "repository": "https://github.com/acrogenesis/omarchy-breakout",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy Quattro and its built-in shell. The game uses Qt Multimedia for sound and hyprctl to place the window. High scores and sound preferences stay on disk after removal."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/acrogenesis/omarchy-breakout/blob/535f276f9a57d3a634dd1e09fd7a41215e5aae36/README.md",
+          "revision": "535f276f9a57d3a634dd1e09fd7a41215e5aae36",
+          "path": "README.md",
+          "sha256": "6d552c54d9b5bc7695cbc5e0d5debda8cf6ad06e1238d8b1987d12a2035ca495",
+          "evidence": "README.md lines 5-5:\nThe game is a native Omarchy Quattro plugin. It uses QML Canvas, Qt Multimedia, and dependency-free JavaScript, follows the active Omarchy color theme live, and does not open a browser or install a game engine. Brick debris, impact sparks, tiny hit-freezes, subtle screen shake, squash-and-stretch balls, and combo-pitched audio give every hit tactile arcade feedback.\n\nREADME.md lines 29-29:\nOmarchy Breakout requires Omarchy Quattro and its built-in Omarchy Shell. It has no external runtime dependencies, makes no network requests, requires no elevated privileges, and does not overwrite user configuration.\n\nREADME.md lines 37-37:\nRemoval deletes the plugin checkout and disables its bar entry. High scores and the sound preference under `~/.local/state/omarchy-breakout/` are intentionally retained as user data and can be deleted separately if desired."
+        },
+        {
+          "url": "https://github.com/acrogenesis/omarchy-breakout/blob/535f276f9a57d3a634dd1e09fd7a41215e5aae36/Panel.qml",
+          "revision": "535f276f9a57d3a634dd1e09fd7a41215e5aae36",
+          "path": "Panel.qml",
+          "sha256": "e01d2ecee293825817d6be7e70fa0326c6e11ad1b34a9d723071be51a3cf6c16",
+          "evidence": "Panel.qml lines 375-384:\n  Process {\n    id: floatWindowProcess\n    command: [\"hyprctl\", \"dispatch\", \"hl.dsp.window.float({ window = \\\"title:\" + root.windowTitle + \"\\\", action = \\\"float\\\" })\"]\n    onExited: resizeWindowProcess.running = true\n  }\n\n  Process {\n    id: resizeWindowProcess\n    command: [\"hyprctl\", \"dispatch\", \"hl.dsp.window.resize({ window = \\\"title:\" + root.windowTitle + \"\\\", x = 760, y = 950 })\"]\n    onExited: monitorProcess.running = true"
+        }
+      ]
+    },
+    "reidenxerx.clipboard-shelf": {
+      "repository": "https://github.com/ReidenXerx/omarchy-clipboard-shelf",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Python 3, wl-copy and wl-paste. Keep Omarchy's built-in clipboard service enabled to record new history.",
+        "Pins stay in a plain JSON file after removal. Image previews use temporary copies until logout. The optional menu installer edits your Omarchy menu configuration."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/ReidenXerx/omarchy-clipboard-shelf/blob/f18288b7a5616f84775b8c83dc9da98b33cff91d/README.md",
+          "revision": "f18288b7a5616f84775b8c83dc9da98b33cff91d",
+          "path": "README.md",
+          "sha256": "cf553d5f993f68eb068c5b510db12adaf817ce9fa5cbabeea68b0f7929f43d34",
+          "evidence": "README.md lines 27-28:\nRequires `wl-copy` / `wl-paste` (Omarchy default set) and the built-in `omarchy.clipboard`\nservice left enabled — see below.\n\nREADME.md lines 47-49:\nPinned entries sit at the top and never age out. They live in\n`~/.config/omarchy/clipboard-shelf.json` — plain JSON, hand-editable, re-read every time\nthe shelf opens.\n\nREADME.md lines 53-59:\nThe shelf reads Omarchy's own history at\n`~/.local/state/omarchy/clipboard-history.json` and never starts a watcher of its own.\n`omarchy.clipboard` already runs two persistent `wl-paste --watch` processes, so a second\nset would mean double capture for no gain. Two consequences worth knowing:\n\n- **Leave `omarchy.clipboard` enabled.** Disable it and history stops being recorded, so\n  the shelf shows only your pins. Pins keep working.\n\nREADME.md lines 96-98:\nIt writes only between its own marker comments in\n`~/.config/omarchy/extensions/omarchy-menu.jsonc`, leaves the rest of that file byte for\nbyte, is safe to re-run, and puts the previous content back (held in memory, never in a\n\nREADME.md lines 110-112:\n- **Absolute, trusted tools.** The panel starts `/usr/bin/python3` with the helper's full\n  path. The helper runs `wl-copy`, `wl-paste` and `timeout` only from root-owned\n  `/usr/bin`, with `PATH=/usr/bin`, a deadline and an output cap (`wl-paste`: 5 s, 1 MB).\n\nREADME.md lines 138-139:\nPins stay in `~/.config/omarchy/clipboard-shelf.json`; delete it if you want them gone.\nPreview copies live in `$XDG_RUNTIME_DIR/reidenxerx.clipboard-shelf/` and vanish at logout."
+        },
+        {
+          "url": "https://github.com/ReidenXerx/omarchy-clipboard-shelf/blob/f18288b7a5616f84775b8c83dc9da98b33cff91d/bin/clip-shelf",
+          "revision": "f18288b7a5616f84775b8c83dc9da98b33cff91d",
+          "path": "bin/clip-shelf",
+          "sha256": "fc2c4a859a7af72044d7e8c5fb22cc5629d1e15b3b0a7fc064fa24c253235bf9",
+          "evidence": "bin/clip-shelf lines 38-42:\nHOME = pathlib.Path(safe.home_dir())\nHISTORY = HOME / \".local/state/omarchy/clipboard-history.json\"\nIMAGE_DIR = HOME / \".local/state/omarchy/clipboard-images\"\nPINS = HOME / \".config/omarchy/clipboard-shelf.json\"\nPREVIEW_DIR = pathlib.Path(safe.runtime_dir()) / \"reidenxerx.clipboard-shelf\""
+        }
+      ]
+    },
+    "afinck.soundstorm-radio": {
+      "repository": "https://github.com/afinck/omarchy-soundstorm-plugin",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Playback needs Qt Multimedia, working audio and access to stream.soundstorm-radio.com on port 8000. The widget uses notify-send for errors and checks the Omarchy shell for a session lock."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/afinck/omarchy-soundstorm-plugin/blob/930be357cbb4d4b661b68b4572936cc15abdb187/README.md",
+          "revision": "930be357cbb4d4b661b68b4572936cc15abdb187",
+          "path": "README.md",
+          "sha256": "b2887baa555773e1bff2c4747aec65b776d1d01ecd58b4ad819fec2163fd3217",
+          "evidence": "README.md lines 36-39:\n2. Check that the stream is reachable:\n   `curl -sI https://stream.soundstorm-radio.com:8000 | head -n 1`\n   should print `HTTP/1.0 200 OK`.\n3. Check that audio works in general, e.g. with `wpctl status`."
+        },
+        {
+          "url": "https://github.com/afinck/omarchy-soundstorm-plugin/blob/930be357cbb4d4b661b68b4572936cc15abdb187/Widget.qml",
+          "revision": "930be357cbb4d4b661b68b4572936cc15abdb187",
+          "path": "Widget.qml",
+          "sha256": "5edb8859ab5e21641f1a8867f0e7acd254dfeeb5011761ce18ff84e1ceba3642",
+          "evidence": "Widget.qml lines 1-3:\nimport QtQuick\nimport QtMultimedia\nimport Quickshell.Io\n\nWidget.qml lines 10-11:\n  readonly property bool playing: player.playbackState === MediaPlayer.PlayingState\n  readonly property string streamUrl: \"https://stream.soundstorm-radio.com:8000\"\n\nWidget.qml lines 28-35:\n  MediaPlayer {\n    id: player\n    source: root.streamUrl\n    audioOutput: AudioOutput {}\n    onErrorOccurred: function(error, errorString) {\n      player.stop()\n      notifyError.command = [\"notify-send\", \"Soundstorm Radio\", errorString]\n      notifyError.running = true\n\nWidget.qml lines 54-60:\n  Process {\n    id: lockCheck\n    command: [\"omarchy-shell\", \"lock\", \"isLocked\"]\n    stdout: StdioCollector {\n      waitForEnd: true\n      onStreamFinished: {\n        if (text.trim() === \"true\" && root.playing) player.stop()"
+        }
+      ]
+    },
+    "focus.pomodoro": {
+      "repository": "https://github.com/cityzenN/omarchy-pomodoro",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Install the bundled Python 3 helper from src/bin/omarchy-pomodoro on your PATH and restart the Omarchy shell. The optional Hyprland bindings reassign the Play and Pause keys.",
+        "Task names and daily totals are saved locally. Desktop alerts use notify-send and can include the task name. Sounds use canberra-gtk-play, pw-play or paplay."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/cityzenN/omarchy-pomodoro/blob/0ea1bcac73b4e013bfc2205de8a8ff68962d8fb0/README.md",
+          "revision": "0ea1bcac73b4e013bfc2205de8a8ff68962d8fb0",
+          "path": "README.md",
+          "sha256": "46cbfa6b8b9c12967e5493cf4b008cffe787c81478c9c6ffeb32c84ef81a46d9",
+          "evidence": "README.md lines 3-3:\nA beautiful, reactive Pomodoro focus timer plugin and backend engine built natively for **Omarchy Linux** (Hyprland + Quickshell).\n\nREADME.md lines 57-61:\n### Manual Install\n1. Copy the backend binary to your PATH:\n   ```bash\n   install -m 755 src/bin/omarchy-pomodoro ~/.local/bin/omarchy-pomodoro\n   ```\n\nREADME.md lines 67-79:\n3. Add the keybindings to `~/.config/hypr/bindings.lua`:\n   ```lua\n   o.bind(\"SUPER + ALT + P\", \"Pomodoro Timer Popup\", \"omarchy-shell shell toggle focus.pomodoro\")\n   o.bind(\"SUPER + ALT + SPACE\", \"Pomodoro Play/Pause\", \"omarchy-pomodoro toggle\")\n   hl.unbind(\"XF86AudioPlay\")\n   o.bind(\"XF86AudioPlay\", \"Pomodoro Play/Pause\", \"omarchy-pomodoro toggle\", { locked = true })\n   hl.unbind(\"XF86AudioPause\")\n   o.bind(\"XF86AudioPause\", \"Pomodoro Play/Pause\", \"omarchy-pomodoro toggle\", { locked = true })\n   ```\n4. Reload the shell:\n   ```bash\n   omarchy restart shell\n   ```"
+        },
+        {
+          "url": "https://github.com/cityzenN/omarchy-pomodoro/blob/0ea1bcac73b4e013bfc2205de8a8ff68962d8fb0/BarWidget.qml",
+          "revision": "0ea1bcac73b4e013bfc2205de8a8ff68962d8fb0",
+          "path": "BarWidget.qml",
+          "sha256": "a63fb753745fdadc744ef3798bc3ca71af169c255f7cd969a2dba705baf84928",
+          "evidence": "BarWidget.qml lines 75-78:\n  Process {\n    id: statusProc\n    command: [\"omarchy-pomodoro\", \"--json\"]\n    running: false"
+        },
+        {
+          "url": "https://github.com/cityzenN/omarchy-pomodoro/blob/0ea1bcac73b4e013bfc2205de8a8ff68962d8fb0/src/bin/omarchy-pomodoro",
+          "revision": "0ea1bcac73b4e013bfc2205de8a8ff68962d8fb0",
+          "path": "src/bin/omarchy-pomodoro",
+          "sha256": "5e5665fece81386d4f3fa5808770f8e731ef2b675b17fbe9f8f5b76deea03903",
+          "evidence": "src/bin/omarchy-pomodoro lines 1-1:\n#!/usr/bin/env python3\n\nsrc/bin/omarchy-pomodoro lines 20-24:\nCONFIG_DIR = Path(os.environ.get(\"XDG_CONFIG_HOME\", Path.home() / \".config\")) / \"omarchy\"\nSTATE_DIR = Path(os.environ.get(\"XDG_STATE_HOME\", Path.home() / \".local\" / \"state\")) / \"omarchy\"\n\nCONFIG_FILE = CONFIG_DIR / \"pomodoro.json\"\nSTATE_FILE = STATE_DIR / \"pomodoro_state.json\"\n\nsrc/bin/omarchy-pomodoro lines 92-95:\n            \"task_name\": \"\",\n            \"today_date\": str(date.today()),\n            \"sessions_today\": 0,\n            \"focused_minutes_today\": 0,\n\nsrc/bin/omarchy-pomodoro lines 135-139:\n        temp_file = self.state_path.with_suffix(\".tmp\")\n        try:\n            with open(temp_file, \"w\", encoding=\"utf-8\") as f:\n                json.dump(self.state_data, f, indent=2)\n            temp_file.replace(self.state_path)\n\nsrc/bin/omarchy-pomodoro lines 220-226:\n        if state == \"IDLE\":\n            duration = self._get_phase_duration(mode)\n            self.state_data[\"state\"] = \"RUNNING\" if mode == \"work\" else (\"BREAK\" if mode == \"short_break\" else \"LONG_BREAK\")\n            self.state_data[\"total_duration_sec\"] = duration\n            self.state_data[\"remaining_sec\"] = duration\n            self.state_data[\"target_monotonic\"] = time.monotonic() + duration\n            self._notify(\"Pomodoro Started\", f\"{task_label} ({duration // 60} min)\", \"media-playback-start\")\n\nsrc/bin/omarchy-pomodoro lines 388-405:\n    def _notify(self, title: str, message: str, icon: str = \"appointment-soon\") -> None:\n        \"\"\"Non-blocking notification delivery via subprocess Popen\"\"\"\n        urgency = self.config.get(\"notification_urgency\", \"normal\")\n        try:\n            subprocess.Popen(\n                [\"notify-send\", \"-a\", \"Omarchy Pomodoro\", \"-u\", urgency, \"-i\", icon, title, message],\n                stdout=subprocess.DEVNULL,\n                stderr=subprocess.DEVNULL\n            )\n        except FileNotFoundError:\n            pass\n\n        if self.config.get(\"sound_enabled\", True):\n            sound_candidates = [\n                [\"canberra-gtk-play\", \"-i\", \"message-new-instant\"],\n                [\"pw-play\", \"/usr/share/sounds/freedesktop/stereo/complete.oga\"],\n                [\"paplay\", \"/usr/share/sounds/freedesktop/stereo/complete.oga\"]\n            ]"
+        }
+      ]
+    },
+    "io.github.maxmad75.keycap": {
+      "repository": "https://github.com/MaxMad75/omarchy-keycap",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Keycap targets Omarchy 4.6.0. It replaces the stock menu and takes over Super+Space. Restart omarchy-shell after enabling it. The replacement does not automatically receive stock menu updates.",
+        "The resolver replays your Hyprland Lua config using omarchy-menu-keybindings, Lua and jq. It uses xdg-settings for the default browser, Python 3 for local caching and optionally hyprctl and xkbcli for keyboard layouts."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/MaxMad75/omarchy-keycap/blob/04bf1f0b83d3139d594160d35705c51445113287/README.md",
+          "revision": "04bf1f0b83d3139d594160d35705c51445113287",
+          "path": "README.md",
+          "sha256": "086af9236f7f9cd89dbdbee1fef34cf6293a4d7fe9dabec9b33ce918f5ea33ed",
+          "evidence": "README.md lines 32-35:\nrecovers it the way `omarchy-menu-keybindings` does: `bin/keycap-resolve`\nreplays `~/.config/hypr/hyprland.lua` through a shim that records nothing but\nthe `bind` calls. The shim is lifted out of the installed Omarchy script at run\ntime rather than copied, so it keeps tracking upstream.\n\nREADME.md lines 86-88:\nThe restart is required, not optional. Bar widgets hot-reload; a `menu` plugin\ndoes not — the shell logs \"Local plugin changed, reloading\" and keeps running\nthe old code until it restarts.\n\nREADME.md lines 92-98:\nKeycap is a fork of Omarchy's own menu plugin and declares\n`omarchy.clonedFrom: \"omarchy.menu\"`. Enabling it therefore does what any\nOmarchy clone does: `omarchy.menu` moves to `disabledPlugins` in\n`~/.config/omarchy/shell.json`, `Super+Space` routes here instead, and the\n`omarchy.menu` entry in the bar layout of that same file is replaced in place\nby Keycap's widget (same slot, same icon, same clicks). Those are the host's changes on enable; Keycap itself never writes to\nyour configuration. The only thing it writes is its cache.\n\nREADME.md lines 116-120:\n**Keycap replaces the Omarchy menu with a fork of it.** The menu is roughly\n2,100 lines of Quickshell QML, and this repository carries a copy rebased on\nOmarchy 4.6.0 (disabled rows, translations, the languages provider,\nmulti-select and IME input included). Improvements Omarchy makes to its own menu will not reach you\nwhile Keycap is enabled, and after a large `omarchy update` the fork can drift.\n\nREADME.md lines 164-171:\nOmarchy 4.6.0 with `omarchy-shell`. The resolver uses `lua`, `jq`,\n`xdg-settings` and `omarchy-menu-keybindings` (`xkbcli` and `hyprctl` are\noptional, used for layout-aware `code:N` key names), and the cache helper uses\n`python3` — all of which a stock Omarchy install already has (`uwsm`, which\nlaunches everything on the desktop, depends on python itself). No network\naccess, no other external dependencies. If `python3` is missing the cache is\nskipped and every menu open pays the full resolve; if anything else is missing,\nthe resolver returns empty maps and the menu renders exactly as it did before."
+        },
+        {
+          "url": "https://github.com/MaxMad75/omarchy-keycap/blob/04bf1f0b83d3139d594160d35705c51445113287/bin/keycap-resolve",
+          "revision": "04bf1f0b83d3139d594160d35705c51445113287",
+          "path": "bin/keycap-resolve",
+          "sha256": "0c0b557065be0b8969f059dcbb1755b89a8c4e124821bd4d07dc3c796c268076",
+          "evidence": "bin/keycap-resolve lines 28-28:\nCACHE_DIR=\"${XDG_CACHE_HOME:-$HOME/.cache}/omarchy/keycap\"\n\nbin/keycap-resolve lines 69-71:\ncommand -v lua >/dev/null 2>&1 || emit_empty\ncommand -v jq >/dev/null 2>&1 || emit_empty\n[[ -n $KEYBINDINGS_SCRIPT && -r $KEYBINDINGS_SCRIPT ]] || emit_empty\n\nbin/keycap-resolve lines 147-150:\nrun_shim() {\n  (cd -- \"$workdir\" && step lua -E \"$workdir/shim.lua\") 2>/dev/null |\n    head -c \"$SHIM_MAX_BYTES\" | head -n \"$MAX_BINDS\"\n}\n\nbin/keycap-resolve lines 296-300:\n# without python3 the cache is simply skipped.\ncache_ready() {\n  [[ -n $CACHE_HELPER && -r $CACHE_HELPER ]] || return 1\n  command -v python3 >/dev/null 2>&1 || return 1\n  step python3 \"$CACHE_HELPER\" mkdir \"$CACHE_DIR\" 2>/dev/null\n\nbin/keycap-resolve lines 395-395:\n    desktop=$(step_for \"$BROWSER_TIMEOUT\" xdg-settings get default-web-browser 2>/dev/null | head -c 4096)"
+        }
+      ]
+    },
+    "mwikala.auto-theme": {
+      "repository": "https://github.com/mwikala/omarchy-auto-theme",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Add the widget to the Omarchy Quattro bar. It uses Bash, coreutils, findutils, awk, grep, jq, curl, flock and Omarchy’s theme tools. Theme changes can run hooks. Night light uses hyprsunset and pasting a location uses wl-paste.",
+        "Solar schedules need sunwait from the AUR and systemd user timers. Run the plugin’s uninstall command before removing it. Disabling the widget leaves automation running.",
+        "Automatic location uses IPinfo and caches coordinates locally. Manual city searches send your query and IP address to Open-Meteo. You can enter coordinates directly."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/mwikala/omarchy-auto-theme/blob/ef26f7c877d26485c705b8b7a3b092f0208d8c3b/README.md",
+          "revision": "ef26f7c877d26485c705b8b7a3b092f0208d8c3b",
+          "path": "README.md",
+          "sha256": "d4b525dfa9b80e0e7987c5c491772d300ce59ff1bbeb87881528a1e3ca67cd80",
+          "evidence": "README.md lines 17-18:\nRequires Omarchy Quattro with its Quickshell-based shell. Classic Waybar-based\nOmarchy is not supported.\n\nREADME.md lines 25-31:\nAdd **Auto Theme** to your bar through Omarchy's bar settings. Location is\nfound automatically; there is nothing to set up.\n\n`sunwait` is an AUR dependency. Other runtime dependencies are Bash, GNU coreutils,\nfindutils, awk, grep, jq, curl, util-linux (`flock`), systemd user services, and\nOmarchy's theme/shell commands. Night light uses Omarchy's `hyprsunset`.\nExplicit clipboard paste uses `wl-paste` from `wl-clipboard`, normally provided by Omarchy.\n\nREADME.md lines 69-73:\nLocation is **automatic** by default: the plugin asks **https://ipinfo.io/json**\nfor the approximate location of your internet connection, then shows the nearest\ntown in the panel. The lookup is cached for 24 hours, failures are retried at\nmost hourly, and the last known location is kept while offline. It works the\nsame on Ethernet and Wi-Fi.\n\nREADME.md lines 75-85:\nA VPN or some mobile networks can put that estimate somewhere else. Choose\n**Manual** and search for your town or city instead; suggestions come from the\n[Open-Meteo geocoding API](https://open-meteo.com/en/docs/geocoding-api)\n(location data from [GeoNames](https://www.geonames.org)), which receives only\nwhat you type. Pasting coordinates (`51.51, -0.13`) also works. Once saved, a\nmanual location is never sent anywhere. Switch back to **Automatic** at any time.\n\nCity search uses Open-Meteo's free non-commercial API, subject to its\n[terms and rate limits](https://open-meteo.com/en/terms). The provider also sees\nyour connection's IP address. Search requests are debounced; no API key is\nneeded for personal use.\n\nREADME.md lines 102-104:\nThe plugin stores configuration in `~/.config/omarchy/auto-theme/config` and\nruntime state, including cached coordinates, under\n`${XDG_STATE_HOME:-~/.local/state}/omarchy/auto-theme/`.\n\nREADME.md lines 109-111:\nAutomation creates user-level systemd timers: an hourly recovery check and a\none-shot timer for the next sunrise or sunset. Boundaries run one minute after\nthe reported sun time to avoid rounding disagreements. Polar days/nights keep\n\nREADME.md lines 147-151:\n**Clean up the scheduler before removing the plugin directory:**\n\n```bash\n~/.config/omarchy/plugins/mwikala.auto-theme/bin/omarchy-auto-theme uninstall\nomarchy plugin remove mwikala.auto-theme\n\nREADME.md lines 159-160:\nHiding or disabling a bar widget is not an uninstall. Run the engine's\n`uninstall` command first if you want to stop all automation."
+        },
+        {
+          "url": "https://github.com/mwikala/omarchy-auto-theme/blob/ef26f7c877d26485c705b8b7a3b092f0208d8c3b/bin/omarchy-auto-theme-io",
+          "revision": "ef26f7c877d26485c705b8b7a3b092f0208d8c3b",
+          "path": "bin/omarchy-auto-theme-io",
+          "sha256": "e76c8b3fc0d253b8052205803a66f2bfb2b0bf6636145cf9250787acb683bb1b",
+          "evidence": "bin/omarchy-auto-theme-io lines 9-15:\n    ip) command=(curl -q -fsS --proto '=https' --connect-timeout 2 --max-time 4 --max-filesize \"$limit\" https://ipinfo.io/json) ;;\n    city)\n        query=\"${2:-}\"\n        [[ ${#query} -le 512 ]] || exit 1\n        query=$(jq -ern --arg query \"$query\" '$query | select(length >= 2 and length <= 128 and (test(\"[\\u0000-\\u001f\\u007f-\\u009f]\") | not)) | @uri')\n        command=(curl -q -fsS --proto '=https' --connect-timeout 2 --max-time 4 --max-filesize \"$limit\"\n            \"https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name=$query\")\n\nbin/omarchy-auto-theme-io lines 17-20:\n    clipboard)\n        limit=512\n        seconds=2\n        command=(wl-paste --no-newline --type text/plain)"
+        },
+        {
+          "url": "https://github.com/mwikala/omarchy-auto-theme/blob/ef26f7c877d26485c705b8b7a3b092f0208d8c3b/SECURITY.md",
+          "revision": "ef26f7c877d26485c705b8b7a3b092f0208d8c3b",
+          "path": "SECURITY.md",
+          "sha256": "c97ff400ebb404861360bbd8f2c6b3dbe08919969744c39ec7c71fc2d83a82e1",
+          "evidence": "SECURITY.md lines 60-61:\n- IP-based location is approximate; providers and installed themes remain trust\n  boundaries. Omarchy's theme commands can execute theme/application hooks."
+        }
+      ]
+    },
+    "dev.bvisagie.quadrant": {
+      "repository": "https://github.com/BVisagie/omarchy-quadrant",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires Omarchy 4.5 or later, Bash 5 or later, jq, Python 3, iproute2 (ss and ip), coreutils, awk and a writable XDG_RUNTIME_DIR. NVIDIA readings need nvidia-smi. Optional tools include lspci for model names, btop, wl-copy and gio or xdg-open.",
+        "Quadrant runs unsandboxed with your user permissions. It reads local system counters, process names, parts of command lines and socket details. Saved graph history can include disk serial numbers and remains after removal."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/BVisagie/omarchy-quadrant/blob/c49be532715ad6fd0084047fe3fd9debc06b4dab/README.md",
+          "revision": "c49be532715ad6fd0084047fe3fd9debc06b4dab",
+          "path": "README.md",
+          "sha256": "aa057df228ce4ebddd75d33545746f98f7a3bf9c3451ca1c5ead3e93fd89e614",
+          "evidence": "README.md lines 42-54:\nSupports **Omarchy 4.5 and later**, including wallpaper-aware readout\ncolours on Omarchy 4.6's clear bar. Requires `bash` ≥ 5, `jq`, `python3`, `ss` and `ip`\n(iproute2), coreutils (`df`, `base64`, `timeout`, and filesystem utilities), and\n`awk` (mawk or gawk). The sampler needs a writable `$XDG_RUNTIME_DIR`,\nas provided by a normal desktop session.\n\n`nvidia-smi` is needed for NVIDIA monitoring. `lspci` (pciutils) is\noptional and supplies AMD/Intel model names. Right-clicking the widget\nopens `btop` through Omarchy's terminal launcher.\n\nCopy buttons use `wl-copy` (wl-clipboard). Opening a mounted volume uses the\ndefault file manager through `gio open` (GLib), or `xdg-open` when GIO is absent.\nLaunches use `uwsm-app` when it is available in the desktop session.\n\nREADME.md lines 111-115:\nOmarchy disables Quadrant before removing its git checkout. Saved graph\nhistory remains under `$XDG_STATE_HOME/dev.bvisagie.quadrant/` (normally\n`~/.local/state/dev.bvisagie.quadrant/`). See [stored data and cleanup](SECURITY.md#stored-data)\nfor the history file and temporary sampler state. Installation and removal\ndo not require sudo or pkexec."
+        },
+        {
+          "url": "https://github.com/BVisagie/omarchy-quadrant/blob/c49be532715ad6fd0084047fe3fd9debc06b4dab/SECURITY.md",
+          "revision": "c49be532715ad6fd0084047fe3fd9debc06b4dab",
+          "path": "SECURITY.md",
+          "sha256": "b49207e84b51c361826753eec8721fb7d0058f7a181ce41d43ac1b640392a9e9",
+          "evidence": "SECURITY.md lines 5-8:\nQuadrant runs **unsandboxed inside `omarchy-shell` with your user\npermissions**, using Quattro's plugin model. Review the repository before\nenabling it. It does not require root, sudo, pkexec, setcap, or setuid,\nand installs no daemon or systemd unit.\n\nSECURITY.md lines 12-14:\nMonitoring reads `/proc`, `/sys`, unprivileged udev DMI data, libdrm's\n`amdgpu.ids` product table, and output from local tools. Quadrant does not\nchange hardware settings or send signals to the processes listed in the\n\nSECURITY.md lines 49-49:\n| Graph history | `$XDG_STATE_HOME/dev.bvisagie.quadrant/history.json`, defaulting to `~/.local/state/dev.bvisagie.quadrant/history.json`; numeric time buckets (including the additive, untagged `pressure` series) and GPU/interface/disk tags (PCI hardware fingerprint or disk by-id name, which can contain a serial number) | Saved every 30 s and on store destruction; remains after uninstall |\n\nSECURITY.md lines 85-92:\nCPU, memory, and disk process lists read `comm`, `stat`, `io`, and, for\nmemory candidates, `smaps_rollup`. The helper reads up to 4096 bytes of\n`cmdline` and the `exe` link for top candidates in compact mode and for all\neligible rows while expanded CPU/Memory/Drives data is requested, to identify\nscripts and recognize applications such as Electron wrappers. A clipped command\nhint travels in the JSON sample to the naming logic; raw argument lists\nare not displayed, copied into the per-sample member inspection index, or saved\nin the counter cache. The member index (keyed by PID and start time) holds only\n\nSECURITY.md lines 103-107:\nGPU attribution reads DRM `fdinfo` and process names, or NVIDIA compute-app\nmemory data. TCP attribution reads socket counters, owners, and local\naddresses from `ss` and `ip`. Access is limited to what your user can read.\nThese are local observations; Quadrant does not upload metrics or process\ndata. Attribution limits are documented in [Measurements](docs/METRICS.md)."
+        }
+      ]
+    },
+    "io.github.selfcrypto.wireguard": {
+      "repository": "https://github.com/selfcrypto/omarchy-wireguard",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Add your WireGuard profiles to NetworkManager first. The widget runs as your user and needs permission to activate and deactivate those profiles through nmcli. It also uses Bash or dash, GNU timeout and flock.",
+        "Opening the panel checks your public IPv4 address with Cloudflare using curl, even when no tunnel is active. Connection notifications also look up and display the exit address by default."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/selfcrypto/omarchy-wireguard/blob/bac43391fb39dc79e60bec5a6dd21fb5c62018d2/README.md",
+          "revision": "bac43391fb39dc79e60bec5a6dd21fb5c62018d2",
+          "path": "README.md",
+          "sha256": "56df0ee331bffd6a8fabf38699a9c1060be25b884d8c67c201c79e07a53a04cf",
+          "evidence": "README.md lines 7-11:\nProfiles are found automatically. To add one:\n\n```bash\nnmcli connection import type wireguard file my-gateway.conf\n```\n\nREADME.md lines 29-30:\n- A notification after every connect, switch, disconnect or failure. Connect\n  and switch report the exit IP and flag a mismatch. Can be turned off.\n\nREADME.md lines 112-120:\n- NetworkManager with WireGuard profiles (`nmcli`); `curl` for the exit-IP\n  check; `sh` (bash or dash, not BusyBox ash), `timeout` (coreutils) and\n  `flock` (util-linux). All ship with Omarchy.\n- Runs entirely as the user: NetworkManager's default policy lets the active\n  local session bring its connections up and down, so no polkit prompt.\n- One external request: the exit IP comes from `https://1.1.1.1/cdn-cgi/trace`\n  (Cloudflare), only while the panel is open or a tunnel changes.\n- The exit-IP verdict is only given when the profile's endpoint is an IP\n  literal; a hostname endpoint shows the address tagged \"not checked\"."
+        },
+        {
+          "url": "https://github.com/selfcrypto/omarchy-wireguard/blob/bac43391fb39dc79e60bec5a6dd21fb5c62018d2/Panel.qml",
+          "revision": "bac43391fb39dc79e60bec5a6dd21fb5c62018d2",
+          "path": "Panel.qml",
+          "sha256": "8e96c81f75e417aa78926ea76c8a35a87f1dc64f31b16af0eaf53aecdf9d4214",
+          "evidence": "Panel.qml lines 91-91:\n  readonly property bool notifications: root.setting(\"notifications\", true) !== false\n\nPanel.qml lines 338-339:\n  function notifyOutcome(action, ok, code, result) {\n    if (!notifications || !action) return\n\nPanel.qml lines 364-366:\n      var switched = result ? result.back.length + result.missing.length > 0 : action.switched\n      var lead = (switched ? \"Switched to \" : \"Connected to \") + label(action.name)\n      Util.execArgv(supervised(15, [\"notify-connect\", lead, expectedHostFor(action.uuid)]))\n\nPanel.qml lines 646-650:\n  onOpenedChanged: if (opened) {\n    refresh()\n    sampleTraffic()\n    checkIp()\n    Qt.callLater(function() { keyCatcher.forceActiveFocus() })"
+        },
+        {
+          "url": "https://github.com/selfcrypto/omarchy-wireguard/blob/bac43391fb39dc79e60bec5a6dd21fb5c62018d2/wg-helper.sh",
+          "revision": "bac43391fb39dc79e60bec5a6dd21fb5c62018d2",
+          "path": "wg-helper.sh",
+          "sha256": "1921bf77022c778d744cc62aef6e94eb2004b9da50bdd28c7f1310cf50e305f9",
+          "evidence": "wg-helper.sh lines 79-84:\n# bash or dash with GNU coreutils `timeout`. BusyBox ash runs its own\n# `timeout` applet first, whose exit codes and kill-after differ, so it is\n# refused rather than half supported.\nif [ -n \"${BB_ASH_VERSION:-}\" ]; then\n  echo \"wg-helper.sh: needs bash or dash and coreutils timeout, not BusyBox ash\" >&2\n  exit 70\n\nwg-helper.sh lines 204-207:\ncmd_ip() {\n  out=$(curl -4 -s -f --proto '=https' --max-redirs 0 --connect-timeout 3 -m 6 \\\n        --max-filesize \"$MAX_HTTP_BYTES\" https://1.1.1.1/cdn-cgi/trace 2>/dev/null \\\n        | head -c \"$MAX_HTTP_BYTES\" | tr -d '\\r')\n\nwg-helper.sh lines 490-500:\ncmd_notify_connect() {\n  lead=$(clip \"$1\" \"$MAX_TEXT_BYTES\")\n  expected=${2:-}\n  valid_ipv4 \"$expected\" || expected=''\n  ip=$(cmd_ip) || ip=''\n  u=normal\n  if [ -z \"$ip\" ]; then body=\"$lead · exit IP not verified\"\n  elif [ -n \"$expected\" ] && [ \"$ip\" != \"$expected\" ]; then body=\"$lead · exit IP $ip, expected $expected\"; u=critical\n  else body=\"$lead · exit IP $ip\"\n  fi\n  exec omarchy-notification-send -u \"$u\" -g \"$GLYPH\" WireGuard \"$body\""
+        }
+      ]
+    },
+    "jim.ollama-chat": {
+      "repository": "https://github.com/jchisholm59/omarchy-ollama-chat",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires an Ollama server with a chat model, curl, jq and wl-clipboard. The default is localhost on port 11434. Set a different host in ~/.config/ollama-chat/state.json and reload the plugin.",
+        "Use a trusted server. Each turn sends the conversation history, including earlier text and image attachments, plus any system prompt. The widget checks the server every 30 seconds.",
+        "Pasting file lists uses Python 3. Text attachments use the file utility and PDFs need Poppler’s pdftotext. No administrator access is required."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/jchisholm59/omarchy-ollama-chat/blob/ca010fdd062fddc66aebe753c6cec7db91c091d1/README.md",
+          "revision": "ca010fdd062fddc66aebe753c6cec7db91c091d1",
+          "path": "README.md",
+          "sha256": "266394d460e7cc7450d8d2dba078deca32ee7993dffee3574c5e43626013703f",
+          "evidence": "README.md lines 16-17:\n- The icon dims when the server is unreachable (checked every 30 s) and takes the accent colour while a reply\n  is streaming. Right-click refreshes the model list.\n\nREADME.md lines 25-27:\nNeeds `curl`, `jq`, `wl-clipboard` and `poppler` (for `pdftotext`), all part of a stock Omarchy install, plus an\nOllama server somewhere on your network (or on this machine). No sudo or pkexec is required. It makes no system\nchanges: everything lives in the plugin folder and `~/.config/ollama-chat/`.\n\nREADME.md lines 40-41:\nSettings live in `~/.config/ollama-chat/state.json` (created on first use; the panel also stores the last\nmodel and the Think toggle there):\n\nREADME.md lines 50-54:\n- `host`: your Ollama server. Defaults to `http://localhost:11434` (Ollama on this machine); set it to reach\n  one elsewhere on the network.\n- `systemPrompt`: sent as a hidden first message. The default tells the model what it is (`{model}`, `{size}`,\n  `{quant}`) and that it runs locally on `{host}`, because models can't know that and otherwise claim to be in\n  the cloud. Set your own (e.g. to name the machine it runs on) or `\"\"` to send none.\n\nREADME.md lines 56-56:\nReload after editing the file by hand: `omarchy-shell shell rescanPlugins`."
+        },
+        {
+          "url": "https://github.com/jchisholm59/omarchy-ollama-chat/blob/ca010fdd062fddc66aebe753c6cec7db91c091d1/BarWidget.qml",
+          "revision": "ca010fdd062fddc66aebe753c6cec7db91c091d1",
+          "path": "BarWidget.qml",
+          "sha256": "be9e6c425920afe301e8c28ae7f153aad545da02c1882a5b623599088a4968c5",
+          "evidence": "BarWidget.qml lines 213-216:\n    // Text files ride along in the message; images go in Ollama's images field (kept for later turns).\n    var content = text\n    atts.forEach(function(a) { if (a.kind === \"text\") content += \"\\n\\n--- \" + a.name + \" ---\\n\" + a.text })\n    history.push({ role: \"user\", content: content, images: images.map(function(a) { return a.b64 }) })\n\nBarWidget.qml lines 222-233:\n    var messages = []\n    var system = systemPrompt()\n    if (system) messages.push({ role: \"system\", content: system })\n    for (var i = 0; i < history.length - 1; i++) {\n      var m = history[i]\n      if (m.error) continue\n      var out = { role: m.role, content: m.content }\n      if (m.images && m.images.length) out.images = m.images\n      messages.push(out)\n    }\n    var body = { model: appState.model, messages: messages, stream: true }\n    if (canThink) body.think = !!appState.think\n\nBarWidget.qml lines 242-245:\n    chatProc.command = [\"curl\", \"-sS\", \"-N\", \"--connect-timeout\", \"5\", \"-H\", \"Content-Type: application/json\",\n                        \"--data-binary\", \"@-\", host + \"/api/chat\"]\n    chatProc.stdinEnabled = true\n    chatProc.running = true"
+        },
+        {
+          "url": "https://github.com/jchisholm59/omarchy-ollama-chat/blob/ca010fdd062fddc66aebe753c6cec7db91c091d1/bin/ollama-chat-attach",
+          "revision": "ca010fdd062fddc66aebe753c6cec7db91c091d1",
+          "path": "bin/ollama-chat-attach",
+          "sha256": "36ee06a327f09db82f633cf700933de219867bfb7f5d120d34aeecac27ae5046",
+          "evidence": "bin/ollama-chat-attach lines 35-42:\n    pdf)\n      if ! pdftotext -layout \"$path\" - 2>/dev/null | text \"$name\"; then\n        error \"$name\" \"couldn't read text from it\"\n      fi\n      ;;\n    *)\n      if [[ $(file -b --mime-encoding \"$path\") == binary ]]; then\n        error \"$name\" \"looks like a binary file; only images, PDFs and text can be attached\""
+        },
+        {
+          "url": "https://github.com/jchisholm59/omarchy-ollama-chat/blob/ca010fdd062fddc66aebe753c6cec7db91c091d1/bin/ollama-chat-paste",
+          "revision": "ca010fdd062fddc66aebe753c6cec7db91c091d1",
+          "path": "bin/ollama-chat-paste",
+          "sha256": "817b37ef213a97ed3b5f8fb153bf714deda4d4ffc2c7721f475f534b1c250cae",
+          "evidence": "bin/ollama-chat-paste lines 21-27:\nif grep -qx 'text/uri-list' <<<\"$types\"; then\n  mapfile -t paths < <(wl-paste --no-newline --type text/uri-list | python3 -c '\nimport sys, urllib.parse\nfor line in sys.stdin:\n    line = line.strip()\n    if line.startswith(\"file://\"):\n        print(urllib.parse.unquote(urllib.parse.urlparse(line).path))')"
+        }
+      ]
+    },
+    "dailen.omarcharium": {
+      "repository": "https://github.com/DailenG/omarcharium",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Targets Omarchy 4.6 with Hyprland, Python 3.11 or newer, jq and socat. Set Alacritty, Foot, Ghostty or Kitty as your default terminal. Tray controls use omarchy.tray.",
+        "Automatic idle mode is on by default. It temporarily disables the stock visualizer using Omarchy’s screensaver-off toggle. Omarchy still handles locking.",
+        "Optional sound needs PipeWire’s pw-cat. Custom image backgrounds need ImageMagick’s magick and Ghostty or Kitty. The plugin caches image previews locally."
+      ],
+      "reviewedAt": "2026-12-24",
+      "sources": [
+        {
+          "url": "https://github.com/DailenG/omarcharium/blob/43d0c5ffb5cfbb755b072ac834147bee481c9bf3/README.md",
+          "revision": "43d0c5ffb5cfbb755b072ac834147bee481c9bf3",
+          "path": "README.md",
+          "sha256": "5d1047b46afdc561f77d0cc065de10e86cc0b6d49875006c1bbf85279989986b",
+          "evidence": "README.md lines 79-87:\nOmarcharium targets Omarchy 4.6 (Quattro shell) and uses tools already present on a standard installation:\n\n- Python 3.11+\n- Alacritty, Foot, Ghostty, or Kitty\n- Hyprland, `jq`, and `socat`\n- PipeWire's `pw-cat` only when procedural ambience is enabled\n- ImageMagick's `magick` only when custom raster backdrops are selected\n\nNo Python package, compiled extension, bundled recording, network service, or second Quickshell process is required.\n\nREADME.md lines 158-160:\n**Automatic Idle Immersion** follows `idle.screensaver` from `~/.config/omarchy/shell.json` and honors Omarchy's **Keep Awake** quick-bar setting. Locking remains under Omarchy's first-party idle service and continues to use `idle.lock`. Omarchy's Keep Awake and screensaver toggle paths use `$HOME/.local/state` even when `XDG_STATE_HOME` differs.\n\nTo prevent the stock TTE saver and Omarcharium from opening together, Omarcharium temporarily uses Omarchy's existing `screensaver-off` toggle:\n\nREADME.md lines 191-191:\nConfirm that the built-in `omarchy.tray` widget is present in the active bar layout."
+        },
+        {
+          "url": "https://github.com/DailenG/omarcharium/blob/43d0c5ffb5cfbb755b072ac834147bee481c9bf3/Service.qml",
+          "revision": "43d0c5ffb5cfbb755b072ac834147bee481c9bf3",
+          "path": "Service.qml",
+          "sha256": "ffbe72a5c829f011cfe00f98bbcee490f924cbc5a8c6e3e39bdf9c31bcecfc1c",
+          "evidence": "Service.qml lines 113-118:\n  function loadConfig(raw) {\n    var enabled = true\n    try {\n      var parsed = JSON.parse(raw)\n      if (parsed.integration && parsed.integration.idleEnabled !== undefined)\n        enabled = !!parsed.integration.idleEnabled\n\nService.qml lines 122-124:\n    idleIntegrationEnabled = enabled\n    configLoaded = true\n    applyIdleIntegration(enabled)"
+        },
+        {
+          "url": "https://github.com/DailenG/omarcharium/blob/43d0c5ffb5cfbb755b072ac834147bee481c9bf3/scripts/launch-aquarium",
+          "revision": "43d0c5ffb5cfbb755b072ac834147bee481c9bf3",
+          "path": "scripts/launch-aquarium",
+          "sha256": "962609ef1d4d184b64bd6bda0edf6aeee537340a84ed858a5a36515201fa3adc",
+          "evidence": "scripts/launch-aquarium lines 55-56:\nterminal=$(xdg-terminal-exec --print-id)\nfocused=$(omarchy-hyprland-monitor-focused)\n\nscripts/launch-aquarium lines 62-68:\ncase \"$terminal\" in\n  *Alacritty*|*ghostty*|*foot*|*kitty*) ;;\n  *)\n    omarchy-notification-send -g '><>' \"Omarcharium needs Alacritty, Foot, Ghostty, or Kitty\"\n    exit 1\n    ;;\nesac"
+        },
+        {
+          "url": "https://github.com/DailenG/omarcharium/blob/43d0c5ffb5cfbb755b072ac834147bee481c9bf3/scripts/idle-integration",
+          "revision": "43d0c5ffb5cfbb755b072ac834147bee481c9bf3",
+          "path": "scripts/idle-integration",
+          "sha256": "023f35603fd7f66e617bc098077e9e80c76917a7589d5c63d2fa110a079159c8",
+          "evidence": "scripts/idle-integration lines 8-12:\nstate_home=\"$HOME/.local/state\"\ntoggle_dir=\"$state_home/omarchy/toggles\"\ntoggle=\"$toggle_dir/screensaver-off\"\nowner_dir=\"$state_home/omarcharium\"\nowner=\"$owner_dir/owns-screensaver-off\"\n\nscripts/idle-integration lines 78-84:\n      marker=$(new_marker)\n      if ! create_exclusive \"$toggle\" \"$marker\"; then\n        # Something else created the toggle in the window above; leave it\n        # untouched and fail rather than guessing at ownership.\n        exit 1\n      fi\n      if ! create_exclusive \"$owner\" \"$marker\"; then\n\nscripts/idle-integration lines 100-104:\n  disable)\n    acquire_lock -x\n    if matches_ownership; then\n      rm -f -- \"$toggle\"\n    fi"
+        },
+        {
+          "url": "https://github.com/DailenG/omarcharium/blob/43d0c5ffb5cfbb755b072ac834147bee481c9bf3/docs/CONFIGURATION.md",
+          "revision": "43d0c5ffb5cfbb755b072ac834147bee481c9bf3",
+          "path": "docs/CONFIGURATION.md",
+          "sha256": "17a6a71cbbc0d58c0a5ca5e885984007174db7110ada20158e5f4b59f0254e4c",
+          "evidence": "docs/CONFIGURATION.md lines 45-45:\n**Custom Image** uses Omarchy's fullscreen image picker. Selection and completion files stay inside a private temporary directory. The renderer accepts local files only, copies at most 32 MiB into a private snapshot, limits images to 24 megapixels, and forces ImageMagick to the decoder allowlisted for the selected suffix. Identification and conversion use the same pinned bytes with bounded memory, map, disk, and wall-clock resources. Derived mode-`0600` PNGs are cached under `~/.cache/omarcharium/`, with pruning at 16 files or 128 MiB. The control-room preview uses this bounded cached PNG, never the raw selected image. Ghostty and Kitty display the PNG at negative z-order. Alacritty and Foot use plain depth while preserving habitat, fish, and optional effects; fallback notices appear only when the status display is enabled.\n\ndocs/CONFIGURATION.md lines 49-49:\nAudio is off by default. When enabled, `volume` controls the generated stream from 0–100%. Only one monitor instance emits audio. Water flow and bubble chirps can be toggled independently."
         }
       ]
     }
