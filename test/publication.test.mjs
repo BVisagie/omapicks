@@ -44,6 +44,26 @@ async function repository(t) {
   return { directory, root, origin, output: path.join(directory, "artifact.json") };
 }
 
+test("weekly packaging accepts large snapshots and validates the serialized artifact", async (t) => {
+  const { root, output } = await repository(t);
+  const text = JSON.stringify({ evidence: "x".repeat(4 * 1024 * 1024) });
+  await writeFile(path.join(root, "data/rankings.json"), text);
+  await packPublication({ root, output, mode: "weekly", now });
+  const packed = JSON.parse(await readFile(output, "utf8"));
+  validatePublication(packed, { mode: "weekly", baseSha: git(root, "rev-parse", "HEAD"), week: "2026-W44" });
+  assert.equal(Buffer.from(packed.changes[0].content, "base64").toString("utf8"), text);
+});
+
+test("publication requires standard Base64 with complete groups and terminal padding", () => {
+  const file = "data/assets/plugins/test.png";
+  for (const text of ["", "a", "ab", "abc", Buffer.from([251, 255, 255])]) check(manifest([record(file, text)]));
+  const invalidTail = "A".repeat(5 * 1024 * 1024 - 1) + "!";
+  const malformed = [null, 1234, "YQ", "YQ=", "YQ===", "A===", "====", "Y=Q=", "YQ==YQ==", "YWI\n", "Y Q=", "-_//", invalidTail];
+  for (const content of malformed) {
+    assert.throws(() => check(manifest([{ ...record(file, "a"), content }])), /Invalid publication file encoding/);
+  }
+});
+
 test("publisher commits validated bytes; no-op artifacts create no commit", async (t) => {
   const { root, output } = await repository(t);
   const noop = await packPublication({ root, output, mode: "availability", now });

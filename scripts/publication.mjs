@@ -39,7 +39,9 @@ export function validatePublication(manifest, { mode, baseSha, week = currentWee
       if (!change.path.startsWith("data/assets/plugins/") || change.content !== undefined) fail("Only obsolete preview assets may be deleted");
       continue;
     }
-    if (typeof change.content !== "string" || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(change.content)) fail("Invalid publication file encoding");
+    // Repeating a four-character group exhausts the regexp stack on multi-megabyte snapshots.
+    if (typeof change.content !== "string" || change.content.length % 4 !== 0 ||
+        !/^[A-Za-z0-9+/]*={0,2}$/.test(change.content)) fail("Invalid publication file encoding");
     const bytes = Buffer.from(change.content, "base64");
     size += bytes.length;
     if (size > MAX_BYTES || digest(bytes) !== change.sha256) fail("Publication content checksum or size mismatch");
