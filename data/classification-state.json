@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "classificationVersion": 3,
-  "generatedAt": "2026-12-24T04:10:11.382Z",
-  "taxonomyHash": "be360223b4ea0f2b441f50c1d2d5d73443d42c717dae21f0caa28166eb773ed2",
+  "generatedAt": "2026-12-24T05:06:52.294Z",
+  "taxonomyHash": "aa0a798ee2e8d85d41f9f353c90f7776161d025a873f1bd912f8fbee1aac9ffd",
   "plugins": [
     {
       "id": "07dcolem.appimages",
@@ -5833,6 +5833,12 @@
       "types": []
     },
     {
+      "id": "dharmendra.shortcuts",
+      "name": "Shortcuts",
+      "metadataHash": "d32a17746f76da4738b715998c816a7505e0846c1ab3ebfb3ace76cd760adb6e",
+      "types": []
+    },
+    {
       "id": "dhh",
       "name": "DHH",
       "metadataHash": "fb472c8f80de6f16b685a3a98da9fb4649c41809476824219de63c0db27702d2",
@@ -9062,7 +9068,10 @@
       "id": "hazem.battery.display",
       "name": "Battery Display Profiles",
       "metadataHash": "b78629788a18ec1bc33490376b944877696223cafef2a9b199294556ce396880",
-      "types": []
+      "types": [
+        "battery",
+        "display-monitors"
+      ]
     },
     {
       "id": "hazem.power",
@@ -9207,6 +9216,15 @@
       "name": "Hex",
       "metadataHash": "3f3fc04b6a22deea321c244085eceb0950f8bdf3ea15c4bafab59d9a6d3b02b0",
       "types": []
+    },
+    {
+      "id": "himanshu.resource-monitor",
+      "name": "Resource monitor",
+      "metadataHash": "471d93a14889ff15407eae184dbf6c5bd3373591a98628bab8bbf5c88feacdb4",
+      "types": [
+        "system-monitor",
+        "network-diagnostics"
+      ]
     },
     {
       "id": "hippie.agent-launch",
@@ -10410,6 +10428,14 @@
       "metadataHash": "49a124917696107084f20d2eb6e8f37d26e2dff87534e3d3633835e1d8e005ad",
       "types": [
         "night-light"
+      ]
+    },
+    {
+      "id": "io.github.ah410.islamic-prayer-times",
+      "name": "Islamic Prayer Times",
+      "metadataHash": "8d67450a68cb6bb5986430b6f4b0dd96549e0759bdba25f5a2399e2ae51ccb6b",
+      "types": [
+        "prayer-times"
       ]
     },
     {
@@ -14571,6 +14597,15 @@
       "name": "omaplace",
       "metadataHash": "b4062e6a5f4370fc5009ba0974ed0ed72578ee5d8e4607d9cbcaf1bb997492f8",
       "types": []
+    },
+    {
+      "id": "io.github.felipejohnf.spotify-bar",
+      "name": "Spotify Bar",
+      "metadataHash": "f2e86b55ce60607bf6f3fcfb4e9b371e615467e7d3d8102306a6799a17bfffdc",
+      "types": [
+        "music",
+        "music-players"
+      ]
     },
     {
       "id": "io.github.felipemayerdev.omaseafile",
@@ -23708,6 +23743,15 @@
       "types": []
     },
     {
+      "id": "io.github.tertius.wick",
+      "name": "Wick",
+      "metadataHash": "54efb644147dd81e929485459f3ed4f9bafb0e1855b40c054ba8757e27a14ca6",
+      "types": [
+        "brightness",
+        "night-light"
+      ]
+    },
+    {
       "id": "io.github.thaf-cgn.hpr-radio",
       "name": "HPR Radio",
       "metadataHash": "47beae074abf96350fa0d194f7fbe174cb254088cea5658a2cf94f9e8861d7e0",
@@ -24211,7 +24255,7 @@
     {
       "id": "io.github.tymurbogach.sleepwalker",
       "name": "Sleepwalker",
-      "metadataHash": "f47b6b8dd216060a1d6b9ca488ffa037af67f2e41ab59642b27af16ddb37da77",
+      "metadataHash": "f09ac7dbc30bfbf1904d8aead8a3aa48a0418e847614a59dd8dd5abaa9d82054",
       "types": []
     },
     {
@@ -35013,6 +35057,8 @@
       "name": "Cockpit",
       "metadataHash": "0e1e162862243a3c7e8b2b80e1e6d5a65fcc4dae199b686f2ef75b9f64a41cf3",
       "types": [
+        "agent-monitoring",
+        "agent-history",
         "ai-chat",
         "dev-ports"
       ]

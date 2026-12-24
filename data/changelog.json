@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "week": "2026-W52",
-  "generatedAt": "2026-12-24T04:10:11.382Z",
+  "generatedAt": "2026-12-24T05:06:52.294Z",
   "changes": [
     {
       "typeId": "docks",
@@ -356,6 +356,149 @@
       "current": {
         "id": "io.github.ilyazar.keyboard-layout",
         "name": "Keyboard Layout Pulse"
+      }
+    },
+    {
+      "typeId": "docks",
+      "typeName": "Application Docks",
+      "kind": "displaced",
+      "previous": {
+        "id": "rosakodu.dock",
+        "name": "Dock"
+      },
+      "current": {
+        "id": "omadock",
+        "name": "OmaDock"
+      }
+    },
+    {
+      "typeId": "brightness",
+      "typeName": "Screen Brightness",
+      "kind": "displaced",
+      "previous": {
+        "id": "omnidisplay",
+        "name": "OmniDisplay"
+      },
+      "current": {
+        "id": "crmne.hyprmoncfg",
+        "name": "hyprmoncfg: Multi-Monitor Manager for Omarchy"
+      }
+    },
+    {
+      "typeId": "display-monitors",
+      "typeName": "Display & Monitors",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.dragosol.better-displays-pro",
+        "name": "Better Displays Pro"
+      },
+      "current": {
+        "id": "crmne.hyprmoncfg",
+        "name": "hyprmoncfg: Multi-Monitor Manager for Omarchy"
+      }
+    },
+    {
+      "typeId": "password-manager",
+      "typeName": "Password Manager",
+      "kind": "displaced",
+      "previous": {
+        "id": "icyleaf.bitwarden",
+        "name": "Omarchy Bitwarden"
+      },
+      "current": {
+        "id": "io.github.salemsayed.omawarden",
+        "name": "OmaWarden"
+      }
+    },
+    {
+      "typeId": "world-clocks",
+      "typeName": "World Clocks & Time Zones",
+      "kind": "displaced",
+      "previous": {
+        "id": "more-time",
+        "name": "More Time"
+      },
+      "current": {
+        "id": "io.github.saikomantisu.commandbar",
+        "name": "Command Bar"
+      }
+    },
+    {
+      "typeId": "timers-alarms",
+      "typeName": "Countdown Timers",
+      "kind": "displaced",
+      "previous": {
+        "id": "more-time",
+        "name": "More Time"
+      },
+      "current": {
+        "id": "io.github.ofa14-prog.dynamic-island",
+        "name": "Dynamic Island"
+      }
+    },
+    {
+      "typeId": "window-management",
+      "typeName": "Window Switching",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.mtolhuys.fathom",
+        "name": "Fathom"
+      },
+      "current": {
+        "id": "expose.window-overview",
+        "name": "Exposé"
+      }
+    },
+    {
+      "typeId": "screen-recording",
+      "typeName": "Screen Recording",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.tahadx.reel",
+        "name": "Reel"
+      },
+      "current": {
+        "id": "io.github.ofa14-prog.dynamic-island",
+        "name": "Dynamic Island"
+      }
+    },
+    {
+      "typeId": "agent-history",
+      "typeName": "Session History & Resume",
+      "kind": "displaced",
+      "previous": {
+        "id": "stewartjarod.phone-sessions",
+        "name": "Resume Sessions"
+      },
+      "current": {
+        "id": "reidenxerx.cockpit",
+        "name": "Cockpit"
+      }
+    },
+    {
+      "typeId": "read-aloud",
+      "typeName": "Read Aloud",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.djspatule.tts-clip",
+        "name": "Speak Clipboard"
+      },
+      "current": {
+        "id": "easternvikings.fogg",
+        "name": "Fogg Voice"
+      }
+    },
+    {
+      "typeId": "currency-conversion",
+      "typeName": "Currency Conversion",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.itsgg.nodi",
+        "name": "Nodi"
+      },
+      "current": {
+        "id": "io.github.saikomantisu.commandbar",
+        "name": "Command Bar"
       }
     }
   ],
@@ -812,6 +955,268 @@
       "current": {
         "id": "reidenxerx.cockpit",
         "name": "Cockpit"
+      }
+    },
+    {
+      "typeId": "music",
+      "typeName": "Media Controls",
+      "kind": "displaced",
+      "previous": {
+        "id": "bibek.media",
+        "name": "Better Media"
+      },
+      "current": {
+        "id": "io.github.ofa14-prog.dynamic-island",
+        "name": "Dynamic Island"
+      }
+    },
+    {
+      "typeId": "clipboard",
+      "typeName": "Clipboard",
+      "kind": "displaced",
+      "previous": {
+        "id": "henri.clipvault",
+        "name": "ClipVault"
+      },
+      "current": {
+        "id": "io.github.saikomantisu.commandbar",
+        "name": "Command Bar"
+      }
+    },
+    {
+      "typeId": "launcher",
+      "typeName": "Launcher",
+      "kind": "displaced",
+      "previous": {
+        "id": "evindor.keystroke",
+        "name": "Keystroke"
+      },
+      "current": {
+        "id": "omadock",
+        "name": "OmaDock"
+      }
+    },
+    {
+      "typeId": "docks",
+      "typeName": "Application Docks",
+      "kind": "displaced",
+      "previous": {
+        "id": "primo.dock",
+        "name": "PrimoDock"
+      },
+      "current": {
+        "id": "rosakodu.dock",
+        "name": "Dock"
+      }
+    },
+    {
+      "typeId": "hotspots",
+      "typeName": "Hotspots & Internet Sharing",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.chillboy0101.omarchy-hotspot",
+        "name": "Omarchy Hotspot"
+      }
+    },
+    {
+      "typeId": "network-diagnostics",
+      "typeName": "Network Traffic",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.diegopluna.argus",
+        "name": "Argus"
+      },
+      "current": {
+        "id": "davedes.omcontrol",
+        "name": "Omasense"
+      }
+    },
+    {
+      "typeId": "brightness",
+      "typeName": "Screen Brightness",
+      "kind": "displaced",
+      "previous": {
+        "id": "codesdilkhush.monitor-arrange",
+        "name": "Display Studio"
+      },
+      "current": {
+        "id": "omnidisplay",
+        "name": "OmniDisplay"
+      }
+    },
+    {
+      "typeId": "display-monitors",
+      "typeName": "Display & Monitors",
+      "kind": "displaced",
+      "previous": {
+        "id": "im0001gt.screens",
+        "name": "Screens"
+      },
+      "current": {
+        "id": "io.github.dragosol.better-displays-pro",
+        "name": "Better Displays Pro"
+      }
+    },
+    {
+      "typeId": "password-manager",
+      "typeName": "Password Manager",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.cempack.proton-pass",
+        "name": "Proton Pass"
+      },
+      "current": {
+        "id": "icyleaf.bitwarden",
+        "name": "Omarchy Bitwarden"
+      }
+    },
+    {
+      "typeId": "world-clocks",
+      "typeName": "World Clocks & Time Zones",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "more-time",
+        "name": "More Time"
+      }
+    },
+    {
+      "typeId": "timers-alarms",
+      "typeName": "Countdown Timers",
+      "kind": "displaced",
+      "previous": {
+        "id": "gdeyoung.timepiece",
+        "name": "Time Piece"
+      },
+      "current": {
+        "id": "more-time",
+        "name": "More Time"
+      }
+    },
+    {
+      "typeId": "window-management",
+      "typeName": "Window Switching",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.maajix.spotlight",
+        "name": "Spotlight"
+      },
+      "current": {
+        "id": "io.github.mtolhuys.fathom",
+        "name": "Fathom"
+      }
+    },
+    {
+      "typeId": "screen-recording",
+      "typeName": "Screen Recording",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.gfhdhytghd.hyprcapture",
+        "name": "HyprCapture"
+      },
+      "current": {
+        "id": "io.github.tahadx.reel",
+        "name": "Reel"
+      }
+    },
+    {
+      "typeId": "color-picker",
+      "typeName": "Color Picker",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "archguima.capture-toolkit",
+        "name": "Capture Toolkit"
+      }
+    },
+    {
+      "typeId": "agent-history",
+      "typeName": "Session History & Resume",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "stewartjarod.phone-sessions",
+        "name": "Resume Sessions"
+      }
+    },
+    {
+      "typeId": "containers",
+      "typeName": "Container Management",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "kayooliveira.omadocker",
+        "name": "OmaDocker"
+      }
+    },
+    {
+      "typeId": "dictionary",
+      "typeName": "Word Definitions",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.advocu.latin-maxims",
+        "name": "Latin Maxims"
+      }
+    },
+    {
+      "typeId": "read-aloud",
+      "typeName": "Read Aloud",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.djspatule.tts-clip",
+        "name": "Speak Clipboard"
+      }
+    },
+    {
+      "typeId": "prayer-times",
+      "typeName": "Prayer Times",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "quran",
+        "name": "Quran"
+      }
+    },
+    {
+      "typeId": "file-search",
+      "typeName": "File Search",
+      "kind": "displaced",
+      "previous": {
+        "id": "crmne.files",
+        "name": "Files"
+      },
+      "current": {
+        "id": "io.github.saikomantisu.commandbar",
+        "name": "Command Bar"
+      }
+    },
+    {
+      "typeId": "screensavers",
+      "typeName": "Screensavers",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.fabiopauli.oligarchy-screensaver",
+        "name": "Oligarchy Screensaver"
+      },
+      "current": {
+        "id": "dailen.omarcharium",
+        "name": "Omarcharium"
+      }
+    },
+    {
+      "typeId": "currency-conversion",
+      "typeName": "Currency Conversion",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.camerontucker.omaquickcalc",
+        "name": "OmaQuickCalc"
+      },
+      "current": {
+        "id": "io.github.itsgg.nodi",
+        "name": "Nodi"
       }
     }
   ],
