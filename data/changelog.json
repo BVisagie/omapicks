@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "week": "2026-W52",
-  "generatedAt": "2026-12-24T08:32:35.203Z",
+  "generatedAt": "2026-12-24T11:49:10.918Z",
   "changes": [
     {
       "typeId": "docks",
@@ -564,6 +564,32 @@
       "current": {
         "id": "omarchy-undercover",
         "name": "Omarchy Undercover"
+      }
+    },
+    {
+      "typeId": "lock-screen",
+      "typeName": "Lock Screen Appearance",
+      "kind": "displaced",
+      "previous": {
+        "id": "bibek.lock",
+        "name": "Better Lock"
+      },
+      "current": {
+        "id": "hello-lock",
+        "name": "Hello Lock"
+      }
+    },
+    {
+      "typeId": "ai-chat",
+      "typeName": "AI Chat",
+      "kind": "displaced",
+      "previous": {
+        "id": "atzingen.jarvis",
+        "name": "Jarvis"
+      },
+      "current": {
+        "id": "omarchy-menu-omni",
+        "name": "Omarchy Menu Omni"
       }
     }
   ],
@@ -1438,6 +1464,110 @@
       "current": {
         "id": "rohith.circle-to-search",
         "name": "Circle to Search"
+      }
+    },
+    {
+      "typeId": "music",
+      "typeName": "Media Controls",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.ofa14-prog.dynamic-island",
+        "name": "Dynamic Island"
+      },
+      "current": {
+        "id": "animated.dock",
+        "name": "Animated Dock"
+      }
+    },
+    {
+      "typeId": "music-players",
+      "typeName": "Music Players",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.davydotcom.control4",
+        "name": "Control4"
+      },
+      "current": {
+        "id": "io.github.flathack.tunarchy",
+        "name": "Tunarchy"
+      }
+    },
+    {
+      "typeId": "network",
+      "typeName": "Network Connections",
+      "kind": "displaced",
+      "previous": {
+        "id": "elliot.network",
+        "name": "My Network"
+      },
+      "current": {
+        "id": "ubruckhaus.wlan-monitor",
+        "name": "WLAN Monitor"
+      }
+    },
+    {
+      "typeId": "lock-screen",
+      "typeName": "Lock Screen Appearance",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.chrisandtre.bing-wallpaper",
+        "name": "Bing Wallpaper, Theme, Screensaver & Lock Screen"
+      },
+      "current": {
+        "id": "bibek.lock",
+        "name": "Better Lock"
+      }
+    },
+    {
+      "typeId": "ocr",
+      "typeName": "Screen Text Extraction",
+      "kind": "displaced",
+      "previous": {
+        "id": "rohith.circle-to-search",
+        "name": "Circle to Search"
+      },
+      "current": {
+        "id": "reclip",
+        "name": "ReClip"
+      }
+    },
+    {
+      "typeId": "themes-appearance",
+      "typeName": "Themes & Appearance",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.simakwm.extra-themes",
+        "name": "Extra Themes"
+      },
+      "current": {
+        "id": "tahayvr.theme-marketplace",
+        "name": "Theme Marketplace"
+      }
+    },
+    {
+      "typeId": "ai-chat",
+      "typeName": "AI Chat",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.atif-1402.ai-panel",
+        "name": "AI Panel"
+      },
+      "current": {
+        "id": "atzingen.jarvis",
+        "name": "Jarvis"
+      }
+    },
+    {
+      "typeId": "github",
+      "typeName": "GitHub",
+      "kind": "displaced",
+      "previous": {
+        "id": "halmylyseas.github-status",
+        "name": "GitHub Status"
+      },
+      "current": {
+        "id": "io.github.hancore-linux.traffic-board",
+        "name": "GitHub Traffic"
       }
     }
   ],
