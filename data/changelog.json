@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "week": "2026-W52",
-  "generatedAt": "2026-12-24T07:10:59.296Z",
+  "generatedAt": "2026-12-24T08:32:35.203Z",
   "changes": [
     {
       "typeId": "docks",
@@ -1399,6 +1399,45 @@
       "current": {
         "id": "brianirish.screensaver",
         "name": "Screensaver"
+      }
+    },
+    {
+      "typeId": "lock-screen",
+      "typeName": "Lock Screen Appearance",
+      "kind": "displaced",
+      "previous": {
+        "id": "foamy.lock",
+        "name": "Foamy Lock"
+      },
+      "current": {
+        "id": "io.github.chrisandtre.bing-wallpaper",
+        "name": "Bing Wallpaper, Theme, Screensaver & Lock Screen"
+      }
+    },
+    {
+      "typeId": "screenshots",
+      "typeName": "Screen Capture",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.gfhdhytghd.hyprcapture",
+        "name": "HyprCapture"
+      },
+      "current": {
+        "id": "slylem0.screenshot-clip",
+        "name": "Screenshot Clip"
+      }
+    },
+    {
+      "typeId": "ocr",
+      "typeName": "Screen Text Extraction",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.devrahulbanjara.ppocr",
+        "name": "PP-OCR"
+      },
+      "current": {
+        "id": "rohith.circle-to-search",
+        "name": "Circle to Search"
       }
     }
   ],
