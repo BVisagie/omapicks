@@ -50,6 +50,9 @@ test("popular specialist features cannot displace the complete common task", asy
     ["containers", "io.github.majkelll.omarchy-docker", "devgtv.docker"],
     ["calendar", "tmn73.calendar", "io.github.avillagran.omarchy-supernotch"],
     ["idle-sleep", "onlyvishesh.power-manager", "io.github.jfdnet.auto-power"],
+    ["idle-sleep", "io.github.selfcrypto.power-saving", "io.github.sohanemon.auto-suspend"],
+    ["radio", "akshar.radio-atlas", "io.github.demedus.radio-tui"],
+    ["docks", "omadock", "crazybadger.app-dock"],
     ["screen-recording", "io.github.ofa14-prog.dynamic-island", "vinicgobbi.nowbar"],
     ["timers-alarms", "io.github.pjgeutjens.clockwork", "pnkm0nk.omodoro"],
     ["firewall", "io.github.sahzudin.omawall", "io.github.chris.snitch"],
@@ -96,7 +99,8 @@ test("complete native capabilities can qualify separately without preserving wro
     ["community.network", "network"], ["community.network", "hotspots"],
     ["io.github.chris.snitch", "app-network-blocking"], ["ssupt.bluetooth-audio", "bluetooth"],
     ["devgtv.docker", "containers"], ["donnes.tinycast", "stock-quotes"],
-    ["bibek.menu", "launcher"], ["io.github.jfdnet.auto-power", "keep-awake"]
+    ["bibek.menu", "launcher"], ["io.github.jfdnet.auto-power", "keep-awake"],
+    ["foamy.clock", "desktop-clocks"], ["foamy.clock", "calendar"]
   ]) {
     const record = byReview.get(`${pluginId}/${typeId}`);
     assert.equal(record?.decision, "qualified", `${pluginId}/${typeId}`);
@@ -124,6 +128,8 @@ test("the stricter contracts reject generic labels and incomplete operations", (
     ["keyboard-layouts", ["read-keyboard-layout"]],
     ["plugin-manager", ["manage-installed-plugins"]],
     ["world-clocks", ["read-time"]],
+    ["idle-sleep", ["configure-idle-timeouts"]],
+    ["idle-sleep", ["configure-idle-actions"]],
     ["keep-awake", ["configure-idle-timeouts", "configure-idle-actions"]],
     ["app-network-blocking", ["inspect-app-connections"]],
     ["stock-quotes", ["read-stock-quotes"]],
