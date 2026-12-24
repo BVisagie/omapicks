@@ -48,6 +48,9 @@ test("popular specialist features cannot displace the complete common task", asy
     ["notes", "io.github.huligabuliga.omasticky", "luca.obsidian-daily"],
     ["containers", "io.github.majkelll.omarchy-docker", "io.github.randazraik.xray"],
     ["containers", "io.github.majkelll.omarchy-docker", "devgtv.docker"],
+    ["calendar", "tmn73.calendar", "io.github.avillagran.omarchy-supernotch"],
+    ["idle-sleep", "onlyvishesh.power-manager", "io.github.jfdnet.auto-power"],
+    ["screen-recording", "io.github.ofa14-prog.dynamic-island", "vinicgobbi.nowbar"],
     ["timers-alarms", "io.github.pjgeutjens.clockwork", "pnkm0nk.omodoro"],
     ["firewall", "io.github.sahzudin.omawall", "io.github.chris.snitch"],
     ["stock-quotes", "grvc.stonks", "donnes.tinycast"],
@@ -91,7 +94,9 @@ test("complete native capabilities can qualify separately without preserving wro
   for (const [pluginId, typeId] of [
     ["luca.obsidian-daily", "tasks"], ["abdullahmansoor.omapodman", "containers"],
     ["community.network", "network"], ["community.network", "hotspots"],
-    ["io.github.chris.snitch", "app-network-blocking"], ["ssupt.bluetooth-audio", "bluetooth"]
+    ["io.github.chris.snitch", "app-network-blocking"], ["ssupt.bluetooth-audio", "bluetooth"],
+    ["devgtv.docker", "containers"], ["donnes.tinycast", "stock-quotes"],
+    ["bibek.menu", "launcher"], ["io.github.jfdnet.auto-power", "keep-awake"]
   ]) {
     const record = byReview.get(`${pluginId}/${typeId}`);
     assert.equal(record?.decision, "qualified", `${pluginId}/${typeId}`);
@@ -109,6 +114,7 @@ test("the stricter contracts reject generic labels and incomplete operations", (
     ["audio", ["configure-headset-audio", "select-audio-devices"]],
     ["notes", ["capture-notes", "read-notes"]],
     ["containers", ["list-containers", "restart-container-target"]],
+    ["containers", ["list-containers", "change-container-memory-limit"]],
     ["firewall", ["manage-firewall"]],
     ["workspaces", ["show-workspace-state"]],
     ["window-management", ["configure-window-behavior"]],
