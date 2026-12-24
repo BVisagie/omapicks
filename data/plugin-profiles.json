@@ -6532,39 +6532,6 @@
         }
       ]
     },
-    "firstpick.keybindings": {
-      "repository": "https://github.com/Firstp1ck/omarchy-keybindings",
-      "requirementsStatus": "reviewed",
-      "requirements": [
-        "Requires a running Omarchy 4 shell with Lua-based Hyprland, Python 3, Lua, luac, hyprctl, qs, omarchy and omarchy-shell. Older .conf setups are unsupported.",
-        "On first open, confirm setup to back up and edit ~/.config/hypr/hyprland.lua, reload Hyprland and add a launcher entry without administrator access. Detach the loader with the plugin’s install.py uninstall command before removing the plugin.",
-        "Only import trusted maps. Shortcuts can run shell commands, and exported maps can contain private paths or secrets."
-      ],
-      "reviewedAt": "2026-12-24",
-      "sources": [
-        {
-          "url": "https://github.com/Firstp1ck/omarchy-keybindings/blob/b9eed971d24d5c8c083410d2e1ab67ccbdbda145/README.md",
-          "revision": "b9eed971d24d5c8c083410d2e1ab67ccbdbda145",
-          "path": "README.md",
-          "sha256": "b13f3a027f74f1277ab82b4255a1541c0ffad85a17197a55ca20906597dc1ec3",
-          "evidence": "README.md lines 5-5:\nVersion 0.4.0 supports Omarchy 4 and standalone Lua-based Hyprland. Standalone support is checked on EndeavourOS with Hyprland 0.57.2 and Quickshell 0.3.2. Older `.conf`-based setups are not supported. This is a community plugin, not an official Omarchy component.\n\nREADME.md lines 101-101:\nCommands and descriptions may contain private paths or secrets. Review the exported file before sharing it. Resolve stale overrides before exporting; the editor will not silently leave them out.\n\nREADME.md lines 105-105:\nOnly import commands you trust. They are not run during preview, but can run when a shortcut is pressed after Apply.\n\nREADME.md lines 122-122:\nRequires a running Omarchy shell, Hyprland with Lua configuration, Python 3, Lua, and `luac`. The `omarchy`, `omarchy-shell`, `hyprctl`, and `qs` commands must be available. Installation runs as your normal user and does not install system packages.\n\nREADME.md lines 124-124:\nPlugins run as unsandboxed code with your user permissions. Review the source before installing. This plugin also needs a one-time loader setup. Pressing **Confirm** in the first-open prompt authorizes it to back up and edit `~/.config/hypr/hyprland.lua`, reload Hyprland, create its settings directory, and add an application-launcher entry. It checks that effective shortcuts are unchanged and attempts to restore the original configuration if setup fails. User-owned configuration symlinks within your home directory are preserved.\n\nREADME.md lines 211-217:\nDetach the loader **before** removing plugin files. Save or discard drafts and close the editor, then run:\n\n```sh\npython3 \"$HOME/.config/omarchy/plugins/firstpick.keybindings/install.py\" uninstall\n```\n\nThis disables the plugin, backs up and removes its loader blocks, reloads the underlying bindings, and removes its launcher entry. It keeps plugin files, saved settings, and backups for recovery. For older copied installations without an installed `install.py`, run `python3 install.py uninstall` from the original extracted project instead."
-        },
-        {
-          "url": "https://github.com/Firstp1ck/omarchy-keybindings/blob/b9eed971d24d5c8c083410d2e1ab67ccbdbda145/install.py",
-          "revision": "b9eed971d24d5c8c083410d2e1ab67ccbdbda145",
-          "path": "install.py",
-          "sha256": "0ab6a0e37b7bb38b26bfbee241cc6e6cd345f2badf26bc55908ca26a95dbc0e4",
-          "evidence": "install.py lines 235-238:\n    commands = (\"python3\", \"lua\", \"luac\", \"hyprctl\", \"qs\")\n    if mode == \"omarchy\": commands += (\"omarchy\", \"omarchy-shell\")\n    for command in commands:\n        if not shutil.which(command): raise backend.EditorError(f\"Required command not installed: {command}\")\n\ninstall.py lines 250-252:\n    original = backend.read_bounded(main)\n    patched = add_hooks(original.decode(), mode).encode()\n    if backend.run([\"hyprctl\", \"configerrors\"]): raise backend.EditorError(\"Fix existing Hyprland configuration errors first.\")\n\ninstall.py lines 258-258:\n    backend.atomic_write(backup / \"hyprland.lua\", original)\n\ninstall.py lines 283-287:\n        backend.atomic_write(main, patched)\n        changed = True\n        reload_clean()\n        after = live_binds()\n        if signature(before) != signature(after): raise backend.EditorError(\"Installation changed the effective shortcut set.\")\n\ninstall.py lines 305-305:\n        backend.atomic_write(launcher, desktop(mode).encode())"
-        },
-        {
-          "url": "https://github.com/Firstp1ck/omarchy-keybindings/blob/b9eed971d24d5c8c083410d2e1ab67ccbdbda145/Keybindings.qml",
-          "revision": "b9eed971d24d5c8c083410d2e1ab67ccbdbda145",
-          "path": "Keybindings.qml",
-          "sha256": "6101aaece82a7d5666e7dcf6e57ae143f65e4d8d08cdc0bb9d20c6f436c70bce",
-          "evidence": "Keybindings.qml lines 317-318:\n        if (action === \"setup\") {\n            if (setupRequired) request(\"setup\", null);\n\nKeybindings.qml lines 706-706:\n                                : root.confirmAction === \"setup\" ? \"One-time setup backs up and updates hyprland.lua, adds a launcher entry, and reloads Hyprland. It checks that your keybindings stay unchanged.\""
-        }
-      ]
-    },
     "jim.ollama-chat": {
       "repository": "https://github.com/jchisholm59/omarchy-ollama-chat",
       "requirementsStatus": "reviewed",

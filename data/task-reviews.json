@@ -5711,56 +5711,23 @@
     {
       "pluginId": "firstpick.keybindings",
       "typeId": "keybinding-managers",
+      "contractVersion": 1,
+      "metadataHash": "2092044b188eaff3a5aae6b4759d658622c954665b050812352530eb153838a4",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
         "edit-keybindings"
       ],
-      "reason": "Record or type shortcuts, edit existing bindings or add shell commands, then review and apply the staged changes in Hyprland.",
-      "constraints": [
-        "The editor tracks bindings declared during configuration loading. Reserved shortcuts can still fire while recording, and conflict warnings do not block saving."
-      ],
-      "reviewedAt": "2026-12-24",
-      "provenance": "repository-evidence",
+      "constraints": [],
+      "reason": "Creates or edits real desktop keybindings.",
+      "reviewedAt": "2026-10-12",
+      "provenance": "catalog-evidence",
       "source": {
-        "url": "https://github.com/Firstp1ck/omarchy-keybindings/blob/b9eed971d24d5c8c083410d2e1ab67ccbdbda145/README.md",
-        "revision": "b9eed971d24d5c8c083410d2e1ab67ccbdbda145",
-        "path": "README.md",
-        "sha256": "b13f3a027f74f1277ab82b4255a1541c0ffad85a17197a55ca20906597dc1ec3",
-        "evidence": "README.md lines 19-24:\n- Change a shortcut while keeping its original action, or record the combination you want.\n- Reset an Omarchy-provided binding to its system-default shortcut, action, behavior, and category.\n- Create a shortcut for a shell command, or replace an existing action with a command.\n- Set a category and common behavior flags such as repeat or on-release.\n- Delete custom bindings, disable inherited bindings, and restore originals.\n- See shared-shortcut warnings without being prevented from saving.\n\nREADME.md lines 73-77:\n1. Choose a category or search for a binding.\n2. Click a binding, or choose **New binding**.\n3. Choose **Record shortcut**, wait for **Press your shortcut**, then press and release the combination. You can also type a shortcut such as `SUPER + SHIFT + K`.\n4. Choose **Stage changes**.\n5. Review the staged changes, then choose **Apply changes**.\n\nREADME.md lines 83-83:\nWhile recording, bare Escape or **Cancel recording** cancels without changing the field. Modified Escape can be recorded. The recorder waits until keys are released and stops on timeout, lost inhibition, or close. It requests compositor shortcut inhibition, but reserved or inhibition-bypass shortcuts may still run. Do not record destructive shortcuts just to test the editor.\n\nREADME.md lines 229-229:\n- The catalog covers bindings declared while your configuration loads. Later runtime-only bindings are not inventoried. Reload Hyprland to refresh the configuration catalog."
-      },
-      "sources": [
-        {
-          "url": "https://github.com/Firstp1ck/omarchy-keybindings/blob/b9eed971d24d5c8c083410d2e1ab67ccbdbda145/README.md",
-          "revision": "b9eed971d24d5c8c083410d2e1ab67ccbdbda145",
-          "path": "README.md",
-          "sha256": "b13f3a027f74f1277ab82b4255a1541c0ffad85a17197a55ca20906597dc1ec3",
-          "evidence": "README.md lines 19-24:\n- Change a shortcut while keeping its original action, or record the combination you want.\n- Reset an Omarchy-provided binding to its system-default shortcut, action, behavior, and category.\n- Create a shortcut for a shell command, or replace an existing action with a command.\n- Set a category and common behavior flags such as repeat or on-release.\n- Delete custom bindings, disable inherited bindings, and restore originals.\n- See shared-shortcut warnings without being prevented from saving.\n\nREADME.md lines 73-77:\n1. Choose a category or search for a binding.\n2. Click a binding, or choose **New binding**.\n3. Choose **Record shortcut**, wait for **Press your shortcut**, then press and release the combination. You can also type a shortcut such as `SUPER + SHIFT + K`.\n4. Choose **Stage changes**.\n5. Review the staged changes, then choose **Apply changes**.\n\nREADME.md lines 83-83:\nWhile recording, bare Escape or **Cancel recording** cancels without changing the field. Modified Escape can be recorded. The recorder waits until keys are released and stops on timeout, lost inhibition, or close. It requests compositor shortcut inhibition, but reserved or inhibition-bypass shortcuts may still run. Do not record destructive shortcuts just to test the editor.\n\nREADME.md lines 229-229:\n- The catalog covers bindings declared while your configuration loads. Later runtime-only bindings are not inventoried. Reload Hyprland to refresh the configuration catalog."
-        },
-        {
-          "url": "https://github.com/Firstp1ck/omarchy-keybindings/blob/b9eed971d24d5c8c083410d2e1ab67ccbdbda145/Keybindings.qml",
-          "revision": "b9eed971d24d5c8c083410d2e1ab67ccbdbda145",
-          "path": "Keybindings.qml",
-          "sha256": "6101aaece82a7d5666e7dcf6e57ae143f65e4d8d08cdc0bb9d20c6f436c70bce",
-          "evidence": "Keybindings.qml lines 213-216:\n    function apply() {\n        importUndo = null;\n        request(\"apply\", {revision: snapshot.revision, generation: snapshot.generation, state: draft});\n    }\n\nKeybindings.qml lines 244-249:\n        var fields = {keys: shortcut.text.trim(), description: description.text.trim(), category: categoryField.text.trim(),\n            submap: submapField.text.trim(), options: flags};\n        if (actionMode.value === \"command\") fields.command = commandField.text;\n        var next = Model.upsert(draft, editingRow, fields);\n        var stagedId = editingRow ? editingRow.id : next.additions[next.additions.length - 1].id;\n        draft = next;"
-        },
-        {
-          "url": "https://github.com/Firstp1ck/omarchy-keybindings/blob/b9eed971d24d5c8c083410d2e1ab67ccbdbda145/backend.py",
-          "revision": "b9eed971d24d5c8c083410d2e1ab67ccbdbda145",
-          "path": "backend.py",
-          "sha256": "e30089df91eef3f254d2a9d0f42823d7b800dfbf67b7c37deb1e8129cbbb4329",
-          "evidence": "backend.py lines 493-495:\n    def validate_reload(self, previous_generation):\n        output = self.runner([\"hyprctl\", \"reload\"])\n        if output and output != \"ok\": raise EditorError(f\"Hyprland rejected reload: {output[:1000]}\")\n\nbackend.py lines 539-544:\n            atomic_write(self.path, new)\n            try:\n                self.validate_reload(snapshot[\"generation\"])\n                result = self.snapshot()\n                result[\"backup\"] = str(backup)\n                return result"
-        },
-        {
-          "url": "https://github.com/Firstp1ck/omarchy-keybindings/blob/b9eed971d24d5c8c083410d2e1ab67ccbdbda145/bridge.lua",
-          "revision": "b9eed971d24d5c8c083410d2e1ab67ccbdbda145",
-          "path": "bridge.lua",
-          "sha256": "952980a798b8cea0aa441e5ddbd381ccf7dae1c8bf168d5719b0e2da898338f8",
-          "evidence": "bridge.lua lines 188-193:\n      if patch then\n        result.keys = patch.keys or row.keys\n        if patch.description ~= nil then result.options.description = patch.description end\n        for k, v in pairs(patch.options or {}) do result.options[k] = v end\n        if patch.command ~= nil then result.action = original.exec_cmd(patch.command) end\n        result.active = patch.disabled ~= true\n\nbridge.lua lines 209-219:\n  for _, row in ipairs(effective) do\n    if row.active and touched[group(row.keys, row.submap)] then\n      in_submap(row.submap, function() original.bind(row.keys, row.action, row.options) end)\n    end\n  end\n  for _, row in ipairs(data.additions) do\n    if not row.disabled then\n      local options = copy(row.options)\n      options.description = row.description\n      in_submap(row.submap or \"\", function() original.bind(row.keys, original.exec_cmd(row.command), options) end)\n    end"
-        }
-      ],
-      "metadataHash": "2092044b188eaff3a5aae6b4759d658622c954665b050812352530eb153838a4",
-      "contractVersion": 1
+        "url": "https://plugins.omarchy.org/plugin.html?id=firstpick.keybindings",
+        "revision": "e9b12c44f9b29484b818955016877824c98fe326e20c899925915378430ee0d0",
+        "path": "catalog.json",
+        "evidence": "plugins[2473].description (firstpick.keybindings): Edit, record, import and export Hyprland keybind maps with staged changes and conflict review"
+      }
     },
     {
       "pluginId": "meviusisback.keybinds",
