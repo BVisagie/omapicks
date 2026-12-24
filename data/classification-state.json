@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "classificationVersion": 3,
-  "generatedAt": "2026-12-23T19:07:37.726Z",
+  "generatedAt": "2026-12-24T04:10:11.382Z",
   "taxonomyHash": "be360223b4ea0f2b441f50c1d2d5d73443d42c717dae21f0caa28166eb773ed2",
   "plugins": [
     {
@@ -1355,6 +1355,14 @@
       "name": "Dingen Today",
       "metadataHash": "7942c24d699c5349c8a469349e1bed8d09570287631f83654ad46f36919fcb7f",
       "types": []
+    },
+    {
+      "id": "app.myxstream",
+      "name": "myXstream",
+      "metadataHash": "bee9e126e1fbc41e7a46b9fab721b258fbdc10213dfec6cf9b16f8edf76d76d4",
+      "types": [
+        "audio"
+      ]
     },
     {
       "id": "app.tapzap",
@@ -4737,6 +4745,12 @@
       "types": []
     },
     {
+      "id": "cryptosquid.wormhole",
+      "name": "Wormhole",
+      "metadataHash": "0680a3a1f3fe785a4c149bb14c04d6f400ea166b6a4f23fb437cb1984656f8a7",
+      "types": []
+    },
+    {
       "id": "cschaba.omaipsum",
       "name": "OmaIpsum",
       "metadataHash": "6303416688a9cc13950bdd4dece3b4392f3d6cfc071682c53ca08d1499b4acc7",
@@ -5109,6 +5123,12 @@
       "id": "data-budget",
       "name": "Data Budget",
       "metadataHash": "6bc285082791244ece7ea4551e18ed4760d57e5c300562953bbd6c0541a4d330",
+      "types": []
+    },
+    {
+      "id": "dataforxyz.qr-handler",
+      "name": "QR Handler",
+      "metadataHash": "937add4bccfa4e13d9904e0645ccf7af54d487a75d82e2b7e6b748622bc0aa69",
       "types": []
     },
     {
@@ -6519,6 +6539,12 @@
       "types": [
         "weather"
       ]
+    },
+    {
+      "id": "echothreellc.omarpn-launcher",
+      "name": "OmaRPN",
+      "metadataHash": "38287fe89c96ec697812909a42c6a7c38713e4e3cd8e610fb61b4a91134ed153",
+      "types": []
     },
     {
       "id": "ecylmz.omarchy-pulse",
@@ -11924,6 +11950,14 @@
       "types": []
     },
     {
+      "id": "io.github.broken-branch.liminal",
+      "name": "Liminal",
+      "metadataHash": "4b2864991484690784a4981dcd5ac3aebd2b5956ce2b68098adb7d6948b9ea1b",
+      "types": [
+        "lock-screen"
+      ]
+    },
+    {
       "id": "io.github.broken-branch.theoria",
       "name": "Theoria",
       "metadataHash": "66bc45ab2320b6e06b4ef159e9a60fb0be62c8f7863bbb91939254a316908076",
@@ -13305,6 +13339,14 @@
       "name": "Omarchy Lacquer",
       "metadataHash": "a8a62f2674c50478f3b20abb259897b7b334ada9c05637f4c147307f3f87640e",
       "types": []
+    },
+    {
+      "id": "io.github.dev-fcastro.companion",
+      "name": "Companion",
+      "metadataHash": "1212db63dd149b9542127f856e3c1133009d6bb90025e4e2ef5037cf42c08b88",
+      "types": [
+        "ai-chat"
+      ]
     },
     {
       "id": "io.github.devanshu.omaspot",
@@ -18795,7 +18837,7 @@
     {
       "id": "io.github.martiyanov.lmon",
       "name": "lmon — system pulse",
-      "metadataHash": "ca8be2f8c412743537b062fd4b37a6a3f34ef84588521991053e172b94196545",
+      "metadataHash": "3cf26edef471f33b59d3e3010475263fe9c3dd6573db7558a2de1493d5d2918c",
       "types": []
     },
     {
@@ -19730,6 +19772,12 @@
       "types": [
         "system-monitor"
       ]
+    },
+    {
+      "id": "io.github.ne0vo1d.omarchy-airplay",
+      "name": "AirPlay Mirror",
+      "metadataHash": "64674f6639d3fb04168472e1ebffd75d297c77122057474ceb5d6facfde17c25",
+      "types": []
     },
     {
       "id": "io.github.nearcritical.window-bar",
@@ -24286,7 +24334,7 @@
     {
       "id": "io.github.vdrmrt.orbit",
       "name": "Orbit Layout",
-      "metadataHash": "2481701380a6e3048376630ea98f695b82bbca2a1470ceb3e04fcff0ded22e95",
+      "metadataHash": "4d4461aace44898b2017228d8c2e9916b698003dacb94baa1e964c7679c6f273",
       "types": []
     },
     {
@@ -24430,6 +24478,12 @@
       "types": []
     },
     {
+      "id": "io.github.vitorsavedra.climate",
+      "name": "Climate",
+      "metadataHash": "a0772fb47faf2a2e4ff7188edbaf22014f48f4e0c51960a574cda03dcac87dff",
+      "types": []
+    },
+    {
       "id": "io.github.vivek.screen-rotate",
       "name": "Screen Rotate",
       "metadataHash": "2bc7c97b132bc12beefdbd1c7010847accacc05f4b91fba9ee34b6261b7d709f",
@@ -24512,7 +24566,9 @@
       "id": "io.github.vuhungthang.monitor-studio",
       "name": "Monitor Studio",
       "metadataHash": "32027496a392fd9f0513ec1b3f38724ad976e6b26ce505d8c1b58d93c1b2beff",
-      "types": []
+      "types": [
+        "display-monitors"
+      ]
     },
     {
       "id": "io.github.vuhungthang.pet-studio",
@@ -31204,6 +31260,14 @@
       ]
     },
     {
+      "id": "newtorob.logit",
+      "name": "Logit",
+      "metadataHash": "b92c8a0d0615ff6f77b21bd12ae61625afe3b1db0ed90bfd728facc81c67fdd9",
+      "types": [
+        "system-monitor"
+      ]
+    },
+    {
       "id": "newtorob.portal",
       "name": "Portal",
       "metadataHash": "9e0ada0b4483224f7795b9158f544806a93cbc250a1f5300218d3c796005c14b",
@@ -31725,6 +31789,12 @@
       "id": "novuon.tableau",
       "name": "Tableau",
       "metadataHash": "ac8b009769750c1f50b508d3aa90998c0b0cb256aa0cfbe7677d84e540cbf2ac",
+      "types": []
+    },
+    {
+      "id": "nrtzhou.autossh",
+      "name": "Autossh",
+      "metadataHash": "de320c0d7da231c09533376eb1327427c20081f36735f50286df67d1a934a63a",
       "types": []
     },
     {
@@ -35367,7 +35437,9 @@
       "id": "robbie.power-menu",
       "name": "Power Menu",
       "metadataHash": "e3c84c8a63b3cdbf9342b8c39f4e01b8939405f45d9bcbae270cc8b0c0342532",
-      "types": []
+      "types": [
+        "power-menu"
+      ]
     },
     {
       "id": "robbie.siliscope",

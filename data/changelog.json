@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "week": "2026-W52",
-  "generatedAt": "2026-12-23T19:07:37.726Z",
+  "generatedAt": "2026-12-24T04:10:11.382Z",
   "changes": [
     {
       "typeId": "docks",
@@ -317,6 +317,45 @@
       "current": {
         "id": "omaconnect",
         "name": "OmaConnect"
+      }
+    },
+    {
+      "typeId": "audio",
+      "typeName": "System Audio",
+      "kind": "displaced",
+      "previous": {
+        "id": "jakubkozera.audio-mixer",
+        "name": "Audio Mixer"
+      },
+      "current": {
+        "id": "io.github.t3lluz.sonus",
+        "name": "Sonus"
+      }
+    },
+    {
+      "typeId": "translation",
+      "typeName": "Translation",
+      "kind": "displaced",
+      "previous": {
+        "id": "jankeesvw.text-transform",
+        "name": "Text Transform"
+      },
+      "current": {
+        "id": "io.github.legibet.popup-translator",
+        "name": "Popup Translator"
+      }
+    },
+    {
+      "typeId": "keyboard-layouts",
+      "typeName": "Keyboard Layout Switching",
+      "kind": "displaced",
+      "previous": {
+        "id": "lef.keyboard-layout",
+        "name": "Keyboard Layout"
+      },
+      "current": {
+        "id": "io.github.ilyazar.keyboard-layout",
+        "name": "Keyboard Layout Pulse"
       }
     }
   ],
@@ -673,6 +712,106 @@
       "current": {
         "id": "brianirish.mouse-battery",
         "name": "Mouse battery"
+      }
+    },
+    {
+      "typeId": "music-players",
+      "typeName": "Music Players",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.davydotcom.control4",
+        "name": "Control4"
+      }
+    },
+    {
+      "typeId": "audio",
+      "typeName": "System Audio",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "jakubkozera.audio-mixer",
+        "name": "Audio Mixer"
+      }
+    },
+    {
+      "typeId": "lock-screen",
+      "typeName": "Lock Screen Appearance",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "foamy.lock",
+        "name": "Foamy Lock"
+      }
+    },
+    {
+      "typeId": "timers-alarms",
+      "typeName": "Countdown Timers",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "gdeyoung.timepiece",
+        "name": "Time Piece"
+      }
+    },
+    {
+      "typeId": "tasks",
+      "typeName": "Task Lists",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.erscheinung.todoist-today",
+        "name": "Todoist Today"
+      }
+    },
+    {
+      "typeId": "gaming",
+      "typeName": "Gaming Mode",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "dagelf.vampireslayer",
+        "name": "Vampire Slayer"
+      }
+    },
+    {
+      "typeId": "translation",
+      "typeName": "Translation",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "jankeesvw.text-transform",
+        "name": "Text Transform"
+      }
+    },
+    {
+      "typeId": "keyboard-layouts",
+      "typeName": "Keyboard Layout Switching",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "lef.keyboard-layout",
+        "name": "Keyboard Layout"
+      }
+    },
+    {
+      "typeId": "endpoint-monitoring",
+      "typeName": "Endpoint & Service Monitoring",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "io.github.majkelll.omarchy-remote-servers",
+        "name": "Remote servers"
+      }
+    },
+    {
+      "typeId": "dev-ports",
+      "typeName": "Dev Ports",
+      "kind": "new-runner-up",
+      "previous": null,
+      "current": {
+        "id": "reidenxerx.cockpit",
+        "name": "Cockpit"
       }
     }
   ],
