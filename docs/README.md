@@ -14,6 +14,7 @@ The published [methodology page](https://omapicks.com/methodology/) has the exac
 
 Each record explains why a methodology version changed.
 
+- [2.1.0: scope Network Traffic to this computer](methodology-2.1.0.md)
 - [2.0.0: compatibility-gated, quality-led recommendations](methodology-2.0.0.md)
 - [1.5.0: keep a changed pick while it is re-checked](methodology-1.5.0.md)
 - [1.4.0: compare choices for the same task](methodology-1.4.0.md)

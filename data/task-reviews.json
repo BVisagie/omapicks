@@ -6049,6 +6049,42 @@
       }
     },
     {
+      "pluginId": "cyberzensec.opnsense",
+      "typeId": "firewall",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [],
+      "constraints": [],
+      "reason": "Reads rule counts, active pf states and recent firewall log entries from a remote OPNsense appliance through a read-only API user; it cannot inspect, add or remove local host firewall rules.",
+      "reviewedAt": "2026-12-31",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/CyberZenSec/omarchy-opnsense/blob/152b8a341367a24c460c5cc0fd325f8e7bc2e719/README.md",
+        "revision": "152b8a341367a24c460c5cc0fd325f8e7bc2e719",
+        "path": "README.md",
+        "sha256": "8a286170b5051a2f56168d58c4d13941a686ef8ee47297aa8d3107d245905303",
+        "evidence": "README.md lines 3-7:\nAn [Omarchy](https://omarchy.org/) shell bar plugin that shows your OPNsense\nfirewall at a glance: health checks for gateways, WAN public IP and live network\ntraffic throughput, CPU and memory, interface/device/rule counts, and a recent\nfirewall connection log summary — read over the OPNsense API with a pinned\ncertificate and a read-only API user.\n\nREADME.md lines 19-20:\n  - **Uptime**, **CPU**, **memory**, **interfaces up/total**, **devices** (ARP),\n    **rules** and active **connections** (pf states / limit) count.\n\nREADME.md lines 25-26:\n  - **Recent firewall log** with blocked/passed counts and the latest entries\n    (sanitized and rendered as plain text).\n\nREADME.md lines 39-40:\n- **Read-only by design:** the helper only sends GET requests to fixed API\n  paths. Every change is made in the real OPNsense web GUI, opened in one click.\n\nREADME.md lines 86-87:\n   Add `System: Deny config write` to guarantee the key cannot change anything.\n   An endpoint you lack shows up as missing data; the rest keeps working."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/CyberZenSec/omarchy-opnsense/blob/152b8a341367a24c460c5cc0fd325f8e7bc2e719/README.md",
+          "revision": "152b8a341367a24c460c5cc0fd325f8e7bc2e719",
+          "path": "README.md",
+          "sha256": "8a286170b5051a2f56168d58c4d13941a686ef8ee47297aa8d3107d245905303",
+          "evidence": "README.md lines 3-7:\nAn [Omarchy](https://omarchy.org/) shell bar plugin that shows your OPNsense\nfirewall at a glance: health checks for gateways, WAN public IP and live network\ntraffic throughput, CPU and memory, interface/device/rule counts, and a recent\nfirewall connection log summary — read over the OPNsense API with a pinned\ncertificate and a read-only API user.\n\nREADME.md lines 19-20:\n  - **Uptime**, **CPU**, **memory**, **interfaces up/total**, **devices** (ARP),\n    **rules** and active **connections** (pf states / limit) count.\n\nREADME.md lines 25-26:\n  - **Recent firewall log** with blocked/passed counts and the latest entries\n    (sanitized and rendered as plain text).\n\nREADME.md lines 39-40:\n- **Read-only by design:** the helper only sends GET requests to fixed API\n  paths. Every change is made in the real OPNsense web GUI, opened in one click.\n\nREADME.md lines 86-87:\n   Add `System: Deny config write` to guarantee the key cannot change anything.\n   An endpoint you lack shows up as missing data; the rest keeps working."
+        },
+        {
+          "url": "https://github.com/CyberZenSec/omarchy-opnsense/blob/152b8a341367a24c460c5cc0fd325f8e7bc2e719/scripts/opnsense.py",
+          "revision": "152b8a341367a24c460c5cc0fd325f8e7bc2e719",
+          "path": "scripts/opnsense.py",
+          "sha256": "0028367383d48776b71f358231dc9c881d9d73906cb1de68222f4d038c88249a",
+          "evidence": "scripts/opnsense.py lines 10-11:\nThe API key is sent with HTTP Basic auth. GET requests only. No redirects.\nTLS requires either a pinned SHA-256 certificate fingerprint (default) or a\n\nscripts/opnsense.py lines 744-756:\n    obj = fetch(\"rules\", \"/api/firewall/filter/searchRule\")\n    if obj is not None:\n        n = parse_rules(obj)\n        if n is not None:\n            result[\"rules\"] = n\n\n    obj = fetch(\"states\", \"/api/diagnostics/firewall/pf_states\")\n    if obj is not None:\n        st = parse_pf_states(obj)\n        if st[\"current\"] is not None:\n            result[\"states\"] = st[\"current\"]\n        if st[\"limit\"] is not None:\n            result[\"states_limit\"] = st[\"limit\"]"
+        }
+      ],
+      "metadataHash": "db50170e5bfdadd67f5679388f01d0b744e786d2994411e5bc4fe33078867f9a",
+      "contractVersion": 3
+    },
+    {
       "pluginId": "illegalstudio.omarchy-firewall",
       "typeId": "firewall",
       "contractVersion": 3,
@@ -10471,20 +10507,63 @@
       }
     },
     {
+      "pluginId": "cyberzensec.opnsense",
+      "typeId": "network-diagnostics",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [],
+      "constraints": [
+        "WAN rates appear in the popup and are calculated between status samples. The popup refreshes status every three seconds while open."
+      ],
+      "reason": "Monitors a remote OPNsense firewall appliance's WAN throughput, gateway delay/loss, pf state counts and firewall log over its API rather than this computer's local network interfaces.",
+      "reviewedAt": "2026-12-31",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/CyberZenSec/omarchy-opnsense/blob/152b8a341367a24c460c5cc0fd325f8e7bc2e719/README.md",
+        "revision": "152b8a341367a24c460c5cc0fd325f8e7bc2e719",
+        "path": "README.md",
+        "sha256": "8a286170b5051a2f56168d58c4d13941a686ef8ee47297aa8d3107d245905303",
+        "evidence": "README.md lines 3-7:\nAn [Omarchy](https://omarchy.org/) shell bar plugin that shows your OPNsense\nfirewall at a glance: health checks for gateways, WAN public IP and live network\ntraffic throughput, CPU and memory, interface/device/rule counts, and a recent\nfirewall connection log summary — read over the OPNsense API with a pinned\ncertificate and a read-only API user.\n\nREADME.md lines 16-26:\n- **Popup card (left click):**\n  - **Public IP** of the WAN interface.\n  - **WAN traffic** download/upload rate, computed between refreshes.\n  - **Uptime**, **CPU**, **memory**, **interfaces up/total**, **devices** (ARP),\n    **rules** and active **connections** (pf states / limit) count.\n  - **Firmware** version, with the available update highlighted when OPNsense\n    reports a newer release (`product_version` → `product_latest`).\n  - **Gateways** with status, delay and loss, mapped from OPNsense's\n    `status_translated` so healthy `none` gateways show as online.\n  - **Recent firewall log** with blocked/passed counts and the latest entries\n    (sanitized and rendered as plain text).\n\nREADME.md lines 29-36:\n- **Live while open:** the popup refreshes status every 3 seconds and the log\n  every 6 seconds while it is open, so WAN throughput and block/pass counts stay\n  current.\n- **Quiet while closed:** no periodic timers while the popup is closed; queries\n  once at startup and again when the popup opens. If a refresh fails or times\n  out (firewall booting, VPN not up yet), it retries automatically with\n  15 → 30 → 60 s backoff until the first good response. Optional periodic\n  refresh (`refreshMinutes`)."
+      },
+      "sources": [
+        {
+          "url": "https://github.com/CyberZenSec/omarchy-opnsense/blob/152b8a341367a24c460c5cc0fd325f8e7bc2e719/README.md",
+          "revision": "152b8a341367a24c460c5cc0fd325f8e7bc2e719",
+          "path": "README.md",
+          "sha256": "8a286170b5051a2f56168d58c4d13941a686ef8ee47297aa8d3107d245905303",
+          "evidence": "README.md lines 3-7:\nAn [Omarchy](https://omarchy.org/) shell bar plugin that shows your OPNsense\nfirewall at a glance: health checks for gateways, WAN public IP and live network\ntraffic throughput, CPU and memory, interface/device/rule counts, and a recent\nfirewall connection log summary — read over the OPNsense API with a pinned\ncertificate and a read-only API user.\n\nREADME.md lines 16-26:\n- **Popup card (left click):**\n  - **Public IP** of the WAN interface.\n  - **WAN traffic** download/upload rate, computed between refreshes.\n  - **Uptime**, **CPU**, **memory**, **interfaces up/total**, **devices** (ARP),\n    **rules** and active **connections** (pf states / limit) count.\n  - **Firmware** version, with the available update highlighted when OPNsense\n    reports a newer release (`product_version` → `product_latest`).\n  - **Gateways** with status, delay and loss, mapped from OPNsense's\n    `status_translated` so healthy `none` gateways show as online.\n  - **Recent firewall log** with blocked/passed counts and the latest entries\n    (sanitized and rendered as plain text).\n\nREADME.md lines 29-36:\n- **Live while open:** the popup refreshes status every 3 seconds and the log\n  every 6 seconds while it is open, so WAN throughput and block/pass counts stay\n  current.\n- **Quiet while closed:** no periodic timers while the popup is closed; queries\n  once at startup and again when the popup opens. If a refresh fails or times\n  out (firewall booting, VPN not up yet), it retries automatically with\n  15 → 30 → 60 s backoff until the first good response. Optional periodic\n  refresh (`refreshMinutes`)."
+        },
+        {
+          "url": "https://github.com/CyberZenSec/omarchy-opnsense/blob/152b8a341367a24c460c5cc0fd325f8e7bc2e719/scripts/opnsense.py",
+          "revision": "152b8a341367a24c460c5cc0fd325f8e7bc2e719",
+          "path": "scripts/opnsense.py",
+          "sha256": "0028367383d48776b71f358231dc9c881d9d73906cb1de68222f4d038c88249a",
+          "evidence": "scripts/opnsense.py lines 378-395:\ndef parse_wan_stats(obj, wan_ip):\n    out = {\"rx\": None, \"tx\": None}\n    if not isinstance(obj, dict):\n        return out\n    stats = obj.get(\"statistics\")\n    if not isinstance(stats, dict):\n        stats = obj\n    chosen = None\n    for key, entry in stats.items():\n        if not isinstance(entry, dict):\n            continue\n        k = str(key)\n        addr = str(entry.get(\"address\") or \"\")\n        if (wan_ip and addr == wan_ip) or (wan_ip and wan_ip in k) or \"[WAN]\" in k:\n            chosen = entry\n            if addr == wan_ip:\n                break\n    if chosen is None:\n\nscripts/opnsense.py lines 695-704:\n    obj = fetch(\"interfaces\", \"/api/interfaces/overview/interfacesInfo\")\n    if obj is not None:\n        up, total, wan_ip = parse_interfaces(obj)\n        result[\"ifaces_up\"] = up\n        result[\"ifaces_total\"] = total\n        result[\"wan_ip\"] = wan_ip\n\n    obj = fetch(\"gateways\", \"/api/routes/gateway/status\")\n    if obj is not None:\n        result[\"gateways\"] = parse_gateways(obj)\n\nscripts/opnsense.py lines 720-726:\n    obj = fetch(\"statistics\", \"/api/diagnostics/interface/getInterfaceStatistics\")\n    if obj is not None:\n        st = parse_wan_stats(obj, result[\"wan_ip\"])\n        if st[\"rx\"] is not None:\n            result[\"wan_rx\"] = st[\"rx\"]\n        if st[\"tx\"] is not None:\n            result[\"wan_tx\"] = st[\"tx\"]\n\nscripts/opnsense.py lines 750-756:\n    obj = fetch(\"states\", \"/api/diagnostics/firewall/pf_states\")\n    if obj is not None:\n        st = parse_pf_states(obj)\n        if st[\"current\"] is not None:\n            result[\"states\"] = st[\"current\"]\n        if st[\"limit\"] is not None:\n            result[\"states_limit\"] = st[\"limit\"]"
+        },
+        {
+          "url": "https://github.com/CyberZenSec/omarchy-opnsense/blob/152b8a341367a24c460c5cc0fd325f8e7bc2e719/BarWidget.qml",
+          "revision": "152b8a341367a24c460c5cc0fd325f8e7bc2e719",
+          "path": "BarWidget.qml",
+          "sha256": "0c41fd5856e6a0b8e41da2d5e3d2f4eaa53953a5285444628bebe2fd5107c123",
+          "evidence": "BarWidget.qml lines 178-192:\n    var rx = clampNumber(obj.wan_rx, -1, 1e15, -1)\n    var tx = clampNumber(obj.wan_tx, -1, 1e15, -1)\n    var nowMs = Date.now()\n    if (rx >= 0 && tx >= 0 && root.lastRx >= 0 && root.lastTx >= 0 && root.lastSampleMs > 0) {\n      var dt = (nowMs - root.lastSampleMs) / 1000\n      if (dt > 0.5) {\n        var drx = rx - root.lastRx\n        var dtx = tx - root.lastTx\n        if (drx >= 0) root.wanRxBps = drx / dt\n        if (dtx >= 0) root.wanTxBps = dtx / dt\n      }\n    }\n    if (rx >= 0) root.lastRx = rx\n    if (tx >= 0) root.lastTx = tx\n    if (rx >= 0 || tx >= 0) root.lastSampleMs = nowMs\n\nBarWidget.qml lines 287-316:\n  onPopupOpenChanged: {\n    if (popupOpen) {\n      refresh()\n      refreshLog()\n    }\n  }\n\n  Component.onCompleted: refresh()\n\n  // Optional periodic refresh while the widget sits idle (off by default).\n  Timer {\n    interval: root.refreshMinutes * 60000\n    repeat: true\n    running: root.refreshMinutes > 0 && root.visible\n    onTriggered: root.refresh()\n  }\n\n  // While the popup is open, keep WAN traffic and log counts live. Stops\n  // completely when the popup closes, so the idle bar spawns nothing.\n  property int popupTick: 0\n  Timer {\n    interval: 3000\n    repeat: true\n    running: root.popupOpen\n    onTriggered: {\n      root.popupTick = root.popupTick + 1\n      root.refresh()\n      if (root.popupTick % 2 === 0) root.refreshLog()\n    }\n  }"
+        }
+      ],
+      "metadataHash": "db50170e5bfdadd67f5679388f01d0b744e786d2994411e5bc4fe33078867f9a",
+      "contractVersion": 2
+    },
+    {
       "pluginId": "davedes.netspeed",
       "typeId": "network-diagnostics",
-      "contractVersion": 1,
-      "metadataHash": "59a1685582f998c39def09bbf81f6d07581c8b3d361497eb43e0aad6debbf329",
       "decision": "qualified",
       "role": "core",
       "capabilities": [
-        "inspect-network-activity"
+        "inspect-host-network-activity"
       ],
       "constraints": [
         "Per-app usage tracks established TCP sockets via ss only; QUIC/UDP traffic is excluded from per-app attribution (though counted in interface throughput) and session totals reset on shell restart."
       ],
       "reason": "Monitors real-time download and upload throughput from /proc/net/dev in the bar with a details dropdown showing a live throughput chart, per-interface totals, connection metadata and per-app TCP activity.",
-      "reviewedAt": "2026-12-16",
+      "reviewedAt": "2026-12-31",
       "provenance": "repository-evidence",
       "source": {
         "url": "https://github.com/Davedes83/omarchy-netspeed-plugin/blob/767ecc0eb2983a113351302688d4640521ff455e/README.md",
@@ -10492,7 +10571,9 @@
         "path": "README.md",
         "sha256": "acce548cb5d3383d1fba4f873eae03372f5003fdc90a7693720326a121dd0a4f",
         "evidence": "README.md lines 7-7:\nA real-time network speed widget for the Omarchy bar. Shows live download and upload speeds in your shell status bar, with a themed details dropdown covering the traffic chart, connection details, and per-app usage.\n\nREADME.md lines 11-22:\n- **Live Speed Monitoring** — Real-time download and upload speeds from `/proc/net/dev`\n- **Smoothed Display** — Exponential moving average prevents jittery speed numbers\n- **Smart Formatting** — Auto-scales from B/s to TiB/s (binary units: KiB, MiB, GiB, TiB)\n- **Configurable Interval** — Adjust sampling rate via settings (default: 2000ms)\n- **Resizable Font** — Scroll to fine-tune the widget font size\n- **Total Counters** — Hover for cumulative RX/TX totals and per-interface breakdown\n- **Tunnel-aware** — VPN and container interfaces are excluded by default so a WireGuard/Tailscale session is not counted twice; pin the exact set with `interfaces`\n- **Theme-Aware Dropdown** — One click opens a fully Omarchy-styled panel coloured entirely from your active theme (no hardcoded colours):\n  - **Hero** — Connection name, live state (e.g. CONNECTED), and refresh/close buttons\n  - **Live Throughput Chart** — Stacked down/up traffic with a **5 / 15 / 30-minute window selector**\n  - **Connection Details** — SSID, signal, band, `iw` link rate, security, IP, gateway, DNS, status, MAC, MTU, DHCP lease, driver, metered flag\n  - **Per-App Usage** — Live down/up rates + session totals and connection counts per app (TCP socket attribution)\n\nREADME.md lines 116-119:\n- Speeds and session totals come from live TCP sockets sampled via `ss` (default every 1.5s)\n- Totals accumulate for the current session and reset when the shell/widget restarts\n- Only established sockets are sampled. A socket only moves bytes once it is established, so nothing is lost, and the connection count reflects live connections instead of every `SYN-SENT`/`TIME-WAIT` transient\n- Only TCP sockets are attributed; QUIC/UDP traffic (e.g. YouTube or Google over HTTP/3) is not visible per-app, so apps doing heavy QUIC can look quiet while the bar still shows the real throughput"
-      }
+      },
+      "metadataHash": "59a1685582f998c39def09bbf81f6d07581c8b3d361497eb43e0aad6debbf329",
+      "contractVersion": 2
     },
     {
       "pluginId": "davedes.omcontrol",
@@ -10500,13 +10581,13 @@
       "decision": "qualified",
       "role": "substantial-secondary",
       "capabilities": [
-        "inspect-network-activity"
+        "inspect-host-network-activity"
       ],
-      "reason": "Shows live upload and download rates by interface, charts traffic over time and lists open socket counts for an app.",
       "constraints": [
         "Totals exclude loopback and some virtual interfaces. Per-app transfer rates cover TCP only and can be turned off."
       ],
-      "reviewedAt": "2026-12-24",
+      "reason": "Shows live upload and download rates by interface, charts traffic over time and lists open socket counts for an app.",
+      "reviewedAt": "2026-12-31",
       "provenance": "repository-evidence",
       "source": {
         "url": "https://github.com/Davedes83/OmaControl/blob/d4f9e09ec35e6234687c7dc06d7dac3707c6b0c4/ui/HardwarePage.qml",
@@ -10546,7 +10627,7 @@
         }
       ],
       "metadataHash": "6c570d8f2924bf1e3fc6bc7ceb4f856ba2b12db153ebaec2b5cc46b2dfd0aca2",
-      "contractVersion": 1
+      "contractVersion": 2
     },
     {
       "pluginId": "dev.bvisagie.quadrant",
@@ -10554,13 +10635,13 @@
       "decision": "qualified",
       "role": "substantial-secondary",
       "capabilities": [
-        "inspect-network-activity"
+        "inspect-host-network-activity"
       ],
-      "reason": "The Network tab graphs download and upload rates for the selected interface and shows traffic by process.",
       "constraints": [
         "Process estimates use visible TCP sockets. VPNs can affect attribution, and UDP and other users’ traffic can appear under Other traffic."
       ],
-      "reviewedAt": "2026-12-24",
+      "reason": "The Network tab graphs download and upload rates for the selected interface and shows traffic by process.",
+      "reviewedAt": "2026-12-31",
       "provenance": "repository-evidence",
       "source": {
         "url": "https://github.com/BVisagie/omarchy-quadrant/blob/c49be532715ad6fd0084047fe3fd9debc06b4dab/tabs/NetworkTab.qml",
@@ -10593,7 +10674,7 @@
         }
       ],
       "metadataHash": "c4992f16fa8636682d7e820ba3c0c2eb4c6d29afa80721692beaff328140fea0",
-      "contractVersion": 1
+      "contractVersion": 2
     },
     {
       "pluginId": "io.github.diegopluna.argus",
@@ -10601,13 +10682,13 @@
       "decision": "qualified",
       "role": "substantial-secondary",
       "capabilities": [
-        "inspect-network-activity"
+        "inspect-host-network-activity"
       ],
-      "reason": "The NET tab charts live download and upload rates for each interface and the computer as a whole.",
       "constraints": [
         "Totals exclude virtual interfaces when Argus detects a physical one."
       ],
-      "reviewedAt": "2026-12-23",
+      "reason": "The NET tab charts live download and upload rates for each interface and the computer as a whole.",
+      "reviewedAt": "2026-12-31",
       "provenance": "repository-evidence",
       "source": {
         "url": "https://github.com/diegopluna/omarchy-argus/blob/62fa292c75f4cbd93ee453adbc363feedbf4e4ba/README.md",
@@ -10633,7 +10714,7 @@
         }
       ],
       "metadataHash": "7dc01caf54235cadf21ba0c6f31a1ea9359e4658f1f6e7922f9bb8bb589fa4b0",
-      "contractVersion": 1
+      "contractVersion": 2
     },
     {
       "pluginId": "io.github.tammyx44.omaglimpse",
@@ -10736,13 +10817,13 @@
       "decision": "qualified",
       "role": "substantial-secondary",
       "capabilities": [
-        "inspect-network-activity"
+        "inspect-host-network-activity"
       ],
-      "reason": "The Monitor tab shows live upload and download speeds, connections by app and rates for each network interface.",
       "constraints": [
         "While open, the tab can show command lines for your own processes. App speeds depend on the byte counts reported by ss. Remote DNS lookups are optional."
       ],
-      "reviewedAt": "2026-12-24",
+      "reason": "The Monitor tab shows live upload and download speeds, connections by app and rates for each network interface.",
+      "reviewedAt": "2026-12-31",
       "provenance": "repository-evidence",
       "source": {
         "url": "https://github.com/uBruckhaus/omarchy-wlan-monitor/blob/9558a04a0470184805752f3258d91c111bb36768/README.md",
@@ -10775,7 +10856,7 @@
         }
       ],
       "metadataHash": "f0263eaededcb96babc03c2844fcdbb96b36acee50af91d85ce945461b552ae5",
-      "contractVersion": 1
+      "contractVersion": 2
     },
     {
       "pluginId": "vitals",
@@ -15950,6 +16031,42 @@
         "sha256": "a6811bd7154cad71524a28c02c674f4207344bf38d78d29ce947e56d647b4c08",
         "evidence": "README.md lines 3-8:\nA system monitor for the [Omarchy](https://omarchy.org) bar, in the spirit of\nBjango's [iStat Menus](https://bjango.com/mac/istatmenus/): CPU, GPU, memory,\ndisk, network, temperatures, fans, power and battery stats at a glance. Compact readouts with\nlive mini graphs sit in the bar; clicking one opens a panel with history graphs,\nring gauges, sensors and the top processes, one tab per module. Everything it\nshows, in the bar and in the panel, is configurable from inside the panel.\n\nREADME.md lines 20-24:\n| Module  | Bar readout                         | Panel                                                                 |\n|---------|-------------------------------------|-----------------------------------------------------------------------|\n| CPU     | glyph · user/system or power history · % or W | User/system history, package power, per-core rings, load, uptime, top processes |\n| GPU     | one readout per GPU · load or power history · % or W | Its own tab, with aligned load and VRAM histories when reported, and the processes using each card |\n| Memory  | glyph · used history · %            | Swap, memory and memory pressure rings, breakdown, processes          |"
       }
+    },
+    {
+      "pluginId": "cyberzensec.opnsense",
+      "typeId": "system-monitor",
+      "decision": "related",
+      "role": "integration",
+      "capabilities": [],
+      "constraints": [],
+      "reason": "Reports CPU, memory and uptime from a remote OPNsense firewall appliance rather than this computer's local CPU and memory usage.",
+      "reviewedAt": "2026-12-31",
+      "provenance": "repository-evidence",
+      "source": {
+        "url": "https://github.com/CyberZenSec/omarchy-opnsense/blob/152b8a341367a24c460c5cc0fd325f8e7bc2e719/README.md",
+        "revision": "152b8a341367a24c460c5cc0fd325f8e7bc2e719",
+        "path": "README.md",
+        "sha256": "8a286170b5051a2f56168d58c4d13941a686ef8ee47297aa8d3107d245905303",
+        "evidence": "README.md lines 3-7:\nAn [Omarchy](https://omarchy.org/) shell bar plugin that shows your OPNsense\nfirewall at a glance: health checks for gateways, WAN public IP and live network\ntraffic throughput, CPU and memory, interface/device/rule counts, and a recent\nfirewall connection log summary — read over the OPNsense API with a pinned\ncertificate and a read-only API user.\n\nREADME.md lines 19-20:\n  - **Uptime**, **CPU**, **memory**, **interfaces up/total**, **devices** (ARP),\n    **rules** and active **connections** (pf states / limit) count.\n\nREADME.md lines 76-76:\n   | Resources (CPU/memory/uptime) | `Diagnostics: System: Activity`, `Lobby: Dashboard` |"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/CyberZenSec/omarchy-opnsense/blob/152b8a341367a24c460c5cc0fd325f8e7bc2e719/README.md",
+          "revision": "152b8a341367a24c460c5cc0fd325f8e7bc2e719",
+          "path": "README.md",
+          "sha256": "8a286170b5051a2f56168d58c4d13941a686ef8ee47297aa8d3107d245905303",
+          "evidence": "README.md lines 3-7:\nAn [Omarchy](https://omarchy.org/) shell bar plugin that shows your OPNsense\nfirewall at a glance: health checks for gateways, WAN public IP and live network\ntraffic throughput, CPU and memory, interface/device/rule counts, and a recent\nfirewall connection log summary — read over the OPNsense API with a pinned\ncertificate and a read-only API user.\n\nREADME.md lines 19-20:\n  - **Uptime**, **CPU**, **memory**, **interfaces up/total**, **devices** (ARP),\n    **rules** and active **connections** (pf states / limit) count.\n\nREADME.md lines 76-76:\n   | Resources (CPU/memory/uptime) | `Diagnostics: System: Activity`, `Lobby: Dashboard` |"
+        },
+        {
+          "url": "https://github.com/CyberZenSec/omarchy-opnsense/blob/152b8a341367a24c460c5cc0fd325f8e7bc2e719/scripts/opnsense.py",
+          "revision": "152b8a341367a24c460c5cc0fd325f8e7bc2e719",
+          "path": "scripts/opnsense.py",
+          "sha256": "0028367383d48776b71f358231dc9c881d9d73906cb1de68222f4d038c88249a",
+          "evidence": "scripts/opnsense.py lines 706-712:\n    obj = fetch(\"activity\", \"/api/diagnostics/activity/getActivity\")\n    if obj is not None:\n        r = parse_activity(obj)\n        if r[\"uptime\"]:\n            result[\"uptime\"] = r[\"uptime\"]\n        if r[\"cpu_pct\"] is not None:\n            result[\"cpu_pct\"] = r[\"cpu_pct\"]\n\nscripts/opnsense.py lines 728-736:\n    obj = fetch(\"resources\", \"/api/diagnostics/system/system_resources\")\n    if obj is not None:\n        r = parse_resources(obj)\n        if r[\"uptime\"]:\n            result[\"uptime\"] = r[\"uptime\"]\n        if r[\"cpu_pct\"] is not None:\n            result[\"cpu_pct\"] = r[\"cpu_pct\"]\n        if r[\"mem_pct\"] is not None:\n            result[\"mem_pct\"] = r[\"mem_pct\"]"
+        }
+      ],
+      "metadataHash": "db50170e5bfdadd67f5679388f01d0b744e786d2994411e5bc4fe33078867f9a",
+      "contractVersion": 2
     },
     {
       "pluginId": "davedes.omcontrol",

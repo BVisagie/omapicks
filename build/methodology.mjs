@@ -153,12 +153,60 @@ const DEFINITIONS = [
       verified: 0.08,
       installRateLowerBound: 0.07
     }
+  },
+  {
+    // Narrows Network Traffic (network-diagnostics) to this computer's local network
+    // interfaces (contract v2), treating remote router and firewall appliance monitors
+    // as related tools. Scoring, weights, freshness, compatibility gates, source evidence
+    // and selection rules are unchanged from 2.0.0. See docs/methodology-2.1.0.md.
+    version: "2.1.0",
+    hysteresis: 0,
+    priorStrength: 12,
+    evidence: { viewWeight: 0, viewCap: 0 },
+    scoring: {
+      model: "v2",
+      scaleQuantile: 0.99,
+      globalRankShare: 0.2,
+      localBlend: { maxWeight: 0.25, minCohort: 3, span: 20 },
+      damping: { hearts: 2, stars: 2, copies: 5 },
+      manualPriorK: 5,
+      unratedRatePriorFactor: 0.25,
+      secondaryFocusFactor: 0.95
+    },
+    normalization: { percentileShare: 0.2, scaleQuantile: 0.99 },
+    freshness: { halfLifeDays: 90, shippingShare: 0.2, shippingBonus: null },
+    verification: { rule: "coverage", updateUnverifiedCredit: 0.6 },
+    installRate: { minimumViews: 20, z: 1.96 },
+    eligibility: {
+      upstreamHealth: true,
+      requireHealthPassed: true,
+      omarchyCompat: true,
+      allowManualRoot: true,
+      reviewedTaskEvidence: true,
+      repositoryEvidence: true,
+      evidenceV2: true,
+      sourceMaxAgeDays: 8,
+      nonMaterialAuditQueueDays: 60,
+      nonMaterialAuditMaxDays: 90,
+      taskCoherence: true,
+      suppressInstallInGrace: true,
+      recheckGrace: { publications: 2, manifestKeys: ["entryPoints", "kinds"] }
+    },
+    selection: { displayedPicks: 3 },
+    weights: {
+      hearts: 0.32,
+      freshness: 0.22,
+      copies: 0.18,
+      stars: 0.13,
+      verified: 0.08,
+      installRateLowerBound: 0.07
+    }
   }
 ];
 
 const REGISTRY = new Map(DEFINITIONS.map((definition) => [definition.version, deepFreeze(definition)]));
 
-export const CURRENT_METHODOLOGY_VERSION = "2.0.0";
+export const CURRENT_METHODOLOGY_VERSION = "2.1.0";
 
 export function methodologyVersions() {
   return [...REGISTRY.keys()];

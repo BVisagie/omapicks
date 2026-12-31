@@ -112,8 +112,7 @@ test("a 1.0.0 snapshot renders its own weights and rules with newer code", () =>
   assert.throws(() => renderFixtureMethodology({ ...rankings, methodologyVersion: "9.9.9" }), /Unknown methodology version/);
 });
 
-test("methodology 2.0.0 is registered as current and renders its own quality-led rules", () => {
-  assert.equal(CURRENT_METHODOLOGY_VERSION, "2.0.0");
+test("methodology 2.0.0 remains immutable and renders its own quality-led rules", () => {
   const v2 = methodologyFor("2.0.0");
   assert.deepEqual(v2.weights, { hearts: 0.32, freshness: 0.22, copies: 0.18, stars: 0.13, verified: 0.08, installRateLowerBound: 0.07 });
   assert.equal(v2.scoring.model, "v2");
@@ -127,6 +126,21 @@ test("methodology 2.0.0 is registered as current and renders its own quality-led
   assert.match(page, /Methodology v2\.0\.0/);
   assert.match(page, /<span>Hearts<\/span>.*?<span class="pct">32%<\/span>/s);
   assert.match(page, /<span>Freshness<\/span>.*?<span class="pct">22%<\/span>/s);
+  assert.match(page, /90-day half-life/);
+  assert.match(page, /active Omarchy compatibility check/);
+});
+
+test("methodology 2.1.0 is registered as current and preserves v2 scoring and presentation rules", () => {
+  assert.equal(CURRENT_METHODOLOGY_VERSION, "2.1.0");
+  const v20 = methodologyFor("2.0.0");
+  const v21 = methodologyFor("2.1.0");
+  assert.deepEqual(v21.weights, v20.weights);
+  assert.deepEqual(v21.scoring, v20.scoring);
+  assert.deepEqual(v21.eligibility, v20.eligibility);
+  assert.deepEqual(v21.selection, v20.selection);
+  const page = renderFixtureMethodology({ methodologyVersion: "2.1.0", week: "2026-W53", generatedAt: "2026-12-31T18:00:00Z", types: [] });
+  assert.match(page, /Methodology v2\.1\.0/);
+  assert.match(page, /<span>Hearts<\/span>.*?<span class="pct">32%<\/span>/s);
   assert.match(page, /90-day half-life/);
   assert.match(page, /active Omarchy compatibility check/);
 });
