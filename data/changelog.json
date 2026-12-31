@@ -1,593 +1,60 @@
 {
   "schemaVersion": 1,
   "week": "2026-W53",
-  "generatedAt": "2026-12-28T16:52:19.019Z",
+  "generatedAt": "2026-12-31T18:12:42.015Z",
   "changes": [
-    {
-      "typeId": "system-monitor",
-      "typeName": "System Monitor",
-      "kind": "displaced",
-      "previous": {
-        "id": "crmne.omastats",
-        "name": "OmaStats"
-      },
-      "current": {
-        "id": "im0001gt.hw-tooltip",
-        "name": "Hardware Tooltip"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "music",
-      "typeName": "Media Controls",
-      "kind": "displaced",
-      "previous": {
-        "id": "crmne.mpris",
-        "name": "Media Controls + Album Art"
-      },
-      "current": {
-        "id": "animated.dock",
-        "name": "Animated Dock"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "battery",
-      "typeName": "Battery",
-      "kind": "displaced",
-      "previous": {
-        "id": "crmne.omastats",
-        "name": "OmaStats"
-      },
-      "current": {
-        "id": "io.github.diegopluna.argus",
-        "name": "Argus"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "network-diagnostics",
-      "typeName": "Network Traffic",
-      "kind": "displaced",
-      "previous": {
-        "id": "crmne.omastats",
-        "name": "OmaStats"
-      },
-      "current": {
-        "id": "davedes.omcontrol",
-        "name": "Omasense"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "brightness",
-      "typeName": "Screen Brightness",
-      "kind": "displaced",
-      "previous": {
-        "id": "crmne.hyprmoncfg",
-        "name": "hyprmoncfg: Multi-Monitor Manager for Omarchy"
-      },
-      "current": {
-        "id": "omnidisplay",
-        "name": "OmniDisplay"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "display-monitors",
-      "typeName": "Display & Monitors",
-      "kind": "displaced",
-      "previous": {
-        "id": "crmne.hyprmoncfg",
-        "name": "hyprmoncfg: Multi-Monitor Manager for Omarchy"
-      },
-      "current": {
-        "id": "im0001gt.screens",
-        "name": "Screens"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "notifications",
-      "typeName": "Notification History & Centers",
-      "kind": "displaced",
-      "previous": {
-        "id": "jankeesvw.notification-center",
-        "name": "Notification Center"
-      },
-      "current": {
-        "id": "foamy.notification-center",
-        "name": "Foamy Notification Center"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "lock-screen",
-      "typeName": "Lock Screen Appearance",
-      "kind": "displaced",
-      "previous": {
-        "id": "hello-lock",
-        "name": "Hello Lock"
-      },
-      "current": {
-        "id": "bibek.lock",
-        "name": "Better Lock"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "idle-sleep",
-      "typeName": "Idle & Sleep Settings",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.selfcrypto.power-saving",
-        "name": "Power Saving"
-      },
-      "current": {
-        "id": "eduard.power-timings",
-        "name": "Power Timings"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "calendar",
-      "typeName": "Calendar",
-      "kind": "displaced",
-      "previous": {
-        "id": "tmn73.calendar",
-        "name": "Calendar"
-      },
-      "current": {
-        "id": "sirwizardlizard.calendar",
-        "name": "CalDav Calendar"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "world-clocks",
-      "typeName": "World Clocks & Time Zones",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.saikomantisu.commandbar",
-        "name": "Command Bar"
-      },
-      "current": {
-        "id": "more-time",
-        "name": "More Time"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "tasks",
-      "typeName": "Task Lists",
-      "kind": "displaced",
-      "previous": {
-        "id": "crmne.todoist",
-        "name": "OmaTasks for Todoist"
-      },
-      "current": {
-        "id": "io.github.erscheinung.todoist-today",
-        "name": "Todoist Today"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "window-management",
-      "typeName": "Window Switching",
-      "kind": "displaced",
-      "previous": {
-        "id": "expose.window-overview",
-        "name": "Exposé"
-      },
-      "current": {
-        "id": "io.github.mtolhuys.fathom",
-        "name": "Fathom"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "ai-chat",
-      "typeName": "AI Chat",
-      "kind": "displaced",
-      "previous": {
-        "id": "omarchy-menu-omni",
-        "name": "Omarchy Menu Omni"
-      },
-      "current": {
-        "id": "atzingen.jarvis",
-        "name": "Jarvis"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "ai-api-usage",
-      "typeName": "AI & API Usage",
-      "kind": "displaced",
-      "previous": {
-        "id": "akitaonrails.ai-usagebar",
-        "name": "AI Usage"
-      },
-      "current": {
-        "id": "io.github.viganogabriele.agent-usage-plus",
-        "name": "AI Agent Usage Plus"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "prayer-times",
-      "typeName": "Prayer Times",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.salemsayed.omaprayers",
-        "name": "OmaPrayers"
-      },
-      "current": {
-        "id": "quran",
-        "name": "Quran"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "keyboard-layouts",
-      "typeName": "Keyboard Layout Switching",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.ilyazar.keyboard-layout",
-        "name": "Keyboard Layout Pulse"
-      },
-      "current": {
-        "id": "lef.keyboard-layout",
-        "name": "Keyboard Layout"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "screensavers",
-      "typeName": "Screensavers",
-      "kind": "displaced",
-      "previous": {
-        "id": "omarchy-undercover",
-        "name": "Omarchy Undercover"
-      },
-      "current": {
-        "id": "brianirish.screensaver",
-        "name": "Screensaver"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "phone-integration",
-      "typeName": "Phone Integration",
-      "kind": "displaced",
-      "previous": {
-        "id": "omaconnect",
-        "name": "OmaConnect"
-      },
-      "current": {
-        "id": "io.github.bethropolis.kcd",
-        "name": "Omarchy KCD"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "crypto-prices",
-      "typeName": "Cryptocurrency Prices",
-      "kind": "displaced",
-      "previous": {
-        "id": "grvc.stonks",
-        "name": "Stonks"
-      },
-      "current": {
-        "id": "io.github.alvmarrod.stocks",
-        "name": "Stocks"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "currency-conversion",
-      "typeName": "Currency Conversion",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.saikomantisu.commandbar",
-        "name": "Command Bar"
-      },
-      "current": {
-        "id": "io.github.itsgg.nodi",
-        "name": "Nodi"
-      },
-      "reason": "recheck-after-update"
-    }
-  ],
-  "runnerUpChanges": [
-    {
-      "typeId": "system-monitor",
-      "typeName": "System Monitor",
-      "kind": "displaced",
-      "previous": {
-        "id": "im0001gt.hw-tooltip",
-        "name": "Hardware Tooltip"
-      },
-      "current": {
-        "id": "davedes.omcontrol",
-        "name": "Omasense"
-      }
-    },
-    {
-      "typeId": "music",
-      "typeName": "Media Controls",
-      "kind": "displaced",
-      "previous": {
-        "id": "animated.dock",
-        "name": "Animated Dock"
-      },
-      "current": {
-        "id": "io.github.ofa14-prog.dynamic-island",
-        "name": "Dynamic Island"
-      }
-    },
-    {
-      "typeId": "battery",
-      "typeName": "Battery",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.diegopluna.argus",
-        "name": "Argus"
-      },
-      "current": {
-        "id": "dev.bvisagie.quadrant",
-        "name": "Quadrant"
-      }
-    },
     {
       "typeId": "clipboard",
       "typeName": "Clipboard",
       "kind": "displaced",
       "previous": {
-        "id": "io.github.saikomantisu.commandbar",
-        "name": "Command Bar"
-      },
-      "current": {
-        "id": "vinicgobbi.clipboard",
-        "name": "Clipboard"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "network-diagnostics",
-      "typeName": "Network Traffic",
-      "kind": "displaced",
-      "previous": {
-        "id": "davedes.omcontrol",
-        "name": "Omasense"
-      },
-      "current": {
-        "id": "io.github.diegopluna.argus",
-        "name": "Argus"
-      }
-    },
-    {
-      "typeId": "brightness",
-      "typeName": "Screen Brightness",
-      "kind": "displaced",
-      "previous": {
-        "id": "omnidisplay",
-        "name": "OmniDisplay"
-      },
-      "current": {
-        "id": "io.github.omarchy-asus.panel",
-        "name": "omarchy-asus plugin"
-      }
-    },
-    {
-      "typeId": "notifications",
-      "typeName": "Notification History & Centers",
-      "kind": "displaced",
-      "previous": {
-        "id": "foamy.notification-center",
-        "name": "Foamy Notification Center"
-      },
-      "current": {
-        "id": "foamy.notifications",
-        "name": "Foamy Notifications"
-      }
-    },
-    {
-      "typeId": "lock-screen",
-      "typeName": "Lock Screen Appearance",
-      "kind": "displaced",
-      "previous": {
-        "id": "bibek.lock",
-        "name": "Better Lock"
-      },
-      "current": {
-        "id": "io.github.chrisandtre.bing-wallpaper",
-        "name": "Bing Wallpaper, Theme, Screensaver & Lock Screen"
-      }
-    },
-    {
-      "typeId": "idle-sleep",
-      "typeName": "Idle & Sleep Settings",
-      "kind": "vacated",
-      "previous": {
-        "id": "eduard.power-timings",
-        "name": "Power Timings"
-      },
-      "current": null
-    },
-    {
-      "typeId": "calendar",
-      "typeName": "Calendar",
-      "kind": "displaced",
-      "previous": {
-        "id": "sirwizardlizard.calendar",
-        "name": "CalDav Calendar"
-      },
-      "current": {
-        "id": "io.github.brm-src.calendar-agenda",
-        "name": "Calendar Agenda"
-      }
-    },
-    {
-      "typeId": "desktop-clocks",
-      "typeName": "Desktop Clocks",
-      "kind": "displaced",
-      "previous": {
-        "id": "crmne.omacal",
-        "name": "Calendar for Omarchy"
-      },
-      "current": {
-        "id": "io.github.qempexe.vitrine",
-        "name": "Vitrine"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "world-clocks",
-      "typeName": "World Clocks & Time Zones",
-      "kind": "displaced",
-      "previous": {
-        "id": "more-time",
-        "name": "More Time"
-      },
-      "current": {
-        "id": "donnes.tinycast",
-        "name": "Tinycast"
-      }
-    },
-    {
-      "typeId": "tasks",
-      "typeName": "Task Lists",
-      "kind": "vacated",
-      "previous": {
-        "id": "io.github.erscheinung.todoist-today",
-        "name": "Todoist Today"
-      },
-      "current": null
-    },
-    {
-      "typeId": "workspaces",
-      "typeName": "Workspaces",
-      "kind": "vacated",
-      "previous": {
-        "id": "mirador",
-        "name": "Mirador"
-      },
-      "current": null,
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "window-management",
-      "typeName": "Window Switching",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.mtolhuys.fathom",
-        "name": "Fathom"
-      },
-      "current": {
         "id": "io.github.maajix.spotlight",
         "name": "Spotlight"
-      }
-    },
-    {
-      "typeId": "screenshots",
-      "typeName": "Screen Capture",
-      "kind": "displaced",
-      "previous": {
-        "id": "slylem0.screenshot-clip",
-        "name": "Screenshot Clip"
       },
       "current": {
-        "id": "io.github.gfhdhytghd.hyprcapture",
-        "name": "HyprCapture"
-      }
-    },
-    {
-      "typeId": "screen-recording",
-      "typeName": "Screen Recording",
-      "kind": "displaced",
-      "previous": {
-        "id": "io.github.tahadx.reel",
-        "name": "Reel"
-      },
-      "current": {
-        "id": "io.github.gfhdhytghd.hyprcapture",
-        "name": "HyprCapture"
+        "id": "reidenxerx.clipboard-shelf",
+        "name": "Clipboard shelf"
       },
       "reason": "recheck-after-update"
     },
     {
-      "typeId": "ai-chat",
-      "typeName": "AI Chat",
+      "typeId": "night-light",
+      "typeName": "Night Light",
       "kind": "displaced",
       "previous": {
-        "id": "atzingen.jarvis",
-        "name": "Jarvis"
+        "id": "io.github.agkrishnendu.nightlight",
+        "name": "Sunset Night Light"
       },
       "current": {
-        "id": "io.github.atif-1402.ai-panel",
-        "name": "AI Panel"
-      }
+        "id": "io.github.marioxabel.hyprsunset",
+        "name": "Hyprsunset Night Light"
+      },
+      "reason": "recheck-after-update"
     },
     {
-      "typeId": "ai-api-usage",
-      "typeName": "AI & API Usage",
+      "typeId": "github",
+      "typeName": "GitHub",
       "kind": "displaced",
       "previous": {
-        "id": "io.github.viganogabriele.agent-usage-plus",
-        "name": "AI Agent Usage Plus"
+        "id": "robzolkos.github",
+        "name": "GitHub"
       },
       "current": {
-        "id": "meviusisback.ai-subs",
-        "name": "AI Subs"
-      }
+        "id": "io.github.hancore-linux.traffic-board",
+        "name": "GitHub Traffic"
+      },
+      "reason": "recheck-after-update"
     },
     {
-      "typeId": "gaming",
-      "typeName": "Gaming Mode",
+      "typeId": "file-search",
+      "typeName": "File Search",
       "kind": "vacated",
       "previous": {
-        "id": "dagelf.vampireslayer",
-        "name": "Vampire Slayer"
+        "id": "jesseburlamaque.omarchy-find",
+        "name": "Omarchy Find"
       },
       "current": null,
       "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "shortcut-guides",
-      "typeName": "Shortcut Learning",
-      "kind": "displaced",
-      "previous": {
-        "id": "jr.keycheat",
-        "name": "Keycheat"
-      },
-      "current": {
-        "id": "io.github.maxmad75.keycap",
-        "name": "Keycap"
-      },
-      "reason": "recheck-after-update"
-    },
-    {
-      "typeId": "prayer-times",
-      "typeName": "Prayer Times",
-      "kind": "displaced",
-      "previous": {
-        "id": "quran",
-        "name": "Quran"
-      },
-      "current": {
-        "id": "thabetfy.prayer-times",
-        "name": "Prayer Times · مواقيت الصلاة"
-      }
-    },
-    {
-      "typeId": "keyboard-layouts",
-      "typeName": "Keyboard Layout Switching",
-      "kind": "vacated",
-      "previous": {
-        "id": "lef.keyboard-layout",
-        "name": "Keyboard Layout"
-      },
-      "current": null
     },
     {
       "typeId": "screensavers",
@@ -600,44 +67,198 @@
       "current": {
         "id": "dailen.omarcharium",
         "name": "Omarcharium"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "power-menu",
+      "typeName": "Power & Session",
+      "kind": "displaced",
+      "previous": {
+        "id": "vinicgobbi.power",
+        "name": "Power Menu"
+      },
+      "current": {
+        "id": "io.github.jordanneenan.simple-power-menu",
+        "name": "Simple Power Menu"
+      },
+      "reason": "repository-unreachable"
+    }
+  ],
+  "runnerUpChanges": [
+    {
+      "typeId": "clipboard",
+      "typeName": "Clipboard",
+      "kind": "displaced",
+      "previous": {
+        "id": "vinicgobbi.clipboard",
+        "name": "Clipboard"
+      },
+      "current": {
+        "id": "reclip",
+        "name": "ReClip"
+      },
+      "reason": "repository-unreachable"
+    },
+    {
+      "typeId": "launcher",
+      "typeName": "Launcher",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.maajix.spotlight",
+        "name": "Spotlight"
+      },
+      "current": {
+        "id": "typecraft.omacast",
+        "name": "omacast"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "night-light",
+      "typeName": "Night Light",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.marioxabel.hyprsunset",
+        "name": "Hyprsunset Night Light"
+      },
+      "current": {
+        "id": "mwikala.auto-theme",
+        "name": "Auto Theme"
       }
     },
     {
-      "typeId": "plugin-manager",
-      "typeName": "Plugin Manager",
+      "typeId": "timers-alarms",
+      "typeName": "Countdown Timers",
+      "kind": "displaced",
+      "previous": {
+        "id": "vinicgobbi.nowbar",
+        "name": "Now Bar"
+      },
+      "current": {
+        "id": "more-time",
+        "name": "More Time"
+      },
+      "reason": "repository-unreachable"
+    },
+    {
+      "typeId": "window-management",
+      "typeName": "Window Switching",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.maajix.spotlight",
+        "name": "Spotlight"
+      },
+      "current": {
+        "id": "macos.dock",
+        "name": "macOS Style Dock"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "screenshots",
+      "typeName": "Screen Capture",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.gfhdhytghd.hyprcapture",
+        "name": "HyprCapture"
+      },
+      "current": {
+        "id": "slylem0.screenshot-clip",
+        "name": "Screenshot Clip"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "screen-recording",
+      "typeName": "Screen Recording",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.gfhdhytghd.hyprcapture",
+        "name": "HyprCapture"
+      },
+      "current": {
+        "id": "archguima.capture-toolkit",
+        "name": "Capture Toolkit"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "themes-appearance",
+      "typeName": "Themes & Appearance",
+      "kind": "displaced",
+      "previous": {
+        "id": "tahayvr.theme-marketplace",
+        "name": "Theme Marketplace"
+      },
+      "current": {
+        "id": "io.github.simakwm.extra-themes",
+        "name": "Extra Themes"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "ai-api-usage",
+      "typeName": "AI & API Usage",
+      "kind": "displaced",
+      "previous": {
+        "id": "meviusisback.ai-subs",
+        "name": "AI Subs"
+      },
+      "current": {
+        "id": "ai-usage.notch",
+        "name": "Omarchy AI Usage"
+      },
+      "reason": "recheck-after-update"
+    },
+    {
+      "typeId": "github",
+      "typeName": "GitHub",
+      "kind": "displaced",
+      "previous": {
+        "id": "io.github.hancore-linux.traffic-board",
+        "name": "GitHub Traffic"
+      },
+      "current": {
+        "id": "halmylyseas.github-status",
+        "name": "GitHub Status"
+      }
+    },
+    {
+      "typeId": "file-search",
+      "typeName": "File Search",
       "kind": "vacated",
       "previous": {
-        "id": "io.github.fross100.omaplug",
-        "name": "Plugin Manager"
+        "id": "io.github.maajix.spotlight",
+        "name": "Spotlight"
       },
       "current": null,
       "reason": "recheck-after-update"
     },
     {
-      "typeId": "stock-quotes",
-      "typeName": "Stock Quotes & Watchlists",
+      "typeId": "screensavers",
+      "typeName": "Screensavers",
       "kind": "displaced",
       "previous": {
-        "id": "grvc.stonks",
-        "name": "Stonks"
+        "id": "dailen.omarcharium",
+        "name": "Omarcharium"
       },
       "current": {
-        "id": "io.github.alvmarrod.stocks",
-        "name": "Stocks"
-      },
-      "reason": "recheck-after-update"
+        "id": "io.github.chrisandtre.bing-wallpaper",
+        "name": "Bing Wallpaper, Theme, Screensaver & Lock Screen"
+      }
     },
     {
-      "typeId": "crypto-prices",
-      "typeName": "Cryptocurrency Prices",
+      "typeId": "power-menu",
+      "typeName": "Power & Session",
       "kind": "displaced",
       "previous": {
-        "id": "io.github.alvmarrod.stocks",
-        "name": "Stocks"
+        "id": "io.github.jordanneenan.simple-power-menu",
+        "name": "Simple Power Menu"
       },
       "current": {
-        "id": "io.github.victorrangel10.crypto-watch",
-        "name": "Crypto Watch"
+        "id": "io.github.samuosorio.power-menu",
+        "name": "Power Menu"
       }
     },
     {
@@ -645,19 +266,35 @@
       "typeName": "Currency Conversion",
       "kind": "displaced",
       "previous": {
-        "id": "io.github.itsgg.nodi",
-        "name": "Nodi"
-      },
-      "current": {
         "id": "io.github.camerontucker.omaquickcalc",
         "name": "OmaQuickCalc"
+      },
+      "current": {
+        "id": "donnes.tinycast",
+        "name": "Tinycast"
       }
     }
   ],
-  "categoryChanges": [],
+  "categoryChanges": [
+    {
+      "from": {
+        "id": "network-diagnostics",
+        "name": "Network Traffic"
+      },
+      "to": [
+        {
+          "id": "network-diagnostics",
+          "name": "Network Traffic"
+        }
+      ],
+      "kind": "narrowed",
+      "retired": false,
+      "reason": "The minimum task is now: Read this computer's network throughput and connection activity. Earlier selections were reviewed against the previous definition."
+    }
+  ],
   "publicationBaseline": {
-    "week": "2026-W52",
-    "generatedAt": "2026-12-24T11:49:10.918Z",
+    "week": "2026-W53",
+    "generatedAt": "2026-12-28T16:52:19.019Z",
     "methodologyVersion": "2.0.0"
   }
 }
