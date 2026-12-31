@@ -437,6 +437,10 @@ function setupState(candidate, method) {
   return "Availability unknown";
 }
 
+function isV2Methodology(method) {
+  return method?.scoring?.model === "v2";
+}
+
 function searchRecord(type, method, suggested) {
   const group = domainForType(type.id).id;
   const picks = published(type).map((candidate) => ({
@@ -470,7 +474,7 @@ function searchRecord(type, method, suggested) {
     desc: [...new Set([type.description, type.taskContract?.outcome].filter(Boolean))].join(" · "),
     built: (type.builtIns ?? []).map((b) => b.name),
     setupCount,
-    status: method.version === "2.0.0" && picks.length
+    status: isV2Methodology(method) && picks.length
       ? setupCount ? `${setupCount} with setup${held.length ? " · " + held.length + " paused" : ""}`
         : picks.length === 1 ? picks[0].state : "No setup available"
       : [status, ...Array.from(warnings, ([state, count]) => `${count} ${state}`)].join(" · "),
@@ -493,7 +497,7 @@ function browseLabel(count, { all = false } = {}) {
 
 // Historical and unprojected snapshots retain their original presentation.
 function setupAware(rankings) {
-  return rankings.methodologyVersion === "2.0.0" && Object.hasOwn(rankings, "currentAvailability");
+  return isV2Methodology(snapshotMethodology(rankings)) && Object.hasOwn(rankings, "currentAvailability");
 }
 
 function withSetup(type, method) {
@@ -907,7 +911,7 @@ function commandRow(text, label, options = {}) {
 
 function builtInNote(type, method) {
   const builtIns = (type.builtIns ?? []).filter((entry) => entry?.id);
-  if (method.version === "2.0.0") {
+  if (isV2Methodology(method)) {
     const source = "https://github.com/omacom/omarchy/blob/88171d0507e8d63e6f3069ac84e434e41f6bf23d/shell/plugins/";
     const guides = {
       calendar: ["panels/clock/BarWidget.qml#L8-L17", "Left-click the clock in the Omarchy bar to check a date. Community picks here let you browse your events."],
@@ -1216,7 +1220,7 @@ function optionCards(type, candidates, method, rankings, start = 1) {
         const unique = facts.slice(0, 2).filter((f) => !common.some((c) => c.value === f.value));
         const setup = facts[2];
         const score = grade(candidate);
-        const deferScore = method.version === "2.0.0" && (all.length === 1 || setup.warn);
+        const deferScore = isV2Methodology(method) && (all.length === 1 || setup.warn);
         const manual = candidateInstallMode(candidate) === "manual";
         const heading = start === 1 ? "h2" : "h3";
         const sub = start === 1 ? "h3" : "h4";
@@ -1511,7 +1515,7 @@ function featureArticle(type, slot = 0, method) {
 
 function catalogRow(type, method, suggested) {
   const record = searchRecord(type, method, suggested);
-  const first = method.version === "2.0.0" ? record.picks.find((p) => !p.blocked) ?? record.picks[0] : record.picks[0];
+  const first = isV2Methodology(method) ? record.picks.find((p) => !p.blocked) ?? record.picks[0] : record.picks[0];
   return `<a class="catalog-row" href="/picks/${encodeURIComponent(type.id)}/" data-catalog-row data-type-id="${escapeHtml(type.id)}" data-domain="${escapeHtml(record.group)}" data-record="${escapeHtml(JSON.stringify(record))}"${suggested ? " data-suggested" : ""}>
     <span class="miniIcon">${icon(record.symbol, 19)}</span><b class="type">${escapeHtml(type.name)}</b>
     <span class="match">${first ? escapeHtml(first.name + " · " + first.author) : escapeHtml(type.description)}</span>
@@ -1853,7 +1857,7 @@ function shortlistNote(type, rankings, method) {
 }
 
 function emptyShortlist(type, method) {
-  const current = method.version === "2.0.0";
+  const current = isV2Methodology(method);
   const reason = {
     calendar: "The shared task requires browsing events. A date grid alone is insufficient.",
     "idle-sleep": "A plugin needs to save both the inactivity timers and the actions they trigger.",

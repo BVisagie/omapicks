@@ -1055,6 +1055,24 @@
         }
       ]
     },
+    "cyberzensec.opnsense": {
+      "repository": "https://github.com/CyberZenSec/omarchy-opnsense",
+      "requirementsStatus": "reviewed",
+      "requirements": [
+        "Requires an OPNsense 25.7+ firewall appliance with a dedicated read-only API user and API key.",
+        "Requires manual CLI setup with scripts/opnsense.py to pin the firewall SHA-256 certificate fingerprint or provide a CA file, and python3 on PATH."
+      ],
+      "reviewedAt": "2026-12-31",
+      "sources": [
+        {
+          "url": "https://github.com/CyberZenSec/omarchy-opnsense/blob/152b8a341367a24c460c5cc0fd325f8e7bc2e719/README.md",
+          "revision": "152b8a341367a24c460c5cc0fd325f8e7bc2e719",
+          "path": "README.md",
+          "sha256": "8a286170b5051a2f56168d58c4d13941a686ef8ee47297aa8d3107d245905303",
+          "evidence": "README.md lines 51-54:\n- Omarchy 4.5 / 4.6+ (Quickshell shell).\n- OPNsense 25.7 or newer (tested on 26.7). API privilege names below are from\n  26.x and may differ on other releases.\n- `python3` on `PATH` (ships with Omarchy).\n\nREADME.md lines 71-72:\n1. On OPNsense, create a dedicated user (e.g. `omarchy`) under\n   **System → Access → Users** and give it only the privileges you need:\n\nREADME.md lines 86-92:\n   Add `System: Deny config write` to guarantee the key cannot change anything.\n   An endpoint you lack shows up as missing data; the rest keeps working.\n\n2. Create an API key for that user and download the `key=` / `secret=` file.\n\n3. Pin the firewall certificate and store the key (`config.json` is written\n   `0600` inside the plugin folder):\n\nREADME.md lines 106-108:\n   key file afterwards. The helper refuses plain HTTP, refuses redirects, and\n   verifies the pinned SHA-256 fingerprint on every connection. With a real CA\n   instead of pinning, pass `--ca-file /path/to/ca.pem`. Set"
+        }
+      ]
+    },
     "daan.uptime-kuma": {
       "requirementsStatus": "reviewed",
       "requirements": [

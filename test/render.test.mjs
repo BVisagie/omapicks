@@ -436,7 +436,7 @@ test("production render emits the offline site, SEO files, RSS, and immutable ba
   assert.match(feedPage, /rel="apple-touch-icon" href="\/apple-touch-icon\.png" sizes="180x180"/);
   assert.match(home, /Find your next/);
   assert.match(home, /Find a task or plugin/);
-  assert.match(home, new RegExp(`Browse ${rankings.methodologyVersion === "2.0.0" ? "" : "all "}${typeCount} categories`));
+  assert.match(home, new RegExp(`Browse ${snapshotMethodology(rankings).scoring?.model === "v2" ? "" : "all "}${typeCount} categories`));
   if (featured.length) assert.match(home, modern ? /Compare reviewed options/ : /Compare champion and runner-up/);
   assert.match(home, /id="pick-filter"/);
   assert.match(home, /catalog-row/);

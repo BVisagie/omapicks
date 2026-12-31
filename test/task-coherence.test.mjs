@@ -41,6 +41,8 @@ test("popular specialist features cannot displace the complete common task", asy
   const counterexamples = [
     ["system-monitor", "harshith.system-monitor", "agnibha.diskspace"],
     ["system-monitor", "harshith.system-monitor", "abdullahmansoor.omapodman"],
+    ["system-monitor", "davedes.omcontrol", "cyberzensec.opnsense"],
+    ["network-diagnostics", "davedes.omcontrol", "cyberzensec.opnsense"],
     ["music", "crmne.mpris", "omaconnect"],
     ["weather", "io.github.calebhat.weather", "eduardodallecort.weather-radar"],
     ["network", "community.network", "io.github.shivamnarkar47.omarchy-hotspot"],
@@ -59,6 +61,7 @@ test("popular specialist features cannot displace the complete common task", asy
     ["screen-recording", "io.github.ofa14-prog.dynamic-island", "vinicgobbi.nowbar"],
     ["timers-alarms", "io.github.pjgeutjens.clockwork", "pnkm0nk.omodoro"],
     ["firewall", "io.github.sahzudin.omawall", "io.github.chris.snitch"],
+    ["firewall", "yashwanth.link", "cyberzensec.opnsense"],
     ["stock-quotes", "grvc.stonks", "donnes.tinycast"],
     ["crypto-prices", "io.github.victorrangel10.crypto-watch", "gpatkinson.btc-price"],
     ["crypto-prices", "io.github.victorrangel10.crypto-watch", "bch-crypto-panel"],
@@ -125,6 +128,7 @@ test("the stricter contracts reject generic labels and incomplete operations", (
     ["system-monitor", ["inspect-resource-usage"]],
     ["music", ["read-now-playing", "control-playback"]],
     ["network", ["manage-network-connections"]],
+    ["network-diagnostics", ["inspect-network-activity"]],
     ["audio", ["configure-headset-audio", "select-audio-devices"]],
     ["notes", ["capture-notes", "read-notes"]],
     ["containers", ["list-containers", "restart-container-target"]],
@@ -165,6 +169,13 @@ test("legacy judgments retain their old date and require a new scoped review", (
     const prepared = prepareTaskReviews({ schemaVersion: 2, assignments: [record] }, [byType.get(typeId)]);
     assert.equal(explainTaskFit({ id: pluginId }, byType.get(typeId), prepared).status, "stale-contract");
   }
+  const legacyNet = byReview.get("vitals/network-diagnostics");
+  assert.equal(legacyNet.contractVersion, 1);
+  assert.equal(legacyNet.reviewedAt, "2026-10-29");
+  assert.equal(
+    explainTaskFit({ id: "vitals" }, byType.get("network-diagnostics"), prepareTaskReviews({ schemaVersion: 2, assignments: [legacyNet] }, [byType.get("network-diagnostics")])).status,
+    "stale-contract"
+  );
   const reReviewed = byReview.get("io.github.ofa14-prog.dynamic-island/agent-monitoring");
   assert.equal(reReviewed.contractVersion, 2);
   assert.equal(reReviewed.provenance, "repository-evidence");

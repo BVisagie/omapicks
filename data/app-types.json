@@ -354,7 +354,7 @@
     {
       "id": "network-diagnostics",
       "name": "Network Traffic",
-      "description": "Read network throughput and connection activity",
+      "description": "Read this computer's network throughput and connection activity",
       "include": [
         "\\b(?:network|wi-?fi|ethernet|bandwidth|internet|traffic) (?:stats|statistics|traffic|monitor|speed|rates?|throughput|latency|diagnostics|telemetry)\\b",
         "\\b(?:packet loss|public ip|throughput|network latency|speed test|network[^.;]{0,45}stats)\\b",
@@ -368,15 +368,15 @@
       ],
       "exclusionScope": "clause",
       "contract": {
-        "version": 1,
-        "outcome": "Read network throughput and connection activity",
+        "version": 2,
+        "outcome": "Read this computer's network throughput and connection activity",
         "capabilitySets": [
           [
-            "inspect-network-activity"
+            "inspect-host-network-activity"
           ]
         ]
       },
-      "task": "Read network throughput and connection activity. Traffic readings are the shared minimum. Ping, latency tests, packet-loss diagnostics and active connection troubleshooting are optional capabilities requiring their own evidence."
+      "task": "Read this computer's network throughput and connection activity. Local interface traffic readings are the shared minimum. Ping, latency tests, packet-loss diagnostics and active connection troubleshooting are optional capabilities requiring their own evidence. Remote router or firewall appliance monitors are related tools."
     },
     {
       "id": "bluetooth",
